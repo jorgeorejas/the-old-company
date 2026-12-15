@@ -329,7 +329,8 @@ function lib.radio_frame(player)
   pcall(function() hist.style.maximal_height = 360; hist.style.width = 380; hist.style.top_margin = 4 end)
   pcall(function()
     local res, scale = player.display_resolution, player.display_scale
-    f.location = {x = math.max(0, res.width - math.floor(440 * scale)), y = math.floor(90 * scale)}
+    -- Top left, under the mod buttons, so it never covers the minimap or research.
+    f.location = {x = math.floor(12 * scale), y = math.floor(110 * scale)}
   end)
   if was_visible ~= nil then
     f.visible = was_visible
@@ -358,8 +359,8 @@ function lib.ensure_toggle(player)
 end
 
 local function clock(tick)
-  local m = math.floor(tick / 3600)
-  return string.format("%d:%02d", math.floor(m / 60), m % 60)
+  local sec = math.floor(tick / 60)
+  return string.format("%d:%02d:%02d", math.floor(sec / 3600), math.floor(sec / 60) % 60, sec % 60)
 end
 
 -- Every message heard so far, newest first, each with its number and game time.
