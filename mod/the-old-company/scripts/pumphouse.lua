@@ -37,6 +37,8 @@ function P.repair(surface)
   local R = lib.ruin(P.ID)
   if R.state ~= "dormant" and R.state ~= "stirring" then return end
   if R.shaft and R.shaft.valid then return end
+  if R.repair_tick and game.tick - R.repair_tick < 3600 then return end
+  R.repair_tick = game.tick
   R.shaft = P.make_shaft(surface)
   if R.shaft then
     lib.sleep(R.shaft)
@@ -121,7 +123,8 @@ function P.on_destroyed()
 end
 
 local function water_left(R)
-  if not (R.shaft and R.shaft.valid) then return 0 end
+  -- No shaft is not an empty shaft: never wake on a missing tank.
+  if not (R.shaft and R.shaft.valid) then return math.huge end
   local ok, n = pcall(R.shaft.get_fluid_count, "water")
   if ok and n then return n end
   ok, n = pcall(function() local fb = R.shaft.fluidbox[1]; return fb and fb.amount or 0 end)
@@ -143,6 +146,9 @@ end
 
 function P.tick()
   local R = lib.ruin(P.ID)
+  if (R.state == "dormant" or R.state == "stirring") and not (R.shaft and R.shaft.valid) then
+    P.repair(lib.surface())
+  end
   lib.watch(P.ID, {x = PR.x, y = PR.y})
   if R.state ~= "stirring" then return end
   if not (R.pump and R.pump.valid) then P.on_destroyed(); return end
@@ -155,7 +161,8 @@ end
 
 function P.status()
   local R = lib.ruin(P.ID)
-  return {"toc-msg.status-pumphouse", {"toc-state." .. R.state}, math.floor(water_left(R))}
+  local w = water_left(R)
+  return {"toc-msg.status-pumphouse", {"toc-state." .. R.state}, w == math.huge and 0 or math.floor(w)}
 end
 
 P.force_wake = wake
