@@ -33,6 +33,14 @@ python3 -m tools.factorio.e2e_act2        # --keep deja el servidor abierto al a
 
 Comprueba el terreno al este de la garganta (río, vía vieja, menas de Doran), que Grindle Row está construido (casas, almacén y tablón de pedidos), que el tablón marca lo que falta, que el pueblo gasta carbón y da Confianza, y que pasa a la etapa 2 con ladrillos tras usar 600 de carbón.
 
+## Prueba de las ruinas de señales
+
+```sh
+python3 -m tools.factorio.e2e_signals     # --keep deja el servidor abierto; o solo unas: hollow-cross halfway-loop
+```
+
+Arranca el escenario `signal-ruins` y, en cada ruina, comprueba que se construye sin errores, que con las señales de la Compañía la prueba falla (choque, espera larga o atasco, y dónde), que la solución cabe en las palancas y que con ella la ruina despierta en menos de cinco minutos de juego. Como sin ventana no hay jugador cerca, activa `remote.call("toc_signals", "always_run", true)`, que solo existe para las pruebas.
+
 ## MCP
 
 `.mcp.json` en la raíz registra el servidor `factorio` para Claude Code en este repo, con las herramientas `factorio_start`, `factorio_stop`, `factorio_lua`, `factorio_run_ticks`, `factorio_status`, `factorio_save`, `factorio_log`, `factorio_e2e_act1` y `factorio_screenshots`.

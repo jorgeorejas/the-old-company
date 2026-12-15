@@ -1,0 +1,118 @@
+-- The Old Company · signal ruin 1 · Hollow Cross Junction (shape of the Hitchin Flyover)
+--
+-- Read by geo.hollow_cross_spec. Everything is relative to the ruin's origin.
+-- Every piece below was found by connecting it in the game (Factorio 2.1.25):
+-- docs/rail-geometry-2.1.md.
+--
+--            N exit (both main tracks)
+--              |   |
+--    SB x=-3   |   |  NB x=1
+--              |   |\______ return branch, ground, y=-15, from the east
+--              |   |   <- the junction: return joins NB at grade (y -29..-23)
+--          ___/|   |
+--  branch | x=-7   |
+--   ramp up y -30..-14
+--          \__ bridge over SB and NB (elevated, y -13..1)
+--              |   |  \___ elevated east, ramp down x 16..32, ground y=1 east
+--              |   |
+--            S entry/exit
+--
+-- Right-hand running: southbound on the west track (x=-3), northbound on the
+-- east track (x=1), 4 tiles apart. The outbound branch leaves the southbound
+-- track at y=-61, moves 4 tiles west, climbs a ramp and turns east over both
+-- main tracks. The return branch comes in from the east at ground level and
+-- joins the northbound track at grade. Outbound and return never touch.
+local N, E, S, W = 0, 4, 8, 12
+
+local L = {}
+
+-- Lever area: the bridge and the junction, tight.
+L.area = {{-12, -50}, {24, 6}}
+L.box = {x = -22, y = -30}
+
+local rails = {}
+local function add(name, x, y, dir) rails[#rails + 1] = {name, x, y, dir} end
+
+-- the two main tracks
+for y = -149, 149, 2 do
+  add("straight-rail", -3, y, N)
+  add("straight-rail", 1, y, N)
+end
+-- outbound branch: S-bend off the southbound track (switch at -3,-61) to x=-7
+add("curved-rail-a", -3, -58, 10)
+add("half-diagonal-rail", -5, -53, 2)
+add("curved-rail-a", -7, -48, 2)
+for y = -45, -31, 2 do add("straight-rail", -7, y, N) end
+-- the ramp up (ground end y=-30, top y=-14) and the bridge
+add("rail-ramp", -7, -22, S)
+add("elevated-straight-rail", -7, -13, N)
+add("elevated-curved-rail-a", -7, -10, 8)
+add("elevated-curved-rail-b", -5, -5, 8)
+add("elevated-curved-rail-b", -1, -1, 14)
+add("elevated-curved-rail-a", 4, 1, 14)
+for x = 7, 15, 2 do add("elevated-straight-rail", x, 1, E) end
+-- the ramp down (top x=16, ground x=32) and away east
+add("rail-ramp", 24, 1, W)
+for x = 33, 149, 2 do add("straight-rail", x, 1, E) end
+-- return branch: from the east on y=-15, turning north into the northbound
+-- track (the curve's last piece joins straight-rail 1,-29: the junction)
+for x = 15, 149, 2 do add("straight-rail", x, -15, E) end
+add("curved-rail-a", 12, -15, 14)
+add("curved-rail-b", 7, -17, 14)
+add("curved-rail-b", 3, -21, 8)
+add("curved-rail-a", 1, -26, 8)
+L.rails = rails
+
+-- The Company's two rusty signals, both on the bridge: one on the climb
+-- (southbound), one on the elevated stretch east (eastbound). Useless.
+-- A fifth field "elevated" puts a signal on the elevated rails.
+L.company_signals = {
+  {"rail-signal", -8.5, -12.5, N, "elevated"},
+  {"rail-signal", 12.5, 2.5, W, "elevated"},
+}
+
+-- Ghost routes. Spawns sit well inside the line ends so a 3-car train fits.
+L.routes = {
+  sb_main = {spawn = {x = -3, y = -125}, dir = S, wagons = 2, path = {{x = -3, y = 135}}},
+  sb_branch = {spawn = {x = -3, y = -125}, dir = S, wagons = 2, path = {{x = 135, y = 1}}},
+  ret = {spawn = {x = 125, y = -15}, dir = W, wagons = 2, path = {{x = 1, y = -135}}},
+  nb_main = {spawn = {x = 1, y = 125}, dir = N, wagons = 2, path = {{x = 1, y = -135}}},
+}
+
+-- 12 trains in about 3 minutes. Each "ret" leaves with an "nb_main" timed so
+-- that both reach the junction together.
+L.timetable = {
+  {0, "nb_main"}, {0, "ret"}, {6, "sb_branch"},
+  {30, "sb_main"}, {45, "nb_main"}, {45, "ret"},
+  {80, "sb_branch"}, {100, "nb_main"}, {100, "ret"},
+  {130, "sb_main"}, {160, "sb_branch"}, {175, "nb_main"},
+}
+
+-- What the player does: take both bridge signals down (2 levers back), then
+-- protect the junction: northbound main before it, return branch before it,
+-- and an exit signal on the northbound main after it.
+L.solution = {
+  remove = {
+    {name = "rail-signal", x = -8.5, y = -12.5, dir = N},
+    {name = "rail-signal", x = 12.5, y = 2.5, dir = W},
+  },
+  add = {
+    {name = "rail-signal", x = 2.5, y = -13.5, dir = S},   -- northbound main, before the junction
+    {name = "rail-signal", x = 19.5, y = -16.5, dir = E},  -- return branch, before the junction
+    {name = "rail-signal", x = 2.5, y = -45.5, dir = S},   -- northbound main, after the junction
+  },
+}
+
+-- The clue: a wagon on its side beside the junction.
+L.clue = {x = 10, y = -34}
+
+-- The reward: the main line north, restored.
+local reward = {}
+for y = -229, -151, 2 do
+  reward[#reward + 1] = {"straight-rail", -3, y, N}
+  reward[#reward + 1] = {"straight-rail", 1, y, N}
+end
+L.reward_rails = reward
+L.reward_label = {x = 10, y = -190}
+
+return L

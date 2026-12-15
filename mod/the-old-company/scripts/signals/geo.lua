@@ -1,0 +1,197 @@
+-- The Old Company · signal ruins · Factorio 2.1 rail geometry
+-- All numbers measured in the game: docs/rail-geometry-2.1.md.
+-- * straight-rail: 2x2 pieces on odd centres; direction north (N-S) or east (E-W).
+-- * signals: 1.5 tiles off the rail centre line, at k+0.5 along it, facing the
+--   train they protect; right-hand running.
+-- * passing loop 4 tiles north of an E-W line: an S-bend of 16 tiles each way.
+local D = defines.direction
+
+local geo = {}
+
+-- Is this signal on a rail? (create_entity does not fail for a loose signal.)
+function geo.attached(e)
+  local ok, n = pcall(function() return #e.get_connected_rails() end)
+  return ok and n > 0
+end
+
+function geo.line_ns(ctx, x, y1, y2)
+  for y = y1, y2, 2 do ctx.rail("straight-rail", x, y, D.north) end
+end
+
+function geo.line_ew(ctx, y, x1, x2)
+  for x = x1, x2, 2 do ctx.rail("straight-rail", x, y, D.east) end
+end
+
+-- Where a signal goes for a train travelling `travel` on a straight rail line.
+-- For north/south traffic `line` is the rail's x and `along` the y; for east/
+-- west traffic `along` is the x and `line` the rail's y.
+local SIGNAL = {
+  north = function(line, along) return line + 1.5, along + 0.5, D.south end,
+  south = function(line, along) return line - 1.5, along + 0.5, D.north end,
+  east = function(along, line) return along + 0.5, line + 1.5, D.west end,
+  west = function(along, line) return along + 0.5, line - 1.5, D.east end,
+}
+geo.SIGNAL = SIGNAL
+
+-- geo.signal(ctx, name, a, b, travel): (a, b) = (x of the line, y along) for
+-- north/south, (x along, y of the line) for east/west.
+function geo.signal(ctx, name, a, b, travel)
+  local x, y, dir = SIGNAL[travel](a, b)
+  local e = ctx.signal(name, x, y, dir)
+  if e and not geo.attached(e) then
+    log(("[toc signals] %s: signal at %s,%s is attached to no rail"):format(ctx.R.id, x, y))
+    ctx.R.build_errors = (ctx.R.build_errors or 0) + 1
+  end
+  return e
+end
+
+-- A fixed block signal (locked, no lever): lets trains queue on an approach.
+function geo.fixed_signal(ctx, name, a, b, travel)
+  local x, y, dir = SIGNAL[travel](a, b)
+  local e = ctx.fixed_signal(name, x, y, dir)
+  if e and not geo.attached(e) then
+    log(("[toc signals] %s: fixed signal at %s,%s is attached to no rail"):format(ctx.R.id, x, y))
+    ctx.R.build_errors = (ctx.R.build_errors or 0) + 1
+  end
+  return e
+end
+
+-- The same position as a plain table, for solutions and tests.
+function geo.signal_at(name, a, b, travel)
+  local x, y, dir = SIGNAL[travel](a, b)
+  return {name = name, x = x, y = y, dir = dir}
+end
+
+-- S-bend from an eastbound main line (y = my) up to a parallel track 4 north,
+-- switching at the main straight centred on x = sx (odd). The parallel track's
+-- first straight is at sx + 16.
+function geo.bend_up_east(ctx, sx, my)
+  ctx.rail("curved-rail-a", sx + 3, my, 4)
+  ctx.rail("half-diagonal-rail", sx + 8, my - 2, 4)
+  ctx.rail("curved-rail-a", sx + 13, my - 4, 12)
+end
+
+-- S-bend from a parallel track 4 north (last straight at x = lx) back down to
+-- the main line, which it joins at the main straight centred on lx + 16.
+function geo.bend_down_east(ctx, lx, my)
+  ctx.rail("curved-rail-a", lx + 3, my - 4, 6)
+  ctx.rail("half-diagonal-rail", lx + 8, my - 2, 6)
+  ctx.rail("curved-rail-a", lx + 13, my, 14)
+end
+
+---------------------------------------------------------------------------
+-- 4. Halfway Loop
+---------------------------------------------------------------------------
+-- Main single track on y = 1 (eastbound runs on it through the loop); the loop
+-- is 4 tiles north (y = -3), westbound only. At each end a short spur 4 tiles
+-- north lets westbound trains enter and leave, so the two ends never meet head
+-- on outside the ruin. The ends carry fixed Company chain signals, outside the
+-- lever area: only the middle of the line is the puzzle.
+function geo.halfway_loop_spec(o)
+  local Y, N = 1, -3
+  local W_JOIN, E_SWITCH = -223, 207      -- end spurs (west: last spur straight; east: switch)
+  local L_SWITCH, L_END = -31, 15         -- the loop: switch straight, last loop straight
+  local spec = {
+    id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
+    area = {{-195, -40}, {195, 40}},
+    box = {x = 0, y = -22},
+  }
+  spec.build = function(ctx)
+    geo.line_ew(ctx, Y, -281, 281)
+    -- west spur: westbound trains leave on it
+    geo.line_ew(ctx, N, -261, W_JOIN)
+    geo.bend_down_east(ctx, W_JOIN, Y)
+    -- east spur: westbound trains arrive on it
+    geo.bend_up_east(ctx, E_SWITCH, Y)
+    geo.line_ew(ctx, N, E_SWITCH + 16, 271)
+    -- the passing loop
+    geo.bend_up_east(ctx, L_SWITCH, Y)
+    geo.line_ew(ctx, N, L_SWITCH + 16, L_END)
+    geo.bend_down_east(ctx, L_END, Y)
+    -- fixed end signals (outside the levers). Plain signals, not chain: a
+    -- chain signal here would hold each train out until the whole middle is
+    -- clear, so the Company's bad middle signals would never be tested.
+    geo.fixed_signal(ctx, "rail-signal", -231, Y, "east")
+    geo.fixed_signal(ctx, "rail-signal", 231, N, "west")
+    -- the Company's four: the single track split in the middle, loop exits
+    geo.signal(ctx, "rail-signal", -121, Y, "east")
+    geo.signal(ctx, "rail-signal", -121, Y, "west")
+    geo.signal(ctx, "rail-signal", 13, Y, "east")     -- main exit of the loop
+    geo.signal(ctx, "rail-signal", -15, N, "west")    -- loop exit, westbound
+  end
+  spec.clue = function(ctx)
+    ctx.label({"toc-sig.clue-token"}, -121, Y + 6, 1.2, {0.8, 0.7, 0.6, 0.85})
+  end
+  spec.reward = function(ctx)
+    ctx.label({"toc-sig.restored"}, 0, Y + 8, 1.4, {0.6, 0.95, 0.6})
+  end
+  spec.routes = {
+    east = {spawn = {x = -245, y = Y}, dir = D.east, wagons = 2, path = {{x = 251, y = Y}}},
+    west = {spawn = {x = 245, y = N}, dir = D.west, wagons = 2, path = {{x = -245, y = N}}},
+  }
+  -- Ghost trains are fast and reserve blocks far ahead, so two trains only
+  -- meet in the middle when the westbound is already on the single track as
+  -- the eastbound leaves: each pair sets out a second apart, west first.
+  spec.timetable = {
+    {0, "west"}, {1, "east"}, {30, "west"}, {31, "east"}, {60, "west"}, {61, "east"},
+    {90, "west"}, {91, "east"}, {120, "west"}, {121, "east"}, {150, "west"}, {151, "east"},
+  }
+  -- what a player does: move the two middle signals to the loop entries
+  spec.solution = {
+    remove = {geo.signal_at("rail-signal", -121, Y, "east"), geo.signal_at("rail-signal", -121, Y, "west")},
+    add = {geo.signal_at("rail-signal", -15, Y, "east"), geo.signal_at("rail-signal", 13, N, "west")},
+  }
+  return spec
+end
+
+---------------------------------------------------------------------------
+-- 1. Hollow Cross Junction: the layout lives in hollow_cross_layout.lua
+-- (rails, the two rusty bridge signals, routes, timetable, solution).
+---------------------------------------------------------------------------
+function geo.hollow_cross_spec(o)
+  local ok, L = pcall(require, "scripts.signals.hollow_cross_layout")
+  if not ok or type(L) ~= "table" then return nil end
+  local spec = {
+    id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
+    area = L.area, box = L.box, routes = L.routes, timetable = L.timetable, solution = L.solution,
+  }
+  -- the whole build (track runs far beyond the lever area), to clear the ground
+  local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge
+  local rails = {}
+  for _, r in ipairs(L.rails) do rails[#rails + 1] = r end
+  if o.reward_rails ~= false then for _, r in ipairs(L.reward_rails or {}) do rails[#rails + 1] = r end end
+  for _, r in ipairs(rails) do
+    x1, y1 = math.min(x1, r[2]), math.min(y1, r[3])
+    x2, y2 = math.max(x2, r[2]), math.max(y2, r[3])
+  end
+  spec.footprint = {{math.min(x1 - 4, L.box.x - 3), y1 - 4}, {x2 + 4, y2 + 4}}
+  spec.build = function(ctx)
+    for _, r in ipairs(L.rails) do ctx.rail(r[1], r[2], r[3], r[4]) end
+    for _, s in ipairs(L.company_signals) do
+      local e = ctx.signal(s[1], s[2], s[3], s[4], s[5] == "elevated")
+      if e and not geo.attached(e) then ctx.R.build_errors = (ctx.R.build_errors or 0) + 1 end
+    end
+  end
+  spec.clue = function(ctx)
+    local c = L.clue
+    if c then
+      ctx.sprite("item/cargo-wagon", c.x, c.y, 2.6, 0.31, {0.45, 0.32, 0.22, 0.95})
+      ctx.label({"toc-sig.clue-wagon"}, c.x, c.y + 3.5, 1.2, {0.8, 0.7, 0.6, 0.85})
+    end
+  end
+  spec.reward = function(ctx)
+    if o.reward_tech then
+      pcall(function()
+        local t = game.forces["player"].technologies[o.reward_tech]
+        if t then t.enabled = true; t.researched = true end
+      end)
+    end
+    if o.reward_rails ~= false then
+      for _, r in ipairs(L.reward_rails or {}) do ctx.rail(r[1], r[2], r[3], r[4]) end
+    end
+    if L.reward_label and o.reward_rails ~= false then ctx.label({"toc-sig.restored"}, L.reward_label.x, L.reward_label.y, 1.4, {0.6, 0.95, 0.6}) end
+  end
+  return spec
+end
+
+return geo

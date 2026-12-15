@@ -402,3 +402,6 @@ data:extend({{
   filename = G .. "icons/relay-radio.png", size = 64, flags = {"gui-icon"},
 }})
 require("data-act2")
+
+-- Signal ruins: ghost trains and the signal box
+require("prototypes.signals")
