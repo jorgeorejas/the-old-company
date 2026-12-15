@@ -134,7 +134,7 @@ data:extend({
 local washery_recipe = {
   type = "recipe",
   name = "toc-coal-washery",
-  enabled = true,
+  enabled = false, -- turned on by the scenario
   energy_required = 2,
   ingredients = {
     {type = "item", name = "stone-furnace", amount = 1},
@@ -147,7 +147,7 @@ local washery_recipe = {
 local wash_recipe = {
   type = "recipe",
   name = "toc-wash-coal",
-  enabled = true,
+  enabled = false, -- turned on by the scenario
   energy_required = 2,
   icons = WASHED_ICON,
   subgroup = coal.subgroup or "raw-resource",
@@ -283,6 +283,8 @@ if data.raw.planet and data.raw.planet["nauvis"] then
   p.orientation = 0.62
   p.distance = 9
   p.label_orientation = 0.15
+  p.hidden = true -- only the scenario uses it; keep it off the map in normal games
+  p.hidden_in_factoriopedia = true
   data:extend({p})
 end
 
@@ -297,7 +299,7 @@ data:extend({
     },
     unit = {count = 10, ingredients = {{"automation-science-pack", 1}}, time = 10},
     enabled = false,
-    visible_when_disabled = true,
+    visible_when_disabled = false, -- the scenario shows it
     order = "a-toc-a",
   },
 })
@@ -312,7 +314,7 @@ data:extend({
     },
     unit = {count = 10, ingredients = {{"automation-science-pack", 1}}, time = 10},
     enabled = false,
-    visible_when_disabled = true,
+    visible_when_disabled = false, -- the scenario shows it
     order = "a-toc-b",
   },
 })
@@ -354,3 +356,9 @@ do
     }})
   end
 end
+
+-- Sprite for the radio button in the mod button row
+data:extend({{
+  type = "sprite", name = "toc-relay-radio",
+  filename = G .. "icons/relay-radio.png", size = 64, flags = {"gui-icon"},
+}})

@@ -11,7 +11,7 @@ defines = {
     on_robot_built_entity="rbuilt", script_raised_built="srb", script_raised_revive="srr", on_object_destroyed="od", on_gui_click="gc", on_gui_opened="go"},
 }
 local handlers, nth = {}, {}
-script = {
+script = {level = {level_name = "the-old-company", mod_name = "the-old-company"},
   on_init = function(f) handlers.init = f end,
   on_configuration_changed = function(f) handlers.cc = f end,
   on_event = function(ev, f) handlers[ev] = f end,

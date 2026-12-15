@@ -1,4 +1,11 @@
 -- The Old Company · Act I prototype · runtime
+--
+-- Everything here runs only inside the mod's own scenario ("The Old Company",
+-- under Play > Scenarios). In any other game (freeplay, Space Age, other
+-- scenarios) the mod stays quiet, so normal games are not touched.
+local level = script.level or {}
+if level.mod_name ~= "the-old-company" then return end
+
 local lib = require("scripts.lib")
 local mapgen = require("scripts.mapgen")
 local washery = require("scripts.washery")
@@ -105,8 +112,22 @@ local function freeplay_tweaks()
   end
 end
 
+local function unlock_for_scenario()
+  for _, force in pairs(game.forces) do
+    for _, r in pairs({"toc-coal-washery", "toc-wash-coal"}) do
+      local rec = force.recipes and force.recipes[r]
+      if rec then rec.enabled = true end
+    end
+    for _, t in pairs({"toc-coal-washing", "toc-company-brickwork"}) do
+      local tech = force.technologies and force.technologies[t]
+      if tech then pcall(function() tech.visible_when_disabled = true end) end
+    end
+  end
+end
+
 script.on_init(function()
   init_storage()
+  unlock_for_scenario()
   freeplay_tweaks()
   setup_valley()
   storage.start_tick = game.tick
@@ -118,6 +139,7 @@ end)
 
 script.on_configuration_changed(function()
   init_storage()
+  unlock_for_scenario()
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end

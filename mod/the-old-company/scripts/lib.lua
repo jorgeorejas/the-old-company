@@ -308,11 +308,21 @@ function lib.radio_frame(player)
   return f
 end
 
+-- The radio button sits in the shared mod button row (next to Informatron and
+-- other mods), as a square sprite button with our own icon.
+local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
+if not ok_mod_gui then mod_gui = nil end
+
 function lib.ensure_toggle(player)
   local top = player.gui.top
-  if not (top.toc_radio_toggle and top.toc_radio_toggle.valid) then
-    add_el(top, {type = "button", name = "toc_radio_toggle", caption = "Relay 7", tooltip = "Morwen's radio"})
-  end
+  if top.toc_radio_toggle and top.toc_radio_toggle.valid then top.toc_radio_toggle.destroy() end -- old text button
+  local flow = mod_gui and mod_gui.get_button_flow(player) or top
+  if flow.toc_radio_toggle and flow.toc_radio_toggle.valid then return end
+  add_el(flow, {
+    type = "sprite-button", name = "toc_radio_toggle", sprite = "toc-relay-radio",
+    style = mod_gui and mod_gui.button_style or nil,
+    tooltip = {"", "[font=default-bold]Relay 7[/font]\nMorwen Hale's radio"},
+  })
 end
 
 function lib.fill_history(player)
