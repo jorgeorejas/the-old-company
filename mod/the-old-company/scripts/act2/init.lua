@@ -7,9 +7,10 @@ local L = require("layout-act2")
 local terrain = require("scripts.act2.terrain")
 local village = require("scripts.act2.village")
 local ask = require("scripts.act2.ask")
+local maestro = require("scripts.act2.maestro")
 
 local M = {}
-M.terrain, M.village, M.ask = terrain, village, ask
+M.terrain, M.village, M.ask, M.maestro = terrain, village, ask, maestro
 
 local function st()
   storage.act2 = storage.act2 or {}
@@ -19,11 +20,17 @@ end
 -- New game or an older save: shape the ground and build the village once.
 function M.setup(surface)
   local s = st()
-  if s.built then return end
-  terrain.prepare(surface)
-  village.build(surface)
-  s.built = true
-  s.version = 1
+  if not s.built then
+    terrain.prepare(surface)
+    village.build(surface)
+    s.built = true
+    s.version = 1
+  end
+  -- v2: the Maestro Pit
+  if (s.version or 1) < 2 then
+    maestro.build(surface)
+    s.version = 2
+  end
 end
 
 function M.tick()
@@ -37,6 +44,7 @@ function M.tick()
     end
   end
   village.tick()
+  maestro.tick()
   local v = village.state()
   local R = storage.radio
   -- The reaction to a question comes at the next milestone after it was asked,
@@ -63,7 +71,7 @@ function M.tick()
 end
 
 function M.status()
-  return {village.status()}
+  return {village.status(), maestro.status()}
 end
 
 function M.goto_target(where)

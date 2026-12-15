@@ -7,7 +7,7 @@ defines = {
   entity_status = {working = 1, no_ingredients = 2},
   mouse_button_type = {left = 2, right = 4},
   inventory = {chest = 1},
-  wire_connector_id = {pole_copper = 5},
+  wire_connector_id = {pole_copper = 5, circuit_red = 1, circuit_green = 2},
   events = {on_chunk_generated="chunk", on_player_created="pc", on_player_respawned="pr", on_built_entity="built",
     on_robot_built_entity="rbuilt", script_raised_built="srb", script_raised_revive="srr", on_object_destroyed="od", on_gui_click="gc", on_gui_opened="go"},
 }
@@ -55,6 +55,7 @@ local function new_entity(spec)
   e.set_infinity_pipe_filter = function() end
   e.get_wire_connector = function() return {connect_to = function() end} end
   e.create_build_effect_smoke = function() end
+  e.get_circuit_network = function(id) return e._nets and e._nets[id] end
   e.insert_fluid = function(f) e.fluid = e.fluid + f.amount end
   e.get_fluid_count = function() return e.fluid end
   e._fuel = fuel
@@ -203,3 +204,16 @@ handlers.gc({element = {valid = true, name = "toc_ask_2_b"}, player_index = 1})
 inv.insert{name = "stone-brick", count = 400}
 advance(20 * 60)
 print("bricks used", V.used["stone-brick"], "stage", V.stage, "answer 2", storage.answers[2], "m22c:", storage.radio.queued.m22c or storage.radio.sent.m22c)
+
+-- ACT II · MAESTRO PIT
+local MS = storage.ruins.maestro
+print("maestro built:", MS.built, "cage:", MS.cage ~= nil, "winder:", MS.winder ~= nil, "board:", MS.board ~= nil, "shift", MS.shift, "state", MS.state)
+player.position = {x = 180, y = 310}; advance(2)
+print("discovered:", MS.discovered_tick ~= nil, "circuit tech:", techs["circuit-network"].researched)
+local function net(signals) MS.winder._nets = {[1] = {signals = signals}} end
+net({{signal = {type = "item", name = "coal"}, count = 40}}); advance(2); print("coal 40 ->", MS.run_end ~= nil)
+net({{signal = {type = "item", name = "coal"}, count = 50}, {signal = {type = "item", name = "stone"}, count = 3}}); advance(2); print("coal 50 + stone ->", MS.run_end ~= nil)
+net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(2); print("coal 50 ->", MS.run_end ~= nil)
+advance(9); print("after run: shift", MS.shift, "state", MS.state, "cage coal", MS.cage.get_inventory().get_item_count("coal"))
+net({{signal = {type = "item", name = "small-lamp"}, count = 5}}); advance(11); print("lamps: shift", MS.shift)
+net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(11); print("coal again: shift", MS.shift, "state", MS.state, "m26", storage.radio.sent.m26 or storage.radio.queued.m26)

@@ -7,7 +7,7 @@ defines = {
   entity_status = {working = 1, no_ingredients = 2},
   mouse_button_type = {left = 2, right = 4},
   inventory = {chest = 1},
-  wire_connector_id = {pole_copper = 5},
+  wire_connector_id = {pole_copper = 5, circuit_red = 1, circuit_green = 2},
   events = {on_chunk_generated="chunk", on_player_created="pc", on_player_respawned="pr", on_built_entity="built",
     on_robot_built_entity="rbuilt", script_raised_built="srb", script_raised_revive="srr", on_object_destroyed="od", on_gui_click="gc", on_gui_opened="go"},
 }
@@ -56,6 +56,7 @@ local function new_entity(spec)
   e.set_infinity_pipe_filter = function() end
   e.get_wire_connector = function() return {connect_to = function() end} end
   e.create_build_effect_smoke = function() end
+  e.get_circuit_network = function(id) return e._nets and e._nets[id] end
   e.insert_fluid = function(f) e.fluid = e.fluid + f.amount end
   e.get_fluid_count = function() return e.fluid end
   e._fuel = fuel

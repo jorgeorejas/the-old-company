@@ -321,7 +321,7 @@ if DEBUG then
     local player = cmd.player_index and game.get_player(cmd.player_index)
     if player then player.print(act2.village.status()) end
   end)
-  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline}
+  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""

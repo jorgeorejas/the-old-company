@@ -54,6 +54,9 @@ return {
   m22a = {n = 22},
   m22b = {n = 22},
   m22c = {n = 22},
+  m24 = {n = 24, drop_if_awake = "maestro"},
+  m25 = {n = 25, drop_if_awake = "maestro"},
+  m26 = {n = 26, urgent = true},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     n = "new",

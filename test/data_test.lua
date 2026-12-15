@@ -20,6 +20,7 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
     boiler = {boiler = {type="boiler", name="boiler", energy_source={type="burner", fuel_categories={"chemical"}}}},
     container = {["iron-chest"] = {type="container", name="iron-chest"}, ["wooden-chest"] = {type="container", name="wooden-chest"}, ["steel-chest"] = {type="container", name="steel-chest", picture={layers={{filename="s.png", shift={0, 0}}}}}},
     ["constant-combinator"] = {["constant-combinator"] = {type="constant-combinator", name="constant-combinator"}},
+    lamp = {["small-lamp"] = {type="lamp", name="small-lamp", picture_off={}, picture_on={}}},
     ["infinity-pipe"] = {["infinity-pipe"] = {type="infinity-pipe", name="infinity-pipe", hidden=true}},
     tile = {deepwater = {type="tile", name="deepwater", autoplace={}}, ["dirt-7"] = {type="tile", name="dirt-7"}},
     planet = {nauvis = {type="planet", name="nauvis", map_gen_settings={}}},

@@ -3,6 +3,7 @@
 Checks the terrain east of the gorge (river, old line, Doran ores), that Grindle Row
 is built (houses, goods shed, demand board), that the board shows what is missing,
 that the village uses coal and pays Trust, grows to stage 2 with bricks after 600 coal,
+that the Maestro Pit wakes after three shifts sent through a wired cage,
 and that no Lua error was logged.
 
     python -m tools.factorio.e2e_act2            # starts and stops its own server
@@ -82,6 +83,26 @@ local ids = {}
 for _, e in pairs(R.log) do ids[#ids + 1] = e.id end
 rcon.print(#R.log .. ' sent [' .. table.concat(ids, ',') .. '], queued [' .. table.concat(R.queue, ',') .. ']')""", mod=True)
         row("radio", "m21" in radio, radio)
+
+        # Maestro Pit: wire the cage to the winder, then send each shift's load.
+        mae = f.lua("""
+local S = storage.ruins.maestro
+if not (S and S.cage and S.winder) then rcon.print('no maestro') return end
+local red = defines.wire_connector_id.circuit_red
+local ok = S.cage.get_wire_connector(red, true).connect_to(S.winder.get_wire_connector(red, true), false)
+rcon.print('wired=' .. tostring(ok) .. ' state=' .. S.state .. ' shift=' .. S.shift)""", mod=True)
+        row("Maestro built and wired", "wired=true" in mae and "shift=1" in mae, mae)
+        shifts = []
+        for load in ("{name = 'coal', count = 50}", "{name = 'small-lamp', count = 5}", "{name = 'coal', count = 50}"):
+            shifts.append(f.lua(f"""
+local S = storage.ruins.maestro
+local inv = S.cage.get_inventory(defines.inventory.chest)
+inv.clear(); inv.insert{load}
+rcon.print('ok')""", mod=True))
+            f.run_ticks(15 * 60)
+            shifts.append(f.lua("rcon.print('shift=' .. storage.ruins.maestro.shift .. ' state=' .. storage.ruins.maestro.state)", mod=True))
+        detail = "; ".join(x for x in shifts if x != "ok")
+        row("Maestro wakes", "state=awake" in detail, detail)
 
         errs = f.errors()
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")

@@ -35,3 +35,30 @@ sig.next_upgrade = nil
 sig.fast_replaceable_group = nil
 
 data:extend({depot, sig})
+
+-- Maestro Pit (closing ruin of Act II) -------------------------------------------
+local iron = data.raw.container["iron-chest"]
+local cage = deepcopy(iron)
+cage.name = "toc-maestro-cage"
+cage.minable = nil
+cage.inventory_size = 32
+cage.next_upgrade = nil
+cage.fast_replaceable_group = nil
+cage.circuit_wire_max_distance = 12
+
+local lamp = data.raw.lamp["small-lamp"]
+local winder = deepcopy(lamp)
+winder.name = "toc-maestro-winder"
+winder.minable = nil
+winder.energy_source = {type = "void"}
+winder.next_upgrade = nil
+winder.fast_replaceable_group = nil
+winder.circuit_wire_max_distance = 12
+
+local board = deepcopy(cc)
+board.name = "toc-maestro-board"
+board.minable = nil
+board.next_upgrade = nil
+board.fast_replaceable_group = nil
+
+data:extend({cage, winder, board})
