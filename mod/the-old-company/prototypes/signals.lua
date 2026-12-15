@@ -26,6 +26,7 @@ local loco = data.raw.locomotive and data.raw.locomotive["locomotive"]
 if loco then
   local g = ghostify(loco, "toc-ghost-locomotive")
   g.energy_source = {type = "void"}
+  g.max_power = "3MW" -- ghosts pull away briskly, so tests stay short
   out[#out + 1] = g
 end
 local wagon = data.raw["cargo-wagon"] and data.raw["cargo-wagon"]["cargo-wagon"]
