@@ -1,5 +1,6 @@
 -- The Valley's hand-made terrain: river, brook, ford, bridges, slopes, the gorge, trackbed, finite ores.
 local lib = require("scripts.lib")
+local N = require("scripts.natural")
 local layout = lib.layout
 
 local M = {}
@@ -18,8 +19,7 @@ local function hits(b, area)
     or b.y2 < area.left_top.y or b.y1 > area.right_bottom.y)
 end
 
-local RIVER_BB = bbox(layout.river.points, layout.river.width)
-local BROOK_BB = bbox(layout.brook.points, layout.brook.width)
+local RIVER_BB, BROOK_BB
 local RAIL_BB = bbox(layout.old_rail, 3)
 
 -- Bowl edge as separate segments, leaving out the open gorge mouth (the segment on x = -310).
@@ -33,14 +33,54 @@ do
     if not mouth then EDGE[#EDGE + 1] = {a, b} end
   end
 end
-local EDGE_BB = bbox(layout.bowl_edge, M.SLOPE_HALF + 1)
-
-local function near_edge(px, py)
-  for _, s in pairs(EDGE) do
-    if lib.dist_seg(px, py, s[1][1], s[1][2], s[2][1], s[2][2]) <= M.SLOPE_HALF then return true end
-  end
-  return false
+-- Natural shapes (scripts/natural.lua): the river and brook meander and change width,
+-- but sit still at the bridges, the ford, the gorge and the pumphouse; the slopes wander.
+local ANCHORS = {}
+for _, b in pairs(layout.bridges) do ANCHORS[#ANCHORS + 1] = {b[1], b[2], 70} end
+if layout.gorge and layout.gorge.ford then
+  ANCHORS[#ANCHORS + 1] = {layout.gorge.ford.x, layout.gorge.ford.y, 130}
 end
+ANCHORS[#ANCHORS + 1] = {-450, -280, 110}
+-- What the water must keep clear of: the old line, every ruin, the capsule's clearing.
+local DRY = {}
+for _, r in pairs(layout.ruins) do DRY[#DRY + 1] = lib.ruin_box(r, 6) end
+local CAPX, CAPY, CAPR = layout.capsule.x, layout.capsule.y, layout.capsule.clear_radius + 8
+local function avoid(gap)
+  return function(x, y, hw)
+    local reach = hw + 3
+    if lib.dist_line(x, y, layout.old_rail) <= reach + gap then return true end
+    if math.sqrt((x - CAPX) ^ 2 + (y - CAPY) ^ 2) <= reach + CAPR then return true end
+    for _, b in pairs(DRY) do
+      if x >= b.left_top.x - reach and x <= b.right_bottom.x + reach
+        and y >= b.left_top.y - reach and y <= b.right_bottom.y + reach then return true end
+    end
+    return false
+  end
+end
+M.RIVER = N.curve(layout.river.points, {seed = 11, smooth = 3, amp = 55, wavelength = 380,
+  width = layout.river.width, width_var = 0.3, min_width = layout.river.width - 3,
+  anchors = ANCHORS, avoid = avoid(12)})
+local BROOK_ANCHORS = {}
+for _, r in pairs(layout.ruins) do
+  if r.id == "pumphouse" then BROOK_ANCHORS[#BROOK_ANCHORS + 1] = {r.x - 5, r.y, 80} end
+end
+M.BROOK = N.curve(layout.brook.points, {seed = 23, smooth = 3, amp = 20, wavelength = 170,
+  width = layout.brook.width, width_var = 0.4, min_width = 4, anchors = BROOK_ANCHORS, avoid = avoid(6)})
+-- bounding boxes of the shaped water, for the per-chunk test
+local function curve_bb(c, margin)
+  local pts = {}
+  for _, p in pairs(c.pts) do pts[#pts + 1] = {p[1], p[2]} end
+  return bbox(pts, c.max_hw + margin)
+end
+RIVER_BB = curve_bb(M.RIVER, 4)
+BROOK_BB = curve_bb(M.BROOK, 3)
+
+M.EDGES = {}
+for i, s in pairs(EDGE) do
+  M.EDGES[#M.EDGES + 1] = N.curve({s[1], s[2]}, {seed = 31 + i, amp = 16, wavelength = 140,
+    width = 2 * M.SLOPE_HALF, width_var = 0.45, min_width = 5})
+end
+local EDGE_BB = bbox(layout.bowl_edge, M.SLOPE_HALF + 22)
 
 -- The collapsed ledge: the whole gorge cross-section east of the bowl is closed to trains
 -- until the incline wakes and the ledge is rebuilt.
@@ -96,6 +136,17 @@ function M.on_chunk_generated(event)
 
   local c_river, c_brook, c_rail = hits(RIVER_BB, area), hits(BROOK_BB, area), hits(RAIL_BB, area)
   local c_edge, c_gorge = slope_tile and hits(EDGE_BB, area), slope_tile and hits(GORGE_BB, area)
+  local river_segs = c_river and N.near(M.RIVER, area, 4) or {}
+  local brook_segs = c_brook and N.near(M.BROOK, area, 3) or {}
+  c_river, c_brook = #river_segs > 0, #brook_segs > 0
+  local edges = {}
+  if c_edge then
+    for _, e in pairs(M.EDGES) do
+      local segs = N.near(e, area, 1)
+      if #segs > 0 then edges[#edges + 1] = {e, segs} end
+    end
+    c_edge = #edges > 0
+  end
   local tiles, wet = {}, {}
   if c_river or c_brook or c_rail or c_edge or c_gorge or ford_box then
     for x = lt.x, rb.x - 1 do
@@ -103,15 +154,29 @@ function M.on_chunk_generated(event)
         local px, py = x + 0.5, y + 0.5
         local name
         if ford_box and lib.in_box(px, py, ford_box) then name = shallow end
-        if not name and c_river and lib.dist_line(px, py, layout.river.points) <= layout.river.width / 2 then
-          if near_bridge(px, py) then name = "stone-path" else name = river_tile end
+        if not name and c_river then
+          local d, hw = N.query(M.RIVER, px, py, river_segs)
+          if d <= hw + 3 then
+            if d <= hw then
+              name = near_bridge(px, py) and "stone-path" or river_tile
+            elseif d <= hw + N.bank(11, px, py) then
+              -- ragged bank of shallow water; deep water inside keeps the river a barrier
+              name = near_bridge(px, py) and "stone-path" or shallow
+            end
+          end
         end
-        if not name and c_brook and not keep_dry(px, py)
-          and lib.dist_line(px, py, layout.brook.points) <= layout.brook.width / 2 then
-          name = "water"
+        if not name and c_brook and not keep_dry(px, py) then
+          local d, hw = N.query(M.BROOK, px, py, brook_segs)
+          if d <= hw then name = "water"
+          elseif d <= hw + 0.6 * N.bank(23, px, py) then name = shallow end
         end
         if not name and c_gorge and lib.in_box(px, py, M.GORGE_BLOCK) then name = slope_tile end
-        if not name and c_edge and near_edge(px, py) then name = slope_tile end
+        if not name and c_edge then
+          for _, e in pairs(edges) do
+            local d, hw = N.query(e[1], px, py, e[2])
+            if d <= hw then name = slope_tile; break end
+          end
+        end
         if not name and c_rail and lib.dist_line(px, py, layout.old_rail) <= 1.5 then name = "stone-path" end
         if name then
           tiles[#tiles + 1] = {name = name, position = {x, y}}
@@ -145,22 +210,24 @@ function M.on_chunk_generated(event)
   end
 end
 
--- Finite ore patch, linear falloff, total ~= amount. `area` limits it to one chunk (or nil = whole patch).
+-- Finite ore patch with a natural, lobed outline (scripts/natural.lua); total ~= amount.
+-- `area` limits it to one chunk (or nil = whole patch).
 function M.place_ore(surface, r, area, wet)
   if not prototypes.entity[r.name] then return end
-  local x1, y1, x2, y2 = r.x - r.radius, r.y - r.radius, r.x + r.radius, r.y + r.radius
+  local R = N.ore_reach(r)
+  local x1, y1, x2, y2 = r.x - R, r.y - R, r.x + R, r.y + R
   if area then
     if x2 < area.left_top.x or x1 > area.right_bottom.x or y2 < area.left_top.y or y1 > area.right_bottom.y then return end
     x1, y1 = math.max(x1, area.left_top.x), math.max(y1, area.left_top.y)
     x2, y2 = math.min(x2, area.right_bottom.x - 1), math.min(y2, area.right_bottom.y - 1)
   end
-  local peak = 3 * r.amount / (math.pi * r.radius * r.radius)
   for x = math.floor(x1), math.floor(x2) do
     for y = math.floor(y1), math.floor(y2) do
-      local d = math.sqrt((x + 0.5 - r.x) ^ 2 + (y + 0.5 - r.y) ^ 2)
-      if d <= r.radius and not (wet and wet[x .. "," .. y]) then
-        local amount = math.max(20, math.floor(peak * (1 - d / r.radius)))
-        surface.create_entity{name = r.name, position = {x + 0.5, y + 0.5}, amount = amount}
+      if not (wet and wet[x .. "," .. y]) then
+        local amount = N.ore_amount(r, x + 0.5, y + 0.5)
+        if amount > 0 then
+          surface.create_entity{name = r.name, position = {x + 0.5, y + 0.5}, amount = amount}
+        end
       end
     end
   end
