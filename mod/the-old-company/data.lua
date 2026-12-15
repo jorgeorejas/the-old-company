@@ -167,6 +167,15 @@ set_recipe_category(wash_recipe, "toc-coal-washing")
 data:extend({washery_recipe, wash_recipe})
 
 -- Ruin pieces --------------------------------------------------------------------
+-- Our own sprite (Blender blockout, Vertex repaint) with its shadow pass, at 64 px a tile.
+local function own_sprite(file, w, h, shift_y)
+  return {layers = {
+    {filename = G .. "entity/" .. file .. ".png", width = w, height = h, scale = 0.5, shift = {0, shift_y}},
+    {filename = G .. "entity/" .. file .. "-shadow.png", width = w, height = h, scale = 0.5, shift = {0, shift_y},
+      draw_as_shadow = true},
+  }}
+end
+
 -- Company boiler: burns washed coal only.
 local boiler = deepcopy(data.raw.boiler["boiler"])
 boiler.name = "toc-company-boiler"
@@ -176,6 +185,10 @@ boiler.minable = {mining_time = 0.5, result = "boiler"}
 boiler.next_upgrade = nil
 boiler.fast_replaceable_group = nil
 boiler.placeable_by = {item = "boiler", count = 1}
+-- The script always places it facing north: an old Lancashire boiler in a brick setting.
+-- The other directions keep the vanilla look (only a player could rotate one).
+boiler.pictures = boiler.pictures or {}
+boiler.pictures.north = {structure = own_sprite("company-boiler", 230, 339, -1.25)}
 
 -- Pithead: a chest the script keeps full of coal.
 local pithead = deepcopy(data.raw.container["iron-chest"])
@@ -185,6 +198,8 @@ pithead.minable = {mining_time = 1, result = "iron-chest"}
 pithead.next_upgrade = nil
 pithead.fast_replaceable_group = nil
 pithead.placeable_by = {item = "iron-chest", count = 1}
+-- The mouth of the drift mine, drawn bigger than its one tile.
+pithead.picture = own_sprite("pithead", 154, 205, -0.7)
 
 -- Spoil heap: takes stone only (filters set by script).
 local heap = deepcopy(data.raw.container["wooden-chest"])
@@ -195,6 +210,7 @@ heap.minable = {mining_time = 1, result = "wooden-chest"}
 heap.next_upgrade = nil
 heap.fast_replaceable_group = nil
 heap.placeable_by = {item = "wooden-chest", count = 1}
+heap.picture = own_sprite("spoil-heap", 90, 119, -0.225)
 
 -- Water main: the Company's old supply, an infinity pipe without a GUI.
 local main = deepcopy(data.raw["infinity-pipe"]["infinity-pipe"])
@@ -220,8 +236,10 @@ local function chest_clone(base, name, size, filtered)
   c.fast_replaceable_group = nil
   return c
 end
+local tub = chest_clone("iron-chest", "toc-incline-tub", 16)
+tub.picture = own_sprite("incline-tub", 90, 115, -0.25)
 data:extend({
-  chest_clone("iron-chest", "toc-incline-tub", 16),
+  tub,
   chest_clone("wooden-chest", "toc-brick-stack", 32),
   chest_clone("wooden-chest", "toc-coal-bunker", 16, true),
   chest_clone("wooden-chest", "toc-archive-box", 16),
@@ -266,6 +284,10 @@ shaft.fluid_box.pipe_connections = {
   {direction = defines.direction.south, position = {0, 1}},
   {direction = defines.direction.west, position = {-1, 0}},
 }
+-- A round brick shaft collar full of water under a timber headframe; no fluid window.
+shaft.pictures = shaft.pictures or {}
+shaft.pictures.picture = own_sprite("flooded-shaft", 230, 390, -1.15)
+shaft.window_bounding_box = {{0, 0}, {0, 0}}
 
 -- Outfall to the brook: an infinity pipe that swallows water.
 local outfall = deepcopy(main)
@@ -342,6 +364,7 @@ local OWN_ICONS = {
   ["toc-coal-bunker"] = "coal-bunker", ["toc-company-boiler"] = "company-boiler",
   ["toc-flooded-shaft"] = "flooded-shaft", ["toc-incline-tub"] = "incline-tub",
   ["toc-lime-kiln"] = "lime-kiln", ["toc-pithead"] = "pithead",
+  ["toc-spoil-heap"] = "spoil-heap",
 }
 for _, protos in pairs(data.raw) do
   for name, file in pairs(OWN_ICONS) do

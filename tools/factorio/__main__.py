@@ -14,7 +14,11 @@ USAGE = """usage: python -m tools.factorio <command>
   resume                            unpause, normal speed
   status                            tick, ruin states, radio
   save NAME                         save to the private saves folder
-  log [N] [REGEX]                   last lines of the server logs"""
+  log [N] [REGEX]                   last lines of the server logs
+  screens [SHOT...] [--at NAME=X,Y[@ZOOM]]... [--setup LUA] [--gui] [--branch B] [--save FILE] [--keep]
+                                    screenshots by a real client: no shots = the whole Act I set
+                                    (before/after each ruin, capsule, radio) plus a contact sheet;
+                                    shots: capsule-before, washery-before, washery-after, ..., radio"""
 
 
 def main(argv):
@@ -50,6 +54,24 @@ def main(argv):
             n = int(rest[0]) if rest else 50
             f = Factorio.running() or Factorio({"source": "", "pid": 0})
             print(f.tail(n, rest[1] if len(rest) > 1 else None))
+        elif cmd == "screens":
+            from . import screens
+            names, targets, opts = [], [], {}
+            i = 0
+            while i < len(rest):
+                a = rest[i]
+                if a == "--at":
+                    targets.append(rest[i + 1]); i += 1
+                elif a in ("--setup", "--branch", "--save"):
+                    opts[a[2:]] = rest[i + 1]; i += 1
+                elif a in ("--gui", "--keep"):
+                    opts[a[2:]] = True
+                else:
+                    names.append(a)
+                i += 1
+            if "branch" in opts:
+                opts["out_branch"] = opts.pop("branch")
+            print(json.dumps(screens.run(names=names, targets=targets, **opts), indent=1))
         else:
             print(USAGE)
             return 2
