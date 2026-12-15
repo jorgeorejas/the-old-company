@@ -59,6 +59,21 @@ local function tile_name(name, fallback)
   return fallback
 end
 
+-- Ground the brook must never cover: the pumphouse's flooded shaft stands on its
+-- bank, and a chunk generated after the ruin was built would drown the tank.
+local KEEP_DRY = {}
+for _, r in pairs(layout.ruins) do
+  if r.id == "pumphouse" then
+    KEEP_DRY[#KEEP_DRY + 1] = {left_top = {x = r.x - 9, y = r.y - 2}, right_bottom = {x = r.x - 4, y = r.y + 3}}
+  end
+end
+M.KEEP_DRY = KEEP_DRY
+
+local function keep_dry(px, py)
+  for _, b in pairs(KEEP_DRY) do if lib.in_box(px, py, b) then return true end end
+  return false
+end
+
 function M.on_chunk_generated(event)
   local surface = event.surface
   if not (surface and surface.valid and surface.name == lib.SURFACE) then return end
@@ -90,7 +105,8 @@ function M.on_chunk_generated(event)
         if not name and c_river and lib.dist_line(px, py, layout.river.points) <= layout.river.width / 2 then
           if near_bridge(px, py) then name = "stone-path" else name = river_tile end
         end
-        if not name and c_brook and lib.dist_line(px, py, layout.brook.points) <= layout.brook.width / 2 then
+        if not name and c_brook and not keep_dry(px, py)
+          and lib.dist_line(px, py, layout.brook.points) <= layout.brook.width / 2 then
           name = "water"
         end
         if not name and c_gorge and lib.in_box(px, py, M.GORGE_BLOCK) then name = slope_tile end
