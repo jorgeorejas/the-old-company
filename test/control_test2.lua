@@ -159,3 +159,11 @@ handlers.gc({element = {valid = true, name = "toc_radio_toggle"}, player_index =
 print("right-click -> frame", f.visible, "hist", f.inner.hist.visible, "head", f.inner.hhead.visible, "entries", f.inner.hist._n)
 handlers.gc({element = {valid = true, name = "toc_radio_history"}, player_index = 1, button = defines.mouse_button_type.left})
 print("history button -> hist", f.inner.hist.visible, "head", f.inner.hhead.visible)
+
+-- An old window saved by v0.5.1 (no hhead) must be rebuilt, not crash.
+local old = {valid = true, visible = true, inner = {hist = {visible = false}}}
+old.destroy = function() old.valid = false; player.gui.screen.toc_radio = nil end
+player.gui.screen.toc_radio = old
+handlers.gc({element = {valid = true, name = "toc_radio_history"}, player_index = 1, button = defines.mouse_button_type.left})
+local nf = player.gui.screen.toc_radio
+print("old window -> rebuilt", nf ~= old, "hist", nf.inner.hist.visible, "head", nf.inner.hhead.visible, "body", type(nf.inner.body.caption))

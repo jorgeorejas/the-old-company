@@ -289,7 +289,13 @@ lib.add_el = add_el
 function lib.radio_frame(player)
   local screen = player.gui.screen
   local f = screen.toc_radio
-  if f and f.valid then return f end
+  local was_visible
+  if f and f.valid then
+    if f.inner and f.inner.hhead then return f end
+    -- A window from an older version of the mod (saved in the game): rebuild it.
+    was_visible = f.visible
+    f.destroy()
+  end
   f = add_el(screen, {type = "frame", name = "toc_radio", direction = "vertical"})
   local head = add_el(f, {type = "flow", name = "head", direction = "horizontal"})
   add_el(head, {type = "label", name = "ch", caption = {"toc-ui.radio-title"}, style = "frame_title"})
@@ -326,6 +332,12 @@ function lib.radio_frame(player)
     local res, scale = player.display_resolution, player.display_scale
     f.location = {x = math.max(0, res.width - math.floor(440 * scale)), y = math.floor(90 * scale)}
   end)
+  if was_visible ~= nil then
+    f.visible = was_visible
+    local log_ = storage.radio and storage.radio.log or {}
+    local last = log_[#log_]
+    if last then f.inner.body.caption = last.id and {"toc-radio." .. last.id} or (last.text or "") end
+  end
   return f
 end
 
