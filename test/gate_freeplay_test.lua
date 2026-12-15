@@ -5,6 +5,7 @@ defines = {
   direction = {north = 0, east = 4, south = 8, west = 12},
   entity_status_diode = {red = 1, yellow = 2, green = 3},
   entity_status = {working = 1, no_ingredients = 2},
+  mouse_button_type = {left = 2, right = 4},
   inventory = {chest = 1},
   wire_connector_id = {pole_copper = 5},
   events = {on_chunk_generated="chunk", on_player_created="pc", on_player_respawned="pr", on_built_entity="built",
