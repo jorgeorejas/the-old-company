@@ -41,6 +41,8 @@ P[opt-pithead-b]="$ITEM a storage container of the same family as the vanilla ch
 R[opt-pithead-b]="wooden-chest iron-chest passive-provider-chest steel-chest coal"
 P[opt-pithead-c]="$ITEM a mine pithead store: a short squat riveted dark iron bin at the bottom (the lower half of the square, same family as the vanilla iron chest), and rising tall above it a timber headframe of two slanted legs with a big rusty iron winding wheel at the top, which takes the upper half of the square so the silhouette is clearly taller than a chest. No letters."
 R[opt-pithead-c]="iron-chest wooden-chest steel-chest burner-mining-drill"
+P[spoil-heap]="$ITEM a heap of grey-brown waste stone and dark shale from a coal washery, a few big angular rocks on top of smaller rubble, with a short weathered timber board leaning against the back of the heap. Reads as rubble, not coal: dull grey and brown, no shine."
+R[spoil-heap]="stone coal wooden-chest stone-brick"
 NAMES=("$@"); [ ${#NAMES[@]} -eq 0 ] && NAMES=("${!P[@]}")
 for n in "${NAMES[@]}"; do
   refs=(); for r in ${R[$n]}; do refs+=("$REF/$r.png"); done
