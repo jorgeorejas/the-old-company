@@ -96,17 +96,20 @@ function T.on_chunk_generated(event)
   T.apply(surface, event.area)
 end
 
--- Generate the slice now, and shape chunks an older save already had.
+-- Shape the chunks an older save already had, then generate the rest of the slice.
+-- Newly generated chunks are shaped by on_chunk_generated, which Factorio raises after
+-- act I's handler has cleared the chunk's own resources; shaping them here first would
+-- let that handler wipe the Doran ores again.
 function T.prepare(surface)
+  for chunk in surface.get_chunks() do
+    if surface.is_chunk_generated(chunk) then T.apply(surface, chunk.area) end
+  end
   for x = BOX.x1, BOX.x2, 32 do
     for y = BOX.y1, BOX.y2, 32 do
       surface.request_to_generate_chunks({x = x + 16, y = y + 16}, 0)
     end
   end
   surface.force_generate_chunk_requests()
-  for chunk in surface.get_chunks() do
-    if surface.is_chunk_generated(chunk) then T.apply(surface, chunk.area) end
-  end
 end
 
 return T
