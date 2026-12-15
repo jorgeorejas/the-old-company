@@ -1,0 +1,249 @@
+"""Run a private headless Factorio for testing The Old Company.
+
+Everything lives in its own write-data folder (default: <repo>/.factorio-test,
+or $TOC_FACTORIO_DATA), so it never touches the player's own saves, settings or
+mods, and it can run while the player has Factorio open. The mod is loaded from
+the repo through a symlink.
+"""
+import json
+import os
+import re
+import secrets
+import signal
+import socket
+import subprocess
+import time
+from pathlib import Path
+
+from .rcon import Rcon, RconError
+
+REPO = Path(__file__).resolve().parents[2]
+MOD_NAME = "the-old-company"
+MOD_DIR = REPO / "mod" / MOD_NAME
+DEFAULT_BIN = Path.home() / "Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/MacOS/factorio"
+MODS_ON = ["base", "elevated-rails", "quality", "space-age", "recycler", MOD_NAME]
+SCENARIOS = {"debug": f"{MOD_NAME}/act-1-debug", "act1": f"{MOD_NAME}/{MOD_NAME}"}
+
+
+class FactorioError(Exception):
+    pass
+
+
+def data_dir():
+    return Path(os.environ.get("TOC_FACTORIO_DATA", REPO / ".factorio-test")).resolve()
+
+
+def binary():
+    b = Path(os.environ.get("FACTORIO_BIN", DEFAULT_BIN))
+    if not b.exists():
+        raise FactorioError(f"Factorio binary not found at {b} (set FACTORIO_BIN)")
+    return b
+
+
+def _free_port(kind):
+    with socket.socket(socket.AF_INET, kind) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _prepare(d):
+    """Write config, mod list and server settings into the private folder."""
+    (d / "data").mkdir(parents=True, exist_ok=True)
+    mods = d / "mods"
+    mods.mkdir(exist_ok=True)
+    link = mods / MOD_NAME
+    if link.is_symlink() or link.exists():
+        if link.resolve() != MOD_DIR:
+            link.unlink()
+    if not link.exists():
+        link.symlink_to(MOD_DIR)
+    (mods / "mod-list.json").write_text(json.dumps(
+        {"mods": [{"name": m, "enabled": True} for m in MODS_ON]}, indent=1))
+    (d / "config.ini").write_text(f"[path]\nwrite-data={d / 'data'}\n")
+    (d / "server-settings.json").write_text(json.dumps({
+        "name": "toc-test", "description": "", "visibility": {"public": False, "lan": False},
+        "require_user_verification": False, "auto_pause": False, "autosave_interval": 0,
+        "autosave_only_on_server": True, "non_blocking_saving": False, "only_admins_can_pause_the_game": False,
+    }))
+
+
+def _state_file():
+    return data_dir() / "server.json"
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+class Factorio:
+    """A handle on the private headless server (started here or found running)."""
+
+    def __init__(self, state):
+        self.state = state
+        self._rcon = None
+
+    # -- lifecycle -------------------------------------------------------
+    @classmethod
+    def start(cls, scenario="debug", save=None, timeout=120):
+        """Start a server from a scenario ('debug', 'act1' or 'mod/name') or a save file."""
+        running = cls.running()
+        if running:
+            raise FactorioError(f"a test server is already running (pid {running.state['pid']}); stop it first")
+        d = data_dir()
+        _prepare(d)
+        port, rport = _free_port(socket.SOCK_DGRAM), _free_port(socket.SOCK_STREAM)
+        password = secrets.token_hex(12)
+        log = d / "server.out"
+        args = [str(binary()), "--config", str(d / "config.ini"), "--mod-directory", str(d / "mods"),
+                "--server-settings", str(d / "server-settings.json"), "--port", str(port),
+                "--rcon-bind", f"127.0.0.1:{rport}", "--rcon-password", password]
+        if save:
+            args += ["--start-server", str(Path(save).resolve())]
+            source = str(save)
+        else:
+            source = SCENARIOS.get(scenario, scenario)
+            args += ["--start-server-load-scenario", source]
+        # A headless server quits when stdin closes, so feed it a pipe that never ends.
+        cmd = "tail -f /dev/null | exec \"$0\" \"$@\""
+        with open(log, "w") as out:
+            proc = subprocess.Popen(["/bin/sh", "-c", cmd] + args, stdout=out, stderr=subprocess.STDOUT,
+                                    stdin=subprocess.DEVNULL, start_new_session=True)
+        state = {"pid": proc.pid, "pgid": os.getpgid(proc.pid), "rcon_port": rport, "password": password,
+                 "source": source, "started": time.time(), "log": str(log)}
+        _state_file().write_text(json.dumps(state))
+        f = cls(state)
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if not _alive(proc.pid):
+                raise FactorioError("Factorio exited while starting:\n" + f.tail(30))
+            text = log.read_text(errors="replace")
+            if "changing state from(CreatingGame) to(InGame)" in text:
+                break
+            time.sleep(0.5)
+        else:
+            f.stop()
+            raise FactorioError("Factorio did not reach InGame in time:\n" + f.tail(30))
+        # RCON comes up right after the game starts
+        while time.time() < deadline:
+            try:
+                f.rcon()
+                break
+            except (OSError, RconError):
+                time.sleep(0.5)
+        f.lua("game.speed = 1")
+        return f
+
+    @classmethod
+    def running(cls):
+        sf = _state_file()
+        if not sf.exists():
+            return None
+        state = json.loads(sf.read_text())
+        if not _alive(state["pid"]):
+            sf.unlink()
+            return None
+        return cls(state)
+
+    @classmethod
+    def get(cls):
+        f = cls.running()
+        if not f:
+            raise FactorioError("no test server running: start one first")
+        return f
+
+    def stop(self):
+        if self._rcon:
+            self._rcon.close()
+            self._rcon = None
+        try:
+            os.killpg(self.state["pgid"], signal.SIGTERM)
+        except OSError:
+            pass
+        for _ in range(40):
+            if not _alive(self.state["pid"]):
+                break
+            time.sleep(0.25)
+        else:
+            try:
+                os.killpg(self.state["pgid"], signal.SIGKILL)
+            except OSError:
+                pass
+        if _state_file().exists():
+            _state_file().unlink()
+
+    # -- talking to it ---------------------------------------------------
+    def rcon(self):
+        if not self._rcon:
+            self._rcon = Rcon("127.0.0.1", self.state["rcon_port"], self.state["password"])
+        return self._rcon
+
+    def command(self, text):
+        return self.rcon().command(text)
+
+    def lua(self, code, mod=False):
+        """Run Lua; its rcon.print output comes back. mod=True runs inside the mod
+        (its storage, its require'd modules via package.loaded). A code that starts
+        with '=' is an expression whose value is printed with serpent."""
+        code = code.strip()
+        if code.startswith("="):
+            code = f"rcon.print(serpent.line(({code[1:]}), {{comment = false}}))"
+        prefix = f"__{MOD_NAME}__ " if mod else ""
+        out = self.command(f"/silent-command {prefix}{code}")
+        if out.startswith("Cannot execute command."):
+            raise FactorioError(out.strip())
+        return out.rstrip("\n")
+
+    def tick(self):
+        return int(self.lua("rcon.print(game.tick)"))
+
+    def run_ticks(self, n, speed=64, timeout=None):
+        """Advance exactly n ticks as fast as the machine allows, then pause."""
+        start = self.tick()
+        self.lua(f"game.speed = {speed}; game.tick_paused = true; game.ticks_to_run = {int(n)}")
+        deadline = time.time() + (timeout or max(30, n / 60 * 2))
+        while time.time() < deadline:
+            t = self.tick()
+            if t >= start + n:
+                break
+            time.sleep(0.2)
+        else:
+            raise FactorioError(f"run_ticks: stuck at tick {self.tick()} (wanted {start + n})")
+        self.lua("game.speed = 1")
+        return self.tick()
+
+    def resume(self):
+        self.lua("game.tick_paused = false; game.speed = 1")
+
+    def save(self, name):
+        out = self.command(f"/server-save {name}")
+        return str(data_dir() / "data" / "saves" / f"{name}.zip"), out
+
+    def tail(self, n=50, grep=None):
+        path = Path(self.state.get("log", data_dir() / "server.out"))
+        lines = path.read_text(errors="replace").splitlines() if path.exists() else []
+        cur = data_dir() / "data" / "factorio-current.log"
+        if cur.exists():
+            lines += cur.read_text(errors="replace").splitlines()
+        if grep:
+            lines = [l for l in lines if re.search(grep, l, re.I)]
+        return "\n".join(lines[-n:])
+
+    def errors(self):
+        """Lua or mod errors seen in the logs so far."""
+        return self.tail(200, grep=r"(Error|error while running|__the-old-company__/.*:\d+:)")
+
+    def status(self):
+        code = (
+            "local o = {tick = game.tick, speed = game.speed, paused = game.tick_paused,"
+            " players = #game.connected_players, surface = game.surfaces['toc-valley'] ~= nil, ruins = {}}"
+            " for id, r in pairs(storage.ruins or {}) do o.ruins[id] = r.state end"
+            " if storage.radio then o.radio_sent = #(storage.radio.log or {}); o.radio_queued = #(storage.radio.queue or {}) end"
+            " rcon.print(helpers.table_to_json(o))"
+        )
+        st = json.loads(self.lua(code, mod=True))
+        st["source"] = self.state["source"]
+        return st
