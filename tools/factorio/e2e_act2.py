@@ -98,7 +98,10 @@ local ores = {}
 for _, o in pairs({{'iron-ore', 140, 130}, {'coal', -130, 70}, {'stone', -200, -60}, {'copper-ore', 330, 40}}) do
   ores[#ores + 1] = o[1] .. '=' .. s.count_entities_filtered{name = o[1], area = {{o[2] - 8, o[3] - 8}, {o[2] + 8, o[3] + 8}}}
 end
-rcon.print('river(50,-252)=' .. t(50, -252) .. ' rail(60,-156)=' .. t(60, -156) .. ' ' .. table.concat(ores, ' '))""")
+-- the river meanders (scripts/natural.lua): look for its deep water anywhere across x = 50
+local river = '?'
+for y = -330, -180 do local n = t(50, y) if n:find('deep%-water') then river = n .. '@' .. y break end end
+rcon.print('river(50,*)=' .. river .. ' rail(60,-156)=' .. t(60, -156) .. ' ' .. table.concat(ores, ' '))""")
         row("Doran terrain", "deep-water" in terrain and "stone-path" in terrain and "=0" not in terrain, terrain)
 
         built = f.lua("""

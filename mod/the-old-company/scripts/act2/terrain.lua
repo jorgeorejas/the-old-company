@@ -3,6 +3,7 @@
 -- Works on new chunks (on_chunk_generated) and, once, on chunks an older save already had.
 local lib = require("scripts.lib")
 local mapgen = require("scripts.mapgen")
+local N = require("scripts.natural")
 local L = require("layout-act2")
 
 local T = {}
@@ -19,7 +20,23 @@ local function hits(b, area)
   return not (b.x2 < area.left_top.x or b.x1 > area.right_bottom.x
     or b.y2 < area.left_top.y or b.y1 > area.right_bottom.y)
 end
-local RIVER_BB = bbox(L.river.points, L.river.width)
+-- The trunk river meanders like act I's (scripts/natural.lua); it sits still where it
+-- leaves the gorge mouth, so the two acts join.
+local DRY = {}
+for _, r in pairs(L.ruins) do DRY[#DRY + 1] = lib.ruin_box(r, 6) end
+T.RIVER = N.curve(L.river.points, {seed = 41, smooth = 3, amp = 40, wavelength = 330,
+  width = L.river.width, width_var = 0.3, min_width = L.river.width - 3,
+  avoid = function(x, y, hw)
+    if lib.dist_line(x, y, L.old_rail) <= hw + 15 then return true end
+    for _, b in pairs(DRY) do if lib.in_box(x, y, b) then return true end end
+    return false
+  end})
+local RIVER_BB
+do
+  local pts = {}
+  for _, p in pairs(T.RIVER.pts) do pts[#pts + 1] = {p[1], p[2]} end
+  RIVER_BB = bbox(pts, T.RIVER.max_hw + 4)
+end
 local RAIL_BB = bbox(L.old_rail, 3)
 local BOX = {x1 = L.box.left_top.x, y1 = L.box.left_top.y, x2 = L.box.right_bottom.x, y2 = L.box.right_bottom.y}
 
@@ -47,17 +64,24 @@ function T.apply(surface, area)
   local lt, rb = area.left_top, area.right_bottom
   local river_tile = prototypes.tile["toc-ermita-deep-water"] and "toc-ermita-deep-water" or "deepwater"
   local c_river, c_rail = hits(RIVER_BB, area), hits(RAIL_BB, area)
+  local river_segs = c_river and N.near(T.RIVER, area, 4) or {}
+  c_river = #river_segs > 0
+  local shallow = prototypes.tile["water-shallow"] and "water-shallow" or "water"
   local tiles, wet = {}, {}
   if c_river or c_rail then
     for x = lt.x, rb.x - 1 do
       for y = lt.y, rb.y - 1 do
         local px, py = x + 0.5, y + 0.5
         local name
-        if c_river and lib.dist_line(px, py, L.river.points) <= L.river.width / 2 then name = river_tile end
+        if c_river then
+          local d, hw = N.query(T.RIVER, px, py, river_segs)
+          if d <= hw then name = river_tile
+          elseif d <= hw + N.bank(41, px, py) then name = shallow end
+        end
         if not name and c_rail and lib.dist_line(px, py, L.old_rail) <= 1.5 then name = "stone-path" end
         if name then
           tiles[#tiles + 1] = {name = name, position = {x, y}}
-          if name == river_tile then wet[x .. "," .. y] = true end
+          if name ~= "stone-path" then wet[x .. "," .. y] = true end
         end
       end
     end
@@ -68,7 +92,8 @@ function T.apply(surface, area)
       for _, e in pairs(surface.find_entities_filtered{area = area, type = {"tree", "simple-entity", "resource"}}) do
         if e.valid then
           local p = e.position
-          if lib.dist_line(p.x, p.y, L.river.points) <= L.river.width / 2 + 1 then e.destroy() end
+          local d, hw = N.query(T.RIVER, p.x, p.y, river_segs)
+          if d <= hw + 3.5 then e.destroy() end
         end
       end
     end
