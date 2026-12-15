@@ -628,4 +628,26 @@ end
 
 function M.ruins() return S().ruins, S().order end
 
+-- Testing: do what a player would do (spec.solution: signals to take away and
+-- to place, relative to the origin), then restart the test.
+function M.apply_solution(id)
+  local R = S().ruins[id]
+  local spec = SPECS[id]
+  if not (R and spec and spec.solution) then return false end
+  local s = surface_of(R)
+  for _, r in pairs(spec.solution.remove or {}) do
+    for _, e in pairs(s.find_entities_filtered{position = abs(R, r.x, r.y), radius = 0.6, type = SIGNAL_TYPES}) do
+      e.destroy()
+    end
+  end
+  local placed = 0
+  for _, a in pairs(spec.solution.add or {}) do
+    local e = s.create_entity{name = a.name, position = abs(R, a.x, a.y), direction = a.dir, force = "player"}
+    if e and #e.get_connected_rails() > 0 then placed = placed + 1 end
+  end
+  M.changed(R)
+  R.next_run_tick = game.tick + 60
+  return placed == #(spec.solution.add or {})
+end
+
 return M

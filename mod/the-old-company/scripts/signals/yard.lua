@@ -185,6 +185,7 @@ remote.add_interface("toc_signals", {
     end
     return out
   end,
+  solve = function(id) return engine.apply_solution(id) end,
   origin = function(id)
     local all = engine.ruins()
     local R = all[id]

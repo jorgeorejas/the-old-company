@@ -81,6 +81,10 @@ do
       {50, "coal"}, {53, "coal"}, {60, "through"}, {78, "through"},
       {100, "coal"}, {103, "coal"}, {110, "through"}, {130, "through"},
     },
+    solution = {
+      remove = {geo.signal_at("rail-signal", -9, Y, "east")},
+      add = {geo.signal_at("rail-chain-signal", -9, Y, "east")},
+    },
   }
 end
 
@@ -130,6 +134,10 @@ do
       {0, "coal"}, {4, "coal"}, {12, "through"}, {30, "through"},
       {55, "coal"}, {59, "coal"}, {68, "through"}, {86, "through"},
       {110, "coal"}, {114, "coal"}, {124, "through"}, {142, "through"},
+    },
+    solution = {
+      remove = {geo.signal_at("rail-signal", 35, Y, "east")},
+      add = {},
     },
   }
 end
