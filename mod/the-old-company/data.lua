@@ -79,11 +79,18 @@ washery.energy_source = {
 washery.next_upgrade = nil
 washery.graphics_set = {
   animation = {
-    layers = {{
-      filename = G .. "entity/coal-washery.png",
-      width = 256, height = 240, frame_count = 1, scale = 0.5,
-      shift = {0, -0.375},
-    }},
+    layers = {
+      {
+        filename = G .. "entity/coal-washery.png",
+        width = 288, height = 429, frame_count = 1, scale = 0.5,
+        shift = {0, -1.35},
+      },
+      {
+        filename = G .. "entity/coal-washery-shadow.png",
+        width = 288, height = 429, frame_count = 1, scale = 0.5,
+        shift = {0, -1.35}, draw_as_shadow = true,
+      },
+    },
   },
 }
 washery.graphics_set_flipped = nil
