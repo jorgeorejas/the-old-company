@@ -33,7 +33,10 @@ box(-1.2, -0.41, 0.08, 0.3, 0.05, 0.6, wood, 0.005)
 # chimney (north-east corner of house)
 box(0.55, 1.05, 0.08, 0.36, 0.36, 2.9, brick_dark, 0.01)
 box(0.55, 1.05, 2.98, 0.44, 0.44, 0.08, stone, 0.01)
-cyl(0.55, 1.05, 3.12, 0.13, 0.2, red)
+# chimney pot: iron cowl with a red-lead band, open dark top
+cyl(0.55, 1.05, 3.2, 0.14, 0.3, iron, 20)
+cyl(0.55, 1.05, 3.12, 0.16, 0.06, red, 20)
+cyl(0.55, 1.05, 3.351, 0.11, 0.005, coal, 20)
 # jig tank (south-east): timber-framed iron trough with dark water
 box(0.75, -0.65, 0.08, 1.3, 1.3, 0.1, iron, 0.01)
 box(0.75, -0.65, 0.18, 1.2, 1.2, 0.28, water, 0.0)
