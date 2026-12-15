@@ -19,7 +19,7 @@ def reset():
     w.use_nodes = True
     bg = w.node_tree.nodes['Background']
     bg.inputs[0].default_value = (0.55, 0.58, 0.62, 1)
-    bg.inputs[1].default_value = 0.55
+    bg.inputs[1].default_value = 0.35
     return sc
 
 def camera(sc, width_t, bottom, top):
