@@ -67,8 +67,8 @@ local function build_world(surface)
   end
   for _, mod in pairs(RUINS) do mod.build(surface) end
   minor.build(surface)
-  lib.label(surface, "Ermita Halt", {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
-  lib.label(surface, "The gorge", {-570, -330}, 2.5)
+  lib.label(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
+  lib.label(surface, {"toc-place.gorge"}, {-570, -330}, 2.5)
 end
 
 local function setup_valley()
@@ -147,7 +147,7 @@ local function give_debug_kit(player)
   for _, it in pairs(DEBUG_KIT) do
     pcall(function() player.insert{name = it[1], count = it[2]} end)
   end
-  player.print("[color=0.6,0.6,0.6][The Old Company · debug] Starting kit in your inventory. /toc-goto <place> teleports, /toc-wake <ruin|all> wakes a ruin, /toc-status shows the state. Radio gap: 1 minute.[/color]")
+  player.print({"", "[color=0.6,0.6,0.6]", {"toc-msg.debug-kit"}, "[/color]"})
 end
 
 script.on_init(function()
@@ -219,7 +219,7 @@ script.on_event(defines.events.on_gui_opened, minor.on_gui_opened)
 script.on_nth_tick(60, function()
   if storage.old_world then
     storage.old_world = nil
-    lib.note("This save was started with version 0.1 of the prototype. Start a new game to get the rest of Act I.")
+    lib.note({"toc-msg.old-save"})
   end
   if storage.start_tick and game.tick >= storage.start_tick + 30 * 60 then lib.enqueue("m1") end
   if storage.ruins and next(storage.ruins) then
@@ -252,7 +252,7 @@ end)
 ---------------------------------------------------------------------------
 -- Commands (for testing the prototype)
 ---------------------------------------------------------------------------
-commands.add_command("toc-radio", "Open Morwen's radio.", function(cmd)
+commands.add_command("toc-radio", {"toc-cmd.toc-radio"}, function(cmd)
   local player = game.get_player(cmd.player_index)
   if player then
     local f = lib.radio_frame(player)
@@ -273,31 +273,31 @@ local function goto_place(player, where)
     if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
   end
   if not target then
-    player.print("Unknown place. Try: washery, pumphouse, limekilns, incline, minor1, minor2, gorge.")
+    player.print({"toc-msg.unknown-place"})
     return
   end
   local pos = surface.find_non_colliding_position("character", target, 20, 1)
   if pos then player.teleport(pos, surface) end
 end
 
-commands.add_command("toc-goto", "Teleport to an Act I place (testing): washery, pumphouse, limekilns, incline, minor1, minor2, gorge.", function(cmd)
+commands.add_command("toc-goto", {"toc-cmd.toc-goto"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), cmd.parameter)
 end)
 
-commands.add_command("toc-goto-washery", "Teleport next to the Ermita Coal Washery (testing).", function(cmd)
+commands.add_command("toc-goto-washery", {"toc-cmd.toc-goto-washery"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), "washery")
 end)
 
-commands.add_command("toc-status", "Show the state of the Act I ruins.", function(cmd)
+commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   local player = game.get_player(cmd.player_index)
   if not player then return end
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
-  player.print("radio: " .. #storage.radio.log .. " sent, " .. #storage.radio.queue .. " queued")
+  player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
 end)
 
 if DEBUG then
   local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline}
-  commands.add_command("toc-wake", "Debug: wake a ruin now (washery, pumphouse, limekilns, incline, all).", function(cmd)
+  commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""
     local list = {}
@@ -307,12 +307,12 @@ if DEBUG then
       list = {BY_NAME[what]}
     end
     if #list == 0 then
-      if player then player.print("Use /toc-wake washery|pumphouse|limekilns|incline|all") end
+      if player then player.print({"toc-msg.wake-usage"}) end
       return
     end
     for _, m in pairs(list) do
       if not lib.is_awake(m.ID) then pcall(m.force_wake) end
     end
-    if player then player.print("Woken: " .. what) end
+    if player then player.print({"toc-msg.woken", what}) end
   end)
 end

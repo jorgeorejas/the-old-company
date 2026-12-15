@@ -280,7 +280,7 @@ function lib.radio_frame(player)
   if f and f.valid then return f end
   f = add_el(screen, {type = "frame", name = "toc_radio", direction = "vertical"})
   local head = add_el(f, {type = "flow", name = "head", direction = "horizontal"})
-  add_el(head, {type = "label", name = "ch", caption = "RELAY 7 · recording", style = "frame_title"})
+  add_el(head, {type = "label", name = "ch", caption = {"toc-ui.radio-title"}, style = "frame_title"})
   local drag = add_el(head, {type = "empty-widget", name = "drag", style = "draggable_space_header"})
   pcall(function()
     drag.style.horizontally_stretchable = true
@@ -288,10 +288,10 @@ function lib.radio_frame(player)
     drag.style.minimal_width = 24
     drag.drag_target = f
   end)
-  add_el(head, {type = "button", name = "toc_radio_history", caption = "Log", style = "mini_button"})
+  add_el(head, {type = "button", name = "toc_radio_history", caption = {"toc-ui.radio-log"}, style = "mini_button"})
   add_el(head, {type = "button", name = "toc_radio_close", caption = "x", style = "mini_button"})
   local inner = add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
-  add_el(inner, {type = "label", name = "who", caption = "Morwen Hale", style = "caption_label"})
+  add_el(inner, {type = "label", name = "who", caption = {"toc-ui.speaker"}, style = "caption_label"})
   local body = add_el(inner, {type = "label", name = "body", caption = ""})
   pcall(function()
     body.style.single_line = false
@@ -321,7 +321,7 @@ function lib.ensure_toggle(player)
   add_el(flow, {
     type = "sprite-button", name = "toc_radio_toggle", sprite = "toc-relay-radio",
     style = mod_gui and mod_gui.button_style or nil,
-    tooltip = {"", "[font=default-bold]Relay 7[/font]\nMorwen Hale's radio"},
+    tooltip = {"toc-ui.radio-tooltip"},
   })
 end
 
@@ -331,7 +331,8 @@ function lib.fill_history(player)
   hist.clear()
   local log_ = storage.radio.log
   for i = #log_, math.max(1, #log_ - 30), -1 do
-    local l = add_el(hist, {type = "label", caption = "[" .. log_[i].n .. "] " .. log_[i].text})
+    local words = log_[i].id and {"toc-radio." .. log_[i].id} or (log_[i].text or "")
+    local l = add_el(hist, {type = "label", caption = {"", "[" .. log_[i].n .. "] ", words}})
     pcall(function() l.style.single_line = false; l.style.maximal_width = 360 end)
   end
 end
@@ -349,12 +350,13 @@ local function deliver(id)
   R.sent[id] = true
   R.queued[id] = nil
   R.last_tick = game.tick
-  R.log[#R.log + 1] = {n = msg.n, text = msg.text, tick = game.tick}
+  local words = {"toc-radio." .. id}
+  R.log[#R.log + 1] = {n = msg.n, id = id, tick = game.tick}
   for _, player in pairs(game.connected_players) do
     local f = lib.radio_frame(player)
     f.visible = true
-    f.inner.body.caption = msg.text
-    player.print({"", "[color=1,0.72,0.66]Morwen Hale:[/color] ", msg.text})
+    f.inner.body.caption = words
+    player.print({"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
 end
@@ -436,9 +438,10 @@ function lib.wake_all(R)
   lib.siren()
 end
 
+-- text: a LocalisedString, usually {"toc-msg.<key>", ...}
 function lib.note(text)
   for _, player in pairs(game.connected_players) do
-    player.print({"", "[color=0.6,0.6,0.6][The Old Company] " .. text .. "[/color]"})
+    player.print({"", "[color=0.6,0.6,0.6][", {"mod-name.the-old-company"}, "] ", text, "[/color]"})
   end
 end
 

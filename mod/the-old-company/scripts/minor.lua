@@ -31,7 +31,7 @@ function M.build(surface)
         lib.set(box_e, "minable_flag", false)
         lib.set(box_e, "destructible", false)
       end
-      lib.label(surface, r.name, {r.x, r.y - r.h / 2 - 1.5}, 2)
+      lib.label(surface, {"toc-place." .. r.id}, {r.x, r.y - r.h / 2 - 1.5}, 2)
     end
   end
 end

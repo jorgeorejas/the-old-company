@@ -80,7 +80,8 @@ surface = {
 }
 local player = {valid = true, index = 1, surface = {name = "nauvis"}, position = {x=0,y=0}, display_resolution = {width=1920,height=1080}, display_scale = 1, gui = {}}
 player.teleport = function(pos, s) player.surface = s; player.position = {x = pos.x or pos[1], y = pos.y or pos[2]} end
-player.print = function(m) if type(m) == "table" then print("PRINT", m[2], m[3] and m[3]:sub(1,60)) end end
+local function flat(m) if type(m) ~= "table" then return tostring(m) end local o = {} for i = 1, #m do o[#o+1] = flat(m[i]) end return (type(m[1]) == "string" and m[1] ~= "" and m[1]:find("%.") and m[1] .. "(" .. table.concat(o, ",", 2) .. ")") or table.concat(o) end
+player.print = function(m) print("PRINT", flat(m):sub(1, 90)) end
 player.play_sound = function() end
 local function gui_el(name)
   local el = {name = name, valid = true, visible = true, style = {}}
@@ -148,7 +149,7 @@ print("incline ->", I.state, "runs", I.runs)
 print("ledge (-570,-262):", tiles["-570,-262"] , "(-600,-265):", tiles["-600,-265"])
 handlers.go({entity = find("toc-archive-box")})
 advance(1200)
-for _, l in ipairs(storage.radio.log) do print("radio", l.n, string.format("%.1f min", l.tick/3600), l.text:sub(1,40)) end
+for _, l in ipairs(storage.radio.log) do print("radio", l.n, string.format("%.1f min", l.tick/3600), tostring(l.id or l.text)) end
 print("queue:", table.concat(storage.radio.queue, ","), "techs:", techs["toc-coal-washing"].researched, techs["toc-company-brickwork"].researched)
 assert(COMMANDS["toc-wake"], "debug scenario must add /toc-wake")
 COMMANDS["toc-wake"]({parameter = "all"})

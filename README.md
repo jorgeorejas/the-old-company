@@ -4,6 +4,7 @@ Factorio 2.x mod (working title «Herencia»): you land in a valley full of the 
 
 - `mod/the-old-company/` the mod itself (zip this folder to install it).
 - `test/` a Lua harness (fengari) with mocks for the data and control stages: `npm install`, then `node test/run.js test/data_test.lua` (also control_test2 and gate_freeplay_test).
+- Text lives in `mod/the-old-company/locale/<lang>/` (en and es-ES kept in step; `python3 test/locale_check.py` fails if a key is missing in any language). Factorio's main languages get added at the end.
 - The mod only acts inside its own scenario: Play > Scenarios > The Old Company. Normal games are left alone.
 - `art/blender/` the 3D studio: orthographic camera at 45° stretched by √2, so renders match Factorio's 3/4 view at 64 px per tile.
 - `art/sprites/` icons drawn in code.
