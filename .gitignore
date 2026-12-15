@@ -9,3 +9,6 @@ art/renders/
 node_modules/
 art/icons/sheet.png
 art/icons/options/sheet-vs-official.png
+
+# Factorio de pruebas (tools/factorio)
+.factorio-test/
