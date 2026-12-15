@@ -317,3 +317,20 @@ data:extend({
   },
 })
 if data.raw.recipe["stone-brick"] then data.raw.recipe["stone-brick"].allow_productivity = true end
+
+-- Own icons (Vertex, official style) on every prototype that carries these names
+local OWN_ICONS = {
+  ["toc-archive-box"] = "archive-box", ["toc-brick-stack"] = "brick-stack",
+  ["toc-coal-bunker"] = "coal-bunker", ["toc-company-boiler"] = "company-boiler",
+  ["toc-flooded-shaft"] = "flooded-shaft", ["toc-incline-tub"] = "incline-tub",
+  ["toc-lime-kiln"] = "lime-kiln", ["toc-pithead"] = "pithead",
+}
+for _, protos in pairs(data.raw) do
+  for name, file in pairs(OWN_ICONS) do
+    local p = protos[name]
+    if p then
+      p.icon = nil
+      p.icons = {{icon = G .. "icons/icon-" .. file .. ".png", icon_size = 64}}
+    end
+  end
+end
