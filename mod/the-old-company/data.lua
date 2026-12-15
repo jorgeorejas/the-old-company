@@ -236,6 +236,22 @@ kiln.minable = {mining_time = 1, result = "stone-furnace"}
 kiln.placeable_by = {item = "stone-furnace", count = 1}
 kiln.next_upgrade = nil
 kiln.fast_replaceable_group = nil
+-- Our own kiln: a battered limestone tower with a draw arch to the south.
+kiln.graphics_set = {
+  animation = {
+    layers = {
+      {filename = G .. "entity/lime-kiln.png", width = 192, height = 276, frame_count = 1, scale = 0.5,
+        shift = {0, -0.85}},
+      {filename = G .. "entity/lime-kiln-shadow.png", width = 192, height = 276, frame_count = 1, scale = 0.5,
+        shift = {0, -0.85}, draw_as_shadow = true},
+    },
+  },
+  -- Burning: a warm glow from the draw arch.
+  working_visualisations = {
+    {light = {intensity = 0.55, size = 5, shift = {0, 0.75}, color = {1, 0.55, 0.2}}},
+  },
+}
+kiln.graphics_set_flipped = nil
 
 -- Flooded shaft: a storage tank with one connection in the middle of each side.
 local shaft = deepcopy(data.raw["storage-tank"]["storage-tank"])
