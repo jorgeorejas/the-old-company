@@ -417,6 +417,7 @@ local function deliver(id)
     player.print({"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
+  if lib.on_deliver then pcall(lib.on_deliver, id, msg) end
 end
 
 function lib.radio_pump()

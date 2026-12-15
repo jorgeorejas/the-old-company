@@ -401,3 +401,4 @@ data:extend({{
   type = "sprite", name = "toc-relay-radio",
   filename = G .. "icons/relay-radio.png", size = 64, flags = {"gui-icon"},
 }})
+require("data-act2")

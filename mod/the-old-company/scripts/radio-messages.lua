@@ -43,6 +43,20 @@ return {
     n = 15,
     urgent = true,
   },
+  -- Act II · Cwm Doran (approved script; 8-10 from the radio sketch, with the 15 Dec changes)
+  m8 = {n = 8},
+  m16 = {n = 16},
+  m9 = {n = 9, ask = 1},
+  m10a = {n = 10},
+  m10b = {n = 10},
+  m10c = {n = 10},
+  m21 = {n = 21, ask = 2},
+  m22a = {n = 22},
+  m22b = {n = 22},
+  m22c = {n = 22},
+  m24 = {n = 24, drop_if_awake = "maestro"},
+  m25 = {n = 25, drop_if_awake = "maestro"},
+  m26 = {n = 26, urgent = true},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     n = "new",

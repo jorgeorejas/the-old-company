@@ -7,7 +7,7 @@ defines = {
   entity_status = {working = 1, no_ingredients = 2},
   mouse_button_type = {left = 2, right = 4},
   inventory = {chest = 1},
-  wire_connector_id = {pole_copper = 5},
+  wire_connector_id = {pole_copper = 5, circuit_red = 1, circuit_green = 2},
   events = {on_chunk_generated="chunk", on_player_created="pc", on_player_respawned="pr", on_built_entity="built",
     on_robot_built_entity="rbuilt", script_raised_built="srb", script_raised_revive="srr", on_object_destroyed="od", on_gui_click="gc", on_gui_opened="go"},
 }
@@ -37,6 +37,7 @@ local function new_inv(size)
   inv.get_item_count = function(n) if n then return inv.items[n] or 0 end local t=0 for _,c in pairs(inv.items) do t=t+c end return t end
   inv.get_contents = function() local out={} for k,v in pairs(inv.items) do out[#out+1]={name=k,count=v,quality="normal"} end return out end
   inv.clear = function() inv.items = {} end
+  inv.remove = function(s) local n = math.min(inv.items[s.name] or 0, s.count); inv.items[s.name] = (inv.items[s.name] or 0) - n; return n end
   inv.set_filter = function(i, f) if type(f) ~= "string" then error("x") end end
   return setmetatable(inv, {__len = function() return size or 16 end})
 end
@@ -54,6 +55,7 @@ local function new_entity(spec)
   e.set_infinity_pipe_filter = function() end
   e.get_wire_connector = function() return {connect_to = function() end} end
   e.create_build_effect_smoke = function() end
+  e.get_circuit_network = function(id) return e._nets and e._nets[id] end
   e.insert_fluid = function(f) e.fluid = e.fluid + f.amount end
   e.get_fluid_count = function() return e.fluid end
   e._fuel = fuel
@@ -76,6 +78,14 @@ surface = {
     local e = new_entity(spec); entities[#entities+1] = e; return e end,
   request_to_generate_chunks = function() end,
   force_generate_chunk_requests = function() end,
+  get_chunks = function()
+    local list, i = {}, 0
+    for cx = -2, 1 do for cy = -6, -3 do
+      list[#list + 1] = {x = cx, y = cy, area = {left_top = {x = cx * 32, y = cy * 32}, right_bottom = {x = cx * 32 + 32, y = cy * 32 + 32}}}
+    end end
+    return function() i = i + 1; return list[i] end
+  end,
+  is_chunk_generated = function() return true end,
   find_non_colliding_position = function(_, p) return p end,
 }
 local player = {valid = true, index = 1, surface = {name = "nauvis"}, position = {x=0,y=0}, display_resolution = {width=1920,height=1080}, display_scale = 1, gui = {}}
@@ -88,6 +98,7 @@ local function gui_el(name)
   el._n = 0
   el.add = function(spec) local c = gui_el(spec.name); el._n = el._n + 1; if spec.name then el[spec.name] = c end; return c end
   el.clear = function() el._n = 0 end
+  el.destroy = function() el.valid = false end
   return el
 end
 player.gui.screen = gui_el("screen"); player.gui.top = gui_el("top")
@@ -167,3 +178,42 @@ player.gui.screen.toc_radio = old
 handlers.gc({element = {valid = true, name = "toc_radio_history"}, player_index = 1, button = defines.mouse_button_type.left})
 local nf = player.gui.screen.toc_radio
 print("old window -> rebuilt", nf ~= old, "hist", nf.inner.hist.visible, "head", nf.inner.hhead.visible, "body", type(nf.inner.body.caption))
+
+-- ACT II · GRINDLE ROW
+local V = storage.act2.village
+print("act2 built:", storage.act2.built, "houses:", #V.houses, "depot:", V.depot ~= nil, "signal:", V.signal ~= nil)
+player.surface = {name = "toc-valley"}
+game.players = {player}
+player.position = {x = -200, y = -190}; advance(1)
+player.position = {x = 10, y = -150}; advance(1)
+print("queued after walking in:", table.concat(storage.radio.queue, ","))
+advance(1300)
+print("m9 sent:", storage.radio.sent.m9 == true, "ask open:", storage.asks_open and storage.asks_open[1], "buttons:", player.gui.screen.toc_radio.inner.toc_ask ~= nil)
+handlers.gc({element = {valid = true, name = "toc_ask_1_a"}, player_index = 1})
+print("answer 1:", storage.answers[1], "buttons gone:", not player.gui.screen.toc_radio.inner.toc_ask.valid)
+local inv = V.depot.get_inventory()
+inv.insert{name = "coal", count = 900}
+advance(2)
+print("after 2 s: used coal", V.used.coal, "trust", storage.act2.trust, "queue", table.concat(storage.radio.queue, ","))
+advance(20 * 60)
+print("after 20 min: stage", V.stage, "houses", #V.houses, "trust", storage.act2.trust, "m21 queued", storage.radio.queued.m21 or storage.radio.sent.m21)
+inv.insert{name = "coal", count = 900}; inv.insert{name = "stone-brick", count = 700}
+for _ = 1, 1300 do advance(1); if storage.radio.sent.m21 then break end end
+print("m21 sent:", storage.radio.sent.m21 == true, "ask 2 open:", storage.asks_open[2])
+handlers.gc({element = {valid = true, name = "toc_ask_2_b"}, player_index = 1})
+inv.insert{name = "stone-brick", count = 400}
+advance(20 * 60)
+print("bricks used", V.used["stone-brick"], "stage", V.stage, "answer 2", storage.answers[2], "m22c:", storage.radio.queued.m22c or storage.radio.sent.m22c)
+
+-- ACT II · MAESTRO PIT
+local MS = storage.ruins.maestro
+print("maestro built:", MS.built, "cage:", MS.cage ~= nil, "winder:", MS.winder ~= nil, "board:", MS.board ~= nil, "shift", MS.shift, "state", MS.state)
+player.position = {x = 180, y = 310}; advance(2)
+print("discovered:", MS.discovered_tick ~= nil, "circuit tech:", techs["circuit-network"].researched)
+local function net(signals) MS.winder._nets = {[1] = {signals = signals}} end
+net({{signal = {type = "item", name = "coal"}, count = 40}}); advance(2); print("coal 40 ->", MS.run_end ~= nil)
+net({{signal = {type = "item", name = "coal"}, count = 50}, {signal = {type = "item", name = "stone"}, count = 3}}); advance(2); print("coal 50 + stone ->", MS.run_end ~= nil)
+net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(2); print("coal 50 ->", MS.run_end ~= nil)
+advance(9); print("after run: shift", MS.shift, "state", MS.state, "cage coal", MS.cage.get_inventory().get_item_count("coal"))
+net({{signal = {type = "item", name = "small-lamp"}, count = 5}}); advance(11); print("lamps: shift", MS.shift)
+net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(11); print("coal again: shift", MS.shift, "state", MS.state, "m26", storage.radio.sent.m26 or storage.radio.queued.m26)
