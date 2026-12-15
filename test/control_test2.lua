@@ -5,6 +5,7 @@ defines = {
   direction = {north = 0, east = 4, south = 8, west = 12},
   entity_status_diode = {red = 1, yellow = 2, green = 3},
   entity_status = {working = 1, no_ingredients = 2},
+  mouse_button_type = {left = 2, right = 4},
   inventory = {chest = 1},
   wire_connector_id = {pole_copper = 5},
   events = {on_chunk_generated="chunk", on_player_created="pc", on_player_respawned="pr", on_built_entity="built",
@@ -84,8 +85,9 @@ player.print = function(m) print("PRINT", flat(m):sub(1, 90)) end
 player.play_sound = function() end
 local function gui_el(name)
   local el = {name = name, valid = true, visible = true, style = {}}
-  el.add = function(spec) local c = gui_el(spec.name); if spec.name then el[spec.name] = c end; return c end
-  el.clear = function() end
+  el._n = 0
+  el.add = function(spec) local c = gui_el(spec.name); el._n = el._n + 1; if spec.name then el[spec.name] = c end; return c end
+  el.clear = function() el._n = 0 end
   return el
 end
 player.gui.screen = gui_el("screen"); player.gui.top = gui_el("top")
@@ -150,3 +152,10 @@ handlers.go({entity = find("toc-archive-box")})
 advance(1200)
 for _, l in ipairs(storage.radio.log) do print("radio", l.n, string.format("%.1f min", l.tick/3600), tostring(l.id or l.text)) end
 print("queue:", table.concat(storage.radio.queue, ","), "techs:", techs["toc-coal-washing"].researched, techs["toc-company-brickwork"].researched)
+
+-- RADIO HISTORY (GUI clicks)
+local f = player.gui.screen.toc_radio
+handlers.gc({element = {valid = true, name = "toc_radio_toggle"}, player_index = 1, button = defines.mouse_button_type.right})
+print("right-click -> frame", f.visible, "hist", f.inner.hist.visible, "head", f.inner.hhead.visible, "entries", f.inner.hist._n)
+handlers.gc({element = {valid = true, name = "toc_radio_history"}, player_index = 1, button = defines.mouse_button_type.left})
+print("history button -> hist", f.inner.hist.visible, "head", f.inner.hhead.visible)

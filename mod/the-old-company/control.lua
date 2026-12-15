@@ -239,13 +239,14 @@ script.on_event(defines.events.on_gui_click, function(event)
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then
-    local f = lib.radio_frame(player)
-    f.visible = not f.visible
+    if event.button == defines.mouse_button_type.right then
+      lib.show_history(player, true) -- right-click: straight to the history
+    else
+      local f = lib.radio_frame(player)
+      f.visible = not f.visible
+    end
   elseif el.name == "toc_radio_history" then
-    local f = lib.radio_frame(player)
-    local hist = f.inner.hist
-    hist.visible = not hist.visible
-    if hist.visible then lib.fill_history(player) end
+    lib.show_history(player)
   end
 end)
 
@@ -255,10 +256,7 @@ end)
 commands.add_command("toc-radio", {"toc-cmd.toc-radio"}, function(cmd)
   local player = game.get_player(cmd.player_index)
   if player then
-    local f = lib.radio_frame(player)
-    f.visible = true
-    lib.fill_history(player)
-    f.inner.hist.visible = true
+    lib.show_history(player, true)
   end
 end)
 

@@ -35,8 +35,9 @@ function W.build(surface)
   end
   add(ins(surface, at(-2, 0), at(-3, 0), at(0, 0)), true)
   add(ins(surface, at(2, 0), at(0, 0), at(3, 0)), true)
-  add(ins(surface, at(0, -2), at(0, 0), at(0, -3)), true)
-  R.heap = add(make(surface, "toc-spoil-heap", at(0, -3)))
+  -- stone out on the south-west corner, so the washery's tall sprite never hides it
+  add(ins(surface, at(-2, 1), at(-1, 1), at(-3, 1)), true)
+  R.heap = add(make(surface, "toc-spoil-heap", at(-3, 1)))
   if R.heap then
     pcall(function()
       local inv = R.heap.get_inventory(defines.inventory.chest)

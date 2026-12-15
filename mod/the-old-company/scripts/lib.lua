@@ -134,17 +134,29 @@ function lib.clear_floor(surface, box, tile)
   local hx = math.max(1, (box.right_bottom.x - box.left_top.x) / 2)
   local hy = math.max(1, (box.right_bottom.y - box.left_top.y) / 2)
   local function hash(x, y)
-    local h = (x * 73856093 + y * 19349663) % 1000003
-    return (h % 1000) / 1000
+    local h = (x * 73856093 + y * 19349663 + 1013904223) % 2147483647
+    h = (h * 48271) % 2147483647
+    return (h % 10007) / 10007
   end
-  local function blob(x, y) -- coarse 4x4 cells so the gaps come in patches
-    return hash(math.floor(x / 4), math.floor(y / 4)) * 0.6 + hash(x, y) * 0.4
+  -- smooth value noise: bilinear between lattice points with a smoothstep,
+  -- two octaves, so the worn patches have round, irregular edges
+  local function vnoise(x, y, cell)
+    local gx, gy = x / cell, y / cell
+    local x0, y0 = math.floor(gx), math.floor(gy)
+    local fx, fy = gx - x0, gy - y0
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy)
+    local a = hash(x0, y0) + (hash(x0 + 1, y0) - hash(x0, y0)) * fx
+    local b = hash(x0, y0 + 1) + (hash(x0 + 1, y0 + 1) - hash(x0, y0 + 1)) * fx
+    return a + (b - a) * fy
+  end
+  local function blob(x, y)
+    return vnoise(x, y, 7) * 0.65 + vnoise(x + 101, y + 57, 3) * 0.35
   end
   local floor = {}
   for x = math.floor(box.left_top.x), math.ceil(box.right_bottom.x) - 1 do
     for y = math.floor(box.left_top.y), math.ceil(box.right_bottom.y) - 1 do
       local d = math.max(math.abs(x + 0.5 - cx) / hx, math.abs(y + 0.5 - cy) / hy)
-      local keep = 1.05 - d * 0.9
+      local keep = 1.02 - d * 0.72
       if blob(x, y) < keep then
         floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
       end
@@ -288,7 +300,9 @@ function lib.radio_frame(player)
     drag.style.minimal_width = 24
     drag.drag_target = f
   end)
-  add_el(head, {type = "button", name = "toc_radio_history", caption = {"toc-ui.radio-log"}, style = "mini_button"})
+  local hb = add_el(head, {type = "button", name = "toc_radio_history", caption = {"toc-ui.radio-log"},
+    tooltip = {"toc-ui.radio-log-tooltip"}})
+  pcall(function() hb.style.height = 24; hb.style.top_margin = 0; hb.style.padding = {0, 8} end)
   add_el(head, {type = "button", name = "toc_radio_close", caption = "x", style = "mini_button"})
   local inner = add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
   add_el(inner, {type = "label", name = "who", caption = {"toc-ui.speaker"}, style = "caption_label"})
@@ -298,9 +312,16 @@ function lib.radio_frame(player)
     body.style.maximal_width = 380
     body.style.width = 380
   end)
+  -- The history sits under the current message, behind its own rule and title,
+  -- so the two never read as one text.
+  local hhead = add_el(inner, {type = "flow", name = "hhead", direction = "vertical"})
+  hhead.visible = false
+  add_el(hhead, {type = "line"})
+  local ht = add_el(hhead, {type = "label", caption = {"toc-ui.radio-log-title"}, style = "caption_label"})
+  pcall(function() hhead.style.top_margin = 10; ht.style.top_margin = 4 end)
   local hist = add_el(inner, {type = "scroll-pane", name = "hist"})
   hist.visible = false
-  pcall(function() hist.style.maximal_height = 260; hist.style.width = 380 end)
+  pcall(function() hist.style.maximal_height = 360; hist.style.width = 380; hist.style.top_margin = 4 end)
   pcall(function()
     local res, scale = player.display_resolution, player.display_scale
     f.location = {x = math.max(0, res.width - math.floor(440 * scale)), y = math.floor(90 * scale)}
@@ -325,16 +346,40 @@ function lib.ensure_toggle(player)
   })
 end
 
+local function clock(tick)
+  local m = math.floor(tick / 3600)
+  return string.format("%d:%02d", math.floor(m / 60), m % 60)
+end
+
+-- Every message heard so far, newest first, each with its number and game time.
 function lib.fill_history(player)
   local f = lib.radio_frame(player)
   local hist = f.inner.hist
   hist.clear()
   local log_ = storage.radio.log
-  for i = #log_, math.max(1, #log_ - 30), -1 do
-    local words = log_[i].id and {"toc-radio." .. log_[i].id} or (log_[i].text or "")
-    local l = add_el(hist, {type = "label", caption = {"", "[" .. log_[i].n .. "] ", words}})
-    pcall(function() l.style.single_line = false; l.style.maximal_width = 360 end)
+  -- The newest one is already in the body above, so the list starts one back.
+  if #log_ <= 1 then
+    add_el(hist, {type = "label", caption = {"toc-ui.radio-log-empty"}})
+    return
   end
+  -- Numbered in the order they arrived (not the script's own message numbers,
+  -- which skip the ones dropped because their ruin was already awake).
+  for i = #log_ - 1, 1, -1 do
+    local e = log_[i]
+    local words = e.id and {"toc-radio." .. e.id} or (e.text or "")
+    add_el(hist, {type = "label", caption = {"toc-ui.radio-log-entry", i, clock(e.tick or 0)}, style = "caption_label"})
+    local l = add_el(hist, {type = "label", caption = words})
+    pcall(function() l.style.single_line = false; l.style.maximal_width = 360; l.style.bottom_margin = 6 end)
+    if i > 1 then add_el(hist, {type = "line"}) end
+  end
+end
+
+function lib.show_history(player, on)
+  local f = lib.radio_frame(player)
+  if on == nil then on = not f.inner.hist.visible end
+  f.inner.hist.visible = on
+  f.inner.hhead.visible = on
+  if on then f.visible = true; lib.fill_history(player) end
 end
 
 function lib.enqueue(id)
@@ -356,6 +401,7 @@ local function deliver(id)
     local f = lib.radio_frame(player)
     f.visible = true
     f.inner.body.caption = words
+    if f.inner.hist.visible then lib.fill_history(player) end
     player.print({"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
