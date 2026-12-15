@@ -13,6 +13,38 @@ local SHAFT = {x = PR.x - 6.5, y = PR.y + 0.5}
 local GAP = {x = PR.x - 4, y = PR.y + 0.5}      -- 1x2 pump lying east-west
 local SEAM = {name = "coal", x = PR.x + 18, y = PR.y, radius = 9, amount = 120000}
 
+-- The brook's bank cuts into the shaft's footprint, and a tank cannot stand on
+-- water, so the ground there is made solid first.
+function P.make_shaft(surface)
+  local tiles = {}
+  for x = math.floor(SHAFT.x) - 2, math.floor(SHAFT.x) + 2 do
+    for y = math.floor(SHAFT.y) - 2, math.floor(SHAFT.y) + 2 do
+      tiles[#tiles + 1] = {name = "stone-path", position = {x, y}}
+    end
+  end
+  surface.set_tiles(tiles, true, true, true)
+  local shaft = lib.make(surface, "toc-flooded-shaft", SHAFT)
+  if shaft then
+    pcall(shaft.insert_fluid, {name = "water", amount = 25000})
+  else
+    log("[the-old-company] pumphouse: could not place the flooded shaft")
+  end
+  return shaft
+end
+
+-- Saves made before v0.5.5 may have no shaft (it failed on the water).
+function P.repair(surface)
+  local R = lib.ruin(P.ID)
+  if R.state ~= "dormant" and R.state ~= "stirring" then return end
+  if R.shaft and R.shaft.valid then return end
+  R.shaft = P.make_shaft(surface)
+  if R.shaft then
+    lib.sleep(R.shaft)
+    R.entities = R.entities or {}
+    R.entities[#R.entities + 1] = R.shaft
+  end
+end
+
 function P.build(surface)
   local R = lib.ruin(P.ID)
   local box = lib.ruin_box(PR, 3)
@@ -27,8 +59,7 @@ function P.build(surface)
   local make = lib.make
   local x0, y0 = PR.x, PR.y
 
-  R.shaft = add(make(surface, "toc-flooded-shaft", SHAFT))
-  if R.shaft then pcall(R.shaft.insert_fluid, {name = "water", amount = 25000}) end
+  R.shaft = add(P.make_shaft(surface))
   -- Drain line from the gap to the brook outfall.
   for x = x0 - 2.5, x0 + 3.5 do add(make(surface, "pipe", {x, y0 + 0.5})) end
   lib.water_main(surface, {x0 + 4.5, y0 + 0.5}, "toc-outfall", "at-most", 0)
@@ -71,7 +102,11 @@ function P.on_built(e)
   if e.type ~= "pump" then return end
   local R = lib.ruin(P.ID)
   if R.state ~= "dormant" or e.surface.name ~= lib.SURFACE then return end
-  if math.abs(e.position.x - GAP.x) >= 0.6 or math.abs(e.position.y - GAP.y) >= 0.6 then return end
+  -- Any pump inside the ruin counts: it only drains the shaft if it is really
+  -- piped between the shaft and the drain line, so the puzzle stays honest.
+  local box = lib.ruin_box(PR, 2)
+  local p = e.position
+  if p.x < box.left_top.x or p.x > box.right_bottom.x or p.y < box.left_top.y or p.y > box.right_bottom.y then return end
   R.pump, R.state = e, "stirring"
   for _, f in pairs(R.feed) do if f.valid then lib.stir(f) end end
   pcall(script.register_on_object_destroyed, e)

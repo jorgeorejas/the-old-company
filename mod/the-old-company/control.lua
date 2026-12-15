@@ -167,6 +167,12 @@ end)
 script.on_configuration_changed(function()
   init_storage()
   unlock_for_scenario()
+  if storage.world_built then
+    local surface = game.surfaces[lib.SURFACE]
+    if surface then
+      for _, mod in pairs(RUINS) do if mod.repair then pcall(mod.repair, surface) end end
+    end
+  end
   -- Remove the dark rectangle that older versions drew over dormant ruins.
   for _, R in pairs(storage.ruins or {}) do
     if type(R) == "table" and R.overlay then lib.destroy_render(R.overlay); R.overlay = nil end
