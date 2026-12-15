@@ -1,3 +1,11 @@
 # Sprites de Factorio: solo referencia local, no se suben (son de Wube)
 referencias/
 .DS_Store
+art/referencias/
+*.zip
+__pycache__/
+art/out/
+art/renders/
+node_modules/
+art/icons/sheet.png
+art/icons/options/sheet-vs-official.png

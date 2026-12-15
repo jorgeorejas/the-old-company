@@ -1,0 +1,37 @@
+"""Every locale key must exist in every language, and every key the Lua code
+uses must exist in English. Run: python3 test/locale_check.py"""
+import re, glob, os, sys
+MOD = 'mod/the-old-company'
+def load(folder):
+    keys = set()
+    for f in glob.glob(f'{folder}/*.cfg'):
+        sec = ''
+        for line in open(f, encoding='utf-8'):
+            line = line.rstrip('\n')
+            if not line or line.startswith(('#', ';')): continue
+            m = re.match(r'\[(.+)\]$', line)
+            if m: sec = m.group(1); continue
+            k = line.split('=', 1)[0]
+            keys.add(f'{sec}.{k}' if sec else k)
+    return keys
+bad = 0
+roots = [f'{MOD}/locale'] + glob.glob(f'{MOD}/scenarios/*/locale')
+for root in roots:
+    langs = {os.path.basename(d): load(d) for d in glob.glob(f'{root}/*') if os.path.isdir(d)}
+    en = langs.get('en', set())
+    for lang, keys in langs.items():
+        for k in sorted(en - keys): print(f'{root}/{lang}: missing {k}'); bad += 1
+        for k in sorted(keys - en): print(f'{root}/{lang}: extra {k}'); bad += 1
+en = load(f'{MOD}/locale/en')
+used = set()
+for f in glob.glob(f'{MOD}/**/*.lua', recursive=True):
+    used |= set(re.findall(r'\{"(toc-[\w-]+\.[\w-]+)"', open(f, encoding='utf-8').read()))
+    used |= {'toc-radio.' + k for k in re.findall(r'^  (\w+) = \{', open(f).read(), re.M)} if f.endswith('radio-messages.lua') else set()
+for k in sorted(used):
+    if k not in en and not k.startswith('toc-state.') and not k.startswith('toc-radio.'):
+        print('code uses missing key', k); bad += 1
+for k in sorted(u for u in used if u.startswith('toc-radio.')):
+    if k not in en: print('radio message without text', k); bad += 1
+langs = sorted(os.path.basename(d) for d in glob.glob(f'{MOD}/locale/*'))
+print('languages:', ', '.join(langs), '| keys:', len(en), '| problems:', bad)
+sys.exit(1 if bad else 0)

@@ -1,0 +1,448 @@
+-- Shared helpers: geometry, entity building, dormant/awake states, rendering, radio.
+local layout = require("layout")
+local MESSAGES = require("scripts.radio-messages")
+
+local lib = {}
+lib.SURFACE = "toc-valley"
+lib.layout = layout
+lib.CAPSULE = {x = layout.capsule.x, y = layout.capsule.y}
+
+function lib.find_ruin(id)
+  for _, r in pairs(layout.ruins) do
+    if r.id == id then return r end
+  end
+end
+
+function lib.set(e, k, v)
+  pcall(function() e[k] = v end)
+end
+local set = lib.set
+
+function lib.dist(a, b)
+  local ax, ay = a.x or a[1], a.y or a[2]
+  local bx, by = b.x or b[1], b.y or b[2]
+  return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2)
+end
+
+function lib.dist_seg(px, py, ax, ay, bx, by)
+  local dx, dy = bx - ax, by - ay
+  local l2 = dx * dx + dy * dy
+  local t = 0
+  if l2 > 0 then t = ((px - ax) * dx + (py - ay) * dy) / l2 end
+  if t < 0 then t = 0 elseif t > 1 then t = 1 end
+  local cx, cy = ax + t * dx, ay + t * dy
+  return math.sqrt((px - cx) ^ 2 + (py - cy) ^ 2)
+end
+
+function lib.dist_line(px, py, pts)
+  local best = math.huge
+  for i = 1, #pts - 1 do
+    local d = lib.dist_seg(px, py, pts[i][1], pts[i][2], pts[i + 1][1], pts[i + 1][2])
+    if d < best then best = d end
+  end
+  return best
+end
+
+function lib.ruin_box(r, margin)
+  margin = margin or 0
+  return {
+    left_top = {x = r.x - r.w / 2 - margin, y = r.y - r.h / 2 - margin},
+    right_bottom = {x = r.x + r.w / 2 + margin, y = r.y + r.h / 2 + margin},
+  }
+end
+
+function lib.in_box(px, py, b)
+  return px >= b.left_top.x and px <= b.right_bottom.x and py >= b.left_top.y and py <= b.right_bottom.y
+end
+
+function lib.surface()
+  return game.surfaces[lib.SURFACE]
+end
+
+---------------------------------------------------------------------------
+-- Building ruin pieces
+---------------------------------------------------------------------------
+local DIR = defines.direction
+lib.DIR = DIR
+local OPPOSITE = {[DIR.north] = DIR.south, [DIR.south] = DIR.north, [DIR.east] = DIR.west, [DIR.west] = DIR.east}
+
+function lib.dir_towards(from, to)
+  local dx, dy = to.x - from.x, to.y - from.y
+  if math.abs(dx) >= math.abs(dy) then
+    return dx >= 0 and DIR.east or DIR.west
+  end
+  return dy >= 0 and DIR.south or DIR.north
+end
+
+function lib.make(surface, name, pos, dir, force)
+  local ok, e = pcall(surface.create_entity, {name = name, position = pos, direction = dir or DIR.north,
+    force = force or "player", raise_built = false})
+  if ok and e and e.valid then return e end
+  log("[the-old-company] could not place " .. name .. " at " .. (pos.x or pos[1]) .. "," .. (pos.y or pos[2]))
+end
+
+-- Burner inserter that picks up at `from` and drops at `to`, whatever the direction convention.
+function lib.make_inserter(surface, pos, from, to)
+  local e = lib.make(surface, "burner-inserter", pos, lib.dir_towards(pos, to))
+  if not e then return end
+  local ok, pick = pcall(function() return e.pickup_position end)
+  if ok and pick and lib.dist(pick, from) > lib.dist(pick, to) then
+    set(e, "direction", OPPOSITE[e.direction] or e.direction)
+  end
+  pcall(function() e.get_fuel_inventory().insert{name = "coal", count = 5} end)
+  return e
+end
+
+function lib.fill_belt(belt, item, n)
+  for line = 1, 2 do
+    pcall(function()
+      local tl = belt.get_transport_line(line)
+      for _ = 1, (n or 4) do tl.insert_at_back({name = item or "coal", count = 1}) end
+    end)
+  end
+end
+
+function lib.connect_poles(a, b)
+  if not (a and b) then return end
+  pcall(function()
+    local ca = a.get_wire_connector(defines.wire_connector_id.pole_copper, true)
+    local cb = b.get_wire_connector(defines.wire_connector_id.pole_copper, true)
+    ca.connect_to(cb, false)
+  end)
+end
+
+function lib.lock(e)
+  set(e, "operable", false); set(e, "minable_flag", false); set(e, "destructible", false)
+end
+
+function lib.water_main(surface, pos, name, mode, pct)
+  local m = lib.make(surface, name or "toc-water-main", pos)
+  if m then
+    pcall(m.set_infinity_pipe_filter, {name = "water", percentage = pct or 1, mode = mode or "at-least"})
+    lib.lock(m)
+  end
+  return m
+end
+
+function lib.clear_floor(surface, box, tile)
+  for _, e in pairs(surface.find_entities_filtered{area = box, type = {"tree", "simple-entity", "resource", "fish"}}) do
+    if e.valid then e.destroy() end
+  end
+  -- Worn paving: dense in the middle, broken up towards the edges, never a clean rectangle.
+  local cx = (box.left_top.x + box.right_bottom.x) / 2
+  local cy = (box.left_top.y + box.right_bottom.y) / 2
+  local hx = math.max(1, (box.right_bottom.x - box.left_top.x) / 2)
+  local hy = math.max(1, (box.right_bottom.y - box.left_top.y) / 2)
+  local function hash(x, y)
+    local h = (x * 73856093 + y * 19349663) % 1000003
+    return (h % 1000) / 1000
+  end
+  local function blob(x, y) -- coarse 4x4 cells so the gaps come in patches
+    return hash(math.floor(x / 4), math.floor(y / 4)) * 0.6 + hash(x, y) * 0.4
+  end
+  local floor = {}
+  for x = math.floor(box.left_top.x), math.ceil(box.right_bottom.x) - 1 do
+    for y = math.floor(box.left_top.y), math.ceil(box.right_bottom.y) - 1 do
+      local d = math.max(math.abs(x + 0.5 - cx) / hx, math.abs(y + 0.5 - cy) / hy)
+      local keep = 1.05 - d * 0.9
+      if blob(x, y) < keep then
+        floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
+      end
+    end
+  end
+  surface.set_tiles(floor, true, true, true)
+end
+
+-- Fuel helper for ruin burner inserters (the Company keeps them ticking).
+function lib.refuel(entities)
+  for _, e in pairs(entities or {}) do
+    if e.valid and e.name == "burner-inserter" then
+      pcall(function()
+        local inv = e.get_fuel_inventory()
+        if inv.get_item_count() < 2 then inv.insert{name = "coal", count = 5} end
+      end)
+    end
+  end
+end
+
+-- Inventory contents as a list of {name, count, quality}, in 2.0 and 2.1.
+function lib.contents(inv)
+  local out = {}
+  local ok, c = pcall(inv.get_contents)
+  if not ok or not c then return out end
+  for k, v in pairs(c) do
+    if type(v) == "table" then
+      out[#out + 1] = {name = v.name, count = v.count, quality = v.quality}
+    else
+      out[#out + 1] = {name = k, count = v}
+    end
+  end
+  return out
+end
+
+function lib.count(inv)
+  local ok, n = pcall(inv.get_item_count)
+  return ok and n or 0
+end
+
+---------------------------------------------------------------------------
+-- Dormant / stirring / awake
+---------------------------------------------------------------------------
+function lib.sleep(e)
+  set(e, "disabled_by_script", true)
+  set(e, "operable", false)
+  set(e, "minable_flag", false)
+  set(e, "destructible", false)
+  set(e, "rotatable", false)
+  set(e, "custom_status", {diode = defines.entity_status_diode.red, label = {"entity-status.toc-dormant"}})
+end
+
+function lib.stir(e)
+  set(e, "disabled_by_script", false)
+  set(e, "custom_status", {diode = defines.entity_status_diode.yellow, label = {"entity-status.toc-stirring"}})
+end
+
+function lib.wake(e)
+  set(e, "disabled_by_script", false)
+  set(e, "operable", true)
+  set(e, "destructible", true)
+  set(e, "rotatable", true)
+  set(e, "custom_status", nil)
+end
+
+function lib.ruin(id)
+  storage.ruins = storage.ruins or {}
+  storage.ruins[id] = storage.ruins[id] or {state = "dormant", entities = {}, feed = {}}
+  return storage.ruins[id]
+end
+
+function lib.is_awake(id)
+  return storage.ruins and storage.ruins[id] and storage.ruins[id].state == "awake"
+end
+
+---------------------------------------------------------------------------
+-- Rendering (failures are ignored)
+---------------------------------------------------------------------------
+function lib.draw(fn, args)
+  local ok, obj = pcall(rendering[fn], args)
+  if ok then return obj end
+end
+
+function lib.destroy_render(obj)
+  if obj then pcall(function() if obj.valid then obj.destroy() end end) end
+end
+
+function lib.label(surface, text, pos, scale, color)
+  local a = lib.draw("draw_text", {text = text, surface = surface, target = pos, color = color or {0.85, 0.8, 0.7, 0.9},
+    scale = scale or 3, alignment = "center", vertical_alignment = "middle"})
+  local b = lib.draw("draw_text", {text = text, surface = surface, target = pos, color = color or {0.85, 0.8, 0.7, 0.9},
+    scale = (scale or 3) * 4, alignment = "center", vertical_alignment = "middle", render_mode = "chart"})
+  return a, b
+end
+
+function lib.dim(surface, box)
+  return lib.draw("draw_rectangle", {
+    surface = surface, filled = true, color = {0.03, 0.03, 0.05, 0.38},
+    left_top = box.left_top, right_bottom = box.right_bottom, render_layer = "higher-object-above",
+  })
+end
+
+---------------------------------------------------------------------------
+-- Sound and radio
+---------------------------------------------------------------------------
+function lib.sound(player, candidates)
+  for _, path in pairs(candidates) do
+    local ok, valid = pcall(helpers.is_valid_sound_path, path)
+    if ok and valid then
+      pcall(player.play_sound, {path = path})
+      return
+    end
+  end
+end
+
+function lib.siren()
+  for _, player in pairs(game.connected_players) do
+    lib.sound(player, {"utility/research_completed", "utility/game_won"})
+  end
+end
+
+local function add_el(parent, spec)
+  local ok, el = pcall(parent.add, spec)
+  if ok then return el end
+  spec.style = nil
+  return parent.add(spec)
+end
+lib.add_el = add_el
+
+function lib.radio_frame(player)
+  local screen = player.gui.screen
+  local f = screen.toc_radio
+  if f and f.valid then return f end
+  f = add_el(screen, {type = "frame", name = "toc_radio", direction = "vertical"})
+  local head = add_el(f, {type = "flow", name = "head", direction = "horizontal"})
+  add_el(head, {type = "label", name = "ch", caption = {"toc-ui.radio-title"}, style = "frame_title"})
+  local drag = add_el(head, {type = "empty-widget", name = "drag", style = "draggable_space_header"})
+  pcall(function()
+    drag.style.horizontally_stretchable = true
+    drag.style.height = 24
+    drag.style.minimal_width = 24
+    drag.drag_target = f
+  end)
+  add_el(head, {type = "button", name = "toc_radio_history", caption = {"toc-ui.radio-log"}, style = "mini_button"})
+  add_el(head, {type = "button", name = "toc_radio_close", caption = "x", style = "mini_button"})
+  local inner = add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
+  add_el(inner, {type = "label", name = "who", caption = {"toc-ui.speaker"}, style = "caption_label"})
+  local body = add_el(inner, {type = "label", name = "body", caption = ""})
+  pcall(function()
+    body.style.single_line = false
+    body.style.maximal_width = 380
+    body.style.width = 380
+  end)
+  local hist = add_el(inner, {type = "scroll-pane", name = "hist"})
+  hist.visible = false
+  pcall(function() hist.style.maximal_height = 260; hist.style.width = 380 end)
+  pcall(function()
+    local res, scale = player.display_resolution, player.display_scale
+    f.location = {x = math.max(0, res.width - math.floor(440 * scale)), y = math.floor(90 * scale)}
+  end)
+  return f
+end
+
+-- The radio button sits in the shared mod button row (next to Informatron and
+-- other mods), as a square sprite button with our own icon.
+local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
+if not ok_mod_gui then mod_gui = nil end
+
+function lib.ensure_toggle(player)
+  local top = player.gui.top
+  if top.toc_radio_toggle and top.toc_radio_toggle.valid then top.toc_radio_toggle.destroy() end -- old text button
+  local flow = mod_gui and mod_gui.get_button_flow(player) or top
+  if flow.toc_radio_toggle and flow.toc_radio_toggle.valid then return end
+  add_el(flow, {
+    type = "sprite-button", name = "toc_radio_toggle", sprite = "toc-relay-radio",
+    style = mod_gui and mod_gui.button_style or nil,
+    tooltip = {"toc-ui.radio-tooltip"},
+  })
+end
+
+function lib.fill_history(player)
+  local f = lib.radio_frame(player)
+  local hist = f.inner.hist
+  hist.clear()
+  local log_ = storage.radio.log
+  for i = #log_, math.max(1, #log_ - 30), -1 do
+    local words = log_[i].id and {"toc-radio." .. log_[i].id} or (log_[i].text or "")
+    local l = add_el(hist, {type = "label", caption = {"", "[" .. log_[i].n .. "] ", words}})
+    pcall(function() l.style.single_line = false; l.style.maximal_width = 360 end)
+  end
+end
+
+function lib.enqueue(id)
+  local R = storage.radio
+  if not MESSAGES[id] or R.sent[id] or R.queued[id] then return end
+  R.queued[id] = true
+  R.queue[#R.queue + 1] = id
+end
+
+local function deliver(id)
+  local R = storage.radio
+  local msg = MESSAGES[id]
+  R.sent[id] = true
+  R.queued[id] = nil
+  R.last_tick = game.tick
+  local words = {"toc-radio." .. id}
+  R.log[#R.log + 1] = {n = msg.n, id = id, tick = game.tick}
+  for _, player in pairs(game.connected_players) do
+    local f = lib.radio_frame(player)
+    f.visible = true
+    f.inner.body.caption = words
+    player.print({"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
+    lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
+  end
+end
+
+function lib.radio_pump()
+  local R = storage.radio
+  for i = #R.queue, 1, -1 do
+    local m = MESSAGES[R.queue[i]]
+    if m.drop_if_awake and lib.is_awake(m.drop_if_awake) then
+      R.queued[R.queue[i]] = nil
+      R.sent[R.queue[i]] = true
+      table.remove(R.queue, i)
+    end
+  end
+  if #R.queue == 0 then return end
+  for i, id in ipairs(R.queue) do
+    if MESSAGES[id].urgent then
+      table.remove(R.queue, i)
+      deliver(id)
+      return
+    end
+  end
+  local gap = storage.radio_gap_ticks or settings.global["toc-radio-min-gap"].value * 3600
+  if R.last_tick < 0 or game.tick - R.last_tick >= gap then
+    deliver(table.remove(R.queue, 1))
+  end
+end
+
+-- Discovery and timed hints for a ruin: {id, centre, study_msg, hint20, hint40}
+function lib.watch(id, centre, study_msg, hint20, hint40)
+  local R = lib.ruin(id)
+  if R.state == "awake" then return end
+  for _, player in pairs(game.connected_players) do
+    if player.surface.name == lib.SURFACE then
+      local d = lib.dist(player.position, centre)
+      if d < 45 and not R.discovered_tick then R.discovered_tick = game.tick end
+      if d < 26 and study_msg then
+        R.study = (R.study or 0) + 1
+        if R.study >= 15 then lib.enqueue(study_msg) end
+      end
+    end
+  end
+  if R.discovered_tick then
+    local t = game.tick - R.discovered_tick
+    if hint20 and t >= 20 * 3600 then lib.enqueue(hint20) end
+    if hint40 and t >= 40 * 3600 then lib.enqueue(hint40) end
+  end
+end
+
+-- Grant a reward technology.
+function lib.grant_tech(name)
+  pcall(function()
+    local t = game.forces["player"].technologies[name]
+    t.enabled = true
+    t.researched = true
+  end)
+end
+
+function lib.wake_all(R)
+  -- dead lamps come back as real lamps once the ruin has power again
+  for i, e in pairs(R.entities or {}) do
+    if e.valid and e.name == "toc-dead-lamp" then
+      local s, pos, force = e.surface, e.position, e.force
+      e.destroy()
+      local lamp = s.create_entity{name = "small-lamp", position = pos, force = force}
+      R.entities[i] = lamp or e
+    end
+  end
+  for _, e in pairs(R.entities or {}) do
+    if e.valid then
+      lib.wake(e)
+      pcall(e.create_build_effect_smoke)
+    end
+  end
+  lib.destroy_render(R.overlay); R.overlay = nil
+  lib.destroy_render(R.gap_mark); R.gap_mark = nil
+  R.state = "awake"
+  R.awake_tick = game.tick
+  lib.siren()
+end
+
+-- text: a LocalisedString, usually {"toc-msg.<key>", ...}
+function lib.note(text)
+  for _, player in pairs(game.connected_players) do
+    player.print({"", "[color=0.6,0.6,0.6][", {"mod-name.the-old-company"}, "] ", text, "[/color]"})
+  end
+end
+
+return lib
