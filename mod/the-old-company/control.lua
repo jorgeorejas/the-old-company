@@ -5,6 +5,11 @@
 -- scenarios) the mod stays quiet, so normal games are not touched.
 local level = script.level or {}
 if level.mod_name ~= "the-old-company" then return end
+-- The "signal ruins" scenario is a yard of its own: hand over and stop here.
+if level.level_name == "signal-ruins" then
+  require("scripts.signals.yard")
+  return
+end
 -- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap
 -- and /toc-wake to skip any ruin.
 local DEBUG = level.level_name == "act-1-debug"
