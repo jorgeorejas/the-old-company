@@ -8,6 +8,9 @@ local terrain = require("scripts.act2.terrain")
 local village = require("scripts.act2.village")
 local ask = require("scripts.act2.ask")
 local maestro = require("scripts.act2.maestro")
+-- required here, not inside setup: require only works while control.lua loads
+local sig = require("scripts.signals.engine")
+local sig_ruins = require("scripts.signals.ruins")
 
 local M = {}
 M.terrain, M.village, M.ask, M.maestro = terrain, village, ask, maestro
@@ -36,8 +39,7 @@ function M.setup(surface)
     local o = L.hollowcross_origin
     surface.request_to_generate_chunks(o, 6)
     surface.force_generate_chunk_requests()
-    local sig = require("scripts.signals.engine")
-    sig.place(surface, require("scripts.signals.ruins").hollow_cross_valley, o)
+    sig.place(surface, sig_ruins.hollow_cross_valley, o)
     s.version = 3
   end
 end

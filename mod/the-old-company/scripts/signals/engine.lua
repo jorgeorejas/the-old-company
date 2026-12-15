@@ -16,6 +16,9 @@
 -- scenario now, the Valley later) calls M.place(surface, spec, origin) and
 -- forwards the events listed at the bottom.
 local M = {}
+-- required here: require only works while control.lua loads
+local geo = require("scripts.signals.geo")
+local lib = require("scripts.lib")
 
 local GHOST_LOCO = "toc-ghost-locomotive"
 local GHOST_WAGON = "toc-ghost-wagon"
@@ -84,8 +87,7 @@ end
 
 local function enqueue(id)
   if not id then return end
-  local ok, lib = pcall(require, "scripts.lib")
-  if ok and lib and storage.radio then pcall(lib.enqueue, id) end
+  if storage.radio then pcall(lib.enqueue, id) end
 end
 
 local function note(text)
@@ -233,6 +235,13 @@ function M.spec(id) return SPECS[id] end
 
 function M.place(surface, spec, origin)
   M.register(spec)
+  -- Rails sit on a 2-tile grid: an odd origin would shift every rail by one
+  -- tile but not the signals, spawns and solution, which then miss the track.
+  if origin.x % 2 ~= 0 or origin.y % 2 ~= 0 then
+    log(("[toc signals] %s: origin %s,%s is not even; using %s,%s"):format(spec.id, origin.x, origin.y,
+      origin.x - origin.x % 2, origin.y - origin.y % 2))
+    origin = {x = origin.x - origin.x % 2, y = origin.y - origin.y % 2}
+  end
   local st = S()
   if st.ruins[spec.id] then return st.ruins[spec.id] end
   local R = {
@@ -690,7 +699,7 @@ function M.apply_solution(id)
   local placed = 0
   for _, a in pairs(spec.solution.add or {}) do
     local e = s.create_entity{name = a.name, position = abs(R, a.x, a.y), direction = a.dir, force = "player"}
-    if e and require("scripts.signals.geo").attached(e) then placed = placed + 1 end
+    if e and geo.attached(e) then placed = placed + 1 end
   end
   M.changed(R)
   R.next_run_tick = game.tick + 60

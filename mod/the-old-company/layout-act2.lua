@@ -35,7 +35,7 @@ return {
   },
 
   -- Big ruins of this slice, built in later phases (kept here so terrain clears them).
-  hollowcross_origin = {x = 520, y = 25},
+  hollowcross_origin = {x = 520, y = 24},  -- even: rails sit on a 2-tile grid
   ruins = {
     {id = "maestro", name = "Maestro Pit", x = 180, y = 300, w = 40, h = 30},
     -- signal ruin 1 (scripts/signals): origin {x = 520, y = 25}; track spans x 508..673, y -128..178

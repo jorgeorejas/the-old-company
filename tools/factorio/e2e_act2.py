@@ -4,6 +4,8 @@ Checks the terrain east of the gorge (river, old line, Doran ores), that Grindle
 is built (houses, goods shed, demand board), that the board shows what is missing,
 that the village uses coal and pays Trust, grows to stage 2 with bricks after 600 coal,
 that the Maestro Pit wakes after three shifts sent through a wired cage,
+that Hollow Cross Junction is built east of Cwm Doran without harming act II,
+fails with the Company's signals and wakes with the solution (elevated rail),
 and that no Lua error was logged.
 
     python -m tools.factorio.e2e_act2            # starts and stops its own server
@@ -16,6 +18,65 @@ from .server import Factorio, FactorioError
 
 S = "local s = game.surfaces['toc-valley'] "
 MINUTE = 3600
+
+
+ENGINE = "local E = package.loaded['__the-old-company__/scripts/signals/engine.lua'] "
+HC = "local R = storage.sig and storage.sig.ruins['hollow-cross'] "
+
+
+def hc_state(f):
+    return f.lua(HC + "rcon.print(R.state .. ' ' .. R.fails .. ' ' .. tostring(R.last_fail))", mod=True).split()
+
+
+def hollow_cross(f, row):
+    """Hollow Cross Junction in the Valley: built, act II intact, fails as the
+    Company left it, wakes with the solution and grants elevated rail."""
+    built = f.lua(HC + ENGINE + """
+if not R then rcon.print('no ruin') return end
+local s = game.surfaces[R.surface]
+local f = E.spec('hollow-cross').footprint
+local a = {{R.ox + f[1][1], R.oy + f[1][2]}, {R.ox + f[2][1], R.oy + f[2][2]}}
+local rails = s.count_entities_filtered{area = a, type = {'straight-rail', 'half-diagonal-rail', 'curved-rail-a', 'curved-rail-b',
+  'elevated-straight-rail', 'elevated-curved-rail-a', 'elevated-curved-rail-b', 'rail-ramp'}}
+local wet = #s.find_tiles_filtered{area = a, collision_mask = 'water_tile'}
+local att = 0
+for _, e in pairs(R.company_signals) do if e.valid and #e.get_connected_rails() > 0 then att = att + 1 end end
+rcon.print('surface=' .. s.name .. ' origin=' .. R.ox .. ',' .. R.oy .. ' build_errors=' .. (R.build_errors or 0)
+  .. ' rails=' .. rails .. ' water=' .. wet .. ' signals_attached=' .. att .. '/' .. #R.company_signals)""", mod=True)
+    row("Hollow Cross built", "surface=toc-valley" in built and "build_errors=0" in built and "rails=454" in built
+        and "water=0" in built and "signals_attached=2/2" in built, built)
+
+    intact = f.lua("""
+local v = storage.act2.village
+local walls, ok = 0, 0
+for _, h in pairs(v.houses) do for _, w in pairs(h.walls or {}) do walls = walls + 1 if w.valid then ok = ok + 1 end end end
+local s = game.surfaces['toc-valley']
+local m = s.count_entities_filtered{area = {{150, 270}, {210, 330}}}
+rcon.print('house walls ' .. ok .. '/' .. walls .. ' depot=' .. tostring(v.depot.valid) .. ' board=' .. tostring(v.signal.valid)
+  .. ' maestro area entities=' .. m)""", mod=True)
+    row("act II intact", "depot=true" in intact and "board=true" in intact and "entities=0" not in intact
+        and intact.split()[2].split("/")[0] == intact.split()[2].split("/")[1], intact)
+
+    # A headless server has no player near: the test-only override starts the runs.
+    f.lua("storage.sig.always_run = true", mod=True)
+    st, used = hc_state(f), 0
+    while st[1] == "0" and st[0] != "awake" and used < 3 * MINUTE:
+        f.run_ticks(300)
+        used += 300
+        st = hc_state(f)
+    row("Hollow Cross fails as left", st[0] != "awake" and st[1] != "0",
+        f"state={st[0]} fails={st[1]} last={st[2]} after {used // 60} s")
+
+    placed = f.lua(ENGINE + "rcon.print(tostring(E.apply_solution('hollow-cross')))", mod=True)
+    used = 0
+    while st[0] != "awake" and used < 5 * MINUTE:
+        f.run_ticks(600)
+        used += 600
+        st = hc_state(f)
+    tech = f.lua("rcon.print(tostring(game.forces.player.technologies['elevated-rail'].researched))")
+    row("Hollow Cross wakes", placed == "true" and st[0] == "awake" and tech == "true",
+        f"solution attached={placed}; state={st[0]} after {used // 60} s; elevated-rail researched={tech}")
+    f.lua("storage.sig.always_run = nil", mod=True)
 
 
 def main(argv):
@@ -104,7 +165,10 @@ rcon.print('ok')""", mod=True))
         detail = "; ".join(x for x in shifts if x != "ok")
         row("Maestro wakes", "state=awake" in detail, detail)
 
-        errs = f.errors()
+        hollow_cross(f, row)
+
+        # the engine's own "[toc signals]" lines (a failed test run) are not Lua errors
+        errs = "\n".join(l for l in f.errors().splitlines() if "[toc signals]" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")
     except FactorioError as e:
         row("run", False, str(e)[:400])
