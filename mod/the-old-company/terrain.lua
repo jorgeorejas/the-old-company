@@ -23,8 +23,12 @@ T.INPUT_SCALE = 1 / 320
 T.WOBBLE = {scale = 1 / 70, amount = 0.6}
 
 -- The strait between the acts: a gently winding line, x = X0 + TILT * y + sum of
--- amp * sin(2 pi y / len + phase). depth at the axis, fading to 0 at half tiles either side.
-T.STRAIT = {x0 = -430, tilt = 0.1, half = 120, depth = 80,
+-- amp * sin(2 pi y / len + phase). depth at the axis, fading to 0 at half tiles either side
+-- (the edge wanders with noise). It is only forced near where the old line crosses (yc):
+-- full strength within reach * 0.6 of it, gone beyond reach, so it reads as a sound between
+-- two coasts, not a river across the map. Elsewhere the sea is the generator's own; the seed
+-- tool rejects seeds where Ermita Head and Cwm Doran still touch.
+T.STRAIT = {x0 = -430, tilt = 0.1, half = 110, depth = 80, yc = -230, reach = 520,
   wind = {{amp = 30, len = 900, phase = 0.6}, {amp = 12, len = 300, phase = 2.1}}}
 
 function T.strait_x(y)
@@ -86,31 +90,45 @@ local function anchor_expr()
   return e
 end
 
-function T.expressions()
+-- Two sets of expressions: toc_valley_* use the fixed seed (T.SEED) written into them, so
+-- the Valley is the same whatever seed or order its chunks are made in; toc_try_* use the
+-- surface's map_seed, for tools/factorio/seeds.py to try other seeds.
+local function set(prefix, seed)
   local S = T.STRAIT
   local axis = num(S.x0) .. " + " .. num(S.tilt) .. " * y"
   for _, w in pairs(S.wind) do
     axis = axis .. " + " .. num(w.amp) .. " * sin(" .. num(2 * math.pi / w.len) .. " * y + " .. num(w.phase) .. ")"
   end
-  local strait = "max(0, 1 - abs(x - (" .. axis .. ")) / " .. num(S.half) .. ")"
-  local wobble = "multioctave_noise{x = x, y = y, persistence = 0.5, seed0 = map_seed, seed1 = 7200, octaves = 3, input_scale = "
-    .. num(T.WOBBLE.scale) .. ", output_scale = 1}"
-  local base = "multioctave_noise{x = x, y = y, persistence = 0.55, seed0 = map_seed, seed1 = 7100, octaves = 6, input_scale = "
-    .. num(T.INPUT_SCALE) .. ", output_scale = 1}"
+  local function noise(seed1, octaves, scale, persistence)
+    return "multioctave_noise{x = x, y = y, persistence = " .. num(persistence) .. ", seed0 = " .. seed .. ", seed1 = "
+      .. seed1 .. ", octaves = " .. octaves .. ", input_scale = " .. num(scale) .. ", output_scale = 1}"
+  end
+  local edge = num(S.half) .. " * (1 + 0.35 * " .. noise(7400, 3, 1 / 90, 0.5) .. ")"
+  local along = "clamp((" .. num(S.reach) .. " - abs(y - (" .. num(S.yc) .. "))) / " .. num(S.reach * 0.4) .. ", 0, 1)"
+  local strait = "max(0, 1 - abs(x - (" .. axis .. ")) / (" .. edge .. ")) * " .. along
+  local wobble = noise(7200, 3, T.WOBBLE.scale, 0.5)
+  local base = noise(7100, 6, T.INPUT_SCALE, 0.55)
+  local P = prefix
   return {
-    {type = "noise-expression", name = "toc_valley_anchor", expression = anchor_expr()},
-    {type = "noise-expression", name = "toc_valley_strait", expression = strait},
-    {type = "noise-expression", name = "toc_valley_raise",
-      expression = "clamp(2.5 * toc_valley_anchor - 0.2 + " .. num(T.WOBBLE.amount) .. " * " .. wobble .. ", 0, 1)"},
-    {type = "noise-expression", name = "toc_valley_elevation",
+    {type = "noise-expression", name = P .. "_anchor", expression = anchor_expr()},
+    {type = "noise-expression", name = P .. "_strait", expression = strait},
+    {type = "noise-expression", name = P .. "_raise",
+      expression = "clamp(2.5 * " .. P .. "_anchor - 0.2 + " .. num(T.WOBBLE.amount) .. " * " .. wobble .. ", 0, 1)"},
+    {type = "noise-expression", name = P .. "_elevation",
       expression = "max(" .. num(T.NOISE) .. " * " .. base .. " + " .. num(T.BIAS) .. ", "
-        .. num(T.ANCHOR + 100) .. " * toc_valley_raise - 100) - " .. num(S.depth) .. " * toc_valley_strait"},
+        .. num(T.ANCHOR + 100) .. " * " .. P .. "_raise - 100) - " .. num(S.depth) .. " * " .. P .. "_strait"},
     -- cliffs follow the elevation contours, broken into lengths with gaps, never on anchors
-    {type = "noise-expression", name = "toc_valley_cliffiness",
-      expression = "10 * (quick_multioctave_noise{x = x, y = y, seed0 = map_seed, seed1 = 7300, input_scale = 1/48, "
+    {type = "noise-expression", name = P .. "_cliffiness",
+      expression = "10 * (quick_multioctave_noise{x = x, y = y, seed0 = " .. seed .. ", seed1 = 7300, input_scale = 1/48, "
         .. "output_scale = 1, octaves = 2, octave_output_scale_multiplier = 1, octave_input_scale_multiplier = 1/3} > -0.25)"
-        .. " * (toc_valley_anchor < 0.3)"},
+        .. " * (" .. P .. "_anchor < 0.3)"},
   }
+end
+
+function T.expressions()
+  local out = set("toc_valley", tostring(T.SEED))
+  for _, e in pairs(set("toc_try", "map_seed")) do out[#out + 1] = e end
+  return out
 end
 
 -- What the control stage writes into the surface's map_gen_settings.
@@ -118,6 +136,11 @@ T.PROPERTIES = {
   elevation = "toc_valley_elevation",
   cliff_elevation = "toc_valley_elevation",
   cliffiness = "toc_valley_cliffiness",
+}
+T.TRY_PROPERTIES = {
+  elevation = "toc_try_elevation",
+  cliff_elevation = "toc_try_elevation",
+  cliffiness = "toc_try_cliffiness",
 }
 T.CLIFFS = {elevation_0 = 12, interval = 16, richness = 1}
 

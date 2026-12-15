@@ -33,6 +33,7 @@ function T.apply(surface, area)
   storage.act2.chunks[key] = true
 
   for _, b in pairs(CLEAR) do mapgen.clear_box(surface, area, b) end
+  for _, r in pairs(L.ruins) do mapgen.clear_box(surface, area, lib.ruin_box(r, 0), nil, nil, true) end
   if mapgen.hits(RAIL_BB, area) then mapgen.lay_line(surface, area, L.old_rail) end
   for _, r in pairs(L.resources) do mapgen.place_ore(surface, r, area) end
 end

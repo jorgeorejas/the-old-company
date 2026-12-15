@@ -85,13 +85,16 @@ local function clip(b, area)
   if i.left_top.x < i.right_bottom.x and i.left_top.y < i.right_bottom.y then return i end
 end
 
--- Make a box dry (any water becomes grass) and clear of trees, rocks and cliffs.
-function M.clear_box(surface, area, b, circle, centre)
+-- Clear a box of trees, rocks and cliffs; with `dry`, any water in it also becomes grass.
+-- Only ruin footprints are made dry (the seed tool already keeps them on land), so no
+-- straight-edged cut ever shows in a coast.
+function M.clear_box(surface, area, b, circle, centre, dry)
   local i = clip(b, area)
   if not i then return end
   for _, e in pairs(surface.find_entities_filtered{area = i, type = {"tree", "simple-entity", "cliff"}}) do
     if e.valid and (not circle or lib.dist(e.position, centre) <= circle) then e.destroy() end
   end
+  if not dry then return end
   local tiles = {}
   for x = math.floor(i.left_top.x), math.ceil(i.right_bottom.x) - 1 do
     for y = math.floor(i.left_top.y), math.ceil(i.right_bottom.y) - 1 do
@@ -115,6 +118,7 @@ end
 
 local RAIL_BB = bbox(layout.old_rail, M.CAUSEWAY_HW + 9)
 local CLEAR = M.clear_boxes(layout.ruins, 6)
+local DRY = M.clear_boxes(layout.ruins, 0)
 
 function M.on_chunk_generated(event)
   local surface = event.surface
@@ -127,8 +131,9 @@ function M.on_chunk_generated(event)
 
   local CAP = lib.CAPSULE
   local cr = layout.capsule.clear_radius
-  M.clear_box(surface, area, {left_top = {x = CAP.x - cr, y = CAP.y - cr}, right_bottom = {x = CAP.x + cr, y = CAP.y + cr}}, cr, CAP)
+  M.clear_box(surface, area, {left_top = {x = CAP.x - cr, y = CAP.y - cr}, right_bottom = {x = CAP.x + cr, y = CAP.y + cr}}, cr, CAP, true)
   for _, b in pairs(CLEAR) do M.clear_box(surface, area, b) end
+  for _, b in pairs(DRY) do M.clear_box(surface, area, b, nil, nil, true) end
   if hits(RAIL_BB, area) then M.lay_line(surface, area, layout.old_rail) end
 
   for _, r in pairs(layout.resources) do M.place_ore(surface, r, area) end

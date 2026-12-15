@@ -41,6 +41,11 @@ local s = game.surfaces[name]
 if not s then
   local mgs = game.surfaces['toc-valley'].map_gen_settings
   mgs.seed = S
+  -- the toc_try_* expressions use map_seed; toc_valley_* have the chosen seed written in
+  mgs.property_expression_names = mgs.property_expression_names or {}
+  mgs.property_expression_names.elevation = 'toc_try_elevation'
+  mgs.property_expression_names.cliff_elevation = 'toc_try_elevation'
+  mgs.property_expression_names.cliffiness = 'toc_try_cliffiness'
   s = game.create_surface(name, mgs)
 end
 local pos = {}
@@ -164,8 +169,11 @@ def check(elev, cliff, L):
     out["ermita_km2"] = round(sizes[a] * STEP * STEP / 1e6, 2) if a >= 0 else 0
     # narrowest sea across the strait: per row, the deep run that covers the axis
     narrow = 10 ** 9
+    # only where the strait is forced (near the crossing); elsewhere `apart` decides
     for j in range(NY):
         y = -H / 2 + (j + 0.5) * STEP
+        if abs(y - S.get("yc", 0)) > 0.6 * S.get("reach", 10 ** 9):
+            continue
         i0 = idx(sx(y), y) % NX
         if elev[j * NX + i0] >= -2:
             narrow = 0
