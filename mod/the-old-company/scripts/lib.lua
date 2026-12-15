@@ -252,11 +252,10 @@ function lib.label(surface, text, pos, scale, color)
   return a, b
 end
 
+-- Dormant ruins used to sit under a dark rectangle; its hard edges looked wrong
+-- next to the worn paving, so a dormant ruin is no longer dimmed.
 function lib.dim(surface, box)
-  return lib.draw("draw_rectangle", {
-    surface = surface, filled = true, color = {0.03, 0.03, 0.05, 0.38},
-    left_top = box.left_top, right_bottom = box.right_bottom, render_layer = "higher-object-above",
-  })
+  return nil
 end
 
 ---------------------------------------------------------------------------
