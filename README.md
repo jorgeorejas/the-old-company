@@ -1,0 +1,67 @@
+# Herencia: arte con Vertex AI
+
+Carpeta de trabajo para el arte del mod «The Old Company». No está en git.
+
+## Vertex AI
+
+- **Proyecto:** `my-gcp-project` (el de `gcloud config`). La API `aiplatform.googleapis.com` está **activada**.
+- **Credenciales:** las de aplicación (`gcloud auth application-default print-access-token`) funcionan.
+  Las de usuario de `gcloud` (cuenta de trabajo) piden volver a entrar: `gcloud auth login` en la
+  terminal antes de usar órdenes `gcloud services …` y similares. El script usa las de aplicación.
+- **Cabecera de cuota:** `x-goog-user-project: my-gcp-project` en cada llamada.
+
+### Modelos que responden (probados el 15-12-2026)
+
+| Modelo | Región | Endpoint |
+|---|---|---|
+| `gemini-3-pro-image` | `global` | `https://aiplatform.googleapis.com/v1/projects/my-gcp-project/locations/global/publishers/google/models/gemini-3-pro-image:generateContent` |
+| `gemini-3.1-flash-image` | `global` | igual, con `gemini-3.1-flash-image` |
+| `gemini-2.5-flash-image` | `global` | igual, con `gemini-2.5-flash-image` |
+
+Los tres devuelven PNG de 1024 × 1024 con texto solo y también editan a partir de una imagen de
+entrada (probado con `gemini-3-pro-image`: `vertex-test/edit-gemini-3-pro-image.png`).
+El catálogo de `us-central1` lista además `gemini-3.1-flash-image-preview` y `gemini-3.1-flash-lite-image`.
+
+**Imagen no está disponible** en este proyecto: `imagen-4.0-generate-001`, `imagen-4.0-fast-generate-001`,
+`imagen-4.0-ultra-generate-001` e `imagen-3.0-generate-002` responden «Publisher model … was not found
+or your project does not have access to it» en `us-central1`, y no aparecen en el catálogo de modelos.
+
+Recomendación: `gemini-3-pro-image` para piezas finales (mejor detalle y obedece mejor a las
+referencias), `gemini-3.1-flash-image` para iterar rápido.
+
+Pruebas en `vertex-test/` (prompt: «seamless tileable texture of weathered red industrial brick wall,
+top-down flat lighting, no perspective»).
+
+## `vertex-gen.sh`
+
+```bash
+./vertex-gen.sh <modelo> "<prompt>" <salida.png> [entrada.png ...]
+```
+
+- Con modelos Gemini, las imágenes de entrada sirven para editar o como referencias de estilo (varias).
+- Variables: `ASPECT` (`1:1` por defecto), `SIZE` (`1K`, `2K`, `4K`; Gemini 3), `VERTEX_PROJECT`, `VERTEX_LOCATION`.
+- Si se pide un modelo `imagen-*`, usa `:predict` en `us-central1` (hoy no responde, ver arriba).
+
+Ejemplos:
+
+```bash
+./vertex-gen.sh gemini-3-pro-image "isometric factory boiler, top-down 3/4 view like a factory game" salida.png
+./vertex-gen.sh gemini-3-pro-image "same machine but rusted and soot-stained" salida2.png salida.png
+SIZE=2K ./vertex-gen.sh gemini-3-pro-image "..." grande.png referencias/boiler/boiler-N-idle.png
+```
+
+Gemini no da fondo transparente: para sprites hay que pedir fondo liso (p. ej. magenta `#FF00FF`) y
+quitarlo después.
+
+## Referencias de Factorio
+
+Copiadas de
+`~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/`
+a `referencias/` (Factorio 2.0 ya no tiene carpetas `hr-`: estos archivos son la alta resolución).
+Solo como referencia de estilo, ángulo y escala; **no se distribuyen con el mod**.
+
+- `stone-furnace/`, `assembling-machine-1/`, `boiler/`, `steam-engine/`, `storage-tank/`,
+  `offshore-pump/`, `burner-mining-drill/`, `wooden-chest/`, `iron-chest/`: todos los PNG de la
+  entidad salvo los restos (`remnants`), con sombras, luces, fuego y reflejos.
+- `pipe/`: `pipe-straight-horizontal.png` y `pipe-straight-horizontal-window.png`.
+- `pipe-covers/`: las tapas de las cuatro direcciones y sus sombras.
