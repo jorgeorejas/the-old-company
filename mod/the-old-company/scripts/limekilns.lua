@@ -102,4 +102,5 @@ function K.status()
   return "limekilns " .. R.state .. " (" .. (R.seconds or 0) .. " s all kilns burning)"
 end
 
+K.force_wake = wake
 return K

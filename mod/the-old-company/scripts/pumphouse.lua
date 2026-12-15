@@ -123,4 +123,5 @@ function P.status()
   return "pumphouse " .. R.state .. " (" .. math.floor(water_left(R)) .. " water left)"
 end
 
+P.force_wake = wake
 return P

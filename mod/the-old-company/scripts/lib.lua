@@ -377,7 +377,7 @@ function lib.radio_pump()
       return
     end
   end
-  local gap = settings.global["toc-radio-min-gap"].value * 3600
+  local gap = storage.radio_gap_ticks or settings.global["toc-radio-min-gap"].value * 3600
   if R.last_tick < 0 or game.tick - R.last_tick >= gap then
     deliver(table.remove(R.queue, 1))
   end

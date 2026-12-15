@@ -134,4 +134,5 @@ function W.status()
   return "washery " .. R.state .. " (" .. (R.seconds or 0) .. " s fed)"
 end
 
+W.force_wake = wake
 return W

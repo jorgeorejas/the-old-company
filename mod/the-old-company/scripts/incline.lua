@@ -128,4 +128,5 @@ function I.status()
   return "incline " .. R.state .. " (runs " .. (R.runs or 0) .. "/" .. RUNS_TO_WAKE .. ", top " .. t .. ", foot " .. f .. ")"
 end
 
+I.force_wake = I.wake
 return I

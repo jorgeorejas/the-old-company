@@ -5,6 +5,9 @@
 -- scenarios) the mod stays quiet, so normal games are not touched.
 local level = script.level or {}
 if level.mod_name ~= "the-old-company" then return end
+-- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap
+-- and /toc-wake to skip any ruin.
+local DEBUG = level.level_name == "act-1-debug"
 
 local lib = require("scripts.lib")
 local mapgen = require("scripts.mapgen")
@@ -125,8 +128,31 @@ local function unlock_for_scenario()
   end
 end
 
+local DEBUG_KIT = {
+  {"toc-coal-washery", 2}, {"coal", 400}, {"toc-washed-coal", 100}, {"wood", 50},
+  {"pump", 4}, {"offshore-pump", 2}, {"pipe", 100}, {"pipe-to-ground", 20},
+  {"burner-mining-drill", 10}, {"electric-mining-drill", 4}, {"stone-furnace", 20},
+  {"transport-belt", 200}, {"underground-belt", 20}, {"splitter", 10},
+  {"burner-inserter", 30}, {"inserter", 30}, {"small-electric-pole", 50},
+  {"boiler", 2}, {"steam-engine", 4}, {"wooden-chest", 20}, {"iron-chest", 20},
+  {"stone", 1500}, {"iron-plate", 400}, {"copper-plate", 200}, {"iron-gear-wheel", 100},
+  {"stone-brick", 200}, {"rail", 100}, {"locomotive", 1}, {"cargo-wagon", 2},
+}
+
+local function give_debug_kit(player)
+  if not (DEBUG and player and player.valid) then return end
+  storage.kit_given = storage.kit_given or {}
+  if storage.kit_given[player.index] then return end
+  storage.kit_given[player.index] = true
+  for _, it in pairs(DEBUG_KIT) do
+    pcall(function() player.insert{name = it[1], count = it[2]} end)
+  end
+  player.print("[color=0.6,0.6,0.6][The Old Company · debug] Starting kit in your inventory. /toc-goto <place> teleports, /toc-wake <ruin|all> wakes a ruin, /toc-status shows the state. Radio gap: 1 minute.[/color]")
+end
+
 script.on_init(function()
   init_storage()
+  if DEBUG then storage.radio_gap_ticks = 60 * 60 end
   unlock_for_scenario()
   freeplay_tweaks()
   setup_valley()
@@ -134,6 +160,7 @@ script.on_init(function()
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
+    give_debug_kit(player)
   end
 end)
 
@@ -151,6 +178,7 @@ script.on_event(defines.events.on_player_created, function(event)
   local player = game.get_player(event.player_index)
   bring_to_valley(player)
   lib.ensure_toggle(player)
+  give_debug_kit(player)
 end)
 
 script.on_event(defines.events.on_player_respawned, function(event)
@@ -266,3 +294,25 @@ commands.add_command("toc-status", "Show the state of the Act I ruins.", functio
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
   player.print("radio: " .. #storage.radio.log .. " sent, " .. #storage.radio.queue .. " queued")
 end)
+
+if DEBUG then
+  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline}
+  commands.add_command("toc-wake", "Debug: wake a ruin now (washery, pumphouse, limekilns, incline, all).", function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local what = cmd.parameter or ""
+    local list = {}
+    if what == "all" then
+      list = {washery, pumphouse, limekilns, incline}
+    elseif BY_NAME[what] then
+      list = {BY_NAME[what]}
+    end
+    if #list == 0 then
+      if player then player.print("Use /toc-wake washery|pumphouse|limekilns|incline|all") end
+      return
+    end
+    for _, m in pairs(list) do
+      if not lib.is_awake(m.ID) then pcall(m.force_wake) end
+    end
+    if player then player.print("Woken: " .. what) end
+  end)
+end
