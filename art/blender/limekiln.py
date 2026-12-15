@@ -17,29 +17,21 @@ quick = mat('quick', (0.62, 0.61, 0.57), 0.95, kind='noise', c2=(0.50, 0.49, 0.4
 
 # 2x2 footprint: x -1..1, y -1..1 (north = +y)
 box(0, 0, 0, 1.95, 1.95, 0.06, stone, 0.02)                       # apron
-# squat battered tower: stacked, slightly shrinking courses
+# round battered tower, like the repaint: stacked, slightly shrinking drums
 h = 0.06
-for i, (s, t) in enumerate(((1.7, 0.32), (1.62, 0.32), (1.54, 0.32), (1.46, 0.3))):
-    box(0, 0.05, h, s, s, t, lime if i % 2 == 0 else lime_dark, 0.02)
+for i, (r, t) in enumerate(((0.86, 0.34), (0.82, 0.34), (0.78, 0.34), (0.74, 0.3))):
+    cyl(0, 0.05, h + t / 2, r, t, lime if i % 2 == 0 else lime_dark, 40)
     h += t
-box(0, 0.05, h, 1.52, 1.52, 0.07, stone, 0.01)                    # coping
-top = h + 0.07
-# charging hole: iron ring with dark mouth and a crust of quicklime
-cyl(0, 0.05, top, 0.42, 0.06, iron, 28)
-cyl(0, 0.05, top + 0.061, 0.34, 0.004, soot, 28)
-heap(0.25, 0.4, top, 0.25, 0.18, 0.06, quick, n=40, seed=3)
-# draw arch on the south face: stone surround, sooty recess, iron door half open
-box(0, -0.78, 0.06, 0.78, 0.12, 0.72, stone, 0.01)
-box(0, -0.80, 0.06, 0.5, 0.08, 0.5, soot, 0.0)
-cyl(0, -0.80, 0.56, 0.25, 0.08, soot, 20, rot=(math.radians(90), 0, 0))
-box(0.32, -0.88, 0.08, 0.06, 0.18, 0.46, rust, 0.005, rz=0.6)
-# raking-out of lime at the arch
-heap(-0.15, -0.98, 0.06, 0.3, 0.12, 0.08, quick, n=50, seed=7)
-# iron tie bands round the tower
-for z in (0.55, 1.05):
-    for (x, y, sx, sy) in ((0, -0.78, 1.66, 0.03), (0, 0.88, 1.66, 0.03), (-0.83, 0.05, 0.03, 1.66), (0.83, 0.05, 0.03, 1.66)):
-        if not (y < 0 and z < 0.7):
-            box(x, y, z, sx, sy, 0.05, iron, 0.004)
+top = h
+cyl(0, 0.05, top, 0.5, 0.06, iron, 32)
+cyl(0, 0.05, top + 0.031, 0.42, 0.004, soot, 32)
+# draw arch on the south face
+box(0, -0.74, 0.06, 0.62, 0.2, 0.66, stone, 0.01)
+box(0, -0.84, 0.06, 0.4, 0.04, 0.44, soot, 0.0)
+heap(0, -0.98, 0.06, 0.3, 0.12, 0.08, quick, n=50, seed=7)
+# iron bands
+for z in (0.6, 1.15):
+    cyl(0, 0.05, z, 0.85 - z * 0.06, 0.05, rust, 40)
 # timber charging ramp on the east side
 box(0.9, 0.35, 0.06, 0.18, 0.9, 0.05, wood, 0.005, rz=0)
 for py in (0.0, 0.7):
