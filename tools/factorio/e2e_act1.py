@@ -53,25 +53,41 @@ rcon.print((p and 'pump placed' or 'could not place the pump') .. ', washed coal
 
 
 def act_limekilns(f):
-    # Wake trigger: any drill built on the limestone. Then the three kilns must all burn
-    # for a minute, which needs about 1 stone/s on the belt: the Company's one drill gives
-    # 0.25/s, so the player tops the belt up from chests (two chests + burner inserters
-    # just upstream of the kilns).
+    # Wake trigger: any drill built on the limestone. Then the three kilns must keep
+    # burning for a minute, so the player adds fuelled burner drills on the ore beside
+    # the quarry belt (it runs south at x=-925.5 from y=-926.5), dropping onto it.
     return f.lua(S + """
-local d = s.create_entity{name = 'burner-mining-drill', position = {-930, -935}, direction = defines.direction.south,
-  force = 'player', raise_built = true}
-if d then d.get_fuel_inventory().insert{name = 'coal', count = 20} end
-local fed = 0
-for _, x in pairs({-923.5, -922.5, -921.5}) do
-  local c = s.create_entity{name = 'wooden-chest', position = {x, -852.5}, force = 'player'}
-  local i = s.create_entity{name = 'burner-inserter', position = {x, -851.5}, direction = defines.direction.north, force = 'player'}
-  if c and i then
-    c.insert{name = 'stone', count = 800}
-    i.get_fuel_inventory().insert{name = 'coal', count = 10}
-    fed = fed + 1
+local placed, failed = {}, {}
+for _, d in pairs({{-927, -924, 'east'}, {-924, -924, 'west'}, {-927, -922, 'east'}, {-924, -922, 'west'},
+                   {-927, -920, 'east'}, {-924, -920, 'west'}}) do
+  local e = s.create_entity{name = 'burner-mining-drill', position = {d[1], d[2]}, direction = defines.direction[d[3]],
+    force = 'player', raise_built = true}
+  if e then
+    e.get_fuel_inventory().insert{name = 'coal', count = 50}
+    placed[#placed + 1] = d[1] .. ',' .. d[2]
+  else
+    failed[#failed + 1] = d[1] .. ',' .. d[2]
   end
 end
-rcon.print((d and 'drill on the quarry' or 'could not place a drill') .. ', ' .. fed .. ' chest feeders on the belt')""")
+rcon.print(#placed .. ' drills beside the quarry belt' .. (#failed > 0 and (', could not place ' .. table.concat(failed, ' ')) or ''))""")
+
+
+def limekilns_detail(f):
+    """Drill, belt and kiln statuses, for a limekilns failure."""
+    return f.lua(S + """
+local function st(e) for k, v in pairs(defines.entity_status) do if v == e.status then return k end end return tostring(e.status) end
+local R = storage.ruins.limekilns
+local o = {'seconds=' .. tostring(R.seconds)}
+for _, d in pairs(s.find_entities_filtered{type = 'mining-drill', area = {{-940, -945}, {-910, -900}}}) do
+  o[#o + 1] = 'drill ' .. d.position.x .. ',' .. d.position.y .. ' ' .. st(d)
+end
+local items = 0
+for _, e in pairs(R.feed) do
+  if e.valid and e.type == 'transport-belt' then items = items + #e.get_transport_line(1) + #e.get_transport_line(2) end
+end
+o[#o + 1] = 'stone on belts ' .. items
+for _, k in pairs(R.kilns) do o[#o + 1] = 'kiln ' .. st(k) .. ' bricks ' .. k.products_finished end
+rcon.print(table.concat(o, ' | '))""", mod=True)
 
 
 def load_incline(f):
@@ -138,8 +154,10 @@ rcon.print(table.concat(o, '; '))""")
             s1 = state(f, rid)
             ok, used, seen = wait_state(f, rid, "awake", limit)
             path = " -> ".join(["dormant"] + [x for x in seen if x != "dormant"]) if seen[0] != "dormant" or len(seen) > 1 else "dormant"
-            row(rid, ok and s1 in ("stirring", "awake"),
-                f"{note}; after 1 s: {s1}; path {path}; {used // 60} s of game time")
+            detail = f"{note}; after 1 s: {s1}; path {path}; {used // 60} s of game time"
+            if rid == "limekilns":
+                detail += "; " + limekilns_detail(f)
+            row(rid, ok and s1 in ("stirring", "awake"), detail)
 
         ok, used, seen, note = check_incline(f)
         row("incline", ok, f"path {' -> '.join(seen)}; {used // 60} s; {note}")
