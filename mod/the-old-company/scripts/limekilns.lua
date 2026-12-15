@@ -58,7 +58,7 @@ function K.build(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   R.entities, R.feed, R.state, R.seconds = all, feed, "dormant", 0
   R.overlay = lib.dim(surface, box)
-  lib.label(surface, KR.name, {KR.x, KR.y - KR.h / 2 - 1.5}, 2.5)
+  lib.label(surface, {"toc-place." .. KR.id}, {KR.x, KR.y - KR.h / 2 - 1.5}, 2.5)
 end
 
 -- Any drill built on the limestone wakes the line up (stirring).
@@ -99,7 +99,8 @@ end
 
 function K.status()
   local R = lib.ruin(K.ID)
-  return "limekilns " .. R.state .. " (" .. (R.seconds or 0) .. " s all kilns burning)"
+  return {"toc-msg.status-limekilns", {"toc-state." .. R.state}, R.seconds or 0}
 end
 
+K.force_wake = wake
 return K

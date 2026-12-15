@@ -64,7 +64,7 @@ function P.build(surface)
   R.overlay = lib.dim(surface, box)
   R.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
     left_top = {GAP.x - 1, GAP.y - 0.5}, right_bottom = {GAP.x + 1, GAP.y + 0.5}, draw_on_ground = true})
-  lib.label(surface, PR.name, {PR.x, PR.y - PR.h / 2 - 1.5}, 2.5)
+  lib.label(surface, {"toc-place." .. PR.id}, {PR.x, PR.y - PR.h / 2 - 1.5}, 2.5)
 end
 
 function P.on_built(e)
@@ -102,7 +102,7 @@ local function wake()
     if e.valid then e.destroy() end
   end
   mapgen.place_ore(surface, SEAM, nil, nil)
-  lib.label(surface, "Ermita deep seam", {SEAM.x, SEAM.y - SEAM.radius - 2}, 1.8)
+  lib.label(surface, {"toc-place.seam"}, {SEAM.x, SEAM.y - SEAM.radius - 2}, 1.8)
   lib.enqueue("xP")
 end
 
@@ -120,7 +120,8 @@ end
 
 function P.status()
   local R = lib.ruin(P.ID)
-  return "pumphouse " .. R.state .. " (" .. math.floor(water_left(R)) .. " water left)"
+  return {"toc-msg.status-pumphouse", {"toc-state." .. R.state}, math.floor(water_left(R))}
 end
 
+P.force_wake = wake
 return P

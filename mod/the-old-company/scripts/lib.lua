@@ -128,10 +128,26 @@ function lib.clear_floor(surface, box, tile)
   for _, e in pairs(surface.find_entities_filtered{area = box, type = {"tree", "simple-entity", "resource", "fish"}}) do
     if e.valid then e.destroy() end
   end
+  -- Worn paving: dense in the middle, broken up towards the edges, never a clean rectangle.
+  local cx = (box.left_top.x + box.right_bottom.x) / 2
+  local cy = (box.left_top.y + box.right_bottom.y) / 2
+  local hx = math.max(1, (box.right_bottom.x - box.left_top.x) / 2)
+  local hy = math.max(1, (box.right_bottom.y - box.left_top.y) / 2)
+  local function hash(x, y)
+    local h = (x * 73856093 + y * 19349663) % 1000003
+    return (h % 1000) / 1000
+  end
+  local function blob(x, y) -- coarse 4x4 cells so the gaps come in patches
+    return hash(math.floor(x / 4), math.floor(y / 4)) * 0.6 + hash(x, y) * 0.4
+  end
   local floor = {}
   for x = math.floor(box.left_top.x), math.ceil(box.right_bottom.x) - 1 do
     for y = math.floor(box.left_top.y), math.ceil(box.right_bottom.y) - 1 do
-      floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
+      local d = math.max(math.abs(x + 0.5 - cx) / hx, math.abs(y + 0.5 - cy) / hy)
+      local keep = 1.05 - d * 0.9
+      if blob(x, y) < keep then
+        floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
+      end
     end
   end
   surface.set_tiles(floor, true, true, true)
@@ -264,7 +280,7 @@ function lib.radio_frame(player)
   if f and f.valid then return f end
   f = add_el(screen, {type = "frame", name = "toc_radio", direction = "vertical"})
   local head = add_el(f, {type = "flow", name = "head", direction = "horizontal"})
-  add_el(head, {type = "label", name = "ch", caption = "RELAY 7 · recording", style = "frame_title"})
+  add_el(head, {type = "label", name = "ch", caption = {"toc-ui.radio-title"}, style = "frame_title"})
   local drag = add_el(head, {type = "empty-widget", name = "drag", style = "draggable_space_header"})
   pcall(function()
     drag.style.horizontally_stretchable = true
@@ -272,10 +288,10 @@ function lib.radio_frame(player)
     drag.style.minimal_width = 24
     drag.drag_target = f
   end)
-  add_el(head, {type = "button", name = "toc_radio_history", caption = "Log", style = "mini_button"})
+  add_el(head, {type = "button", name = "toc_radio_history", caption = {"toc-ui.radio-log"}, style = "mini_button"})
   add_el(head, {type = "button", name = "toc_radio_close", caption = "x", style = "mini_button"})
   local inner = add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
-  add_el(inner, {type = "label", name = "who", caption = "Morwen Hale", style = "caption_label"})
+  add_el(inner, {type = "label", name = "who", caption = {"toc-ui.speaker"}, style = "caption_label"})
   local body = add_el(inner, {type = "label", name = "body", caption = ""})
   pcall(function()
     body.style.single_line = false
@@ -292,11 +308,21 @@ function lib.radio_frame(player)
   return f
 end
 
+-- The radio button sits in the shared mod button row (next to Informatron and
+-- other mods), as a square sprite button with our own icon.
+local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
+if not ok_mod_gui then mod_gui = nil end
+
 function lib.ensure_toggle(player)
   local top = player.gui.top
-  if not (top.toc_radio_toggle and top.toc_radio_toggle.valid) then
-    add_el(top, {type = "button", name = "toc_radio_toggle", caption = "Relay 7", tooltip = "Morwen's radio"})
-  end
+  if top.toc_radio_toggle and top.toc_radio_toggle.valid then top.toc_radio_toggle.destroy() end -- old text button
+  local flow = mod_gui and mod_gui.get_button_flow(player) or top
+  if flow.toc_radio_toggle and flow.toc_radio_toggle.valid then return end
+  add_el(flow, {
+    type = "sprite-button", name = "toc_radio_toggle", sprite = "toc-relay-radio",
+    style = mod_gui and mod_gui.button_style or nil,
+    tooltip = {"toc-ui.radio-tooltip"},
+  })
 end
 
 function lib.fill_history(player)
@@ -305,7 +331,8 @@ function lib.fill_history(player)
   hist.clear()
   local log_ = storage.radio.log
   for i = #log_, math.max(1, #log_ - 30), -1 do
-    local l = add_el(hist, {type = "label", caption = "[" .. log_[i].n .. "] " .. log_[i].text})
+    local words = log_[i].id and {"toc-radio." .. log_[i].id} or (log_[i].text or "")
+    local l = add_el(hist, {type = "label", caption = {"", "[" .. log_[i].n .. "] ", words}})
     pcall(function() l.style.single_line = false; l.style.maximal_width = 360 end)
   end
 end
@@ -323,12 +350,13 @@ local function deliver(id)
   R.sent[id] = true
   R.queued[id] = nil
   R.last_tick = game.tick
-  R.log[#R.log + 1] = {n = msg.n, text = msg.text, tick = game.tick}
+  local words = {"toc-radio." .. id}
+  R.log[#R.log + 1] = {n = msg.n, id = id, tick = game.tick}
   for _, player in pairs(game.connected_players) do
     local f = lib.radio_frame(player)
     f.visible = true
-    f.inner.body.caption = msg.text
-    player.print({"", "[color=1,0.72,0.66]Morwen Hale:[/color] ", msg.text})
+    f.inner.body.caption = words
+    player.print({"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
 end
@@ -351,7 +379,7 @@ function lib.radio_pump()
       return
     end
   end
-  local gap = settings.global["toc-radio-min-gap"].value * 3600
+  local gap = storage.radio_gap_ticks or settings.global["toc-radio-min-gap"].value * 3600
   if R.last_tick < 0 or game.tick - R.last_tick >= gap then
     deliver(table.remove(R.queue, 1))
   end
@@ -388,6 +416,15 @@ function lib.grant_tech(name)
 end
 
 function lib.wake_all(R)
+  -- dead lamps come back as real lamps once the ruin has power again
+  for i, e in pairs(R.entities or {}) do
+    if e.valid and e.name == "toc-dead-lamp" then
+      local s, pos, force = e.surface, e.position, e.force
+      e.destroy()
+      local lamp = s.create_entity{name = "small-lamp", position = pos, force = force}
+      R.entities[i] = lamp or e
+    end
+  end
   for _, e in pairs(R.entities or {}) do
     if e.valid then
       lib.wake(e)
@@ -401,9 +438,10 @@ function lib.wake_all(R)
   lib.siren()
 end
 
+-- text: a LocalisedString, usually {"toc-msg.<key>", ...}
 function lib.note(text)
   for _, player in pairs(game.connected_players) do
-    player.print({"", "[color=0.6,0.6,0.6][The Old Company] " .. text .. "[/color]"})
+    player.print({"", "[color=0.6,0.6,0.6][", {"mod-name.the-old-company"}, "] ", text, "[/color]"})
   end
 end
 

@@ -57,7 +57,7 @@ function W.build(surface)
     add(make(surface, "small-electric-pole", at(-9, -1))),
   }
   for i = 1, #poles - 1 do lib.connect_poles(poles[i], poles[i + 1]) end
-  for _, p in pairs({at(7, -2), at(1, -6), at(-5, -6), at(-8, -1)}) do add(make(surface, "small-lamp", p)) end
+  for _, p in pairs({at(7, -2), at(1, -6), at(-5, -6), at(-8, -1)}) do add(make(surface, "toc-dead-lamp", p)) end
 
   for _, e in pairs(all) do lib.sleep(e) end
   R.entities, R.feed, R.state, R.seconds = all, feed, "dormant", 0
@@ -66,7 +66,7 @@ function W.build(surface)
     surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
     left_top = {G.x - 1.5, G.y - 1.5}, right_bottom = {G.x + 1.5, G.y + 1.5}, draw_on_ground = true,
   })
-  lib.label(surface, WR.name, {WR.x, WR.y - WR.h / 2 - 1.5}, 2.5)
+  lib.label(surface, {"toc-place." .. WR.id}, {WR.x, WR.y - WR.h / 2 - 1.5}, 2.5)
 end
 
 local function sleep_feed()
@@ -131,7 +131,8 @@ end
 
 function W.status()
   local R = lib.ruin(W.ID)
-  return "washery " .. R.state .. " (" .. (R.seconds or 0) .. " s fed)"
+  return {"toc-msg.status-washery", {"toc-state." .. R.state}, R.seconds or 0}
 end
 
+W.force_wake = wake
 return W

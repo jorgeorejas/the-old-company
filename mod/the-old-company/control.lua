@@ -1,4 +1,14 @@
 -- The Old Company · Act I prototype · runtime
+--
+-- Everything here runs only inside the mod's own scenario ("The Old Company",
+-- under Play > Scenarios). In any other game (freeplay, Space Age, other
+-- scenarios) the mod stays quiet, so normal games are not touched.
+local level = script.level or {}
+if level.mod_name ~= "the-old-company" then return end
+-- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap
+-- and /toc-wake to skip any ruin.
+local DEBUG = level.level_name == "act-1-debug"
+
 local lib = require("scripts.lib")
 local mapgen = require("scripts.mapgen")
 local washery = require("scripts.washery")
@@ -57,8 +67,8 @@ local function build_world(surface)
   end
   for _, mod in pairs(RUINS) do mod.build(surface) end
   minor.build(surface)
-  lib.label(surface, "Ermita Halt", {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
-  lib.label(surface, "The gorge", {-570, -330}, 2.5)
+  lib.label(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
+  lib.label(surface, {"toc-place.gorge"}, {-570, -330}, 2.5)
 end
 
 local function setup_valley()
@@ -105,19 +115,58 @@ local function freeplay_tweaks()
   end
 end
 
+local function unlock_for_scenario()
+  for _, force in pairs(game.forces) do
+    for _, r in pairs({"toc-coal-washery", "toc-wash-coal"}) do
+      local rec = force.recipes and force.recipes[r]
+      if rec then rec.enabled = true end
+    end
+    for _, t in pairs({"toc-coal-washing", "toc-company-brickwork"}) do
+      local tech = force.technologies and force.technologies[t]
+      if tech then pcall(function() tech.visible_when_disabled = true end) end
+    end
+  end
+end
+
+local DEBUG_KIT = {
+  {"toc-coal-washery", 2}, {"coal", 400}, {"toc-washed-coal", 100}, {"wood", 50},
+  {"pump", 4}, {"offshore-pump", 2}, {"pipe", 100}, {"pipe-to-ground", 20},
+  {"burner-mining-drill", 10}, {"electric-mining-drill", 4}, {"stone-furnace", 20},
+  {"transport-belt", 200}, {"underground-belt", 20}, {"splitter", 10},
+  {"burner-inserter", 30}, {"inserter", 30}, {"small-electric-pole", 50},
+  {"boiler", 2}, {"steam-engine", 4}, {"wooden-chest", 20}, {"iron-chest", 20},
+  {"stone", 1500}, {"iron-plate", 400}, {"copper-plate", 200}, {"iron-gear-wheel", 100},
+  {"stone-brick", 200}, {"rail", 100}, {"locomotive", 1}, {"cargo-wagon", 2},
+}
+
+local function give_debug_kit(player)
+  if not (DEBUG and player and player.valid) then return end
+  storage.kit_given = storage.kit_given or {}
+  if storage.kit_given[player.index] then return end
+  storage.kit_given[player.index] = true
+  for _, it in pairs(DEBUG_KIT) do
+    pcall(function() player.insert{name = it[1], count = it[2]} end)
+  end
+  player.print({"", "[color=0.6,0.6,0.6]", {"toc-msg.debug-kit"}, "[/color]"})
+end
+
 script.on_init(function()
   init_storage()
+  if DEBUG then storage.radio_gap_ticks = 60 * 60 end
+  unlock_for_scenario()
   freeplay_tweaks()
   setup_valley()
   storage.start_tick = game.tick
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
+    give_debug_kit(player)
   end
 end)
 
 script.on_configuration_changed(function()
   init_storage()
+  unlock_for_scenario()
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end
@@ -129,6 +178,7 @@ script.on_event(defines.events.on_player_created, function(event)
   local player = game.get_player(event.player_index)
   bring_to_valley(player)
   lib.ensure_toggle(player)
+  give_debug_kit(player)
 end)
 
 script.on_event(defines.events.on_player_respawned, function(event)
@@ -169,7 +219,7 @@ script.on_event(defines.events.on_gui_opened, minor.on_gui_opened)
 script.on_nth_tick(60, function()
   if storage.old_world then
     storage.old_world = nil
-    lib.note("This save was started with version 0.1 of the prototype. Start a new game to get the rest of Act I.")
+    lib.note({"toc-msg.old-save"})
   end
   if storage.start_tick and game.tick >= storage.start_tick + 30 * 60 then lib.enqueue("m1") end
   if storage.ruins and next(storage.ruins) then
@@ -202,7 +252,7 @@ end)
 ---------------------------------------------------------------------------
 -- Commands (for testing the prototype)
 ---------------------------------------------------------------------------
-commands.add_command("toc-radio", "Open Morwen's radio.", function(cmd)
+commands.add_command("toc-radio", {"toc-cmd.toc-radio"}, function(cmd)
   local player = game.get_player(cmd.player_index)
   if player then
     local f = lib.radio_frame(player)
@@ -223,24 +273,46 @@ local function goto_place(player, where)
     if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
   end
   if not target then
-    player.print("Unknown place. Try: washery, pumphouse, limekilns, incline, minor1, minor2, gorge.")
+    player.print({"toc-msg.unknown-place"})
     return
   end
   local pos = surface.find_non_colliding_position("character", target, 20, 1)
   if pos then player.teleport(pos, surface) end
 end
 
-commands.add_command("toc-goto", "Teleport to an Act I place (testing): washery, pumphouse, limekilns, incline, minor1, minor2, gorge.", function(cmd)
+commands.add_command("toc-goto", {"toc-cmd.toc-goto"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), cmd.parameter)
 end)
 
-commands.add_command("toc-goto-washery", "Teleport next to the Ermita Coal Washery (testing).", function(cmd)
+commands.add_command("toc-goto-washery", {"toc-cmd.toc-goto-washery"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), "washery")
 end)
 
-commands.add_command("toc-status", "Show the state of the Act I ruins.", function(cmd)
+commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   local player = game.get_player(cmd.player_index)
   if not player then return end
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
-  player.print("radio: " .. #storage.radio.log .. " sent, " .. #storage.radio.queue .. " queued")
+  player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
 end)
+
+if DEBUG then
+  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline}
+  commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local what = cmd.parameter or ""
+    local list = {}
+    if what == "all" then
+      list = {washery, pumphouse, limekilns, incline}
+    elseif BY_NAME[what] then
+      list = {BY_NAME[what]}
+    end
+    if #list == 0 then
+      if player then player.print({"toc-msg.wake-usage"}) end
+      return
+    end
+    for _, m in pairs(list) do
+      if not lib.is_awake(m.ID) then pcall(m.force_wake) end
+    end
+    if player then player.print({"toc-msg.woken", what}) end
+  end)
+end

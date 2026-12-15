@@ -79,11 +79,18 @@ washery.energy_source = {
 washery.next_upgrade = nil
 washery.graphics_set = {
   animation = {
-    layers = {{
-      filename = G .. "entity/coal-washery.png",
-      width = 256, height = 240, frame_count = 1, scale = 0.5,
-      shift = {0, -0.375},
-    }},
+    layers = {
+      {
+        filename = G .. "entity/coal-washery.png",
+        width = 288, height = 429, frame_count = 1, scale = 0.5,
+        shift = {0, -1.35},
+      },
+      {
+        filename = G .. "entity/coal-washery-shadow.png",
+        width = 288, height = 429, frame_count = 1, scale = 0.5,
+        shift = {0, -1.35}, draw_as_shadow = true,
+      },
+    },
   },
 }
 washery.graphics_set_flipped = nil
@@ -127,7 +134,7 @@ data:extend({
 local washery_recipe = {
   type = "recipe",
   name = "toc-coal-washery",
-  enabled = true,
+  enabled = false, -- turned on by the scenario
   energy_required = 2,
   ingredients = {
     {type = "item", name = "stone-furnace", amount = 1},
@@ -140,7 +147,7 @@ local washery_recipe = {
 local wash_recipe = {
   type = "recipe",
   name = "toc-wash-coal",
-  enabled = true,
+  enabled = false, -- turned on by the scenario
   energy_required = 2,
   icons = WASHED_ICON,
   subgroup = coal.subgroup or "raw-resource",
@@ -276,6 +283,8 @@ if data.raw.planet and data.raw.planet["nauvis"] then
   p.orientation = 0.62
   p.distance = 9
   p.label_orientation = 0.15
+  p.hidden = true -- only the scenario uses it; keep it off the map in normal games
+  p.hidden_in_factoriopedia = true
   data:extend({p})
 end
 
@@ -290,7 +299,7 @@ data:extend({
     },
     unit = {count = 10, ingredients = {{"automation-science-pack", 1}}, time = 10},
     enabled = false,
-    visible_when_disabled = true,
+    visible_when_disabled = false, -- the scenario shows it
     order = "a-toc-a",
   },
 })
@@ -305,8 +314,51 @@ data:extend({
     },
     unit = {count = 10, ingredients = {{"automation-science-pack", 1}}, time = 10},
     enabled = false,
-    visible_when_disabled = true,
+    visible_when_disabled = false, -- the scenario shows it
     order = "a-toc-b",
   },
 })
 if data.raw.recipe["stone-brick"] then data.raw.recipe["stone-brick"].allow_productivity = true end
+
+-- Own icons (Vertex, official style) on every prototype that carries these names
+local OWN_ICONS = {
+  ["toc-archive-box"] = "archive-box", ["toc-brick-stack"] = "brick-stack",
+  ["toc-coal-bunker"] = "coal-bunker", ["toc-company-boiler"] = "company-boiler",
+  ["toc-flooded-shaft"] = "flooded-shaft", ["toc-incline-tub"] = "incline-tub",
+  ["toc-lime-kiln"] = "lime-kiln", ["toc-pithead"] = "pithead",
+}
+for _, protos in pairs(data.raw) do
+  for name, file in pairs(OWN_ICONS) do
+    local p = protos[name]
+    if p then
+      p.icon = nil
+      p.icons = {{icon = G .. "icons/icon-" .. file .. ".png", icon_size = 64}}
+    end
+  end
+end
+
+-- A dead lamp: looks like a small lamp that is off, has no energy source, so no
+-- "no power" alert over the dormant ruin.
+do
+  local lamp = data.raw.lamp and data.raw.lamp["small-lamp"]
+  if lamp then
+    data:extend({{
+      type = "simple-entity-with-owner",
+      name = "toc-dead-lamp",
+      icons = {{icon = lamp.icon or "__base__/graphics/icons/small-lamp.png", icon_size = lamp.icon_size or 64}},
+      flags = {"placeable-neutral", "player-creation", "not-blueprintable"},
+      minable = {mining_time = 0.2, result = "small-lamp"},
+      max_health = 100,
+      collision_box = lamp.collision_box,
+      selection_box = lamp.selection_box,
+      picture = deepcopy(lamp.picture_off),
+      render_layer = "object",
+    }})
+  end
+end
+
+-- Sprite for the radio button in the mod button row
+data:extend({{
+  type = "sprite", name = "toc-relay-radio",
+  filename = G .. "icons/relay-radio.png", size = 64, flags = {"gui-icon"},
+}})

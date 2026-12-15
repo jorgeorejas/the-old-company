@@ -19,7 +19,7 @@ def reset():
     w.use_nodes = True
     bg = w.node_tree.nodes['Background']
     bg.inputs[0].default_value = (0.55, 0.58, 0.62, 1)
-    bg.inputs[1].default_value = 0.55
+    bg.inputs[1].default_value = 0.35
     return sc
 
 def camera(sc, width_t, bottom, top):
@@ -124,9 +124,10 @@ def box(x, y, z, sx, sy, sz, m, bevel=0.01, rz=0):
     bpy.ops.object.transform_apply(scale=True)
     return _fin(o, m, bevel)
 
-def cyl(x, y, z, r, h, m, verts=24, rot=(0, 0, 0)):
+def cyl(x, y, z, r, h, m, verts=24, rot=(0, 0, 0), smooth=True):
     bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=verts, location=(x, y, z), rotation=rot)
-    o = bpy.context.object; bpy.ops.object.shade_smooth()
+    o = bpy.context.object
+    if smooth: bpy.ops.object.shade_smooth_by_angle() if hasattr(bpy.ops.object, 'shade_smooth_by_angle') else bpy.ops.object.shade_smooth()
     return _fin(o, m)
 
 def mesh(verts, faces, m, name='m'):

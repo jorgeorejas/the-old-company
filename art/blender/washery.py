@@ -8,8 +8,8 @@ sc.cycles.samples = SAMPLES
 
 brick = mat('brick', (0.30, 0.12, 0.08), 0.85, kind='brick', c2=(0.24, 0.10, 0.07), scale=7, bump=0.4)
 brick_dark = mat('brickd', (0.20, 0.09, 0.06), 0.9, kind='brick', c2=(0.16, 0.07, 0.05), scale=9)
-slate = mat('slate', (0.13, 0.14, 0.16), 0.7, kind='brick', c2=(0.10, 0.105, 0.12), scale=10, mortar=(0.05, 0.05, 0.06), bump=0.6, wall=False)
-stone = mat('stone', (0.36, 0.34, 0.30), 0.9, kind='noise', c2=(0.28, 0.27, 0.24), scale=14)
+slate = mat('slate', (0.07, 0.075, 0.09), 0.7, kind='brick', c2=(0.05, 0.055, 0.07), scale=10, mortar=(0.05, 0.05, 0.06), bump=0.6, wall=False)
+stone = mat('stone', (0.22, 0.21, 0.18), 0.9, kind='noise', c2=(0.16, 0.15, 0.13), scale=14)
 iron = mat('iron', (0.16, 0.15, 0.14), 0.55, 0.7, kind='noise', c2=(0.33, 0.16, 0.07), scale=18, bump=0.2)
 rust = mat('rust', (0.40, 0.17, 0.07), 0.8, 0.2, kind='noise', c2=(0.22, 0.10, 0.05), scale=20)
 red = mat('minio', (0.55, 0.13, 0.06), 0.6, 0.1)
@@ -33,7 +33,10 @@ box(-1.2, -0.41, 0.08, 0.3, 0.05, 0.6, wood, 0.005)
 # chimney (north-east corner of house)
 box(0.55, 1.05, 0.08, 0.36, 0.36, 2.9, brick_dark, 0.01)
 box(0.55, 1.05, 2.98, 0.44, 0.44, 0.08, stone, 0.01)
-cyl(0.55, 1.05, 3.12, 0.13, 0.2, red)
+# chimney pot: iron cowl with a red-lead band, open dark top
+cyl(0.55, 1.05, 3.2, 0.14, 0.3, iron, 20)
+cyl(0.55, 1.05, 3.12, 0.16, 0.06, red, 20)
+cyl(0.55, 1.05, 3.351, 0.11, 0.005, coal, 20)
 # jig tank (south-east): timber-framed iron trough with dark water
 box(0.75, -0.65, 0.08, 1.3, 1.3, 0.1, iron, 0.01)
 box(0.75, -0.65, 0.18, 1.2, 1.2, 0.28, water, 0.0)
