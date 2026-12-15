@@ -118,11 +118,23 @@ local function make_ctx(surface, R)
   end
   function ctx.rail(name, x, y, dir) return ctx.make(name, x, y, dir) end
   -- A Company signal: the player may dismantle it (it frees a lever).
-  function ctx.signal(name, x, y, dir)
-    local e = ctx.make(name, x, y, dir, {free = true})
+  -- `elevated`: on elevated rails (rail_layer 1); create_entity puts a signal
+  -- on the ground layer unless told.
+  function ctx.signal(name, x, y, dir, elevated)
+    local e = ctx.make(name, x, y, dir, {free = true,
+      extra = elevated and {rail_layer = defines.rail_layer.elevated} or nil})
     if e then
       set(e, "destructible", false)
       R.company_signals[#R.company_signals + 1] = e
+    end
+    return e
+  end
+  -- A fixed Company signal: locked, holds no lever (queues on the approaches).
+  function ctx.fixed_signal(name, x, y, dir, elevated)
+    local e = ctx.make(name, x, y, dir, {extra = elevated and {rail_layer = defines.rail_layer.elevated} or nil})
+    if e then
+      R.fixed = R.fixed or {}
+      R.fixed[#R.fixed + 1] = e
     end
     return e
   end
@@ -169,10 +181,15 @@ end
 ---------------------------------------------------------------------------
 -- signal box display
 ---------------------------------------------------------------------------
+-- Fixed Company signals (block signals on the approaches, locked) hold no lever.
 local function count_signals(R)
   local s = surface_of(R)
   if not s then return 0 end
-  return s.count_entities_filtered{area = R.area, type = SIGNAL_TYPES}
+  local n = s.count_entities_filtered{area = R.area, type = SIGNAL_TYPES}
+  for _, e in pairs(R.fixed or {}) do
+    if e.valid and in_area(R, e.position) then n = n - 1 end
+  end
+  return n
 end
 
 local function refresh_box(R)
@@ -285,7 +302,7 @@ local function build_schedule(R, route)
   return records
 end
 
-local function spawn(R, route, index)
+local function spawn(R, route, index, name)
   local s = surface_of(R)
   local p = abs(R, route.spawn.x, route.spawn.y)
   local v = M.dir_vector(route.dir)
@@ -312,7 +329,7 @@ local function spawn(R, route, index)
   set(train, "manual_mode", false)
   local tag = draw("draw_text", {text = {"toc-sig.ghost-tag", index}, surface = s, target = {entity = loco, offset = {0, -2.5}},
     color = {0.75, 0.85, 0.95, 0.8}, scale = 1, alignment = "center"})
-  return {id = train.id, train = train, loco = loco, stock = stock, route = route.name, index = index,
+  return {id = train.id, train = train, loco = loco, stock = stock, route = name, index = index,
     born = game.tick, wait = 0, stall = 0, done = false, tag = tag,
     exit = abs(R, route.path[#route.path].x, route.path[#route.path].y)}
 end
@@ -355,6 +372,16 @@ local function fail(R, reason, where)
   if not run or run.failed then return end
   run.failed = reason
   run.fail_tick = game.tick
+  local lines = {}
+  for _, T in pairs(run.trains) do
+    if T.loco.valid then
+      lines[#lines + 1] = ("#%d %s at %.0f,%.0f state %s speed %.2f"):format(T.index, T.route,
+        T.loco.position.x - R.ox, T.loco.position.y - R.oy, tostring(T.train.valid and T.train.state), T.train.valid and T.train.speed or 0)
+    end
+  end
+  log(("[toc signals] %s run %d failed: %s at %s, %d s in; trains: %s"):format(R.id, run.run_no, reason,
+    where and ("%.0f,%.0f"):format(where.x - R.ox, where.y - R.oy) or "?", math.floor((game.tick - run.start) / 60),
+    table.concat(lines, "; ")))
   R.fails = R.fails + 1
   local s = surface_of(R)
   run.fx = run.fx or {}
@@ -382,6 +409,8 @@ local function fail(R, reason, where)
   set_status(R, key, {1, 0.45, 0.35})
   R.next_run_tick = game.tick + PAUSE_AFTER_FAIL
   R.last_fail = reason
+  R.last_fail_at = where and {x = math.floor(where.x - R.ox + 0.5), y = math.floor(where.y - R.oy + 0.5)} or nil
+  R.last_fail_run_s = math.floor((game.tick - run.start) / 60)
 end
 
 local function finish(R)
@@ -415,6 +444,10 @@ local function step_run(R)
     if game.tick >= R.next_run_tick - 60 then clear_run(R) end
     return
   end
+  if run.collided then
+    fail(R, "collision", run.collided)
+    return
+  end
   -- queue the trains whose time has come
   while run.next <= #spec.timetable and t >= spec.timetable[run.next][1] * 60 do
     run.queued[#run.queued + 1] = {route = spec.timetable[run.next][2], since = game.tick, index = run.next}
@@ -425,7 +458,7 @@ local function step_run(R)
     local q = run.queued[i]
     local route = spec.routes[q.route]
     if spawn_clear(R, route) then
-      local T = spawn(R, route, q.index)
+      local T = spawn(R, route, q.index, q.route)
       table.remove(run.queued, i)
       if T then
         run.trains[T.id] = T
@@ -502,7 +535,7 @@ function M.on_tick()
     if R and R.state ~= "awake" and SPECS[id] then
       if R.run then
         step_run(R)
-      elseif game.tick >= R.next_run_tick and players_near(R, NEAR) then
+      elseif game.tick >= R.next_run_tick and (st.always_run or players_near(R, NEAR)) then
         start_run(R)
       end
     end
@@ -590,8 +623,13 @@ function M.on_damaged(event)
   if not (e and e.valid) then return end
   if e.name ~= GHOST_LOCO and e.name ~= GHOST_WAGON then return end
   pcall(function() e.health = e.max_health end)
+  -- Do not touch the trains here: this event fires from inside the train
+  -- update, and stopping a train there crashes the game (seen in 2.1.25).
+  -- step_run fails the run on its next poll.
   local R = ruin_at(e.surface, e.position)
-  if R and R.run and not R.run.failed then fail(R, "collision", e.position) end
+  if R and R.run and not R.run.failed and not R.run.collided then
+    R.run.collided = {x = e.position.x, y = e.position.y}
+  end
 end
 
 -- Nobody drives a ghost train.
@@ -627,6 +665,7 @@ function M.force_wake(id)
 end
 
 function M.ruins() return S().ruins, S().order end
+function M.count_signals(R) return count_signals(R) end
 
 -- Testing: do what a player would do (spec.solution: signals to take away and
 -- to place, relative to the origin), then restart the test.

@@ -55,6 +55,10 @@ do
       geo.signal(ctx, "rail-signal", X, -9, "south")   -- through entry
       geo.signal(ctx, "rail-signal", -9, Y, "east")    -- weighbridge entry (the one to change)
       geo.signal(ctx, "rail-signal", 9, Y, "east")     -- weighbridge exit
+      -- fixed block signals on both approaches (no lever): trains queue there
+      -- instead of running into the one in front
+      geo.fixed_signal(ctx, "rail-signal", X, -49, "south")
+      geo.fixed_signal(ctx, "rail-signal", -49, Y, "east")
       ctx.label({"toc-sig.weighbridge"}, WEIGH_X - 6, Y - 4, 1.4)
       for i = -1, 1 do ctx.make("stone-wall", WEIGH_X - 6 + i * 4, Y - 2.5, nil) end
     end,
@@ -71,9 +75,9 @@ do
       ctx.label({"toc-sig.restored"}, X + 6, 150, 1.4, {0.6, 0.95, 0.6})
     end,
     routes = {
-      through = {spawn = {x = X, y = -91}, dir = D.south, wagons = 2, limit_s = 15,
+      through = {spawn = {x = X, y = -75}, dir = D.south, wagons = 2, limit_s = 15,
         path = {{x = X, y = 95}}},
-      coal = {spawn = {x = -121, y = Y}, dir = D.east, wagons = 3, limit_s = nil,
+      coal = {spawn = {x = -100, y = Y}, dir = D.east, wagons = 3, limit_s = nil,
         path = {{x = WEIGH_X, y = Y, wait = 25 * SEC}, {x = 95, y = Y}}},
     },
     timetable = {
@@ -113,19 +117,23 @@ do
       geo.signal(ctx, "rail-signal", X, -9, "south")       -- through entry
       geo.signal(ctx, "rail-signal", 9, Y, "east")         -- rail out
       geo.signal(ctx, "rail-signal", 35, Y, "east")        -- before the loader: the trap
+      -- fixed block signals on both approaches (no lever): trains queue there
+      geo.fixed_signal(ctx, "rail-signal", X, -49, "south")
+      geo.fixed_signal(ctx, "rail-signal", -89, Y, "east")
       ctx.label({"toc-sig.loader"}, LOAD_X - 30, Y - 4, 1.4)
     end,
     clue = function(ctx)
-      geo.line_ew(ctx, Y - 14, -61, 21)
-      ctx.dead_train(13, Y - 14, D.east, 8)
-      ctx.label({"toc-sig.clue-dead-train"}, -20, Y - 18, 1.2, {0.8, 0.7, 0.6, 0.85})
+      -- a dead siding west of the through line (it must not cross it)
+      geo.line_ew(ctx, Y - 14, -121, -41)
+      ctx.dead_train(-45, Y - 14, D.east, 8)
+      ctx.label({"toc-sig.clue-dead-train"}, -80, Y - 18, 1.2, {0.8, 0.7, 0.6, 0.85})
     end,
     reward = function(ctx)
       geo.line_ns(ctx, X, -181, -101)
       ctx.label({"toc-sig.restored"}, X + 6, -150, 1.4, {0.6, 0.95, 0.6})
     end,
     routes = {
-      through = {spawn = {x = X, y = -91}, dir = D.south, wagons = 2, limit_s = 20,
+      through = {spawn = {x = X, y = -75}, dir = D.south, wagons = 2, limit_s = 20,
         path = {{x = X, y = 95}}},
       coal = {spawn = {x = -150, y = Y}, dir = D.east, wagons = 8, limit_s = nil,
         path = {{x = LOAD_X, y = Y, wait = 25 * SEC}, {x = 175, y = Y}}},

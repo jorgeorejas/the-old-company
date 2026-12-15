@@ -39,6 +39,17 @@ function geo.signal(ctx, name, a, b, travel)
   return e
 end
 
+-- A fixed block signal (locked, no lever): lets trains queue on an approach.
+function geo.fixed_signal(ctx, name, a, b, travel)
+  local x, y, dir = SIGNAL[travel](a, b)
+  local e = ctx.fixed_signal(name, x, y, dir)
+  if e and #e.get_connected_rails() == 0 then
+    log(("[toc signals] %s: fixed signal at %s,%s is attached to no rail"):format(ctx.R.id, x, y))
+    ctx.R.build_errors = (ctx.R.build_errors or 0) + 1
+  end
+  return e
+end
+
 -- The same position as a plain table, for solutions and tests.
 function geo.signal_at(name, a, b, travel)
   local x, y, dir = SIGNAL[travel](a, b)
@@ -91,9 +102,11 @@ function geo.halfway_loop_spec(o)
     geo.bend_up_east(ctx, L_SWITCH, Y)
     geo.line_ew(ctx, N, L_SWITCH + 16, L_END)
     geo.bend_down_east(ctx, L_END, Y)
-    -- fixed end signals (outside the levers)
-    geo.signal(ctx, "rail-chain-signal", -231, Y, "east")
-    geo.signal(ctx, "rail-chain-signal", 231, N, "west")
+    -- fixed end signals (outside the levers). Plain signals, not chain: a
+    -- chain signal here would hold each train out until the whole middle is
+    -- clear, so the Company's bad middle signals would never be tested.
+    geo.fixed_signal(ctx, "rail-signal", -231, Y, "east")
+    geo.fixed_signal(ctx, "rail-signal", 231, N, "west")
     -- the Company's four: the single track split in the middle, loop exits
     geo.signal(ctx, "rail-signal", -121, Y, "east")
     geo.signal(ctx, "rail-signal", -121, Y, "west")
@@ -110,9 +123,12 @@ function geo.halfway_loop_spec(o)
     east = {spawn = {x = -245, y = Y}, dir = D.east, wagons = 2, path = {{x = 251, y = Y}}},
     west = {spawn = {x = 245, y = N}, dir = D.west, wagons = 2, path = {{x = -245, y = N}}},
   }
+  -- Ghost trains are fast and reserve blocks far ahead, so two trains only
+  -- meet in the middle when the westbound is already on the single track as
+  -- the eastbound leaves: each pair sets out a second apart, west first.
   spec.timetable = {
-    {0, "east"}, {2, "west"}, {20, "east"}, {35, "west"}, {50, "east"}, {52, "west"},
-    {80, "west"}, {95, "east"}, {110, "west"}, {125, "east"}, {150, "east"}, {152, "west"},
+    {0, "west"}, {1, "east"}, {30, "west"}, {31, "east"}, {60, "west"}, {61, "east"},
+    {90, "west"}, {91, "east"}, {120, "west"}, {121, "east"}, {150, "west"}, {151, "east"},
   }
   -- what a player does: move the two middle signals to the loop entries
   spec.solution = {
@@ -136,7 +152,7 @@ function geo.hollow_cross_spec(o)
   spec.build = function(ctx)
     for _, r in ipairs(L.rails) do ctx.rail(r[1], r[2], r[3], r[4]) end
     for _, s in ipairs(L.company_signals) do
-      local e = ctx.signal(s[1], s[2], s[3], s[4])
+      local e = ctx.signal(s[1], s[2], s[3], s[4], s[5] == "elevated")
       if e and #e.get_connected_rails() == 0 then ctx.R.build_errors = (ctx.R.build_errors or 0) + 1 end
     end
   end

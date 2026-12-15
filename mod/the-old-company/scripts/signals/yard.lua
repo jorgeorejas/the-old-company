@@ -9,7 +9,7 @@ local ruins = require("scripts.signals.ruins")
 require("scripts.signals.radio")
 
 local SURFACE = "toc-signal-yard"
-local SPACING = 320
+local SPACING = 640   -- the widest ruin (Halfway Loop) runs 281 tiles each way
 
 for _, spec in ipairs(ruins.list) do engine.register(spec) end
 
@@ -20,8 +20,8 @@ local function yard_surface()
   if s then return s end
   local mgs = {
     seed = 1927,
-    width = SPACING * #ruins.list + 200,
-    height = 400,
+    width = 2 * (SPACING * #ruins.list + 400),
+    height = 640,
     starting_area = "none",
     peaceful_mode = true,
     no_enemies_mode = true,
@@ -43,7 +43,7 @@ local function setup()
   local s = yard_surface()
   for i = 1, #ruins.list do
     local o = origin(i)
-    s.request_to_generate_chunks(o, 4)
+    s.request_to_generate_chunks(o, 10)
   end
   s.force_generate_chunk_requests()
   for i, spec in ipairs(ruins.list) do
@@ -181,11 +181,18 @@ remote.add_interface("toc_signals", {
       local R = all[id]
       out[#out + 1] = {id = id, state = R.state, runs = R.runs, fails = R.fails, last_fail = R.last_fail,
         build_errors = R.build_errors or 0, done = R.run and R.run.done or 0, total = R.run and R.run.total or 0,
-        failed = R.run and R.run.failed or nil, levers = R.levers}
+        failed = R.run and R.run.failed or nil, levers = R.levers, signals = engine.count_signals(R),
+        last_fail_at = R.last_fail_at, last_fail_run_s = R.last_fail_run_s, awake_tick = R.awake_tick,
+        run_s = R.run and math.floor((game.tick - R.run.start) / 60) or nil}
     end
     return out
   end,
   solve = function(id) return engine.apply_solution(id) end,
+  -- Test only: run the tests with no player near (a headless server has none).
+  always_run = function(on)
+    storage.sig = storage.sig or {ruins = {}, order = {}}
+    storage.sig.always_run = on and true or nil
+  end,
   origin = function(id)
     local all = engine.ruins()
     local R = all[id]

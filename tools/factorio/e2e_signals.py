@@ -1,0 +1,150 @@
+"""End-to-end check of the four signal ruins on a private headless server.
+
+It starts the "signal-ruins" scenario and checks, for every ruin:
+
+1. it was built with no errors (rails, Company signals);
+2. with the Company's signals, a test run FAILS (and says why: collision, a
+   train kept waiting too long, or a jam);
+3. after the solution (remote.call("toc_signals", "solve", id): what a player
+   would do) the ruin WAKES within five game minutes.
+
+Finally, no Lua error in the logs.
+
+A headless server has no player, and test runs only start with a player near a
+ruin, so the test turns on the yard's test-only override
+(remote.call("toc_signals", "always_run", true)).
+
+    python -m tools.factorio.e2e_signals            # starts and stops its own server
+    python -m tools.factorio.e2e_signals --keep     # leave the server running afterwards
+    python -m tools.factorio.e2e_signals hollow-cross halfway-loop   # only those ruins
+"""
+import json
+import sys
+import time
+
+from .server import Factorio, FactorioError
+
+SCENARIO = "the-old-company/signal-ruins"
+MINUTE = 3600
+FAIL_LIMIT = 5 * MINUTE   # the Company version must fail within this
+WAKE_LIMIT = 5 * MINUTE   # the solved version must wake within this
+STEP = 300
+
+
+def status(f):
+    return {r["id"]: r for r in json.loads(f.lua(
+        "rcon.print(helpers.table_to_json(remote.call('toc_signals', 'status')))"))}
+
+
+def describe_fail(r):
+    at = r.get("last_fail_at")
+    where = f" at {at['x']},{at['y']}" if at else ""
+    return f"{r.get('last_fail')}{where}, {r.get('last_fail_run_s')} s into run {r.get('runs')}"
+
+
+def main(argv):
+    keep = "--keep" in argv
+    only = [a for a in argv if not a.startswith("--")]
+    f = Factorio.running()
+    if f:
+        f.stop()
+    t0 = time.time()
+    f = Factorio.start(SCENARIO)
+    rows = []
+
+    def row(name, ok, detail):
+        rows.append((name, "PASS" if ok else "FAIL", detail))
+
+    try:
+        f.lua("remote.call('toc_signals', 'always_run', true)")
+        st = status(f)
+        ids = [i for i in st if not only or i in only]
+        row("ruins placed", len(st) == 4, ", ".join(st))
+        for rid in ids:
+            r = st[rid]
+            row(f"{rid}: built", r["build_errors"] == 0 and r["signals"] <= r["levers"],
+                f"build errors: {r['build_errors']}, Company signals {r['signals']} on {r['levers']} levers")
+
+        # -- the Company's signals: every ruin must fail ------------------
+        used, pending = 0, set(ids)
+        first_fail = {}
+        while pending and used < FAIL_LIMIT:
+            f.run_ticks(STEP)
+            used += STEP
+            st = status(f)
+            for rid in list(pending):
+                r = st[rid]
+                if r["state"] == "awake":
+                    first_fail[rid] = None
+                    pending.discard(rid)
+                elif r["fails"] > 0:
+                    first_fail[rid] = (r, used)
+                    pending.discard(rid)
+        for rid in ids:
+            got = first_fail.get(rid)
+            if got is None and rid in first_fail:
+                row(f"{rid}: Company signals fail", False, "it WOKE with the Company's signals")
+            elif got is None:
+                r = st[rid]
+                row(f"{rid}: Company signals fail", False,
+                    f"no failure in {FAIL_LIMIT // 60} s (runs {r['runs']}, run at {r.get('run_s')} s, "
+                    f"{r['done']}/{r['total']} trains done)")
+            else:
+                r, t = got
+                row(f"{rid}: Company signals fail", True, f"{describe_fail(r)} (found after {t // 60} s)")
+
+        # -- the solution: every ruin must wake ---------------------------
+        solved = {}
+        for rid in ids:
+            solved[rid] = f.lua(f"rcon.print(tostring(remote.call('toc_signals', 'solve', '{rid}')))") == "true"
+        st = status(f)
+        for rid in ids:
+            r = st[rid]
+            row(f"{rid}: solution fits the levers", solved[rid] and r["signals"] <= r["levers"],
+                f"{r['signals']} signals on {r['levers']} levers" + ("" if solved[rid] else "; a solution signal did not attach"))
+        start = {rid: f.tick() for rid in ids}
+        used, pending, woke = 0, set(ids), {}
+        fails_before = {rid: status(f)[rid]["fails"] for rid in ids}
+        while pending and used < WAKE_LIMIT:
+            f.run_ticks(STEP)
+            used += STEP
+            st = status(f)
+            for rid in list(pending):
+                if st[rid]["state"] == "awake":
+                    woke[rid] = st[rid]["awake_tick"] - start[rid]
+                    pending.discard(rid)
+        for rid in ids:
+            r = st[rid]
+            extra = r["fails"] - fails_before[rid]
+            if rid in woke:
+                note = f"woke {woke[rid] // 60} s after the fix" + (f", after {extra} failed run(s)" if extra else ", first run clean")
+                if extra:
+                    note += f"; last fail {describe_fail(r)}"
+                row(f"{rid}: solution wakes", solved[rid], note + ("" if solved[rid] else "; a solution signal did not attach"))
+            else:
+                detail = f"still {r['state']} after {WAKE_LIMIT // 60} s, {extra} failed run(s)"
+                if extra:
+                    detail += f"; last fail {describe_fail(r)}"
+                row(f"{rid}: solution wakes", False, detail)
+
+        # the engine's own "[toc signals]" log lines (a failed run, a piece that
+        # could not be placed) are reported above, not Lua errors
+        errs = "\n".join(l for l in f.errors().splitlines() if "[toc signals]" not in l)
+        row("no Lua errors", not errs.strip(), errs.strip()[:400] or "none in the logs")
+    except FactorioError as e:
+        row("run", False, str(e)[:400])
+    finally:
+        if not keep:
+            f.stop()
+
+    w = max(len(r[0]) for r in rows)
+    print(f"\nSignal ruins end to end ({time.time() - t0:.0f} s real time)\n")
+    for name, res, detail in rows:
+        print(f"{name.ljust(w)}  {res}  {detail}")
+    failed = [r for r in rows if r[1] == "FAIL"]
+    print(f"\n{len(rows) - len(failed)}/{len(rows)} passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
