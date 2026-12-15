@@ -1,6 +1,19 @@
-# Herencia: arte con Vertex AI
+# The Old Company
 
-Carpeta de trabajo para el arte del mod «The Old Company». No está en git.
+Factorio 2.x mod (working title «Herencia»): you land in a valley full of the ruins of an old mining company and bring its machines back to life. Act I prototype.
+
+- `mod/the-old-company/` the mod itself (zip this folder to install it).
+- `test/` a Lua harness (fengari) with mocks for the data and control stages: `node test/run.js test/data_test.lua`.
+- `art/blender/` the 3D studio: orthographic camera at 45° stretched by √2, so renders match Factorio's 3/4 view at 64 px per tile.
+- `art/sprites/` icons drawn in code.
+- `docs/` design data (act I map layout).
+
+Factorio's own graphics are used only as style references and are never committed (see `.gitignore`).
+
+## Vertex AI image pipeline
+
+
+Carpeta de trabajo para el arte del mod (en el Mac: `~/dev/herencia-arte`).
 
 ## Vertex AI
 

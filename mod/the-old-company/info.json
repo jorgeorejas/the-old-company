@@ -1,0 +1,9 @@
+{
+  "name": "the-old-company",
+  "version": "0.3.0",
+  "title": "The Old Company (Act I prototype)",
+  "author": "Jorge",
+  "factorio_version": "2.1",
+  "description": "Act I prototype. Start in the Valley, find the dormant Ermita Coal Washery and wake it. Peaceful, story by radio.",
+  "dependencies": ["base >= 2.0.0", "? space-age"]
+}

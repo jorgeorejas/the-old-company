@@ -1,0 +1,246 @@
+-- The Old Company · Act I prototype · runtime
+local lib = require("scripts.lib")
+local mapgen = require("scripts.mapgen")
+local washery = require("scripts.washery")
+local incline = require("scripts.incline")
+local limekilns = require("scripts.limekilns")
+local pumphouse = require("scripts.pumphouse")
+local minor = require("scripts.minor")
+
+local SURFACE = lib.SURFACE
+local CAPSULE = lib.CAPSULE
+local RUINS = {washery, pumphouse, limekilns, incline}
+
+---------------------------------------------------------------------------
+-- The Valley surface
+---------------------------------------------------------------------------
+local function configure_mapgen(surface)
+  local mgs = surface.map_gen_settings
+  mgs.width = 4000
+  mgs.height = 2500
+  mgs.starting_points = {{x = CAPSULE.x, y = CAPSULE.y}}
+  mgs.no_enemies_mode = true
+  if mgs.cliff_settings then mgs.cliff_settings.richness = 0 end
+  if mgs.autoplace_controls then
+    for name, c in pairs(mgs.autoplace_controls) do
+      local proto = prototypes.autoplace_control[name]
+      if name == "water" or (proto and (proto.category == "resource" or proto.category == "enemy")) then
+        c.size = 0
+      end
+    end
+  end
+  surface.map_gen_settings = mgs
+  lib.set(surface, "peaceful_mode", true)
+end
+
+local function get_or_create_valley()
+  local surface = game.surfaces[SURFACE]
+  if surface then return surface, false end
+  local planet = game.planets and game.planets[SURFACE]
+  if planet then
+    surface = planet.surface or planet.create_surface()
+  else
+    surface = game.create_surface(SURFACE, game.surfaces["nauvis"].map_gen_settings)
+  end
+  configure_mapgen(surface)
+  return surface, true
+end
+
+local function build_world(surface)
+  local wrecks = {
+    {"crash-site-spaceship-wreck-big-1", -5, -3}, {"crash-site-spaceship-wreck-medium-1", 4, -4},
+    {"crash-site-spaceship-wreck-medium-2", -6, 4}, {"crash-site-spaceship-wreck-small-1", 6, 3},
+    {"crash-site-spaceship-wreck-small-2", 1, 7}, {"crash-site-spaceship-wreck-small-3", -9, 0},
+  }
+  for _, w in pairs(wrecks) do
+    pcall(surface.create_entity, {name = w[1], position = {CAPSULE.x + w[2], CAPSULE.y + w[3]}, force = "neutral"})
+  end
+  for _, mod in pairs(RUINS) do mod.build(surface) end
+  minor.build(surface)
+  lib.label(surface, "Ermita Halt", {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
+  lib.label(surface, "The gorge", {-570, -330}, 2.5)
+end
+
+local function setup_valley()
+  local surface, created = get_or_create_valley()
+  surface.request_to_generate_chunks(CAPSULE, 4)
+  for _, r in pairs(lib.layout.ruins) do
+    surface.request_to_generate_chunks({x = r.x, y = r.y}, 2)
+  end
+  surface.request_to_generate_chunks({x = -920, y = -910}, 2)   -- limestone quarry
+  surface.request_to_generate_chunks({x = -570, y = -280}, 3)   -- the gorge
+  surface.force_generate_chunk_requests()
+  if created or not storage.world_built then
+    build_world(surface)
+    storage.world_built = true
+    storage.world_version = 2
+  end
+  local force = game.forces["player"]
+  pcall(force.set_spawn_position, {CAPSULE.x + 2, CAPSULE.y + 2}, surface)
+  pcall(force.chart, surface, {{CAPSULE.x - 256, CAPSULE.y - 256}, {CAPSULE.x + 256, CAPSULE.y + 256}})
+  return surface
+end
+
+---------------------------------------------------------------------------
+-- Players
+---------------------------------------------------------------------------
+local function bring_to_valley(player)
+  local surface = game.surfaces[SURFACE] or setup_valley()
+  if player.surface == surface then return end
+  local pos = surface.find_non_colliding_position("character", {CAPSULE.x + 2, CAPSULE.y + 2}, 30, 1)
+    or {CAPSULE.x + 2, CAPSULE.y + 2}
+  player.teleport(pos, surface)
+end
+
+local function init_storage()
+  storage.radio = storage.radio or {queue = {}, queued = {}, sent = {}, log = {}, last_tick = -1}
+  storage.ruins = storage.ruins or {}
+end
+
+local function freeplay_tweaks()
+  local fp = remote.interfaces["freeplay"]
+  if fp then
+    if fp["set_disable_crashsite"] then pcall(remote.call, "freeplay", "set_disable_crashsite", true) end
+    if fp["set_skip_intro"] then pcall(remote.call, "freeplay", "set_skip_intro", true) end
+  end
+end
+
+script.on_init(function()
+  init_storage()
+  freeplay_tweaks()
+  setup_valley()
+  storage.start_tick = game.tick
+  for _, player in pairs(game.players) do
+    bring_to_valley(player)
+    lib.ensure_toggle(player)
+  end
+end)
+
+script.on_configuration_changed(function()
+  init_storage()
+  if storage.world_built and not storage.world_version then
+    storage.old_world = true
+  end
+end)
+
+script.on_event(defines.events.on_chunk_generated, mapgen.on_chunk_generated)
+
+script.on_event(defines.events.on_player_created, function(event)
+  local player = game.get_player(event.player_index)
+  bring_to_valley(player)
+  lib.ensure_toggle(player)
+end)
+
+script.on_event(defines.events.on_player_respawned, function(event)
+  bring_to_valley(game.get_player(event.player_index))
+end)
+
+local function on_built(event)
+  local e = event.entity or event.destination
+  if not (e and e.valid) then return end
+  if e.type == "locomotive" then lib.enqueue("m7") return end
+  washery.on_built(e)
+  pumphouse.on_built(e)
+  limekilns.on_built(e)
+end
+
+local build_filters = {
+  {filter = "name", name = "toc-coal-washery"},
+  {filter = "type", type = "locomotive"},
+  {filter = "type", type = "pump"},
+  {filter = "type", type = "mining-drill"},
+}
+for _, ev in pairs({
+  defines.events.on_built_entity,
+  defines.events.on_robot_built_entity,
+  defines.events.script_raised_built,
+  defines.events.script_raised_revive,
+}) do
+  script.on_event(ev, on_built, build_filters)
+end
+
+script.on_event(defines.events.on_object_destroyed, function()
+  washery.on_destroyed()
+  pumphouse.on_destroyed()
+end)
+
+script.on_event(defines.events.on_gui_opened, minor.on_gui_opened)
+
+script.on_nth_tick(60, function()
+  if storage.old_world then
+    storage.old_world = nil
+    lib.note("This save was started with version 0.1 of the prototype. Start a new game to get the rest of Act I.")
+  end
+  if storage.start_tick and game.tick >= storage.start_tick + 30 * 60 then lib.enqueue("m1") end
+  if storage.ruins and next(storage.ruins) then
+    for _, mod in pairs(RUINS) do mod.tick() end
+  end
+  lib.radio_pump()
+end)
+
+script.on_nth_tick(600, function()
+  for _, mod in pairs(RUINS) do mod.upkeep() end
+end)
+
+script.on_event(defines.events.on_gui_click, function(event)
+  local el = event.element
+  if not (el and el.valid) then return end
+  local player = game.get_player(event.player_index)
+  if el.name == "toc_radio_close" then
+    lib.radio_frame(player).visible = false
+  elseif el.name == "toc_radio_toggle" then
+    local f = lib.radio_frame(player)
+    f.visible = not f.visible
+  elseif el.name == "toc_radio_history" then
+    local f = lib.radio_frame(player)
+    local hist = f.inner.hist
+    hist.visible = not hist.visible
+    if hist.visible then lib.fill_history(player) end
+  end
+end)
+
+---------------------------------------------------------------------------
+-- Commands (for testing the prototype)
+---------------------------------------------------------------------------
+commands.add_command("toc-radio", "Open Morwen's radio.", function(cmd)
+  local player = game.get_player(cmd.player_index)
+  if player then
+    local f = lib.radio_frame(player)
+    f.visible = true
+    lib.fill_history(player)
+    f.inner.hist.visible = true
+  end
+end)
+
+local function goto_place(player, where)
+  local surface = game.surfaces[SURFACE]
+  if not (player and surface) then return end
+  local target
+  if where == "gorge" then
+    target = {x = -570, y = -240}
+  else
+    local r = lib.find_ruin(where or "washery")
+    if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
+  end
+  if not target then
+    player.print("Unknown place. Try: washery, pumphouse, limekilns, incline, minor1, minor2, gorge.")
+    return
+  end
+  local pos = surface.find_non_colliding_position("character", target, 20, 1)
+  if pos then player.teleport(pos, surface) end
+end
+
+commands.add_command("toc-goto", "Teleport to an Act I place (testing): washery, pumphouse, limekilns, incline, minor1, minor2, gorge.", function(cmd)
+  goto_place(game.get_player(cmd.player_index), cmd.parameter)
+end)
+
+commands.add_command("toc-goto-washery", "Teleport next to the Ermita Coal Washery (testing).", function(cmd)
+  goto_place(game.get_player(cmd.player_index), "washery")
+end)
+
+commands.add_command("toc-status", "Show the state of the Act I ruins.", function(cmd)
+  local player = game.get_player(cmd.player_index)
+  if not player then return end
+  for _, mod in pairs(RUINS) do player.print(mod.status()) end
+  player.print("radio: " .. #storage.radio.log .. " sent, " .. #storage.radio.queue .. " queued")
+end)
