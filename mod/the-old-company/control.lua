@@ -22,6 +22,10 @@ local limekilns = require("scripts.limekilns")
 local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
+local sig = require("scripts.signals.engine")
+local sig_ruins = require("scripts.signals.ruins")
+sig.register(sig_ruins.hollow_cross_valley)
+require("scripts.signals.radio")
 lib.on_deliver = function(id, msg) act2.ask.on_deliver(id, msg) end
 
 local SURFACE = lib.SURFACE
@@ -210,6 +214,7 @@ end)
 local function on_built(event)
   local e = event.entity or event.destination
   if not (e and e.valid) then return end
+  if e.type == "rail-signal" or e.type == "rail-chain-signal" then sig.on_built(event) return end
   if e.type == "locomotive" then lib.enqueue("m7") return end
   washery.on_built(e)
   pumphouse.on_built(e)
@@ -221,6 +226,8 @@ local build_filters = {
   {filter = "type", type = "locomotive"},
   {filter = "type", type = "pump"},
   {filter = "type", type = "mining-drill"},
+  {filter = "type", type = "rail-signal"},
+  {filter = "type", type = "rail-chain-signal"},
 }
 for _, ev in pairs({
   defines.events.on_built_entity,
@@ -238,6 +245,18 @@ end)
 
 script.on_event(defines.events.on_gui_opened, minor.on_gui_opened)
 
+-- Signal ruins (Hollow Cross in act II): the engine in scripts/signals.
+local sig_filter = {{filter = "type", type = "rail-signal"}, {filter = "type", type = "rail-chain-signal"}}
+for _, ev in pairs(sig.events().removed) do script.on_event(ev, sig.on_removed, sig_filter) end
+script.on_event(defines.events.on_player_rotated_entity, sig.on_rotated)
+script.on_event(defines.events.on_entity_damaged, sig.on_damaged,
+  {{filter = "name", name = "toc-ghost-locomotive"}, {filter = "name", name = "toc-ghost-wagon"}})
+script.on_event(defines.events.on_player_driving_changed_state, sig.on_driving)
+script.on_nth_tick(sig.POLL, function()
+  sig.on_tick()
+  sig.on_later()
+end)
+
 script.on_nth_tick(60, function()
   if storage.old_world then
     storage.old_world = nil
@@ -248,6 +267,7 @@ script.on_nth_tick(60, function()
     for _, mod in pairs(RUINS) do mod.tick() end
   end
   act2.tick()
+  sig.on_second()
   lib.radio_pump()
 end)
 

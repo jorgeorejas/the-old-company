@@ -27,6 +27,17 @@ M.hollow_cross = geo.hollow_cross_spec{
   msgs = {hint20 = "m19", wake = "m20"},
   reward_tech = "elevated-rail",
 }
+-- In the Valley (act II, east of Cwm Doran) the north stretch is not laid yet:
+-- same ruin, without the reward rails beyond the act II ground.
+M.hollow_cross_valley = geo.hollow_cross_spec{
+  id = "hollow-cross",
+  levers = 3,
+  limit_s = 60,
+  jam_s = 90,
+  msgs = {hint20 = "m19", wake = "m20"},
+  reward_tech = "elevated-rail",
+  reward_rails = false,
+}
 
 ---------------------------------------------------------------------------
 -- 2. Tallyman's Crossing (shape of Newark flat crossing)

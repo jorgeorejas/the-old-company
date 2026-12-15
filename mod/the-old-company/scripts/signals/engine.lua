@@ -244,11 +244,19 @@ function M.place(surface, spec, origin)
   st.ruins[spec.id] = R
   st.order[#st.order + 1] = spec.id
   local ctx = make_ctx(surface, R)
-  -- flat, clear ground
-  local a = R.area
+  -- flat, clear ground under the whole build (track reaches past the levers)
+  local f = spec.footprint or spec.area
+  local a = {{origin.x + f[1][1], origin.y + f[1][2]}, {origin.x + f[2][1], origin.y + f[2][2]}}
   for _, e in pairs(surface.find_entities_filtered{area = a}) do
-    if e.valid and e.type ~= "character" then pcall(e.destroy) end
+    if e.valid and e.type ~= "character" and e.type ~= "resource" then pcall(e.destroy) end
   end
+  local wet = {}
+  pcall(function()
+    for _, t in pairs(surface.find_tiles_filtered{area = a, collision_mask = "water_tile"}) do
+      wet[#wet + 1] = {name = "grass-1", position = t.position}
+    end
+  end)
+  if #wet > 0 then pcall(surface.set_tiles, wet) end
   spec.build(ctx)
   if spec.clue then spec.clue(ctx) end
   local box = ctx.make("toc-signal-box", spec.box.x, spec.box.y, nil, {force = "neutral"})
@@ -682,7 +690,7 @@ function M.apply_solution(id)
   local placed = 0
   for _, a in pairs(spec.solution.add or {}) do
     local e = s.create_entity{name = a.name, position = abs(R, a.x, a.y), direction = a.dir, force = "player"}
-    if e and #e.get_connected_rails() > 0 then placed = placed + 1 end
+    if e and require("scripts.signals.geo").attached(e) then placed = placed + 1 end
   end
   M.changed(R)
   R.next_run_tick = game.tick + 60

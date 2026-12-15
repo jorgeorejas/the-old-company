@@ -31,6 +31,15 @@ function M.setup(surface)
     maestro.build(surface)
     s.version = 2
   end
+  -- v3: Hollow Cross Junction, the first signal ruin (scripts/signals)
+  if (s.version or 1) < 3 then
+    local o = L.hollowcross_origin
+    surface.request_to_generate_chunks(o, 6)
+    surface.force_generate_chunk_requests()
+    local sig = require("scripts.signals.engine")
+    sig.place(surface, require("scripts.signals.ruins").hollow_cross_valley, o)
+    s.version = 3
+  end
 end
 
 function M.tick()

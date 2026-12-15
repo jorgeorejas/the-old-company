@@ -3,13 +3,14 @@ package.path = MOD .. "?.lua;" .. package.path
 log = function(s) print("LOG", s) end
 defines = {
   direction = {north = 0, east = 4, south = 8, west = 12},
+  rail_layer = {ground = 0, elevated = 1},
   entity_status_diode = {red = 1, yellow = 2, green = 3},
   entity_status = {working = 1, no_ingredients = 2},
   mouse_button_type = {left = 2, right = 4},
   inventory = {chest = 1},
   wire_connector_id = {pole_copper = 5, circuit_red = 1, circuit_green = 2},
   events = {on_chunk_generated="chunk", on_player_created="pc", on_player_respawned="pr", on_built_entity="built",
-    on_robot_built_entity="rbuilt", script_raised_built="srb", script_raised_revive="srr", on_object_destroyed="od", on_gui_click="gc", on_gui_opened="go"},
+    on_robot_built_entity="rbuilt", script_raised_built="srb", script_raised_revive="srr", on_object_destroyed="od", on_gui_click="gc", on_gui_opened="go", on_player_rotated_entity="rot", on_entity_damaged="dmg", on_player_driving_changed_state="drv", on_player_mined_entity="pm", on_robot_mined_entity="rm", on_entity_died="died", script_raised_destroy="srd"},
 }
 local handlers, nth = {}, {}
 script = {level = {level_name = "the-old-company", mod_name = "the-old-company"},

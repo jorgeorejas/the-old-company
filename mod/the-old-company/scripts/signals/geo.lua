@@ -8,6 +8,12 @@ local D = defines.direction
 
 local geo = {}
 
+-- Is this signal on a rail? (create_entity does not fail for a loose signal.)
+function geo.attached(e)
+  local ok, n = pcall(function() return #e.get_connected_rails() end)
+  return ok and n > 0
+end
+
 function geo.line_ns(ctx, x, y1, y2)
   for y = y1, y2, 2 do ctx.rail("straight-rail", x, y, D.north) end
 end
@@ -32,7 +38,7 @@ geo.SIGNAL = SIGNAL
 function geo.signal(ctx, name, a, b, travel)
   local x, y, dir = SIGNAL[travel](a, b)
   local e = ctx.signal(name, x, y, dir)
-  if e and #e.get_connected_rails() == 0 then
+  if e and not geo.attached(e) then
     log(("[toc signals] %s: signal at %s,%s is attached to no rail"):format(ctx.R.id, x, y))
     ctx.R.build_errors = (ctx.R.build_errors or 0) + 1
   end
@@ -43,7 +49,7 @@ end
 function geo.fixed_signal(ctx, name, a, b, travel)
   local x, y, dir = SIGNAL[travel](a, b)
   local e = ctx.fixed_signal(name, x, y, dir)
-  if e and #e.get_connected_rails() == 0 then
+  if e and not geo.attached(e) then
     log(("[toc signals] %s: fixed signal at %s,%s is attached to no rail"):format(ctx.R.id, x, y))
     ctx.R.build_errors = (ctx.R.build_errors or 0) + 1
   end
@@ -149,11 +155,21 @@ function geo.hollow_cross_spec(o)
     id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
     area = L.area, box = L.box, routes = L.routes, timetable = L.timetable, solution = L.solution,
   }
+  -- the whole build (track runs far beyond the lever area), to clear the ground
+  local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge
+  local rails = {}
+  for _, r in ipairs(L.rails) do rails[#rails + 1] = r end
+  if o.reward_rails ~= false then for _, r in ipairs(L.reward_rails or {}) do rails[#rails + 1] = r end end
+  for _, r in ipairs(rails) do
+    x1, y1 = math.min(x1, r[2]), math.min(y1, r[3])
+    x2, y2 = math.max(x2, r[2]), math.max(y2, r[3])
+  end
+  spec.footprint = {{math.min(x1 - 4, L.box.x - 3), y1 - 4}, {x2 + 4, y2 + 4}}
   spec.build = function(ctx)
     for _, r in ipairs(L.rails) do ctx.rail(r[1], r[2], r[3], r[4]) end
     for _, s in ipairs(L.company_signals) do
       local e = ctx.signal(s[1], s[2], s[3], s[4], s[5] == "elevated")
-      if e and #e.get_connected_rails() == 0 then ctx.R.build_errors = (ctx.R.build_errors or 0) + 1 end
+      if e and not geo.attached(e) then ctx.R.build_errors = (ctx.R.build_errors or 0) + 1 end
     end
   end
   spec.clue = function(ctx)
@@ -170,8 +186,10 @@ function geo.hollow_cross_spec(o)
         if t then t.enabled = true; t.researched = true end
       end)
     end
-    for _, r in ipairs(L.reward_rails or {}) do ctx.rail(r[1], r[2], r[3], r[4]) end
-    if L.reward_label then ctx.label({"toc-sig.restored"}, L.reward_label.x, L.reward_label.y, 1.4, {0.6, 0.95, 0.6}) end
+    if o.reward_rails ~= false then
+      for _, r in ipairs(L.reward_rails or {}) do ctx.rail(r[1], r[2], r[3], r[4]) end
+    end
+    if L.reward_label and o.reward_rails ~= false then ctx.label({"toc-sig.restored"}, L.reward_label.x, L.reward_label.y, 1.4, {0.6, 0.95, 0.6}) end
   end
   return spec
 end
