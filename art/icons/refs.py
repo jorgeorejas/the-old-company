@@ -2,7 +2,7 @@
 import sys, os
 from PIL import Image
 R = "../../referencias/icons"; OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-for f in os.listdir(R):
+for f in [f for f in os.listdir(R) if f.endswith(".png")]:
     im = Image.open(f"{R}/{f}").convert("RGBA")
     im = im.resize((512, 512), Image.NEAREST if im.width == 64 else Image.LANCZOS)
     bg = Image.new("RGBA", im.size, (255, 0, 255, 255)); bg.alpha_composite(im)

@@ -31,6 +31,16 @@ P[tech-coal-washing]="$TECH a heap of glossy black washed coal with a blue-grey 
 R[tech-coal-washing]="tech-steam-power tech-advanced-material-processing tech-logistics coal storage-tank"
 P[tech-company-brickwork]="$TECH a neat stack of red-brown clay bricks on a wooden pallet in front, and behind it a small squat stone lime kiln with a dark arched mouth glowing orange and a wisp of smoke."
 R[tech-company-brickwork]="tech-advanced-material-processing tech-steam-power tech-logistics stone-brick stone-furnace"
+P[opt-coal-washery-a]="$ITEM an icon render of an old coal washery, framed close like the vanilla boiler and steam-engine icons, NOT a shrunk map sprite: the hero is a riveted iron jig tank of dark water with a timber rocking beam and a rusty flywheel, standing in front of a short stretch of red-brick wall with the dark slate roof edge just behind it. No chimney. No ground, no base slab. Few big parts that read at 64 px. The last attached image only shows the building's look and materials."
+R[opt-coal-washery-a]="boiler steam-engine offshore-pump stone-furnace washery-sprite"
+P[opt-coal-washery-b]="$ITEM an icon render of an old coal washery building, framed close like the vanilla boiler and chemical-plant icons, NOT a shrunk map sprite: a compact red-brick house with a dark slate gable roof, a short stubby brick chimney (cut short, it just touches the top edge), and a riveted iron jig tank with a timber rocking beam and flywheel on its front-right side. Simplified, few big parts, the body fills the whole square. No ground, no base slab. The last attached image only shows the building's look and materials."
+R[opt-coal-washery-b]="boiler chemical-plant steam-engine stone-furnace washery-sprite"
+P[opt-pithead-a]="$ITEM a storage container of the same family as the vanilla chests (same box shape and 3/4 view from above): a riveted dark iron bin, and standing on its lid a small timber headframe with a rusty iron winding wheel on top, so it reads as a mine pithead store. No letters."
+R[opt-pithead-a]="iron-chest wooden-chest steel-chest burner-mining-drill"
+P[opt-pithead-b]="$ITEM a storage container of the same family as the vanilla chests (same box shape and 3/4 view from above): an old ore bin of dark weathered timber planks held by riveted iron corner straps, its top heaped with dark grey ore and coal, and a broad faded red-orange painted band across the front like the colour band of the logistic chests. No letters."
+R[opt-pithead-b]="wooden-chest iron-chest passive-provider-chest steel-chest coal"
+P[opt-pithead-c]="$ITEM a mine pithead store: a short squat riveted dark iron bin at the bottom (the lower half of the square, same family as the vanilla iron chest), and rising tall above it a timber headframe of two slanted legs with a big rusty iron winding wheel at the top, which takes the upper half of the square so the silhouette is clearly taller than a chest. No letters."
+R[opt-pithead-c]="iron-chest wooden-chest steel-chest burner-mining-drill"
 NAMES=("$@"); [ ${#NAMES[@]} -eq 0 ] && NAMES=("${!P[@]}")
 for n in "${NAMES[@]}"; do
   refs=(); for r in ${R[$n]}; do refs+=("$REF/$r.png"); done
