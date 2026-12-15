@@ -1,5 +1,5 @@
 -- Act I ruin: the Limekilns. Gap = proportion. Three kilns, and the Company left one drill to feed them.
--- Wakes when all three kilns burn without a break for 60 s.
+-- Wakes when all three kilns keep burning (each within every 10 s) for 60 s.
 local lib = require("scripts.lib")
 local DIR = lib.DIR
 
@@ -10,7 +10,7 @@ K.ID, K.RUIN = "limekilns", KR
 local WAKE_SECONDS = 60
 local BELT_X = KR.x - 15.5           -- vertical belt from the quarry
 local BELT_Y = KR.y - 0.5            -- horizontal belt along the kilns
-local HEAD_Y = -912.5                -- belt head inside the limestone patch
+local HEAD_Y = -926.5                -- belt head in the rich middle of the limestone patch
 local KILNS_X = {KR.x - 10, KR.x - 4, KR.x + 2}
 local KILN_Y = KR.y + 2
 
@@ -70,6 +70,19 @@ function K.on_built(e)
   if not q or lib.dist(e.position, q) > q.radius + 6 then return end
   R.state, R.seconds = "stirring", 0
   for _, f in pairs(R.feed) do if f.valid then lib.stir(f) end end
+  -- The Company drill was built before its ore was laid and cached "no resources":
+  -- rebuild it so it starts mining.
+  if R.drill and R.drill.valid then
+    local surface, pos, dir = R.drill.surface, R.drill.position, R.drill.direction
+    R.drill.destroy()
+    local d = lib.make(surface, "burner-mining-drill", pos, dir)
+    if d then
+      pcall(function() d.get_fuel_inventory().insert{name = "coal", count = 20} end)
+      for i, f in pairs(R.feed) do if not f.valid then R.feed[i] = d end end
+      for i, f in pairs(R.entities) do if not f.valid then R.entities[i] = d end end
+      R.drill = d
+    end
+  end
 end
 
 local function wake()
@@ -83,10 +96,14 @@ function K.tick()
   local R = lib.ruin(K.ID)
   lib.watch(K.ID, {x = KR.x, y = KR.y})
   if R.state ~= "stirring" then return end
+  -- A kiln counts as burning if it worked in the last 10 s: kilns fed from one
+  -- belt take turns, and the line is judged by its rhythm, not one instant.
+  R.last = R.last or {}
   local all_burning = #R.kilns > 0
-  for _, k in pairs(R.kilns) do
+  for i, k in pairs(R.kilns) do
     local ok, st = pcall(function() return k.status end)
-    if not (k.valid and ok and st == defines.entity_status.working) then all_burning = false end
+    if k.valid and ok and st == defines.entity_status.working then R.last[i] = game.tick end
+    if not (R.last[i] and game.tick - R.last[i] <= 600) then all_burning = false end
   end
   if all_burning then R.seconds = R.seconds + 1 else R.seconds = 0 end
   if R.seconds >= WAKE_SECONDS then wake() end
