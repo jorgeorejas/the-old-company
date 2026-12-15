@@ -53,13 +53,25 @@ rcon.print((p and 'pump placed' or 'could not place the pump') .. ', washed coal
 
 
 def act_limekilns(f):
-    # A burner drill on the limestone quarry (stone patch at -920,-930), fuelled.
+    # Wake trigger: any drill built on the limestone. Then the three kilns must all burn
+    # for a minute, which needs about 1 stone/s on the belt: the Company's one drill gives
+    # 0.25/s, so the player tops the belt up from chests (two chests + burner inserters
+    # just upstream of the kilns).
     return f.lua(S + """
-for _, pos in pairs({{-930, -935}, {-925, -940}, {-915, -940}, {-935, -925}}) do
-  local d = s.create_entity{name = 'burner-mining-drill', position = pos, direction = defines.direction.south, force = 'player', raise_built = true}
-  if d then d.get_fuel_inventory().insert{name = 'coal', count = 20}; rcon.print('drill placed at ' .. pos[1] .. ',' .. pos[2]) return end
+local d = s.create_entity{name = 'burner-mining-drill', position = {-930, -935}, direction = defines.direction.south,
+  force = 'player', raise_built = true}
+if d then d.get_fuel_inventory().insert{name = 'coal', count = 20} end
+local fed = 0
+for _, x in pairs({-923.5, -922.5, -921.5}) do
+  local c = s.create_entity{name = 'wooden-chest', position = {x, -852.5}, force = 'player'}
+  local i = s.create_entity{name = 'burner-inserter', position = {x, -851.5}, direction = defines.direction.north, force = 'player'}
+  if c and i then
+    c.insert{name = 'stone', count = 800}
+    i.get_fuel_inventory().insert{name = 'coal', count = 10}
+    fed = fed + 1
+  end
 end
-rcon.print('could not place a drill on the quarry')""")
+rcon.print((d and 'drill on the quarry' or 'could not place a drill') .. ', ' .. fed .. ' chest feeders on the belt')""")
 
 
 def load_incline(f):

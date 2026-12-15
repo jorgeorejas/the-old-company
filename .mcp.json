@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "factorio": {
+      "command": "python3",
+      "args": ["-m", "tools.factorio.mcp_server"]
+    }
+  }
+}
