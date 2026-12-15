@@ -21,6 +21,8 @@ local incline = require("scripts.incline")
 local limekilns = require("scripts.limekilns")
 local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
+local act2 = require("scripts.act2.init")
+lib.on_deliver = function(id, msg) act2.ask.on_deliver(id, msg) end
 
 local SURFACE = lib.SURFACE
 local CAPSULE = lib.CAPSULE
@@ -90,6 +92,7 @@ local function setup_valley()
     storage.world_built = true
     storage.world_version = 2
   end
+  act2.setup(surface)
   local force = game.forces["player"]
   pcall(force.set_spawn_position, {CAPSULE.x + 2, CAPSULE.y + 2}, surface)
   pcall(force.chart, surface, {{CAPSULE.x - 256, CAPSULE.y - 256}, {CAPSULE.x + 256, CAPSULE.y + 256}})
@@ -176,6 +179,7 @@ script.on_configuration_changed(function()
     local surface = game.surfaces[lib.SURFACE]
     if surface then
       for _, mod in pairs(RUINS) do if mod.repair then pcall(mod.repair, surface) end end
+      act2.setup(surface)
     end
   end
   -- Remove the dark rectangle that older versions drew over dormant ruins.
@@ -187,7 +191,10 @@ script.on_configuration_changed(function()
   end
 end)
 
-script.on_event(defines.events.on_chunk_generated, mapgen.on_chunk_generated)
+script.on_event(defines.events.on_chunk_generated, function(event)
+  mapgen.on_chunk_generated(event)
+  act2.terrain.on_chunk_generated(event)
+end)
 
 script.on_event(defines.events.on_player_created, function(event)
   local player = game.get_player(event.player_index)
@@ -240,6 +247,7 @@ script.on_nth_tick(60, function()
   if storage.ruins and next(storage.ruins) then
     for _, mod in pairs(RUINS) do mod.tick() end
   end
+  act2.tick()
   lib.radio_pump()
 end)
 
@@ -251,6 +259,7 @@ script.on_event(defines.events.on_gui_click, function(event)
   local el = event.element
   if not (el and el.valid) then return end
   local player = game.get_player(event.player_index)
+  if act2.ask.on_gui_click(el, player) then return end
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then
@@ -281,6 +290,8 @@ local function goto_place(player, where)
   local target
   if where == "gorge" then
     target = {x = -570, y = -240}
+  elseif act2.goto_target(where) then
+    target = act2.goto_target(where)
   else
     local r = lib.find_ruin(where or "washery")
     if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
@@ -305,11 +316,17 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   local player = game.get_player(cmd.player_index)
   if not player then return end
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
+  for _, line in pairs(act2.status()) do player.print(line) end
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
 end)
 
 if DEBUG then
-  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline}
+  commands.add_command("toc-feed", {"toc-cmd.toc-feed"}, function(cmd)
+    act2.village.debug_feed(tonumber(cmd.parameter or "") or 200)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    if player then player.print(act2.village.status()) end
+  end)
+  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""
