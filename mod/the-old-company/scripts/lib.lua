@@ -134,17 +134,29 @@ function lib.clear_floor(surface, box, tile)
   local hx = math.max(1, (box.right_bottom.x - box.left_top.x) / 2)
   local hy = math.max(1, (box.right_bottom.y - box.left_top.y) / 2)
   local function hash(x, y)
-    local h = (x * 73856093 + y * 19349663) % 1000003
-    return (h % 1000) / 1000
+    local h = (x * 73856093 + y * 19349663 + 1013904223) % 2147483647
+    h = (h * 48271) % 2147483647
+    return (h % 10007) / 10007
   end
-  local function blob(x, y) -- coarse 4x4 cells so the gaps come in patches
-    return hash(math.floor(x / 4), math.floor(y / 4)) * 0.6 + hash(x, y) * 0.4
+  -- smooth value noise: bilinear between lattice points with a smoothstep,
+  -- two octaves, so the worn patches have round, irregular edges
+  local function vnoise(x, y, cell)
+    local gx, gy = x / cell, y / cell
+    local x0, y0 = math.floor(gx), math.floor(gy)
+    local fx, fy = gx - x0, gy - y0
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy)
+    local a = hash(x0, y0) + (hash(x0 + 1, y0) - hash(x0, y0)) * fx
+    local b = hash(x0, y0 + 1) + (hash(x0 + 1, y0 + 1) - hash(x0, y0 + 1)) * fx
+    return a + (b - a) * fy
+  end
+  local function blob(x, y)
+    return vnoise(x, y, 7) * 0.65 + vnoise(x + 101, y + 57, 3) * 0.35
   end
   local floor = {}
   for x = math.floor(box.left_top.x), math.ceil(box.right_bottom.x) - 1 do
     for y = math.floor(box.left_top.y), math.ceil(box.right_bottom.y) - 1 do
       local d = math.max(math.abs(x + 0.5 - cx) / hx, math.abs(y + 0.5 - cy) / hy)
-      local keep = 1.05 - d * 0.9
+      local keep = 1.02 - d * 0.72
       if blob(x, y) < keep then
         floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
       end
