@@ -334,3 +334,23 @@ for _, protos in pairs(data.raw) do
     end
   end
 end
+
+-- A dead lamp: looks like a small lamp that is off, has no energy source, so no
+-- "no power" alert over the dormant ruin.
+do
+  local lamp = data.raw.lamp and data.raw.lamp["small-lamp"]
+  if lamp then
+    data:extend({{
+      type = "simple-entity-with-owner",
+      name = "toc-dead-lamp",
+      icons = {{icon = lamp.icon or "__base__/graphics/icons/small-lamp.png", icon_size = lamp.icon_size or 64}},
+      flags = {"placeable-neutral", "player-creation", "not-blueprintable"},
+      minable = {mining_time = 0.2, result = "small-lamp"},
+      max_health = 100,
+      collision_box = lamp.collision_box,
+      selection_box = lamp.selection_box,
+      picture = deepcopy(lamp.picture_off),
+      render_layer = "object",
+    }})
+  end
+end

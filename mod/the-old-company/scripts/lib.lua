@@ -128,10 +128,26 @@ function lib.clear_floor(surface, box, tile)
   for _, e in pairs(surface.find_entities_filtered{area = box, type = {"tree", "simple-entity", "resource", "fish"}}) do
     if e.valid then e.destroy() end
   end
+  -- Worn paving: dense in the middle, broken up towards the edges, never a clean rectangle.
+  local cx = (box.left_top.x + box.right_bottom.x) / 2
+  local cy = (box.left_top.y + box.right_bottom.y) / 2
+  local hx = math.max(1, (box.right_bottom.x - box.left_top.x) / 2)
+  local hy = math.max(1, (box.right_bottom.y - box.left_top.y) / 2)
+  local function hash(x, y)
+    local h = (x * 73856093 + y * 19349663) % 1000003
+    return (h % 1000) / 1000
+  end
+  local function blob(x, y) -- coarse 4x4 cells so the gaps come in patches
+    return hash(math.floor(x / 4), math.floor(y / 4)) * 0.6 + hash(x, y) * 0.4
+  end
   local floor = {}
   for x = math.floor(box.left_top.x), math.ceil(box.right_bottom.x) - 1 do
     for y = math.floor(box.left_top.y), math.ceil(box.right_bottom.y) - 1 do
-      floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
+      local d = math.max(math.abs(x + 0.5 - cx) / hx, math.abs(y + 0.5 - cy) / hy)
+      local keep = 1.05 - d * 0.9
+      if blob(x, y) < keep then
+        floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
+      end
     end
   end
   surface.set_tiles(floor, true, true, true)
@@ -388,6 +404,15 @@ function lib.grant_tech(name)
 end
 
 function lib.wake_all(R)
+  -- dead lamps come back as real lamps once the ruin has power again
+  for i, e in pairs(R.entities or {}) do
+    if e.valid and e.name == "toc-dead-lamp" then
+      local s, pos, force = e.surface, e.position, e.force
+      e.destroy()
+      local lamp = s.create_entity{name = "small-lamp", position = pos, force = force}
+      R.entities[i] = lamp or e
+    end
+  end
   for _, e in pairs(R.entities or {}) do
     if e.valid then
       lib.wake(e)

@@ -57,7 +57,7 @@ function W.build(surface)
     add(make(surface, "small-electric-pole", at(-9, -1))),
   }
   for i = 1, #poles - 1 do lib.connect_poles(poles[i], poles[i + 1]) end
-  for _, p in pairs({at(7, -2), at(1, -6), at(-5, -6), at(-8, -1)}) do add(make(surface, "small-lamp", p)) end
+  for _, p in pairs({at(7, -2), at(1, -6), at(-5, -6), at(-8, -1)}) do add(make(surface, "toc-dead-lamp", p)) end
 
   for _, e in pairs(all) do lib.sleep(e) end
   R.entities, R.feed, R.state, R.seconds = all, feed, "dormant", 0
