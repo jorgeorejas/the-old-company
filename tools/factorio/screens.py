@@ -221,6 +221,7 @@ class Shooter:
 
     def named(self, name):
         if name == "radio":
+            self.ensure_awake()  # so the history has messages
             return self.radio()
         base, _, when = name.partition("-")
         if base not in self.places:
