@@ -23,7 +23,7 @@ python3 -m tools.factorio stop
 python3 -m tools.factorio.e2e_act1        # --keep deja el servidor abierto al acabar
 ```
 
-Despierta cada ruina como lo haría un jugador (lavadero puesto y con carbón, bomba en el hueco y carbón lavado en la tolva, caleras con taladro en la cantera y piedra en la cinta, plano inclinado cargado tres veces) y comprueba que pasa de dormida a despierta. También comprueba las dos ruinas pequeñas, la radio, las tecnologías y que no hay errores de Lua.
+Despierta cada ruina como lo haría un jugador (lavadero puesto y con carbón, bomba en el hueco y carbón lavado en la tolva, caleras con taladros en la cantera junto a la cinta, plano inclinado cargado tres veces) y comprueba que pasa de dormida a despierta. También comprueba las dos ruinas pequeñas, la radio, las tecnologías y que no hay errores de Lua.
 
 ## MCP
 
