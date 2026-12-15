@@ -12,18 +12,30 @@ local L2 = require("layout-act2")
 local T = {}
 
 -- The chosen map seed. tools/factorio seeds tries others; change it here once chosen.
-T.SEED = 1897
+T.SEED = 634273
 
--- Elevation: noise * NOISE + BIAS + ANCHOR * (nearest anchor bump) - STRAIT * (strait profile).
--- Water is anything below 0; deep water (our own, no landfill, no rail supports) below -2.
-T.NOISE, T.BIAS, T.ANCHOR = 16, 6, 34
+-- Elevation: max(noise * NOISE + BIAS, (ANCHOR + 100) * raise - 100) - depth * (strait profile).
+-- raise is 1 near what is built and fades out along a ragged edge (WOBBLE noise), so the
+-- land under the anchors reads as a headland or an islet, not a disc; where the noise is
+-- already land it changes nothing. Water is anything below 0; deep water below -2.
+T.NOISE, T.BIAS, T.ANCHOR = 40, 2, 10
 T.INPUT_SCALE = 1 / 320
+T.WOBBLE = {scale = 1 / 70, amount = 0.6}
 
--- The strait between the acts: a straight, slightly tilted line, x = X0 + TILT * y.
--- STRAIT_DEPTH at the axis, fading to 0 at STRAIT_HALF tiles either side.
-T.STRAIT = {x0 = -430, tilt = 0.1, half = 90, depth = 70}
+-- The strait between the acts: a gently winding line, x = X0 + TILT * y + sum of
+-- amp * sin(2 pi y / len + phase). depth at the axis, fading to 0 at half tiles either side.
+T.STRAIT = {x0 = -430, tilt = 0.1, half = 120, depth = 80,
+  wind = {{amp = 30, len = 900, phase = 0.6}, {amp = 12, len = 300, phase = 2.1}}}
 
-function T.strait_x(y) return T.STRAIT.x0 + T.STRAIT.tilt * y end
+function T.strait_x(y)
+  local S = T.STRAIT
+  local x = S.x0 + S.tilt * y
+  for _, w in pairs(S.wind) do x = x + w.amp * math.sin(2 * math.pi * y / w.len + w.phase) end
+  return x
+end
+-- the most the winding moves the axis off the straight line
+T.STRAIT_SWAY = 0
+for _, w in pairs(T.STRAIT.wind) do T.STRAIT_SWAY = T.STRAIT_SWAY + w.amp end
 -- Is (x, y) inside the strait band (where the old line crosses on a causeway)?
 function T.in_strait(x, y, margin)
   return math.abs(x - T.strait_x(y)) <= T.STRAIT.half + (margin or 0)
@@ -51,7 +63,7 @@ local function line_anchors(pts)
     local n = math.max(1, math.ceil(len / 60))
     for k = 0, n do
       local x, y = a[1] + (b[1] - a[1]) * k / n, a[2] + (b[2] - a[2]) * k / n
-      if not T.in_strait(x, y, 60) then add(x, y, 90) end
+      if not T.in_strait(x, y, 20) then add(x, y, 90) end
     end
   end
 end
@@ -76,15 +88,23 @@ end
 
 function T.expressions()
   local S = T.STRAIT
-  local strait = "max(0, 1 - abs(x - (" .. num(S.x0) .. " + " .. num(S.tilt) .. " * y)) / " .. num(S.half) .. ")"
+  local axis = num(S.x0) .. " + " .. num(S.tilt) .. " * y"
+  for _, w in pairs(S.wind) do
+    axis = axis .. " + " .. num(w.amp) .. " * sin(" .. num(2 * math.pi / w.len) .. " * y + " .. num(w.phase) .. ")"
+  end
+  local strait = "max(0, 1 - abs(x - (" .. axis .. ")) / " .. num(S.half) .. ")"
+  local wobble = "multioctave_noise{x = x, y = y, persistence = 0.5, seed0 = map_seed, seed1 = 7200, octaves = 3, input_scale = "
+    .. num(T.WOBBLE.scale) .. ", output_scale = 1}"
   local base = "multioctave_noise{x = x, y = y, persistence = 0.55, seed0 = map_seed, seed1 = 7100, octaves = 6, input_scale = "
     .. num(T.INPUT_SCALE) .. ", output_scale = 1}"
   return {
     {type = "noise-expression", name = "toc_valley_anchor", expression = anchor_expr()},
     {type = "noise-expression", name = "toc_valley_strait", expression = strait},
+    {type = "noise-expression", name = "toc_valley_raise",
+      expression = "clamp(2.5 * toc_valley_anchor - 0.2 + " .. num(T.WOBBLE.amount) .. " * " .. wobble .. ", 0, 1)"},
     {type = "noise-expression", name = "toc_valley_elevation",
-      expression = num(T.NOISE) .. " * " .. base .. " + " .. num(T.BIAS)
-        .. " + " .. num(T.ANCHOR) .. " * toc_valley_anchor - " .. num(S.depth) .. " * toc_valley_strait"},
+      expression = "max(" .. num(T.NOISE) .. " * " .. base .. " + " .. num(T.BIAS) .. ", "
+        .. num(T.ANCHOR + 100) .. " * toc_valley_raise - 100) - " .. num(S.depth) .. " * toc_valley_strait"},
     -- cliffs follow the elevation contours, broken into lengths with gaps, never on anchors
     {type = "noise-expression", name = "toc_valley_cliffiness",
       expression = "10 * (quick_multioctave_noise{x = x, y = y, seed0 = map_seed, seed1 = 7300, input_scale = 1/48, "

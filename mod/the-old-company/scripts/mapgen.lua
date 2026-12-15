@@ -166,8 +166,10 @@ function M.restore_causeway(surface)
   local tiles = {}
   local first, last
   local S = TR.STRAIT
-  local x1 = math.max(b.x1, TR.strait_x(b.y2) - S.half - 2)
-  local x2 = math.min(b.x2, TR.strait_x(b.y1) + S.half + 2)
+  local lo, hi = S.x0 + S.tilt * b.y1, S.x0 + S.tilt * b.y2
+  if lo > hi then lo, hi = hi, lo end
+  local x1 = math.max(b.x1, lo - TR.STRAIT_SWAY - S.half - 2)
+  local x2 = math.min(b.x2, hi + TR.STRAIT_SWAY + S.half + 2)
   for x = math.floor(x1), math.ceil(x2) do
     for y = math.floor(b.y1), math.ceil(b.y2) do
       local px, py = x + 0.5, y + 0.5

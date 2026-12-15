@@ -13,10 +13,14 @@ and writes a preview PNG per seed (sea, coast, land by height, cliffs, what is b
 plus seeds.json, under .factorio-test/seeds/. The best ones are listed last.
 
     python -m tools.factorio.seeds                   # seeds 1..30
-    python -m tools.factorio.seeds 1897 42 7         # just these
+    python -m tools.factorio.seeds 634273 544168     # just these
     python -m tools.factorio.seeds --range 100 160 --keep
+
+Nearby seeds often give the same noise (0..100 are all one map), so try seeds spread far
+apart, e.g. 400000 + k * 6007.
 """
 import json
+import math
 import struct
 import sys
 import zlib
@@ -123,7 +127,9 @@ def seg_points(pts, every=STEP):
 
 def check(elev, cliff, L):
     S = L["strait"]
-    sx = lambda y: S["x0"] + S["tilt"] * y
+    def sx(y):
+        return S["x0"] + S["tilt"] * y + sum(w["amp"] * math.sin(2 * math.pi * y / w["len"] + w["phase"])
+                                              for w in S.get("wind", []))
     out = {}
     bad = []
     for rid, x, y, w, h in L["ruins"]:
