@@ -1,0 +1,300 @@
+"""Screenshots of the mod, taken by a real Factorio client.
+
+The headless server cannot render, so a graphical client joins it over the
+network (multiplayer on 127.0.0.1) and the server asks it, by RCON, to take
+each picture with game.take_screenshot. The client has its own config and
+write-data under <data>/client and uses the same private mod folder as the
+server, so it never touches the player's saves, settings or mods.
+
+Two things to know about the Steam build on macOS:
+- Started from a shell, it asks Steam to restart it; Steam does, with the same
+  arguments, so the client's pid is not the one we launched. We find it by its
+  config path.
+- It syncs player-data and the blueprint library with Steam Cloud. To make sure
+  it never uploads anything, the client is killed (SIGKILL) instead of quit.
+
+It refuses to start while another Factorio (the player's own game) is running:
+Steam allows one copy of the game at a time.
+
+Shots:
+- the act1 set (default): each Act I ruin and the capsule before waking, then
+  /toc-wake all, each ruin after, and the radio with its history open;
+- named shots from that set ("washery-before", "radio", ...);
+- targets: NAME=X,Y[@ZOOM], with an optional Lua snippet (setup) run first.
+
+Full-size PNGs go to <data>/screens/; 960 px copies go to art/screens/<branch>/
+to commit and embed in a PR; the act1 set also writes a contact sheet to
+art/screens/act1-<date>.png.
+"""
+import datetime
+import os
+import re
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+from .server import REPO, Factorio, FactorioError, binary, data_dir
+
+FULL = (1920, 1200)
+SMALL_W = 960
+RUINS = ["washery", "pumphouse", "limekilns", "incline", "minor1", "minor2"]
+STEAM_APP_ID = "427520"
+WAKE = ["washery", "pumphouse", "limekilns", "incline"]
+
+
+def _pgrep():
+    out = subprocess.run(["pgrep", "-fl", "MacOS/factorio"], capture_output=True, text=True).stdout
+    # only the game itself (not a shell whose command line mentions it)
+    return [l for l in out.splitlines() if l.split(None, 1)[1:] and
+            l.split(None, 1)[1].startswith("/") and "factorio.app/Contents/MacOS/factorio" in l.split(None, 1)[1].split(" --")[0]]
+
+
+def other_factorio():
+    """Factorio processes that are not ours (the player's own game)."""
+    mine = str(data_dir())
+    return [l for l in _pgrep() if mine not in l]
+
+
+def _client_pids():
+    cfg = str(data_dir() / "client" / "config.ini")
+    return [int(l.split()[0]) for l in _pgrep() if cfg in l]
+
+
+def branch():
+    try:
+        b = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"],
+                           capture_output=True, text=True).stdout.strip()
+    except OSError:
+        b = ""
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", b or "local")
+
+
+class Client:
+    def __init__(self, f):
+        self.f = f
+        self.dir = data_dir() / "client"
+
+    def start(self, timeout=120):
+        if _client_pids():
+            self.stop()
+        others = [l for l in other_factorio() if "--start-server" not in l]
+        if others:
+            raise FactorioError("another Factorio is running (the player's game?); screenshots need it closed:\n"
+                                + "\n".join(others))
+        port = self.f.state.get("port") or self._server_port()
+        (self.dir / "data").mkdir(parents=True, exist_ok=True)
+        (self.dir / "config.ini").write_text(
+            f"[path]\nwrite-data={self.dir / 'data'}\n[graphics]\nfullscreen=false\n")
+        pd = self.dir / "data" / "player-data.json"
+        if not pd.exists():
+            pd.write_text('{"service-username": "toc-screens"}')
+        log = self.dir / "data" / "factorio-current.log"
+        if log.exists():
+            log.unlink()
+        # With the app id in the environment the Steam API does not ask Steam to relaunch
+        # the game (which shows Steam's "custom arguments" prompt every time).
+        env = dict(os.environ, SteamAppId=STEAM_APP_ID, SteamGameId=STEAM_APP_ID)
+        with open(self.dir / "client.out", "w") as out:
+            subprocess.Popen([str(binary()), "--config", str(self.dir / "config.ini"),
+                              "--mod-directory", str(data_dir() / "mods"), "--mp-connect", f"127.0.0.1:{port}"],
+                             stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, env=env)
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if self.f.lua("rcon.print(#game.connected_players)") not in ("", "0"):
+                return self
+            time.sleep(1)
+        self.stop()
+        raise FactorioError("the client did not join the server in time; see " + str(log))
+
+    def _server_port(self):
+        m = re.search(r'"--port" "(\d+)"', self.f.tail(400, grep="Program arguments"))
+        if not m:
+            raise FactorioError("cannot find the server's game port in its log")
+        return int(m.group(1))
+
+    def stop(self):
+        for pid in _client_pids():
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+
+    def output(self):
+        return self.dir / "data" / "script-output"
+
+
+def _wait_file(path, timeout=60):
+    deadline, last = time.time() + timeout, -1
+    while time.time() < deadline:
+        if path.exists():
+            size = path.stat().st_size
+            if size > 0 and size == last:
+                return path
+            last = size
+        time.sleep(0.5)
+    raise FactorioError(f"screenshot not written: {path}")
+
+
+class Shooter:
+    def __init__(self, f, client, out_branch=None):
+        self.f, self.client = f, client
+        self.full = data_dir() / "screens"
+        self.small = REPO / "art" / "screens" / (out_branch or branch())
+        self.full.mkdir(parents=True, exist_ok=True)
+        self.small.mkdir(parents=True, exist_ok=True)
+        self.taken = []
+        self.places = self._places()
+
+    def _places(self):
+        import json
+        code = ('local L = package.loaded["__the-old-company__/layout.lua"]; local o = {}'
+                ' for _, r in pairs(L.ruins) do o[r.id] = {x = r.x, y = r.y, w = r.w, h = r.h} end'
+                ' o.capsule = {x = L.capsule.x, y = L.capsule.y, w = 40, h = 30}'
+                ' rcon.print(helpers.table_to_json(o))')
+        return json.loads(self.f.lua(code, mod=True))
+
+    def zoom_for(self, w, h):
+        return round(min(FULL[0] / (32 * (w + 24)), FULL[1] / (32 * (h + 20)), 2.0), 3)
+
+    def shot(self, name, x, y, zoom, gui=False, setup=None, setup_mod=True):
+        if setup:
+            self.f.lua(setup, mod=setup_mod)
+        r = 1200 / (32 * zoom) + 16
+        self.f.lua(f"local p = game.players[1]; p.force.chart(p.surface, {{{{{x - r}, {y - r}}}, {{{x + r}, {y + r}}}}})")
+        self.f.run_ticks(120)
+        rel = f"toc-screens/{name}.png"
+        target = self.client.output() / rel
+        if target.exists():
+            target.unlink()
+        # The GUI is drawn at the client's UI scale, so a smaller picture keeps it readable at 960 px.
+        # The GUI is laid out for the client's window, so a GUI shot takes the window's size.
+        res = FULL
+        if gui:
+            w, h = self.f.lua('local r = game.players[1].display_resolution; rcon.print(r.width .. " " .. r.height)').split()
+            res = (int(w), int(h))
+        pos = "p.position" if gui else f"{{{x}, {y}}}"
+        self.f.lua(f"local p = game.players[1]; game.take_screenshot{{player = p, by_player = p, surface = p.surface,"
+                   f" position = {pos}, zoom = {zoom}, resolution = {{{res[0]}, {res[1]}}},"
+                   f" show_gui = {'true' if gui else 'false'}, show_entity_info = true, anti_alias = true,"
+                   f" daytime = 0, path = \"{rel}\"}}")
+        self.f.run_ticks(5)
+        _wait_file(target)
+        from PIL import Image
+        full = self.full / f"{name}.png"
+        full.write_bytes(target.read_bytes())
+        im = Image.open(full).convert("RGB")
+        im = im.resize((SMALL_W, round(im.height * SMALL_W / im.width)), Image.LANCZOS)
+        small = self.small / f"{name}.png"
+        # 256 colours keep a 960 px shot near 300 kB instead of 1.2 MB
+        im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(small, optimize=True)
+        self.taken.append((name, small))
+        return small
+
+    def place(self, pid, suffix=""):
+        p = self.places[pid]
+        return self.shot(pid + suffix, p["x"], p["y"], self.zoom_for(p["w"], p["h"]))
+
+    def radio(self):
+        self.f.lua('local p = game.players[1]; local c = package.loaded["__the-old-company__/layout.lua"].capsule;'
+                   ' p.teleport(p.surface.find_non_colliding_position("character", {c.x, c.y + 6}, 20, 1))', mod=True)
+        self.f.lua('package.loaded["__the-old-company__/scripts/lib.lua"].show_history(game.players[1], true)', mod=True)
+        small = self.shot("radio", 0, 0, 1.0, gui=True)
+        # and the radio panel itself at full size, readable
+        loc = self.f.lua('local p = game.players[1]; local l = p.gui.screen.toc_radio.location;'
+                         ' rcon.print(l.x .. " " .. l.y .. " " .. p.display_scale)', mod=True).split()
+        x, y, scale = int(float(loc[0])), int(float(loc[1])), float(loc[2])
+        from PIL import Image
+        im = Image.open(self.full / "radio.png")
+        box = (max(0, x - 12), max(0, y - 12), min(im.width, x + int(560 * scale)), min(im.height, y + int(720 * scale)))
+        panel = self.small / "radio-panel.png"
+        im.convert("RGB").crop(box).save(panel, optimize=True)
+        self.taken.append(("radio-panel", panel))
+        return small
+
+    def wake_all(self, seconds=60):
+        self.f.command("/toc-wake all")
+        self.f.run_ticks(seconds * 60)
+
+    def act1_names(self):
+        return ([f"{r}-before" for r in ["capsule"] + RUINS] + [f"{r}-after" for r in RUINS] + ["radio"])
+
+    def named(self, name):
+        if name == "radio":
+            return self.radio()
+        base, _, when = name.partition("-")
+        if base not in self.places:
+            raise FactorioError(f"unknown shot {name!r}; known: {', '.join(self.act1_names())}")
+        if when == "after":
+            self.ensure_awake()
+        return self.place(base, f"-{when}" if when else "")
+
+    def ensure_awake(self):
+        if not getattr(self, "_woke", False):
+            self._woke = True
+            self.wake_all()
+
+    def contact_sheet(self, path, cols=3, thumb=480):
+        from PIL import Image, ImageDraw
+        items = self.taken
+        th = round(thumb * FULL[1] / FULL[0])
+        rows = (len(items) + cols - 1) // cols
+        pad, label = 8, 22
+        sheet = Image.new("RGB", (cols * (thumb + pad) + pad, rows * (th + label + pad) + pad), (24, 24, 24))
+        d = ImageDraw.Draw(sheet)
+        for i, (name, small) in enumerate(items):
+            im = Image.open(small).convert("RGB").resize((thumb, th), Image.LANCZOS)
+            x, y = pad + (i % cols) * (thumb + pad), pad + (i // cols) * (th + label + pad)
+            d.text((x + 2, y + 4), name, fill=(230, 220, 200))
+            sheet.paste(im, (x, y + label))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        sheet.quantize(256, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
+        return path
+
+
+def parse_target(spec):
+    """NAME=X,Y[@ZOOM]"""
+    m = re.fullmatch(r"([\w.-]+)=(-?[\d.]+),(-?[\d.]+)(?:@([\d.]+))?", spec)
+    if not m:
+        raise FactorioError(f"bad target {spec!r}; use NAME=X,Y[@ZOOM]")
+    return m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4) or 1)
+
+
+def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_branch=None, gui=False, keep=False):
+    """Take shots and return the list of small PNG paths (and the contact sheet for the act1 set)."""
+    f = Factorio.running()
+    started = False
+    if f is None:
+        f = Factorio.start(scenario=scenario, save=save)
+        started = True
+    client = Client(f)
+    try:
+        client.start()
+        s = Shooter(f, client, out_branch)
+        if setup:
+            f.lua(setup, mod=True)
+        act1 = not names and not targets
+        if act1:
+            for r in ["capsule"] + RUINS:
+                s.place(r, "-before")
+            s.wake_all()
+            for r in RUINS:
+                s.place(r, "-after")
+            s.radio()
+        for n in names or ():
+            s.named(n)
+        for t in targets:
+            name, x, y, z = parse_target(t)
+            s.shot(name, x, y, z, gui=gui)
+        result = {"shots": [str(p) for _, p in s.taken], "full": str(s.full)}
+        if act1:
+            day = datetime.date.today().isoformat()
+            result["sheet"] = str(s.contact_sheet(REPO / "art" / "screens" / f"act1-{day}.png"))
+        result["ruins"] = f.status().get("ruins")
+        result["errors"] = f.errors()
+        return result
+    finally:
+        if not keep:
+            client.stop()
+            if started:
+                f.stop()
