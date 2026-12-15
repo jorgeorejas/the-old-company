@@ -22,7 +22,7 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
     ["constant-combinator"] = {["constant-combinator"] = {type="constant-combinator", name="constant-combinator"}},
     lamp = {["small-lamp"] = {type="lamp", name="small-lamp", picture_off={}, picture_on={}}},
     ["infinity-pipe"] = {["infinity-pipe"] = {type="infinity-pipe", name="infinity-pipe", hidden=true}},
-    tile = {deepwater = {type="tile", name="deepwater", autoplace={}}, ["dirt-7"] = {type="tile", name="dirt-7"}},
+    tile = {deepwater = {type="tile", name="deepwater", autoplace={}, collision_mask={layers={water_tile=true}}}, ["water-shallow"] = {type="tile", name="water-shallow", collision_mask={layers={water_tile=true, floor=true}}}, ["dirt-7"] = {type="tile", name="dirt-7"}},
     planet = {nauvis = {type="planet", name="nauvis", map_gen_settings={}}},
     furnace = {["stone-furnace"] = {type="furnace", name="stone-furnace", next_upgrade="steel-furnace", energy_source={type="burner", fuel_categories={"chemical"}}}},
     ["storage-tank"] = {["storage-tank"] = {type="storage-tank", name="storage-tank", fluid_box={pipe_connections={}}}},

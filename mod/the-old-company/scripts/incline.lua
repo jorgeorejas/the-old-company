@@ -100,9 +100,9 @@ function I.wake()
   lib.wake_all(R)
   for _, t in pairs({R.top, R.foot}) do lib.set(t, "minable_flag", false) end
   local surface = lib.surface()
-  local line = mapgen.restore_ledge(surface)
+  local line = mapgen.restore_causeway(surface)
   lib.draw("draw_line", {surface = surface, color = {0.85, 0.6, 0.2, 0.6}, width = 4, from = line[1], to = line[#line], render_mode = "chart"})
-  lib.label(surface, {"toc-place.ledge"}, {-565, -270}, 2)
+  lib.label(surface, {"toc-place.ledge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y + 40}, 2)
   lib.enqueue("m15")
   lib.note({"toc-msg.act1-end"})
 end

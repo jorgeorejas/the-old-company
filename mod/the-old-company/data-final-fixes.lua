@@ -29,11 +29,12 @@ for _, group in pairs(data.raw) do
   end
 end
 
--- The Valley slope (toc_slope layer) blocks rails and floor tiles, not people or belts.
+-- The toc_slope layer (slopes, the shoal, the sea between acts) blocks rails, rail supports
+-- and floor tiles (landfill included), not people or belts.
 local cmu = require("collision-mask-util")
 local util = require("util")
 for _, t in pairs({"straight-rail", "curved-rail-a", "curved-rail-b", "half-diagonal-rail", "rail-ramp",
-  "legacy-straight-rail", "legacy-curved-rail"}) do
+  "rail-support", "legacy-straight-rail", "legacy-curved-rail"}) do
   for _, p in pairs(data.raw[t] or {}) do
     local m = util.table.deepcopy(cmu.get_mask(p))
     m.layers = m.layers or {}

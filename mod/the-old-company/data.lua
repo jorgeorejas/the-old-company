@@ -307,11 +307,29 @@ slope.walking_speed_modifier = 0.8
 slope.collision_mask = {layers = {ground_tile = true, toc_slope = true}}
 data:extend({slope})
 
--- River tile that landfill does not accept --------------------------------------
+-- The sea between the acts: deep water that takes no landfill and no rail supports
+-- (toc_slope layer, see data-final-fixes). The map generator places it instead of
+-- deepwater. The name is kept from the old river so older saves still load.
 local deep = deepcopy(data.raw.tile["deepwater"])
 deep.name = "toc-ermita-deep-water"
-deep.autoplace = nil
+deep.collision_mask = deepcopy(deep.collision_mask or {layers = {}})
+deep.collision_mask.layers = deep.collision_mask.layers or {}
+deep.collision_mask.layers.toc_slope = true
 data:extend({deep})
+
+-- Shoal: the broken causeway across the strait. Walkable, but no rails, supports or floor.
+local shoal_base = data.raw.tile["water-shallow"] or data.raw.tile["water"]
+local shoal = deepcopy(shoal_base)
+shoal.name = "toc-shoal"
+shoal.autoplace = nil
+-- shallow water already keeps out buildings (water_tile) but lets people through
+shoal.collision_mask = deepcopy(shoal_base.collision_mask or {layers = {water_tile = true, floor = true}})
+shoal.collision_mask.layers = shoal.collision_mask.layers or {}
+shoal.collision_mask.layers.toc_slope = true
+data:extend({shoal})
+
+-- The Valley's terrain (terrain.lua): our elevation, strait and cliffs as noise expressions.
+data:extend(require("terrain").expressions())
 
 -- The Valley (a planet cloned from Nauvis) ---------------------------------------
 if data.raw.planet and data.raw.planet["nauvis"] then
@@ -323,6 +341,19 @@ if data.raw.planet and data.raw.planet["nauvis"] then
   p.label_orientation = 0.15
   p.hidden = true -- only the scenario uses it; keep it off the map in normal games
   p.hidden_in_factoriopedia = true
+  -- the ground comes from terrain.lua (control.lua sets the same on the surface)
+  local TR = require("terrain")
+  local mg = p.map_gen_settings
+  if mg then
+    mg.property_expression_names = mg.property_expression_names or {}
+    for k, v in pairs(TR.PROPERTIES) do mg.property_expression_names[k] = v end
+    if mg.cliff_settings then
+      mg.cliff_settings.cliff_elevation_0 = TR.CLIFFS.elevation_0
+      mg.cliff_settings.cliff_elevation_interval = TR.CLIFFS.interval
+    end
+    local tiles = mg.autoplace_settings and mg.autoplace_settings.tile and mg.autoplace_settings.tile.settings
+    if tiles then tiles["deepwater"] = nil; tiles["toc-ermita-deep-water"] = {} end
+  end
   data:extend({p})
 end
 
