@@ -38,6 +38,7 @@ local function new_inv(size)
   inv.get_item_count = function(n) if n then return inv.items[n] or 0 end local t=0 for _,c in pairs(inv.items) do t=t+c end return t end
   inv.get_contents = function() local out={} for k,v in pairs(inv.items) do out[#out+1]={name=k,count=v,quality="normal"} end return out end
   inv.clear = function() inv.items = {} end
+  inv.remove = function(s) local n = math.min(inv.items[s.name] or 0, s.count); inv.items[s.name] = (inv.items[s.name] or 0) - n; return n end
   inv.set_filter = function(i, f) if type(f) ~= "string" then error("x") end end
   return setmetatable(inv, {__len = function() return size or 16 end})
 end
@@ -77,6 +78,14 @@ surface = {
     local e = new_entity(spec); entities[#entities+1] = e; return e end,
   request_to_generate_chunks = function() end,
   force_generate_chunk_requests = function() end,
+  get_chunks = function()
+    local list, i = {}, 0
+    for cx = -2, 1 do for cy = -6, -3 do
+      list[#list + 1] = {x = cx, y = cy, area = {left_top = {x = cx * 32, y = cy * 32}, right_bottom = {x = cx * 32 + 32, y = cy * 32 + 32}}}
+    end end
+    return function() i = i + 1; return list[i] end
+  end,
+  is_chunk_generated = function() return true end,
   find_non_colliding_position = function(_, p) return p end,
 }
 local player = {valid = true, index = 1, surface = {name = "nauvis"}, position = {x=0,y=0}, display_resolution = {width=1920,height=1080}, display_scale = 1, gui = {}}

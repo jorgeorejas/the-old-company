@@ -1,9 +1,12 @@
 {
   "name": "the-old-company",
-  "version": "0.5.9",
-  "title": "The Old Company (Act I prototype)",
+  "version": "0.6.0",
+  "title": "The Old Company (Acts I–II prototype)",
   "author": "Jorge",
   "factorio_version": "2.1",
-  "description": "Act I prototype. Start in the Valley, find the dormant Ermita Coal Washery and wake it. Peaceful, story by radio.",
-  "dependencies": ["base >= 2.0.0", "? space-age"]
+  "description": "Prototype. Start in the Valley and wake the dormant ruins of Ermita Head (Act I), then cross the gorge to Cwm Doran and keep Grindle Row supplied (Act II, first slice). Peaceful, story by radio.",
+  "dependencies": [
+    "base >= 2.0.0",
+    "? space-age"
+  ]
 }

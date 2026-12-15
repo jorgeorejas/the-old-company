@@ -25,6 +25,14 @@ python3 -m tools.factorio.e2e_act1        # --keep deja el servidor abierto al a
 
 Despierta cada ruina como lo haría un jugador (lavadero puesto y con carbón, bomba en el hueco y carbón lavado en la tolva, caleras con taladros en la cantera junto a la cinta, plano inclinado cargado tres veces) y comprueba que pasa de dormida a despierta. También comprueba las dos ruinas pequeñas, la radio, las tecnologías y que no hay errores de Lua.
 
+## Prueba del acto II (Cwm Doran)
+
+```sh
+python3 -m tools.factorio.e2e_act2        # --keep deja el servidor abierto al acabar
+```
+
+Comprueba el terreno al este de la garganta (río, vía vieja, menas de Doran), que Grindle Row está construido (casas, almacén y tablón de pedidos), que el tablón marca lo que falta, que el pueblo gasta carbón y da Confianza, y que pasa a la etapa 2 con ladrillos tras usar 600 de carbón.
+
 ## MCP
 
 `.mcp.json` en la raíz registra el servidor `factorio` para Claude Code en este repo, con las herramientas `factorio_start`, `factorio_stop`, `factorio_lua`, `factorio_run_ticks`, `factorio_status`, `factorio_save`, `factorio_log` y `factorio_e2e_act1`.
