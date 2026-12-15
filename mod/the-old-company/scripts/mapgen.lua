@@ -59,12 +59,13 @@ local function tile_name(name, fallback)
   return fallback
 end
 
--- Ground the brook must never cover: the pumphouse's flooded shaft stands on its
--- bank, and a chunk generated after the ruin was built would drown the tank.
+-- Ground the brook must never cover: the pumphouse's shaft and steam engine stand
+-- on its bank, and a tank or engine cannot stand on water.
 local KEEP_DRY = {}
 for _, r in pairs(layout.ruins) do
   if r.id == "pumphouse" then
-    KEEP_DRY[#KEEP_DRY + 1] = {left_top = {x = r.x - 9, y = r.y - 2}, right_bottom = {x = r.x - 4, y = r.y + 3}}
+    -- shaft, gap, drain line, boiler and steam engine
+    KEEP_DRY[#KEEP_DRY + 1] = {left_top = {x = r.x - 10, y = r.y - 10}, right_bottom = {x = r.x + 6, y = r.y + 4}}
   end
 end
 M.KEEP_DRY = KEEP_DRY

@@ -15,14 +15,25 @@ local SEAM = {name = "coal", x = PR.x + 18, y = PR.y, radius = 9, amount = 12000
 
 -- The brook's bank cuts into the shaft's footprint, and a tank cannot stand on
 -- water, so the ground there is made solid first.
-function P.make_shaft(surface)
+local function make_dry(surface)
   local tiles = {}
-  for x = math.floor(SHAFT.x) - 2, math.floor(SHAFT.x) + 2 do
-    for y = math.floor(SHAFT.y) - 2, math.floor(SHAFT.y) + 2 do
-      tiles[#tiles + 1] = {name = "stone-path", position = {x, y}}
+  for _, b in pairs(mapgen.KEEP_DRY) do
+    for x = b.left_top.x, b.right_bottom.x - 1 do
+      for y = b.left_top.y, b.right_bottom.y - 1 do
+        local t = surface.get_tile(x, y)
+        if t and t.valid and (t.name == "water" or t.name == "deepwater" or t.name == "water-shallow") then
+          tiles[#tiles + 1] = {name = "stone-path", position = {x, y}}
+        end
+      end
     end
   end
-  surface.set_tiles(tiles, true, true, true)
+  if #tiles > 0 then surface.set_tiles(tiles, true, true, true) end
+end
+
+local ENGINE = {x = PR.x + 0.5, y = PR.y - 6.5}
+
+function P.make_shaft(surface)
+  make_dry(surface)
   local shaft = lib.make(surface, "toc-flooded-shaft", SHAFT)
   if shaft then
     pcall(shaft.insert_fluid, {name = "water", amount = 25000})
@@ -32,18 +43,29 @@ function P.make_shaft(surface)
   return shaft
 end
 
--- Saves made before v0.5.5 may have no shaft (it failed on the water).
+-- Saves made before v0.5.7 may have no shaft or engine (they failed on the water).
 function P.repair(surface)
   local R = lib.ruin(P.ID)
   if R.state ~= "dormant" and R.state ~= "stirring" then return end
-  if R.shaft and R.shaft.valid then return end
+  if R.shaft and R.shaft.valid and R.engine and R.engine.valid then return end
   if R.repair_tick and game.tick - R.repair_tick < 3600 then return end
   R.repair_tick = game.tick
-  R.shaft = P.make_shaft(surface)
-  if R.shaft then
-    lib.sleep(R.shaft)
-    R.entities = R.entities or {}
-    R.entities[#R.entities + 1] = R.shaft
+  R.entities, R.feed = R.entities or {}, R.feed or {}
+  if not (R.shaft and R.shaft.valid) then
+    R.shaft = P.make_shaft(surface)
+    if R.shaft then
+      lib.sleep(R.shaft)
+      R.entities[#R.entities + 1] = R.shaft
+    end
+  end
+  if not (R.engine and R.engine.valid) then
+    make_dry(surface)
+    R.engine = lib.make(surface, "steam-engine", ENGINE, DIR.north)
+    if R.engine then
+      R.entities[#R.entities + 1] = R.engine
+      R.feed[#R.feed + 1] = R.engine
+      if R.state == "stirring" then lib.stir(R.engine) else lib.sleep(R.engine) end
+    end
   end
 end
 
@@ -67,7 +89,8 @@ function P.build(surface)
   lib.water_main(surface, {x0 + 4.5, y0 + 0.5}, "toc-outfall", "at-most", 0)
   -- Boiler (washed coal only), its bunker and inserter, steam engine, water.
   R.boiler = add(make(surface, "toc-company-boiler", {x0 + 0.5, y0 - 3}, DIR.north), true)
-  R.engine = add(make(surface, "steam-engine", {x0 + 0.5, y0 - 6.5}, DIR.north), true)
+  make_dry(surface)
+  R.engine = add(make(surface, "steam-engine", ENGINE, DIR.north), true)
   lib.water_main(surface, {x0 + 2.5, y0 - 3.5}); lib.water_main(surface, {x0 + 2.5, y0 - 2.5})
   R.bunker = add(make(surface, "toc-coal-bunker", {x0 - 2.5, y0 - 3.5}))
   if R.bunker then
@@ -104,11 +127,18 @@ function P.on_built(e)
   if e.type ~= "pump" then return end
   local R = lib.ruin(P.ID)
   if R.state ~= "dormant" or e.surface.name ~= lib.SURFACE then return end
-  -- Any pump inside the ruin counts: it only drains the shaft if it is really
-  -- piped between the shaft and the drain line, so the puzzle stays honest.
-  local box = lib.ruin_box(PR, 2)
-  local p = e.position
-  if p.x < box.left_top.x or p.x > box.right_bottom.x or p.y < box.left_top.y or p.y > box.right_bottom.y then return end
+  -- A pump counts if it touches the shaft (any orientation, either side of it)
+  -- or sits within a tile of the marked gap.
+  local touches = false
+  pcall(function()
+    for _, group in pairs(e.neighbours or {}) do
+      for _, n in pairs(type(group) == "table" and group or {group}) do
+        if n == R.shaft then touches = true end
+      end
+    end
+  end)
+  local near = math.abs(e.position.x - GAP.x) <= 1.6 and math.abs(e.position.y - GAP.y) <= 1.6
+  if not (touches or near) then return end
   R.pump, R.state = e, "stirring"
   for _, f in pairs(R.feed) do if f.valid then lib.stir(f) end end
   pcall(script.register_on_object_destroyed, e)
@@ -146,7 +176,8 @@ end
 
 function P.tick()
   local R = lib.ruin(P.ID)
-  if (R.state == "dormant" or R.state == "stirring") and not (R.shaft and R.shaft.valid) then
+  if (R.state == "dormant" or R.state == "stirring")
+    and not (R.shaft and R.shaft.valid and R.engine and R.engine.valid) then
     P.repair(lib.surface())
   end
   lib.watch(P.ID, {x = PR.x, y = PR.y})
