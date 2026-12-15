@@ -122,8 +122,8 @@ for s = 1, 90 do if s % 17 == 0 then m.products_finished = m.products_finished +
 -- PUMPHOUSE: wrong place then right place
 local R = storage.ruins.pumphouse
 print("shaft water:", R.shaft.fluid)
-handlers.built({entity = new_entity({name = "pump", position = {x=-1645, y=-389.5}, surface = surface})})
-print("pump wrong spot ->", R.state)
+handlers.built({entity = new_entity({name = "pump", position = {x=-1700, y=-389.5}, surface = surface})})
+print("pump outside the ruin (expect dormant) ->", R.state)
 handlers.built({entity = new_entity({name = "pump", position = {x=-1644, y=-389.5}, surface = surface})})
 print("pump gap ->", R.state)
 advance(3); R.shaft.fluid = 100; advance(1); print("pumphouse ->", R.state)
