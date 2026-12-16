@@ -10,7 +10,7 @@ K.ID, K.RUIN = "limekilns", KR
 local WAKE_SECONDS = 60
 local BELT_X = KR.x - 15.5           -- vertical belt from the quarry
 local BELT_Y = KR.y - 0.5            -- horizontal belt along the kilns
-local HEAD_Y = -926.5                -- belt head in the rich middle of the limestone patch
+local HEAD_Y = -606.5                -- belt head in the rich middle of the limestone patch
 local KILNS_X = {KR.x - 10, KR.x - 4, KR.x + 2}
 local KILN_Y = KR.y + 2
 

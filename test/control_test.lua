@@ -101,15 +101,15 @@ for k, v in pairs(rescount) do print("ore", k, v, "tiles, total", restotal[k]) e
 local function advance(sec) for i = 1, sec do tick = tick + 60; game.tick = tick; nth[60](); if tick % 600 == 0 then nth[600]() end end end
 advance(31); print("log after 31s:", #storage.radio.log)
 -- walk to washery
-player.position = {x = -1150, y = -560}
+player.position = {x = -710, y = -240}
 advance(20); print("log after study:", #storage.radio.log, "queued", #storage.radio.queue)
 -- place wrong machine: nothing
-handlers.built({entity = new_entity({name = "stone-furnace", position = {x=-1149.5, y=-549.5}, surface = surface})})
+handlers.built({entity = new_entity({name = "stone-furnace", position = {x=-709.5, y=-229.5}, surface = surface})})
 print("state after furnace:", storage.washery.state)
 -- place washery off by one
-local bad = new_entity({name = "toc-coal-washery", position = {x=-1148.5, y=-549.5}, surface = surface})
+local bad = new_entity({name = "toc-coal-washery", position = {x=-708.5, y=-229.5}, surface = surface})
 handlers.built({entity = bad}); print("state after misplaced:", storage.washery.state)
-local m = new_entity({name = "toc-coal-washery", position = {x=-1149.5, y=-549.5}, surface = surface})
+local m = new_entity({name = "toc-coal-washery", position = {x=-709.5, y=-229.5}, surface = surface})
 handlers.built({entity = m}); print("state after placing:", storage.washery.state)
 -- simulate production: boiler gets coal, machine finishes cycles every 17s
 local boiler = storage.washery.boiler

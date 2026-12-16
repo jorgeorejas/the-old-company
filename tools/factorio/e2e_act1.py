@@ -36,7 +36,7 @@ def wait_state(f, rid, want, limit_ticks, step=600):
 # -- what the player does at each ruin -------------------------------------
 def act_washery(f):
     return f.lua(S + """
-local e = s.create_entity{name = 'toc-coal-washery', position = {-1149.5, -549.5}, force = 'player', raise_built = true}
+local e = s.create_entity{name = 'toc-coal-washery', position = {-709.5, -229.5}, force = 'player', raise_built = true}
 if not e then rcon.print('could not place the washery') return end
 e.get_fuel_inventory().insert{name = 'coal', count = 50}
 rcon.print('washery placed and fuelled')""")
@@ -44,9 +44,9 @@ rcon.print('washery placed and fuelled')""")
 
 def act_pumphouse(f):
     return f.lua(S + """
-local p = s.create_entity{name = 'pump', position = {-1644, -389.5}, direction = defines.direction.east, force = 'player', raise_built = true}
+local p = s.create_entity{name = 'pump', position = {-1204, -69.5}, direction = defines.direction.east, force = 'player', raise_built = true}
 local n = 0
-for _, b in pairs(s.find_entities_filtered{name = 'toc-coal-bunker', area = {{-1660, -400}, {-1620, -380}}}) do
+for _, b in pairs(s.find_entities_filtered{name = 'toc-coal-bunker', area = {{-1220, -80}, {-1180, -60}}}) do
   n = n + b.insert{name = 'toc-washed-coal', count = 100}
 end
 rcon.print((p and 'pump placed' or 'could not place the pump') .. ', washed coal in bunker: ' .. n)""")
@@ -55,11 +55,11 @@ rcon.print((p and 'pump placed' or 'could not place the pump') .. ', washed coal
 def act_limekilns(f):
     # Wake trigger: any drill built on the limestone. Then the three kilns must keep
     # burning for a minute, so the player adds fuelled burner drills on the ore beside
-    # the quarry belt (it runs south at x=-925.5 from y=-926.5), dropping onto it.
+    # the quarry belt (it runs south at x=-485.5 from y=-606.5), dropping onto it.
     return f.lua(S + """
 local placed, failed = {}, {}
-for _, d in pairs({{-927, -924, 'east'}, {-924, -924, 'west'}, {-927, -922, 'east'}, {-924, -922, 'west'},
-                   {-927, -920, 'east'}, {-924, -920, 'west'}}) do
+for _, d in pairs({{-487, -604, 'east'}, {-484, -604, 'west'}, {-487, -602, 'east'}, {-484, -602, 'west'},
+                   {-487, -600, 'east'}, {-484, -600, 'west'}}) do
   local e = s.create_entity{name = 'burner-mining-drill', position = {d[1], d[2]}, direction = defines.direction[d[3]],
     force = 'player', raise_built = true}
   if e then
@@ -78,7 +78,7 @@ def limekilns_detail(f):
 local function st(e) for k, v in pairs(defines.entity_status) do if v == e.status then return k end end return tostring(e.status) end
 local R = storage.ruins.limekilns
 local o = {'seconds=' .. tostring(R.seconds)}
-for _, d in pairs(s.find_entities_filtered{type = 'mining-drill', area = {{-940, -945}, {-910, -900}}}) do
+for _, d in pairs(s.find_entities_filtered{type = 'mining-drill', area = {{-500, -625}, {-470, -580}}}) do
   o[#o + 1] = 'drill ' .. d.position.x .. ',' .. d.position.y .. ' ' .. st(d)
 end
 local items = 0
@@ -138,7 +138,7 @@ def main(argv):
 
         minors = f.lua(S + """
 local o = {}
-for _, m in pairs({{'minor1', -1770, -930}, {'minor2', -790, -290}}) do
+for _, m in pairs({{'minor1', -1330, -610}, {'minor2', -350, 30}}) do
   local n = s.count_entities_filtered{area = {{m[2] - 10, m[3] - 8}, {m[2] + 10, m[3] + 8}}}
   local c = s.count_entities_filtered{area = {{m[2] - 10, m[3] - 8}, {m[2] + 10, m[3] + 8}}, type = 'container'}
   o[#o + 1] = m[1] .. ': ' .. n .. ' entities, ' .. c .. ' chest'

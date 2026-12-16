@@ -170,11 +170,9 @@ function M.restore_causeway(surface)
   local b = bbox(pts, M.CAUSEWAY_HW + 1)
   local tiles = {}
   local first, last
-  local S = TR.STRAIT
-  local lo, hi = S.x0 + S.tilt * b.y1, S.x0 + S.tilt * b.y2
-  if lo > hi then lo, hi = hi, lo end
-  local x1 = math.max(b.x1, lo - TR.STRAIT_SWAY - S.half - 2)
-  local x2 = math.min(b.x2, hi + TR.STRAIT_SWAY + S.half + 2)
+  local sb = TR.strait_box(M.CAUSEWAY_HW + 2)
+  local x1, x2 = math.max(b.x1, sb.x1), math.min(b.x2, sb.x2)
+  b.y1, b.y2 = math.max(b.y1, sb.y1), math.min(b.y2, sb.y2)
   for x = math.floor(x1), math.ceil(x2) do
     for y = math.floor(b.y1), math.ceil(b.y2) do
       local px, py = x + 0.5, y + 0.5
@@ -194,7 +192,7 @@ function M.restore_causeway(surface)
     end
   end
   if #tiles > 0 then surface.set_tiles(tiles, true, false, true) end
-  return {first or {-560, -265}, last or {-360, -215}}
+  return {first or TR.CROSSING.a, last or TR.CROSSING.b}
 end
 
 return M

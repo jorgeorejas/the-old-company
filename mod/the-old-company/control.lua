@@ -37,23 +37,20 @@ local RUINS = {washery, pumphouse, limekilns, incline}
 ---------------------------------------------------------------------------
 local TERRAIN = require("terrain")
 
--- The ground is the map generator's (terrain.lua): fixed seed, our elevation, our sea tile,
--- cliffs on the contours. Ores and enemies are ours or off.
+-- The ground is the map generator's (terrain.lua): plain Nauvis with a fixed seed and water
+-- setting, and our sea tile. Ores and enemies are ours or off.
 local function configure_mapgen(surface)
   local mgs = surface.map_gen_settings
   mgs.seed = TERRAIN.SEED
   mgs.width = 4000
   mgs.height = 2500
-  mgs.starting_points = {{x = CAPSULE.x, y = CAPSULE.y}}
+  -- the map was chosen with Nauvis's starting island here (terrain.lua), not at the capsule
+  mgs.starting_points = {{x = TERRAIN.START.x, y = TERRAIN.START.y}}
   mgs.no_enemies_mode = true
-  mgs.property_expression_names = mgs.property_expression_names or {}
-  for k, v in pairs(TERRAIN.PROPERTIES) do mgs.property_expression_names[k] = v end
-  if mgs.cliff_settings then
-    mgs.cliff_settings.name = "cliff"
-    mgs.cliff_settings.cliff_elevation_0 = TERRAIN.CLIFFS.elevation_0
-    mgs.cliff_settings.cliff_elevation_interval = TERRAIN.CLIFFS.interval
-    mgs.cliff_settings.richness = TERRAIN.CLIFFS.richness
-  end
+  -- plain Nauvis ground: the game's own elevation and cliffs, more water
+  mgs.property_expression_names = {}
+  mgs.autoplace_controls = mgs.autoplace_controls or {}
+  mgs.autoplace_controls.water = {size = TERRAIN.WATER.size, frequency = TERRAIN.WATER.frequency, richness = 1}
   -- deep water is our sea tile (no landfill, no rail supports)
   local as = mgs.autoplace_settings or {}
   as.tile = as.tile or {settings = {}}
@@ -109,8 +106,8 @@ local function setup_valley()
   for _, r in pairs(lib.layout.ruins) do
     surface.request_to_generate_chunks({x = r.x, y = r.y}, 2)
   end
-  surface.request_to_generate_chunks({x = -920, y = -910}, 2)   -- limestone quarry
-  surface.request_to_generate_chunks({x = -450, y = -250}, 3)   -- the strait
+  surface.request_to_generate_chunks({x = -480, y = -590}, 2)   -- limestone quarry
+  surface.request_to_generate_chunks({x = 403, y = -50}, 3)   -- the strait
   surface.force_generate_chunk_requests()
   if created or not storage.world_built then
     build_world(surface)
@@ -330,7 +327,7 @@ local function goto_place(player, where)
   if not (player and surface) then return end
   local target
   if where == "gorge" then -- the strait and its causeway
-    target = {x = -590, y = -262}
+    target = {x = lib.layout.causeway.from.x - 40, y = lib.layout.causeway.from.y + 8}
   elseif act2.goto_target(where) then
     target = act2.goto_target(where)
   else

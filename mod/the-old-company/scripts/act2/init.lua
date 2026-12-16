@@ -89,7 +89,7 @@ function M.goto_target(where)
   if where == "grindle" or where == "doran" then
     return {x = L.village.x, y = L.village.halt.y + 6}
   elseif where == "basins" then
-    return {x = L.basins_x + 20, y = -200}
+    return {x = L.basins_x + 20, y = L.basins_y}
   end
   for _, r in pairs(L.ruins) do
     if r.id == where then return {x = r.x, y = r.y + r.h / 2 + 4} end

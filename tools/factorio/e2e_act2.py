@@ -51,7 +51,7 @@ local v = storage.act2.village
 local walls, ok = 0, 0
 for _, h in pairs(v.houses) do for _, w in pairs(h.walls or {}) do walls = walls + 1 if w.valid then ok = ok + 1 end end end
 local s = game.surfaces['toc-valley']
-local m = s.count_entities_filtered{area = {{150, 270}, {210, 330}}}
+local m = s.count_entities_filtered{area = {{830, 360}, {890, 420}}}
 rcon.print('house walls ' .. ok .. '/' .. walls .. ' depot=' .. tostring(v.depot.valid) .. ' board=' .. tostring(v.signal.valid)
   .. ' maestro area entities=' .. m)""", mod=True)
     row("act II intact", "depot=true" in intact and "board=true" in intact and "entities=0" not in intact
@@ -95,17 +95,17 @@ def main(argv):
         terrain = f.lua(S + """
 local function t(x, y) local x_ = s.get_tile(x, y) return x_ and x_.valid and x_.name or '?' end
 local ores = {}
-for _, o in pairs({{'iron-ore', 140, 130}, {'coal', -130, 70}, {'stone', -200, -60}, {'copper-ore', 330, 40}}) do
+for _, o in pairs({{'iron-ore', 820, 250}, {'coal', 550, 190}, {'stone', 480, 60}, {'copper-ore', 1010, 160}}) do
   ores[#ores + 1] = o[1] .. '=' .. s.count_entities_filtered{name = o[1], area = {{o[2] - 8, o[3] - 8}, {o[2] + 8, o[3] + 8}}}
 end
 -- the strait (terrain.lua): the old line crosses it on a shoal until the incline wakes
 local shoal, sea = 0, 0
-for x = -560, -340 do
-  local n = t(x, -245 + (x + 470) * 45 / 160)
+for x = 320, 490 do
+  local n = t(x, 55 + (x + 170) * -123 / 670)
   if n == 'toc-shoal' then shoal = shoal + 1 end
 end
-for x = -470, -440 do if t(x, -400) == 'toc-ermita-deep-water' then sea = sea + 1 end end
-rcon.print('shoal=' .. shoal .. ' strait_sea=' .. sea .. ' rail(60,-156)=' .. t(60, -156) .. ' ' .. table.concat(ores, ' '))""")
+for x = 380, 420 do if t(x, -240) == 'toc-ermita-deep-water' then sea = sea + 1 end end
+rcon.print('shoal=' .. shoal .. ' strait_sea=' .. sea .. ' rail(740,-36)=' .. t(740, -36) .. ' ' .. table.concat(ores, ' '))""")
         row("Doran terrain", "shoal=0" not in terrain and "strait_sea=0" not in terrain and "stone-path" in terrain
             and "=0 " not in terrain + " ", terrain)
 

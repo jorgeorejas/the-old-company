@@ -328,9 +328,6 @@ shoal.collision_mask.layers = shoal.collision_mask.layers or {}
 shoal.collision_mask.layers.toc_slope = true
 data:extend({shoal})
 
--- The Valley's terrain (terrain.lua): our elevation, strait and cliffs as noise expressions.
-data:extend(require("terrain").expressions())
-
 -- The Valley (a planet cloned from Nauvis) ---------------------------------------
 if data.raw.planet and data.raw.planet["nauvis"] then
   local p = deepcopy(data.raw.planet["nauvis"])
@@ -341,16 +338,9 @@ if data.raw.planet and data.raw.planet["nauvis"] then
   p.label_orientation = 0.15
   p.hidden = true -- only the scenario uses it; keep it off the map in normal games
   p.hidden_in_factoriopedia = true
-  -- the ground comes from terrain.lua (control.lua sets the same on the surface)
-  local TR = require("terrain")
+  -- the ground is plain Nauvis (terrain.lua; control.lua sets the seed and water)
   local mg = p.map_gen_settings
   if mg then
-    mg.property_expression_names = mg.property_expression_names or {}
-    for k, v in pairs(TR.PROPERTIES) do mg.property_expression_names[k] = v end
-    if mg.cliff_settings then
-      mg.cliff_settings.cliff_elevation_0 = TR.CLIFFS.elevation_0
-      mg.cliff_settings.cliff_elevation_interval = TR.CLIFFS.interval
-    end
     local tiles = mg.autoplace_settings and mg.autoplace_settings.tile and mg.autoplace_settings.tile.settings
     if tiles then tiles["deepwater"] = nil; tiles["toc-ermita-deep-water"] = {} end
   end
