@@ -1,0 +1,62 @@
+# Diseño de The Old Company
+
+Documentación de diseño del mod (nombre de trabajo anterior: «Herencia»). Los documentos de diseño van en español; el contenido del juego, en inglés, con su traducción al español siempre al día en `mod/the-old-company/locale/`.
+
+Esta carpeta es la referencia: si algo del juego o del diseño cambia, se cambia aquí en el mismo PR (ver [Cómo mantener esta carpeta](#cómo-mantener-esta-carpeta)). Los bocetos jugables y los resúmenes originales viven en claude.ai y se enlazan desde cada página.
+
+## Cómo se diseña
+
+Cada área se abre con un boceto jugable (una página web con un simulador y preguntas dentro), Jorge contesta o acepta las apuestas en el chat, y el área se cierra con un resumen de decisiones. Jorge es el director: todas las decisiones de estos documentos son suyas salvo las marcadas como **apuesta**, que propuso Claude y nadie ha confirmado todavía.
+
+Marcas que se usan en todas las páginas:
+
+- **Decidido (fecha, quién, dónde):** cerrado por Jorge.
+- **Apuesta:** propuesta de Claude, en el juego o en el diseño, sin confirmar.
+- **Pendiente:** sin decidir o sin hacer.
+- **Histórico:** se decidió y luego se sustituyó; se deja para entender el código y las capturas antiguas.
+
+## Índice
+
+| Página | Qué cubre | Estado |
+| --- | --- | --- |
+| [prd.md](prd.md) | PRD original (copia) y lo que ha cambiado desde entonces | Base |
+| [decisiones.md](decisiones.md) | Registro de decisiones por fecha | Vivo |
+| [ruinas.md](ruinas.md) | Ruinas como acertijos: reglas comunes y la primera ruina | Cerrada 15 dic |
+| [radio.md](radio.md) | La radio de Morwen Hale: voz, ritmo, giros | Cerrada 15 dic |
+| [radio-guion.md](radio-guion.md) | Guion completo (mensajes 11–43, epílogo, postales) | Aprobado 15 dic |
+| [pueblos.md](pueblos.md) | Pueblos, demanda, caducidad y Confianza | Cerrada 15 dic |
+| [records.md](records.md) | Récords de la Compañía | Cerrada 15 dic |
+| [mapa.md](mapa.md) | Mapa del Valle: zonas por acto, terreno actual (Nauvis, semilla 8960000) y versiones anteriores | Cerrada; terreno cambiado 16 dic |
+| [islas.md](islas.md) | Etapa «Valle por islas» (sustituida por el terreno de Nauvis) | Histórico |
+| [ruinas-senales.md](ruinas-senales.md) | Las cuatro ruinas de señales | 1–2 cerradas, 3–4 apuestas |
+| [epilogo.md](epilogo.md) | Epílogo orbital y los dos finales | Cerrada 15 dic |
+| [arbol.md](arbol.md) | Árbol tecnológico: llaves, patentes | Cerrada 16 dic |
+| [mods.md](mods.md) | Mods externos que entran en el pack | Decidido 16 dic |
+| [prototipo.md](prototipo.md) | Estado del mod jugable (actos I y II) | Vivo |
+| [herramientas.md](herramientas.md) | Pruebas sin ventana, capturas, e2e, semillas | Vivo |
+| [arte.md](arte.md) | Cómo se hacen los sprites | Vivo |
+
+Datos técnicos que ya estaban aquí:
+
+- [acto1-layout.lua](acto1-layout.lua): plano del acto I a escala, del boceto del 15 dic (coordenadas anteriores al traslado a Nauvis; las vigentes están en `mod/the-old-company/layout.lua`).
+- [rail-geometry-2.1.md](rail-geometry-2.1.md): geometría de vías de Factorio 2.1 medida en el juego.
+
+## Las ocho decisiones de partida (15 dic 2026, Jorge)
+
+1. Nombre: **The Old Company** (antes «Herencia»), en inglés por si se publica.
+2. Ambientación: mezcla ficcionada de cuencas mineras europeas (Asturias, Ruhr, Gales).
+3. Radio: solo guionizada (Claude en directo, descartado).
+4. Duración: ~36 h de arco con epílogo, flexible, más 15–25 h de secundarias opcionales.
+5. Capa acumulativa: récords con mejoras permanentes, sin reinicios.
+6. Final: dos finales, se decide en el horno alto.
+7. Planos: prohibidos dentro de las ruinas, libres fuera.
+8. Inicio: directamente en el Valle, planeta propio de Space Age.
+
+Jorge juega en modo pacífico, sin combate, en un Mac con Factorio Space Age 2.1.
+
+## Cómo mantener esta carpeta
+
+- **Cada PR que cambie diseño o comportamiento del juego actualiza `docs/`** en el mismo PR: la página del área y, si hay una decisión nueva, [decisiones.md](decisiones.md).
+- Una decisión se apunta con fecha, quién la tomó y dónde (tarjeta, hilo, boceto). Si Jorge no la ha confirmado, va como **apuesta**.
+- Lo sustituido no se borra: pasa a una sección **Histórico** con la fecha del cambio.
+- Si cambia un resumen o boceto en claude.ai, se copia aquí lo que cambie; esta carpeta manda para quien trabaja en el repo.

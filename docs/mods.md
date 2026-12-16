@@ -1,0 +1,40 @@
+# Mods externos para el pack
+
+**Decidido (16 dic 2026, Jorge en tarjeta):** «solo el pack ligero».
+
+- Comparativa original: [Mods existentes para el pack de The Old Company](https://claude.ai/artifact/37V8WY2mWzwwSKnf6Gq99d)
+
+Jorge propuso no hacerlo todo nosotros. Conclusión: lo central (ruinas-acertijo, radio, pueblos, llaves del árbol, ruinas de señales) no lo cubre ningún mod; merecen la pena librerías y piezas de interfaz que ya funcionan en 2.1 y no tocan recetas ni tecnologías.
+
+## El pack
+
+| Mod | Dependencia | Para qué |
+| --- | --- | --- |
+| [flib](https://mods.factorio.com/mod/flib) (MIT) | Obligatoria, cuando se refactorice la GUI | Ventana de radio, historial, Ledger |
+| [Informatron](https://mods.factorio.com/mod/informatron) | Opcional | The Company Ledger y placas de récords. Jorge ya lo tiene |
+| [Better Victory Screen](https://mods.factorio.com/mod/better-victory-screen) (MIT) | Opcional | Los dos finales y las estadísticas de récords |
+
+**Sin Alien Biomes:** terreno de Nauvis vainilla. (La apuesta era probarlo antes de guardar el mapa; Jorge eligió no usarlo.)
+
+**Pendiente:** añadir cada dependencia a `info.json` cuando el código la use. Hoy `info.json` solo pide `base` y, opcional, `space-age`.
+
+## Descartados
+
+- Ruinas (Abandoned Ruins): ruinas al azar con botín; las nuestras son acertijos fijos.
+- Pueblos: Research Towns sustituye los laboratorios (buena referencia, MIT); Tycoon 2 solo está para 2.0.
+- Comida (Baketorio, Food Industry): overhauls enteros; hacen falta 2 recetas, las hacemos nosotros.
+- Misiones y diálogos (Quest Book, Dialogue box): sin interfaz para historias propias o abandonados.
+- Mapas de islas: ya decidido el terreno de Nauvis con mapa guardado.
+- Story Missions: 2.0 e incompatible con Space Age; solo referencia.
+- Dectorio 2.1 (fork, GPLv3): nuestro arte ya cubre las ruinas.
+- **Idea para el acto III:** Cargo Ships (GPLv3, 2.1) para el puerto de Saint Orrin; los barcos romperían el mar como barrera del acto I.
+
+## Reglas
+
+- Un pack es un mod que declara dependencias; la licencia solo importa si copiamos código o gráficos (MIT y Apache, con crédito; GPLv3 contagia; Limited Distribution no se puede copiar).
+- Cualquier mod que añada recetas o tecnologías puede saltarse las llaves del árbol: más adelante se pueden marcar incompatibles (`! mod`).
+- Factorio 2.1 no carga mods marcados 2.0.
+
+## Desarrollo
+
+[factorio-test](https://mods.factorio.com/mod/factorio-test) (MIT, 2.1) usa el modo de pruebas nativo (`--test-scenario`): evaluar junto a nuestro e2e por RCON; no va en el pack.

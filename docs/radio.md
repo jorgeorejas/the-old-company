@@ -1,0 +1,51 @@
+# La radio
+
+**Decidido (15 dic 2026, Jorge dentro del boceto):** las 10 respuestas coinciden con las apuestas. **Guion completo aprobado** el mismo día en el chat («lo veo perfecto»), con tres cambios: ver [radio-guion.md](radio-guion.md).
+
+- Resumen original: [The Old Company: decisiones de la radio](https://claude.ai/artifact/TdCNota7DgDirMLNZC9JNx)
+- Boceto con los mensajes 1–10: [The Old Company: boceto de la radio](https://claude.ai/artifact/Tvg8eb5ZJd5wtX54ySBPo4) (preguntas `radio-*`)
+- Guion: [radio-guion.md](radio-guion.md) (copia de [radio script](https://claude.ai/artifact/9vzQh7JnQFQRevz4WEhbSP))
+
+## Decisiones
+
+| Tema | Decisión |
+| --- | --- |
+| Quién habla | Morwen Hale, técnica de la Compañía, emite desde el relé 7. El jugador es «the engineer» |
+| Tono | Seco y cálido, con humor de mina; 2 a 5 frases; habla de gente, nunca de mecánicas |
+| Idioma | Todo en inglés en el juego (con traducción al español en `locale/es-ES`) |
+| Giro | Parecen grabaciones hasta el acto III; en el mensaje 28 el canal pasa a LIVE y ella cita tu respuesta a la pregunta 1 |
+| Segundo giro | En el epílogo descubres dónde estaba: el relé 7 es Upcast Station ([epilogo.md](epilogo.md)) |
+| Pistas | Disfrazadas de recuerdos: una a los 20 min de atasco y otra más clara a los 40 |
+| Ventana | Pequeña, en una esquina, sin pausar la partida, con historial |
+| Ritmo | Por hitos, nunca por tiempo; mínimo 10 min entre dos, los demás esperan en cola |
+| Respuestas | 6 preguntas (mensajes 9, 21, 29, 37, 42 y E5) con dos respuestas cada una |
+| Silencio | Callar cuenta como respuesta y ella lo nota; el final cambia si callaste en 4 o más |
+| Sonido | Estática al abrir y un pitido corto al llegar; sin voces ni ambiente |
+| Mensajes 1–10 | Aprobados tal como están en el boceto |
+| Primer pueblo | Grindle Row (Cwm Doran); Saint Orrin es el puerto del acto III |
+
+Nombres inventados del lore: relé 7, Tomos (el del lavadero), Saint Orrin.
+
+## Descartado
+
+- Claude escribiendo la radio en directo por RCON (decisión 3 del PRD).
+- Tonos formal y melancólico.
+- Ventana central que pausa; aviso solo con luz.
+- Fondo de mina y sonido de teletipo.
+
+## En el prototipo
+
+- Botón con icono (`relay-radio.png`) en el `mod_gui` button flow, arriba a la izquierda, junto a Informatron. Jorge pidió que no fuera un botón de texto.
+- Historial: botón «Historial» y clic derecho en el botón de radio; mensajes numerados por llegada con hora h:mm:ss.
+- Textos en `locale/<idioma>/radio.cfg` (sección `[toc-radio]`), nunca en Lua.
+- **Apuesta:** mensajes inventados fuera del guion para cosas que el guion no cubría: xL, xP (acto I) y xS2–xS4 (ruinas de señales 2–4, en `scripts/signals/radio.lua`). Jorge no los ha revisado.
+- En el escenario de pruebas la radio espera 1 min entre mensajes en vez de 10.
+
+## Pendiente
+
+- Mensajes del epílogo con variantes por final (en el guion hay 9 más 3 postales; falta encajarlos con el plano de Upcast).
+- Comentarios de Morwen a los récords (uno por acto) y la reacción a pueblos abandonados.
+
+## Fuentes
+
+Firewatch (GDC 2017 y 2019), Subnautica y Subnautica 2 (PC Gamer), Factorio (Wikipedia): en la sección Investigación del boceto.

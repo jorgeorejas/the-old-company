@@ -1,0 +1,47 @@
+# Registro de decisiones
+
+Todas las decisiones las toma Jorge (director). «Chat» es el chat del proyecto en claude.ai; «tarjeta», una tarjeta de elección en un hilo; «boceto», respuestas dentro de un boceto jugable. Las apuestas sin confirmar no van aquí: están en la página de cada área.
+
+## 15 dic 2026
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| Las 8 decisiones del PRD (nombre, ambientación, radio guionizada, ~36 h, récords sin reinicios, dos finales, planos, inicio en el Valle) | Chat | [prd.md](prd.md) |
+| Nombre «The Old Company», en inglés, en vez de «Herencia»; no enlazar con el lore oficial del ingeniero; evitar «Ruins» | Chat | [README.md](README.md) |
+| Textos del juego en inglés y español en paralelo; al final, los idiomas principales de Factorio | Chat | [prototipo.md](prototipo.md) |
+| Área «ruinas como acertijos» cerrada: todas las apuestas («lo veo perfecto») | Chat | [ruinas.md](ruinas.md) |
+| Área «la radio» cerrada: las 10 respuestas = las apuestas | Boceto | [radio.md](radio.md) |
+| Guion completo de la radio aprobado con 3 cambios | Chat | [radio-guion.md](radio-guion.md) |
+| Área «pueblos» cerrada: todas las apuestas | Chat | [pueblos.md](pueblos.md) |
+| Área «récords» cerrada: todas las apuestas (+10 % productividad sustituye al +5 % velocidad del PRD) | Chat | [records.md](records.md) |
+| Área «epílogo orbital» cerrada: todas las apuestas, Morwen en la estación | Chat | [epilogo.md](epilogo.md) |
+| Área «ruinas de señales» cerrada: ruinas 1 y 2 | Chat | [ruinas-senales.md](ruinas-senales.md) |
+| Área «mapa del Valle» cerrada, con el plano inclinado como cierre del acto I | Chat | [mapa.md](mapa.md) |
+| Plano del acto I a escala: todas las apuestas plano-* | Chat | [mapa.md](mapa.md) |
+| Sprites con piezas propias sobre bases de Factorio; nada de piezas vainilla ni isométrico por IA | Hilo de sprites | [arte.md](arte.md) |
+| El mod se juega como escenario; las partidas normales no se tocan | Chat | [prototipo.md](prototipo.md) |
+| Detalles del prototipo v0.2 = apuestas de Claude | Tarjeta | [prototipo.md](prototipo.md) |
+| Botón de radio con icono (no de texto); historial de radio | Hilo del prototipo | [prototipo.md](prototipo.md) |
+| Primer prototipo del acto II = «Cwm Doran completa» (Grindle Row + Hollow Cross + pozo Maestro) | Tarjeta | [prototipo.md](prototipo.md) |
+| Los hilos mergean sus propios PR sin esperar visto bueno | Chat | — |
+| Valle orgánico por islas, con acantilados como barrera («no forcemos un valle»); semilla fija + anclas | Hilo «Diseñar el Valle como islas» | [islas.md](islas.md) |
+
+## 16 dic 2026
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| Semilla 4701609 para el Valle por islas (luego sustituida) | Tarjeta | [islas.md](islas.md) |
+| Valle al estilo Story Missions: terreno de Nauvis tal cual, mover el plano encima, retoques a mano, mapa guardado en el escenario | Tarjeta + «si, empieza» | [mapa.md](mapa.md) |
+| Terreno de Nauvis con semilla 8960000, agua tamaño 2 / frecuencia 0,5 | Tarjeta | [mapa.md](mapa.md) |
+| Abrir Factorio siempre sin sonido (capturas y pruebas) | Hilo | [herramientas.md](herramientas.md) |
+| Probar todo sin ventana (capturas y jugador headless) | Hilo | [herramientas.md](herramientas.md) |
+| Menos escenarios: solo la partida y el de pruebas; los de pruebas automáticas, en un mod aparte | Hilo | [prototipo.md](prototipo.md) |
+| Área «árbol tecnológico» cerrada: todas las apuestas («Lo veo bien») | Hilo | [arbol.md](arbol.md) |
+| Mods externos: «solo el pack ligero» (flib obligatoria; Informatron y Better Victory Screen opcionales); sin Alien Biomes | Tarjeta | [mods.md](mods.md) |
+| Documentar todo el diseño en `docs/` del repo | Hilo | [README.md](README.md) |
+
+## Sin confirmar que conviene llevar a Jorge
+
+- Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
+- Detalles del acto II (sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
+- Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)).

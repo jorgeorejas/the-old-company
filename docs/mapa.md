@@ -1,0 +1,72 @@
+# Mapa del Valle
+
+El mapa ha pasado por tres versiones. Lo vigente es el **terreno de Nauvis con semilla 8960000** (16 dic 2026). Las zonas por acto, las ruinas, los pueblos y las menas del área «mapa» siguen valiendo; lo que cambió es el terreno (de río dibujado a islas y luego a Nauvis tal cual).
+
+- Resumen original del área: [The Old Company — decisiones del mapa del Valle](https://claude.ai/artifact/NsQXnhp3Vy6PHHDg2cVYUr)
+- Boceto: [The Old Company: boceto del mapa del Valle](https://claude.ai/artifact/Edoic9rox6ehaE2YyJegg8) (preguntas `mapa-*`)
+- Plano del acto I: [The Old Company: plano del acto I](https://claude.ai/artifact/4NSHBRRJH5qP8oL6q29af2) (preguntas `plano-*`)
+- Boceto de islas: [The Old Company: el Valle por islas](https://claude.ai/artifact/FZ9HoksS9rhtBQ8aXpzhPp) (ver [islas.md](islas.md))
+
+## Terreno vigente: Nauvis, semilla 8960000
+
+**Decidido (16 dic 2026, Jorge en tarjeta + «si, empieza»):** el Valle al estilo de Story Missions: terreno de Nauvis tal cual (sin anclas ni estrecho forzado), elegir una semilla, mover el plano (cápsula, ruinas, menas, vía vieja) encima, retocar a mano y guardar el mapa en el escenario. El mar hace de barrera hasta el plano inclinado. Pantalla de inicio con el mapa del Valle y sitios que se revelan cuando la radio los nombra.
+
+**Decidido (16 dic 2026, Jorge en tarjeta):** semilla **8960000**, agua tamaño 2 / frecuencia 0,5.
+
+- Ermita Head (acto I) en una tierra grande al oeste; Cwm Doran (acto II) en una isla alargada al este; el estrecho natural entre las dos mide unas 130 casillas.
+- El plano se desplazó: acto I +440, +320; acto II +680, +120.
+- Coordenadas actuales: Cápsula (−910, −310); Grindle Row (690, 8); origen de Hollow Cross (1070, 500); pozo Maestro (860, 390).
+- La vía vieja cruza el estrecho sobre un bajío hasta que el plano inclinado lo restaura.
+- El spawn de Nauvis no se mueve (moverlo movería el mapa).
+- Sin expresiones de ruido propias: `terrain.lua` solo fija la semilla (`T.SEED = 8960000`) y los ajustes de agua.
+- Hecho en el PR 25. Vistas: `art/screens/nauvis/valley-8960000.png` y `art/screens/valle-nauvis/`. Herramienta: `tools/factorio/nauvis_seeds.py` comprueba que todo lo construido queda en tierra.
+
+Referencia: Story Missions (GreenFlag) usa el generador de Nauvis más retoques en el editor, guarda el mapa en el escenario (4–14 MB por nivel), cartografía solo ±25 casillas alrededor de cada objetivo, abre pasos con `set_tiles` y apaga relleno (landfill) y explosivos de acantilados.
+
+### Pendiente del terreno
+
+- Terreno como barrera de verdad (sin relleno en el estrecho).
+- Pantalla de inicio con el mapa y revelado de sitios por radio.
+- Guardar el mapa prehecho en el escenario si Jorge quiere retocarlo en el editor (decenas de MB).
+- Bordes entre actos II y III cuando lleguen Samar y Emsbach.
+- Comprobar si la vía elevada pasa sobre acantilados. Dato: los pilares de vía elevada van sobre el agua de Nauvis sin investigar nada; `support_range` 9.
+
+## Zonas por acto (vigente)
+
+**Decidido (15 dic 2026, Jorge en el chat, «lo veo perfecto»).** Los nombres de zona son provisionales.
+
+| Acto | Zona | Ruinas del arco | Pueblos | Menas | Barrera que abre |
+| --- | --- | --- | --- | --- | --- |
+| I · 0–5 h | Ermita Head | Lavadero (primera), casa de bombas, caleras, plano inclinado (cierre) | — | Carbón, hierro, cobre y piedra pequeñas; caliza | El estrecho de Ermita (antes, la garganta) |
+| II · 5–15 h | Cwm Doran (hierro, Gales), Samar (cobre, Asturias), Emsbach (carbón y piedra, Ruhr) | Cargadero de hierro, caseta de señales (Hollow Cross), ladrillera, castillete del pozo Maestro (cierre) | Grindle Row, Low Kessick | Hierro, cobre, carbón, piedra | Viaducto del estuario |
+| III · 15–25 h | Costa de Saltmouth | Pozos de la marisma, conservera, cargadero de mineral (cierre) | Saint Orrin, Marrow Bank, Ebbwater; Thornfell vacío | Petróleo (solo en la marisma de Ebbwater) | Puerta del recinto |
+| IV · 25–32 h | Number One Works | Tolvas, estufas, horno alto, vieja plataforma de lanzamiento | — | Ninguna | Final |
+| Epílogo | Órbita | Upcast Station | — | — | Fuera del mapa |
+
+- Cada cuenca evoca una real (Gales, Asturias, Ruhr) con nombres inventados.
+- El horno alto de Number One Works se ve desde el inicio (la montaña de The Witness).
+- Corrección al PRD: el lavadero abre el acto I y lo cierra el plano inclinado.
+- A pie se va a todas partes desde el principio; el tren cruza cuando la ruina grande del acto restaura el paso.
+- A mano: menas finitas por acto (al acabar la historia aparecen dos infinitas), 25 ruinas (15 del arco, 8 menores, 2 cruces sin señalizar), 6 pueblos, la vía vieja. La vía vieja vuelve como vía real tramo a tramo; los ramales los construye el jugador.
+- Generado: suelo, decorativos, árboles, rocas, charcas.
+- Técnica: ruinas desde tablas con `create_entity` (`create_entities_from_blueprint_string` no está documentado); `surface.map_gen_settings` devuelve una copia, hay que asignar la tabla entera.
+
+### Pendiente de zonas
+
+- Nombres definitivos de zonas.
+- Ruinas y pueblos de Samar, Emsbach y la costa.
+
+## Histórico
+
+### Valle de río dibujado (15 dic 2026, sustituido)
+
+**Decidido (15 dic 2026, chat)**, sustituido el mismo día por las islas y luego por Nauvis:
+
+- Río en árbol de oeste a este: Ermita Head (cabecera) → 3 cuencas → costa de Saltmouth. Mapa cerrado de 4.000 × 2.500 casillas; troncal de ~3,6 km.
+- Barreras: garganta, estuario/viaducto, tapia del recinto. Regla dura: el río y las laderas de barrera no aceptaban relleno ni explosivos (agua propia fuera del `tile_condition` del relleno).
+- Plano del acto I (decidido 15 dic, apuestas `plano-*`): Cápsula en (−1350, −630); hoya de ~1.300 × 900; lavadero a 215 casillas, orilla sur junto a la vía; río de 16 casillas con 3 puentes de la Compañía de 24; arroyo normal; menas hierro 700k, cobre 450k, carbón 350k, piedra 120k, caliza 80k (norte, junto a las caleras); garganta en x ≈ −550 con cornisa caída de 90 casillas que restaura el plano inclinado; vado de agua poco profunda. Datos en [acto1-layout.lua](acto1-layout.lua).
+- PR 22 (v0.7.4): Jorge veía el Valle artificial y pidió formas naturales: `scripts/natural.lua` dio meandros, orillas y menas con lóbulos. Factorio no genera ríos; había que dibujarlos.
+
+### Valle por islas (15–16 dic 2026, sustituido)
+
+Ver [islas.md](islas.md).

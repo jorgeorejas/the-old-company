@@ -1,0 +1,71 @@
+# Ruinas de señales
+
+**Decidido (15 dic 2026, Jorge en el chat, «lo veo perfecto»):** ruinas 1 y 2, con todas sus apuestas. Las ruinas 3 y 4 son **apuestas**: Jorge no contestó sus preguntas y el coordinador las dio por cerradas al construirlas.
+
+- Resumen original: [The Old Company: decisiones de las ruinas de señales](https://claude.ai/artifact/7kkkxSSXMMH2ohu5mArTTL)
+- Boceto (pestañas Ruina 1–4): [The Old Company: boceto de las ruinas de señales](https://claude.ai/artifact/FZmL3sB2Yh1LZEe4TfFFhg) (preguntas `sen-*`, `sen2-*`, `sen3-*`, `sen4-*`, `sen34-*`)
+
+## Reglas comunes (decididas)
+
+| Tema | Decisión |
+| --- | --- |
+| Límite de señales | Lo marcan las palancas de la caseta de señales: cada señal ocupa una |
+| Trenes de prueba | Trenes fantasma de la Compañía con su propio horario; no hace falta tener trenes |
+| Bloques de vía | Se ven como en Factorio, al llevar una señal en la mano |
+| Fallar | Los fantasmas se paran, parpadean y se desvanecen; sin daños; se repite cuando quieras |
+| Cambiar una señal de tipo | Se desmonta la vieja y se pone la que fabrica el jugador |
+| Nota de diseño | Una señal en cadena mira hasta el bloque detrás de la siguiente señal normal, como en Factorio |
+
+Descartado: señales sin límite (con o sin medalla), probar con los trenes del jugador, bloques siempre o nunca visibles, rampa caída y estación terminal como ruinas de esta tanda.
+
+## Ruina 1: Hollow Cross Junction (acto II)
+
+Forma del Hitchin Flyover: un ramal sube por un puente elevado sobre la vía del otro sentido y la vuelta se une a ella a nivel.
+
+| Tema | Decisión |
+| --- | --- |
+| Idea | El puente no necesita señales. La Compañía puso 2 señales oxidadas en él y dejó la unión sin proteger. Un vagón volcado junto a la unión es la pista |
+| Palancas | 3. Solución: desmontar las 2 viejas, una señal en cada entrada de la unión y otra de salida |
+| Despierta | 12 trenes en ~3 min de juego, sin choques y sin que ninguno espere más de 1 min |
+| Recompensa | Tecnología de vías elevadas (llave, [arbol.md](arbol.md)), tramo de vía al norte y radio (m19, m20) |
+| Cuándo aparece | Al investigar las señales de tren |
+
+En la ruina 1, poner señales en cadena en las entradas de la unión atasca el horario.
+
+## Ruina 2: Tallyman's Crossing (acto II)
+
+Enseña que en un cruce se espera antes, no encima («chain in, rail out»). Forma del cruce a nivel de Newark.
+
+| Tema | Decisión |
+| --- | --- |
+| La ruina | Cruce a nivel entre la línea de paso (norte–sur) y la línea de la báscula (oeste–este), con una báscula de carbón después del cruce |
+| Idea | Las 3 señales viejas están bien colocadas pero son normales; las 3 palancas ya están en uso: se cambia el tipo, no se añade |
+| Solución | La señal de antes del cruce en la línea de la báscula pasa a ser en cadena |
+| Atasco | Los trenes de carbón llegan de dos en dos y paran ~25 s a pesarse; el segundo se queda con la cola dentro del cruce |
+| Pista | Un tren fantasma congelado en mitad del cruce |
+| Despierta | Sin choques y sin que la línea de paso espere más de 15 s |
+| Recompensa | Tramo de vía al sur, radio, y la báscula vuelve a pesar y cuenta el carbón para los récords |
+
+## Ruina 3: Longwall Crossing (apuesta)
+
+Cruce más cargadero con trenes de 8 vagones. La Compañía siguió «chain in, rail out», pero el bloque de salida solo cabe 3 vagones (pista: un tren viejo en una vía muerta). 4 palancas. Solución: quitar la señal de antes del cargadero (mejor, moverla después).
+
+## Ruina 4: Halfway Loop (apuesta)
+
+Vía única con apartadero. La Compañía partió la vía única con señales en mitad y los trenes se bloquean frente a frente. 4 palancas. Solución: mover las 2 señales del medio a la entrada del apartadero. Si se detecta el bloqueo, los fantasmas se desvanecen. Referencias: bastón (token) y el accidente de Abermule (1921).
+
+## En el código
+
+- Motor sin mapa en `scripts/signals/engine.lua`: `engine.place(surface, spec, origin)` con **origen par**. Especificaciones en `ruins.lua`, `geo.lua` y `hollow_cross_layout.lua`, cada una con su `solution` para las pruebas.
+- Trenes fantasma `toc-ghost-locomotive` / `wagon` (energía void, 3 MW). Las señales fijas de llegada y de extremos no ocupan palanca. Las señales sobre raíl elevado necesitan `rail_layer` elevated.
+- En la partida solo está Hollow Cross (acto II, origen (1070, 500) tras el traslado a Nauvis). Las cuatro se pueden ver en el escenario de pruebas `act-1-debug` (`/toc-goto tallymans|longwall|halfway`, órdenes `/toc-sig-*`) y en el escenario `signal-ruins` del mod de pruebas.
+- Radio: m19/m20 del guion; xS2–xS4 son mensajes propuestos por Claude (**apuesta**).
+- Geometría de vías medida en el juego: [rail-geometry-2.1.md](rail-geometry-2.1.md).
+- Pruebas: `python3 -m tools.factorio.e2e_signals` ([herramientas.md](herramientas.md)).
+
+## Pendiente
+
+- Nombres definitivos (todos provisionales).
+- Que Jorge confirme las ruinas 3 y 4, y dónde van en el mapa.
+- 2 cruces sin señalizar como misión secundaria (acto II).
+- En 2.1 las señales vienen con `automated-rail-transportation`; `rail-signals` ya no existe y el patio de pruebas la pide en vano.

@@ -8,9 +8,13 @@ Factorio 2.x mod (working title «Herencia»): you land in a valley full of the 
 - The mod only acts inside its own scenario: Play > Scenarios > The Old Company. Normal games are left alone.
 - `art/blender/` the 3D studio: orthographic camera at 45° stretched by √2, so renders match Factorio's 3/4 view at 64 px per tile.
 - `art/sprites/` icons drawn in code.
-- `docs/` design data (act I map layout).
+- `docs/` the design, in Spanish: one page per area, decisions with date and who took them, open bets and what is pending. Start at [`docs/README.md`](docs/README.md).
 
 Factorio's own graphics are used only as style references and are never committed (see `.gitignore`).
+
+## Rule: keep `docs/` up to date
+
+Every pull request that changes the design or how the game behaves also updates `docs/` in the same PR: the page of the area it touches, and [`docs/decisiones.md`](docs/decisiones.md) when there is a new decision (with its date and who took it). Bets nobody has confirmed are marked as bets; replaced designs move to a «Histórico» section instead of being deleted.
 
 ## Vertex AI image pipeline
 
