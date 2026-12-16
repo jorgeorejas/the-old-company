@@ -70,6 +70,12 @@ def branch():
     return re.sub(r"[^A-Za-z0-9._-]+", "-", b or "local")
 
 
+# Jorge asked (16 Dec 2026): the game always opens without sound.
+MUTED = "[sound]\n" + "".join(f"{k}=0.000000\n" for k in (
+    "master_volume", "music_volume", "ambient_volume", "game_effects_volume", "gui_effects_volume",
+    "alert_volume", "environment_volume", "walking_sound_volume"))
+
+
 class Client:
     def __init__(self, f):
         self.f = f
@@ -85,7 +91,7 @@ class Client:
         port = self.f.state.get("port") or self._server_port()
         (self.dir / "data").mkdir(parents=True, exist_ok=True)
         (self.dir / "config.ini").write_text(
-            f"[path]\nwrite-data={self.dir / 'data'}\n[graphics]\nfullscreen=false\n")
+            f"[path]\nwrite-data={self.dir / 'data'}\n[graphics]\nfullscreen=false\n" + MUTED)
         pd = self.dir / "data" / "player-data.json"
         if not pd.exists():
             pd.write_text('{"service-username": "toc-screens"}')
