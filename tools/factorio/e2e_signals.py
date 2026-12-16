@@ -1,6 +1,6 @@
 """End-to-end check of the four signal ruins on a private headless server.
 
-It starts the "signal-ruins" scenario and checks, for every ruin:
+It starts the "signal-ruins" scenario of the test-only mod (tools/factorio/test-mod) and checks, for every ruin:
 
 1. it was built with no errors (rails, Company signals);
 2. with the Company's signals, a test run FAILS (and says why: collision, a
@@ -22,9 +22,9 @@ import json
 import sys
 import time
 
-from .server import Factorio, FactorioError
+from .server import SCENARIOS, Factorio, FactorioError
 
-SCENARIO = "the-old-company/signal-ruins"
+SCENARIO = SCENARIOS["signals"]
 MINUTE = 3600
 FAIL_LIMIT = 5 * MINUTE   # the Company version must fail within this
 WAKE_LIMIT = 5 * MINUTE   # the solved version must wake within this

@@ -5,7 +5,7 @@ Un Factorio sin ventana para probar el mod: arranca en su propia carpeta (`.fact
 ## Línea de órdenes
 
 ```sh
-python3 -m tools.factorio start            # escenario act-1-debug (o: act1, mod/escenario, --save x.zip)
+python3 -m tools.factorio start            # escenario act-1-debug (o: act1, signals, mod/escenario, --save x.zip)
 python3 -m tools.factorio status           # tick, estado de las ruinas, radio
 python3 -m tools.factorio mod-lua "=storage.ruins.washery.state"
 python3 -m tools.factorio lua "rcon.print(game.tick)"
@@ -39,7 +39,7 @@ Comprueba el terreno al este del estrecho (el bajío de la vía vieja, el mar, l
 python3 -m tools.factorio.e2e_signals     # --keep deja el servidor abierto; o solo unas: hollow-cross halfway-loop
 ```
 
-Arranca el escenario `signal-ruins` y, en cada ruina, comprueba que se construye sin errores, que con las señales de la Compañía la prueba falla (choque, espera larga o atasco, y dónde), que la solución cabe en las palancas y que con ella la ruina despierta en menos de cinco minutos de juego. Como sin ventana no hay jugador cerca, activa `remote.call("toc_signals", "always_run", true)`, que solo existe para las pruebas.
+Arranca el escenario `signal-ruins` (del mod de pruebas, ver abajo) y, en cada ruina, comprueba que se construye sin errores, que con las señales de la Compañía la prueba falla (choque, espera larga o atasco, y dónde), que la solución cabe en las palancas y que con ella la ruina despierta en menos de cinco minutos de juego. Como sin ventana no hay jugador cerca, activa `remote.call("toc_signals", "always_run", true)`, que solo existe para las pruebas.
 
 ## Prueba del personaje
 
@@ -55,7 +55,11 @@ Sin ventana no hay jugador, pero sí puede haber un personaje suelto (`create_en
 python3 -m tools.factorio.e2e_gui
 ```
 
-Factorio puede cargar un escenario sin ventana **con un jugador** y correrlo hasta que un script llame a `script.finish_test(passed)` (`--test-scenario`). El escenario `player-test` del mod es `act-1-debug` guiado por `scripts/player_test.lua`: comprueba que el jugador aparece en el Valle junto a la cápsula, el kit de pruebas, el botón de la radio (clic abre y cierra, clic derecho abre el historial, el botón de cerrar), `/toc-goto`, que el jugador anda y que llega el primer mensaje de radio. No necesita servidor ni RCON y usa su propia carpeta (`.factorio-test/gui-test`), así que puede correr junto a un servidor de pruebas.
+Factorio puede cargar un escenario sin ventana **con un jugador** y correrlo hasta que un script llame a `script.finish_test(passed)` (`--test-scenario`). El escenario `player-test` (del mod de pruebas) es `act-1-debug` guiado por `scripts/player_test.lua`: comprueba que el jugador aparece en el Valle junto a la cápsula, el kit de pruebas, el botón de la radio (clic abre y cierra, clic derecho abre el historial, el botón de cerrar), `/toc-goto`, que el jugador anda y que llega el primer mensaje de radio. No necesita servidor ni RCON y usa su propia carpeta (`.factorio-test/gui-test`), así que puede correr junto a un servidor de pruebas.
+
+## Escenarios que solo usan las pruebas
+
+En Jugar > Escenarios solo aparecen la partida (`the-old-company`) y el escenario de pruebas con órdenes (`act-1-debug`, que también tiene el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`). Los escenarios que solo usan las pruebas automáticas (`player-test` y `signal-ruins`) viven en un mod aparte, `test-mod/the-old-company-tests/`, que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio.
 
 ## MCP
 

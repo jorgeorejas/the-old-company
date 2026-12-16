@@ -1,8 +1,8 @@
 """What needs a player, without a game window: `factorio --test-scenario`.
 
 Factorio can load a scenario headless *with a player* and run it until a script
-calls script.finish_test(passed). The mod's "player-test" scenario is act-1-debug
-driven by scripts/player_test.lua, which checks: the player lands in the Valley
+calls script.finish_test(passed). The "player-test" scenario (in the test-only
+mod, tools/factorio/test-mod) is act-1-debug driven by scripts/player_test.lua, which checks: the player lands in the Valley
 at the capsule, the debug kit, the radio button (click opens and closes the
 window, right click opens the history, the close button), /toc-goto, walking,
 and that the first radio message arrives.
@@ -19,9 +19,9 @@ import subprocess
 import sys
 import time
 
-from .server import MOD_NAME, _prepare, binary, data_dir
+from .server import TEST_MOD_NAME, _prepare, binary, data_dir
 
-SCENARIO = f"{MOD_NAME}/player-test"
+SCENARIO = f"{TEST_MOD_NAME}/player-test"
 TICKS = 60 * 200
 
 

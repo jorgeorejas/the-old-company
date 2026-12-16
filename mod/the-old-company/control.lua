@@ -4,15 +4,17 @@
 -- under Play > Scenarios). In any other game (freeplay, Space Age, other
 -- scenarios) the mod stays quiet, so normal games are not touched.
 local level = script.level or {}
-if level.mod_name ~= "the-old-company" then return end
--- The "signal ruins" scenario is a yard of its own: hand over and stop here.
+-- "the-old-company-tests" is a test-only mod with the scenarios that only the
+-- automatic tests use (tools/factorio/test-mod); it is never installed for play.
+if level.mod_name ~= "the-old-company" and level.mod_name ~= "the-old-company-tests" then return end
+-- The "signal-ruins" test scenario is a yard of its own: hand over and stop here.
 if level.level_name == "signal-ruins" then
   require("scripts.signals.yard")
   return
 end
--- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap
--- and /toc-wake to skip any ruin.
--- "player-test" is act-1-debug driven by scripts/player_test.lua under factorio --test-scenario
+-- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap,
+-- /toc-wake to skip any ruin and the signal yard (/toc-goto tallymans…).
+-- "player-test" (test-only mod) is act-1-debug driven by scripts/player_test.lua under factorio --test-scenario
 -- (headless, with a player): tools/factorio/e2e_gui.py.
 local DEBUG = level.level_name == "act-1-debug" or level.level_name == "player-test"
 
@@ -27,6 +29,15 @@ local act2 = require("scripts.act2.init")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 sig.register(sig_ruins.hollow_cross_valley)
+-- Debug: the signal ruins that are not in the Valley yet, on their own yard.
+local yard = DEBUG and require("scripts.signals.yard_world")
+if yard then
+  local rest = {}
+  for _, spec in ipairs(sig_ruins.list) do
+    if spec.id ~= sig_ruins.hollow_cross_valley.id then rest[#rest + 1] = spec end
+  end
+  yard.register(rest)
+end
 require("scripts.signals.radio")
 lib.on_deliver = function(id, msg) act2.ask.on_deliver(id, msg) end
 
@@ -328,6 +339,11 @@ end)
 local function goto_place(player, where)
   local surface = game.surfaces[SURFACE]
   if not (player and surface) then return end
+  local yard_id = yard and yard.pick(where)
+  if yard_id and yard.has(yard_id) then
+    yard.goto_ruin(player, yard_id)
+    return
+  end
   local target
   if where == "gorge" then -- the strait and its causeway
     target = {x = lib.layout.causeway.from.x - 40, y = lib.layout.causeway.from.y + 8}
@@ -362,6 +378,7 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
 end)
 
 if DEBUG then
+  yard.add_commands()
   commands.add_command("toc-feed", {"toc-cmd.toc-feed"}, function(cmd)
     act2.village.debug_feed(tonumber(cmd.parameter or "") or 200)
     local player = cmd.player_index and game.get_player(cmd.player_index)

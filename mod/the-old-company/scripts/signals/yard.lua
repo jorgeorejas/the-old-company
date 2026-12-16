@@ -1,79 +1,33 @@
--- The Old Company · "signal ruins" scenario
+-- The Old Company · "signal-ruins" test scenario
 --
--- A flat yard with the four signal ruins side by side, to play them before they
--- move into the Valley (acts II-IV). The mod's control.lua hands over to this
--- file when the scenario is "signal-ruins", so nothing of Act I runs here.
+-- The four signal ruins side by side on the yard (scripts/signals/yard_world.lua),
+-- for tools/factorio/e2e_signals.py. The scenario lives in the test-only mod
+-- (tools/factorio/test-mod), so players never see it; to play the ruins, use
+-- the debug scenario and /toc-goto tallymans|longwall|halfway. The mod's
+-- control.lua hands over to this file, so nothing of Act I runs here.
 local lib = require("scripts.lib")
 local engine = require("scripts.signals.engine")
 local ruins = require("scripts.signals.ruins")
 require("scripts.signals.radio")
 
-local SURFACE = "toc-signal-yard"
-local SPACING = 640   -- the widest ruin (Halfway Loop) runs 281 tiles each way
+local yard = require("scripts.signals.yard_world")
 
-for _, spec in ipairs(ruins.list) do engine.register(spec) end
-
-local function origin(i) return {x = (i - 1) * SPACING, y = 0} end
-
-local function yard_surface()
-  local s = game.surfaces[SURFACE]
-  if s then return s end
-  local mgs = {
-    seed = 1927,
-    width = 2 * (SPACING * #ruins.list + 400),
-    height = 640,
-    starting_area = "none",
-    peaceful_mode = true,
-    no_enemies_mode = true,
-    default_enable_all_autoplace_controls = false,
-    autoplace_controls = {},
-    autoplace_settings = {
-      tile = {treat_missing_as_default = false, settings = {["grass-1"] = {}}},
-      entity = {treat_missing_as_default = false, settings = {}},
-      decorative = {treat_missing_as_default = false, settings = {}},
-    },
-    cliff_settings = {name = "cliff", cliff_elevation_0 = 1024, cliff_elevation_interval = 10, richness = 0},
-  }
-  s = game.create_surface(SURFACE, mgs)
-  pcall(function() s.always_day = true end)
-  return s
-end
+yard.register(ruins.list)
 
 local function setup()
-  local s = yard_surface()
-  for i = 1, #ruins.list do
-    local o = origin(i)
-    s.request_to_generate_chunks(o, 10)
-  end
-  s.force_generate_chunk_requests()
-  for i, spec in ipairs(ruins.list) do
-    engine.place(s, spec, origin(i))
-  end
-  storage.yard_built = true
-  local force = game.forces["player"]
-  pcall(force.set_spawn_position, {0, 60}, s)
-  pcall(force.chart, s, {{-200, -200}, {SPACING * #ruins.list, 200}})
-  for _, t in pairs({"railway", "automated-rail-transportation", "rail-signals"}) do
-    lib.grant_tech(t)
-  end
+  local s = yard.build()
+  pcall(game.forces["player"].set_spawn_position, {0, 60}, s)
 end
-
-local KIT = {{"rail-signal", 12}, {"rail-chain-signal", 12}, {"rail", 50}}
 
 local function welcome(player)
   if not (player and player.valid) then return end
-  local s = game.surfaces[SURFACE]
+  local s = game.surfaces[yard.SURFACE]
   if not s then return end
   if player.surface ~= s then
     local pos = s.find_non_colliding_position("character", {0, 60}, 30, 1) or {0, 60}
     player.teleport(pos, s)
   end
-  storage.kit = storage.kit or {}
-  if not storage.kit[player.index] then
-    storage.kit[player.index] = true
-    for _, it in pairs(KIT) do pcall(function() player.insert{name = it[1], count = it[2]} end) end
-    player.print({"", "[color=0.6,0.6,0.6]", {"toc-sig.welcome"}, "[/color]"})
-  end
+  yard.give_kit(player)
   lib.ensure_toggle(player)
 end
 
@@ -134,43 +88,7 @@ end)
 ---------------------------------------------------------------------------
 -- commands
 ---------------------------------------------------------------------------
-local function pick(param)
-  local _, order = engine.ruins()
-  local n = tonumber(param or "")
-  if n and order[n] then return order[n] end
-  for _, id in ipairs(order) do if id == param then return id end end
-end
-
-commands.add_command("toc-sig-goto", {"toc-cmd.toc-sig-goto"}, function(cmd)
-  local player = cmd.player_index and game.get_player(cmd.player_index)
-  local id = pick(cmd.parameter or "1")
-  if not (player and id) then if player then player.print({"toc-sig.which"}) end return end
-  local spec = engine.spec(id)
-  local all = engine.ruins()
-  local R = all[id]
-  local s = game.surfaces[R.surface]
-  local target = {x = R.ox + spec.box.x, y = R.oy + spec.box.y + 4}
-  local pos = s.find_non_colliding_position("character", target, 20, 1) or target
-  player.teleport(pos, s)
-end)
-
-commands.add_command("toc-sig-status", {"toc-cmd.toc-sig-status"}, function(cmd)
-  local player = cmd.player_index and game.get_player(cmd.player_index)
-  local all, order = engine.ruins()
-  for _, id in ipairs(order) do
-    local line = engine.status_line(all[id])
-    if player then player.print(line) else rcon.print(serpent.line(line)) end
-  end
-end)
-
-commands.add_command("toc-sig-wake", {"toc-cmd.toc-sig-wake"}, function(cmd)
-  local player = cmd.player_index and game.get_player(cmd.player_index)
-  local _, order = engine.ruins()
-  local list = {}
-  if cmd.parameter == "all" then list = order else list = {pick(cmd.parameter)} end
-  for _, id in pairs(list) do engine.force_wake(id) end
-  if player then player.print({"toc-msg.woken", cmd.parameter or "?"}) end
-end)
+yard.add_commands()
 
 -- For the headless test (tools/factorio): remote calls into the engine.
 remote.add_interface("toc_signals", {

@@ -5,7 +5,7 @@ import sys
 from .server import Factorio, FactorioError
 
 USAGE = """usage: python -m tools.factorio <command>
-  start [debug|act1|mod/scenario]   start the private headless server (default: debug)
+  start [debug|act1|signals|mod/scenario]   start the private headless server (default: debug)
   start --save FILE.zip             start it from a save
   stop                              stop it
   lua "<code>"                      run Lua in the game (use rcon.print; '=expr' prints a value)

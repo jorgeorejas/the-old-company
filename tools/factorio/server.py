@@ -20,9 +20,14 @@ from .rcon import Rcon, RconError
 REPO = Path(__file__).resolve().parents[2]
 MOD_NAME = "the-old-company"
 MOD_DIR = REPO / "mod" / MOD_NAME
+# Scenarios that only the automatic tests use live in a test-only mod, loaded
+# here and never in the player's own mods folder, so Play > Scenarios stays short.
+TEST_MOD_NAME = f"{MOD_NAME}-tests"
+TEST_MOD_DIR = REPO / "tools" / "factorio" / "test-mod" / TEST_MOD_NAME
 DEFAULT_BIN = Path.home() / "Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/MacOS/factorio"
-MODS_ON = ["base", "elevated-rails", "quality", "space-age", "recycler", MOD_NAME]
-SCENARIOS = {"debug": f"{MOD_NAME}/act-1-debug", "act1": f"{MOD_NAME}/{MOD_NAME}"}
+MODS_ON = ["base", "elevated-rails", "quality", "space-age", "recycler", MOD_NAME, TEST_MOD_NAME]
+SCENARIOS = {"debug": f"{MOD_NAME}/act-1-debug", "act1": f"{MOD_NAME}/{MOD_NAME}",
+             "signals": f"{TEST_MOD_NAME}/signal-ruins"}
 
 
 class FactorioError(Exception):
@@ -51,12 +56,13 @@ def _prepare(d):
     (d / "data").mkdir(parents=True, exist_ok=True)
     mods = d / "mods"
     mods.mkdir(exist_ok=True)
-    link = mods / MOD_NAME
-    if link.is_symlink() or link.exists():
-        if link.resolve() != MOD_DIR:
-            link.unlink()
-    if not link.exists():
-        link.symlink_to(MOD_DIR)
+    for name, src in ((MOD_NAME, MOD_DIR), (TEST_MOD_NAME, TEST_MOD_DIR)):
+        link = mods / name
+        if link.is_symlink() or link.exists():
+            if link.resolve() != src:
+                link.unlink()
+        if not link.exists():
+            link.symlink_to(src)
     (mods / "mod-list.json").write_text(json.dumps(
         {"mods": [{"name": m, "enabled": True} for m in MODS_ON]}, indent=1))
     (d / "config.ini").write_text(f"[path]\nwrite-data={d / 'data'}\n")

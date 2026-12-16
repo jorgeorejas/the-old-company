@@ -129,6 +129,21 @@ steps = {
       string.format("%.2f tiles east in 1 s from %s (base speed %.2f)", dx, data.walk_tile, speed))
     return true
   end,
+  function() -- debug: /toc-goto tallymans builds the signal yard and takes the player there
+    local p = player()
+    api.goto_place(p, "tallymans")
+    local inv = p.get_main_inventory()
+    local n = inv and inv.get_item_count("rail-signal") or 0
+    local all = storage.sig and storage.sig.ruins or {}
+    local placed = {}
+    for id, R in pairs(all) do if game.surfaces[R.surface].name == "toc-signal-yard" then placed[#placed + 1] = id end end
+    table.sort(placed)
+    rec("/toc-goto tallymans (signal yard)", p.surface.name == "toc-signal-yard" and #placed == 3 and n >= 12,
+      string.format("on %s; yard ruins: %s; %d rail signals", p.surface.name, table.concat(placed, ", "), n))
+    api.goto_place(p, "washery")
+    rec("/toc-goto back to the Valley", p.surface.name == api.surface, p.surface.name)
+    return true
+  end,
   function() -- the first radio message (m1 after 30 s, debug gap 1 min) reaches the player's window
     local log_ = storage.radio and storage.radio.log or {}
     if #log_ >= 1 then
