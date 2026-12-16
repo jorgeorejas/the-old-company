@@ -426,6 +426,6 @@ end
 
 if level.level_name == "player-test" then
   require("scripts.player_test").start({
-    lib = lib, goto_place = goto_place, on_gui_click = on_gui_click, surface = SURFACE, capsule = CAPSULE,
+    lib = lib, goto_place = goto_place, on_gui_click = on_gui_click, surface = SURFACE, capsule = CAPSULE, valley_map = valley_map,
   })
 end
