@@ -198,4 +198,26 @@ function M.restore_causeway(surface)
   return {first or TR.CROSSING.a, last or TR.CROSSING.b}
 end
 
+-- The pond near the capsule (layout.pond). On an old save it is dug only where the player
+-- has built nothing. Returns the number of water tiles set.
+function M.make_pond(surface, careful)
+  local P = layout.pond
+  if not P then return 0 end
+  local area = {{P.x - P.rx - 1, P.y - P.ry - 1}, {P.x + P.rx + 1, P.y + P.ry + 1}}
+  if careful and surface.count_entities_filtered{area = area, force = "player"} > 0 then return 0 end
+  for _, e in pairs(surface.find_entities_filtered{area = area, type = {"tree", "simple-entity"}}) do
+    if e.valid then e.destroy() end
+  end
+  local tiles = {}
+  for x = P.x - P.rx, P.x + P.rx do
+    for y = P.y - P.ry, P.y + P.ry do
+      local dx, dy = (x + 0.5 - P.x) / P.rx, (y + 0.5 - P.y) / P.ry
+      local d = dx * dx + dy * dy
+      if d <= 1 then tiles[#tiles + 1] = {name = d <= 0.55 and "water" or "water-shallow", position = {x, y}} end
+    end
+  end
+  surface.set_tiles(tiles, true, true, true)
+  return #tiles
+end
+
 return M

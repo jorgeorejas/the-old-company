@@ -73,13 +73,13 @@ local function open(player, w)
     local res = player.display_resolution
     local sc = player.display_scale
     pcall(function() f.location = {math.floor(res.width / 2 + 220 * sc), math.floor(res.height / 2 - 120 * sc)} end)
-    local t = f.add{type = "label", name = "text", caption = {w.text}}
+    local t = f.add{type = "label", name = "toc_works_text", caption = {w.text}}
     pcall(function() t.style.single_line = false end)
-    f.add{type = "label", name = "price"}
+    f.add{type = "label", name = "toc_works_price"}
     f.add{type = "button", name = "toc_works_ask", caption = {"toc-works.ask"}, tags = {id = w.id}}
   end
   local trust = village.trust()
-  local price = f.price
+  local price = f.toc_works_price
   local btn = f.toc_works_ask
   if st.state == "broken" then
     price.caption = {"toc-works.price", w.cost, trust}

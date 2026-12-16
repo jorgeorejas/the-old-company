@@ -111,7 +111,7 @@ end
 
 function I.tick()
   local R = lib.ruin(I.ID)
-  lib.watch(I.ID, {x = IR.x, y = IR.y}, nil, "m13", "m14")
+  lib.watch(I.ID, {x = IR.x, y = IR.y}, nil, "m13", "m14", {"pumphouse", "limekilns"})
   if not (R.top and R.top.valid and R.foot and R.foot.valid) then return end
   if R.run_end then
     if game.tick >= R.run_end then finish_run(R) else move_cars(R) end

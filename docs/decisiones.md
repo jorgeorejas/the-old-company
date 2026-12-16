@@ -46,4 +46,4 @@ Todas las decisiones las toma Jorge (director). «Chat» es el chat del proyecto
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
-- Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)).
+- Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).

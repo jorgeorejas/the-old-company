@@ -60,6 +60,10 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
   - Hay que rehacerlo tras cualquier cambio en `terrain.lua`, `layout*.lua` o el moldeado del terreno (`scripts/mapgen.lua`, `scripts/act2/terrain.lua`), y pasar después los e2e.
   - Al rehacerlo cambian unos 20 MB en git (tres copias), así que conviene agrupar los cambios.
 
+### Estanque junto a la Cápsula (v0.9.4)
+
+**Apuesta (16 dic 2026, Claude, hilo «hasta que sea jugable»):** en este terreno el agua más cercana queda a 421 casillas de la Cápsula y a 256 de la mena de hierro; las ruinas tienen su propia agua, pero el jugador no, y sin agua no hay bomba de agua, ni máquina de vapor, ni laboratorios. La partida completa automática no podía investigar nada. El mod cava un estanque pequeño (19 × 11, agua y agua poco profunda) en (−840, −300), a 70 casillas de la Cápsula, al construir el mundo (`layout.pond`, `mapgen.make_pond`). En partidas viejas se cava al actualizar solo si el jugador no ha construido nada ahí.
+
 ### Pendiente del terreno
 
 - Retocar a mano el mapa guardado: en el editor, o con `set_tiles` en la herramienta antes de guardarlo.

@@ -40,6 +40,7 @@ TARGETS = [
     MOD_DIR / "scenarios" / "the-old-company",
     MOD_DIR / "scenarios" / "act-1-debug",
     TEST_MOD_DIR / "scenarios" / "player-test",
+    TEST_MOD_DIR / "scenarios" / "playthrough",
 ]
 
 AREA = """

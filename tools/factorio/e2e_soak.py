@@ -1,0 +1,94 @@
+"""Soak test: a long game, a save and a reload, and how fast the mod runs.
+
+1. The real scenario (The Old Company) runs an hour of game time untouched: no Lua errors,
+   and the game keeps up (updates per second, measured at full speed).
+2. act-1-debug: every ruin woken (/toc-wake all) and both villages fed (/toc-feed), so all of
+   act I and act II is ticking at once; 30 more minutes, then UPS again.
+3. Save, stop, load the save, 10 more minutes: ruin states, radio and villages survive,
+   and still no errors (catches state kept outside `storage`).
+
+    python -m tools.factorio.e2e_soak
+"""
+import sys
+import time
+
+from .server import Factorio, FactorioError
+
+MINUTE = 3600
+MIN_UPS = 120  # twice real time on the test machine, with the whole of acts I and II running
+
+SNAP = """
+local t = {}
+for _, id in ipairs({'washery', 'pumphouse', 'limekilns', 'incline', 'maestro'}) do
+  local R = storage.ruins[id] t[#t + 1] = id .. '=' .. (R and R.state or 'nil')
+end
+local n = 0 for _ in pairs(storage.radio.sent) do n = n + 1 end
+t[#t + 1] = 'radio=' .. n
+local a = storage.act2
+if a and a.village then t[#t + 1] = 'grindle=' .. a.village.stage end
+if a then t[#t + 1] = 'trust=' .. math.floor(a.trust or 0) end
+rcon.print(table.concat(t, ' '))
+"""
+
+
+def ups(f, ticks):
+    t = time.time()
+    f.run_ticks(ticks, speed=1000, timeout=ticks / 30 + 60)
+    return ticks / (time.time() - t)
+
+
+def main(argv):
+    rows = []
+
+    def row(name, ok, detail=""):
+        rows.append((name, "PASS" if ok else "FAIL", detail))
+
+    t0 = time.time()
+    f = None
+    try:
+        f = Factorio.start("act1")
+        u = ups(f, 60 * MINUTE)
+        errs = f.errors()
+        row("real scenario: 1 h of game", not errs.strip(), errs.strip()[:300] or "no Lua errors")
+        row("real scenario: speed", u >= MIN_UPS, f"{u:.0f} UPS")
+        f.stop()
+
+        f = Factorio.start("debug")
+        f.command("/toc-wake all")
+        f.command("/toc-wake maestro")
+        f.run_ticks(5 * MINUTE)
+        f.command("/toc-feed 2000")
+        u = ups(f, 30 * MINUTE)
+        before = f.lua(SNAP, mod=True)
+        errs = f.errors()
+        row("all of acts I and II awake: 30 min", not errs.strip() and "maestro=awake" in before and "grindle=2" in before,
+            (errs.strip()[:300] or before))
+        row("all awake: speed", u >= MIN_UPS, f"{u:.0f} UPS")
+        path, _ = f.save("soak")
+        time.sleep(3)
+        f.stop()
+
+        f = Factorio.start(save=path)
+        after_load = f.lua(SNAP, mod=True)
+        row("reload keeps the state", after_load == before, f"before: {before} | after: {after_load}")
+        f.run_ticks(10 * MINUTE, speed=1000)
+        later = f.lua(SNAP, mod=True)
+        errs = f.errors()
+        row("10 min after reload", not errs.strip(), errs.strip()[:300] or later)
+    except FactorioError as e:
+        row("run", False, str(e)[:400])
+    finally:
+        if f:
+            f.stop()
+
+    w = max(len(r[0]) for r in rows)
+    print(f"\nSoak ({time.time() - t0:.0f} s real time)\n")
+    for name, res, detail in rows:
+        print(f"{name.ljust(w)}  {res}  {detail}")
+    failed = [r for r in rows if r[1] == "FAIL"]
+    print(f"\n{len(rows) - len(failed)}/{len(rows)} passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

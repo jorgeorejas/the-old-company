@@ -115,6 +115,8 @@ local function build_world(surface)
   end
   for _, mod in pairs(RUINS) do mod.build(surface) end
   minor.build(surface)
+  mapgen.make_pond(surface)
+  storage.pond = true
   lib.label(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
   lib.label(surface, {"toc-place.gorge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y}, 2.5)
 end
@@ -254,6 +256,10 @@ script.on_configuration_changed(function()
     if type(R) == "table" and R.overlay then lib.destroy_render(R.overlay); R.overlay = nil end
   end
   if storage.world_built and not storage.revealed then lib.reveal_heard() end
+  if storage.world_built and not storage.pond and game.surfaces[lib.SURFACE] then
+    storage.pond = true
+    mapgen.make_pond(game.surfaces[lib.SURFACE], true)
+  end
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end
@@ -462,6 +468,12 @@ if DEBUG then
     end
     if player then player.print({"toc-msg.woken", what}) end
   end)
+end
+
+-- "playthrough" (test-only mod): the real game (no kit, no debug commands) played through acts I
+-- and II by scripts/playthrough_test.lua under factorio --test-scenario: tools/factorio/e2e_playthrough.py.
+if level.level_name == "playthrough" then
+  require("scripts.playthrough_test").start({surface = SURFACE, on_gui_click = on_gui_click})
 end
 
 if level.level_name == "player-test" then

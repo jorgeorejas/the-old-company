@@ -1,0 +1,705 @@
+-- Playthrough of acts I and II with a real player, for `factorio --test-scenario
+-- the-old-company-tests/playthrough` (headless; tools/factorio/e2e_playthrough.py runs it).
+-- Only loaded in that scenario, which runs the real game: no debug kit, 10-minute radio gaps.
+--
+-- The driver plays only as a player can: it moves the character, builds from the cursor
+-- (player.build_from_cursor, so on_built_entity fires as for a hand build), moves items by hand
+-- into entities that are operable and within reach, connects a wire, and clicks the works button.
+-- It never wakes a ruin, edits the mod's storage, grants a technology or feeds a village by command.
+-- It reads storage only to find entities and to watch the state, as a player watches the screen.
+-- The one shortcut: ore, stone and coal appear in the inventory as if mined by hand (counted).
+-- Plates, steel and bricks are smelted in the player's furnaces; everything else is handcrafted
+-- with the recipes the force has, after real research in labs on a steam engine the player built;
+-- washed coal comes out of the player's own washery.
+-- Log lines are for the test runner: plain English, not locale.
+local M = {}
+
+local api
+local results = {}
+local steps = {}
+local cur = 1
+local wait_until = 0
+local t_step = 0
+local data = {}
+
+local function rec(name, ok, detail)
+  results[#results + 1] = {name = name, ok = ok and true or false, detail = detail or "", tick = game.tick}
+  log(string.format("TOC-PLAY %s %s %s", ok and "PASS" or "FAIL", name, detail or ""))
+end
+
+local function player() return game.get_player(1) end
+local function surface() return game.surfaces[api.surface] end
+local function R(id) return storage.ruins and storage.ruins[id] or {} end
+local function inv() return player().get_main_inventory() end
+
+local function finish()
+  local passed = true
+  for _, r in pairs(results) do passed = passed and r.ok end
+  helpers.write_file("toc-test/playthrough.json", helpers.table_to_json({passed = passed, tick = game.tick,
+    results = results}), false)
+  log("TOC-PLAY DONE " .. (passed and "passed" or "failed"))
+  pcall(function() script.finish_test(passed) end)
+end
+
+-- "Walk" next to a spot: the pathfinder audit (e2e_progress) shows every leg is walkable.
+local function go(x, y)
+  local p = player()
+  local pos = surface().find_non_colliding_position("character", {x, y}, 12, 0.5) or {x, y}
+  p.teleport(pos, surface())
+end
+
+-- Build from the cursor, as a hand build.
+local function build(name, x, y, dir)
+  local p = player()
+  if inv().get_item_count(name) < 1 then return nil, "no " .. name .. " in the inventory" end
+  p.clear_cursor()
+  inv().remove{name = name, count = 1}
+  p.cursor_stack.set_stack{name = name, count = 1}
+  local spec = {position = {x, y}, direction = dir or defines.direction.north}
+  if not p.can_build_from_cursor(spec) then
+    p.clear_cursor()
+    return nil, "cannot build " .. name .. " at " .. x .. "," .. y
+  end
+  p.build_from_cursor(spec)
+  p.clear_cursor()
+  local e = surface().find_entities_filtered{name = name, position = {x, y}, radius = 1.5}[1]
+  return e, e and "built" or "build did nothing"
+end
+
+-- Move items by hand into an entity: only if it opens for the player and is within reach.
+local function hand(e, item, count, inv_id)
+  local p = player()
+  if not (e and e.valid) then return 0, "no entity" end
+  if not e.operable then return 0, e.name .. " does not open" end
+  if not p.can_reach_entity(e) then return 0, e.name .. " out of reach" end
+  local have = inv().get_item_count(item)
+  local n = math.min(count, have)
+  if n <= 0 then return 0, "no " .. item end
+  local target = inv_id and e.get_inventory(inv_id) or e
+  local got = target.insert{name = item, count = n}
+  if got > 0 then inv().remove{name = item, count = got} end
+  return got, "moved " .. got .. " " .. item .. " into " .. e.name
+end
+
+local function take(e, item, count, inv_id)
+  local p = player()
+  if not (e and e.valid and e.operable and p.can_reach_entity(e)) then return 0 end
+  local src = inv_id and e.get_inventory(inv_id) or e.get_output_inventory()
+  local n = math.min(count, src.get_item_count(item))
+  if n <= 0 then return 0 end
+  local got = inv().insert{name = item, count = n}
+  if got > 0 then src.remove{name = item, count = got} end
+  return got
+end
+
+-- A step that waits: returns true when cond() holds, records failure after limit seconds.
+local function until_(name, cond, limit_s, detail)
+  return function()
+    if t_step == 0 then t_step = game.tick end
+    if cond() then
+      rec(name, true, string.format("%s (%d s of game time)", detail and detail() or "", (game.tick - t_step) / 60))
+      t_step = 0
+      return true
+    end
+    if game.tick - t_step > limit_s * 60 then
+      rec(name, false, string.format("not after %d s; %s", limit_s, detail and detail() or ""))
+      t_step = 0
+      return "stop"
+    end
+  end
+end
+
+local function revealed(place)
+  return until_("radio points the player to the " .. place, function() return storage.revealed and storage.revealed[place] end,
+    45 * 60, function()
+      local ids = {} for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id end
+      return "heard " .. table.concat(ids, ",")
+    end)
+end
+
+local function state(id) return function() return R(id).state end end
+local function awake(id) return function() return R(id).state == "awake" end end
+
+-- What the player mines by hand: ore, stone and coal (counted in data.mined). Everything else is
+-- smelted in the player's furnaces, handcrafted with the force's recipes or researched in labs.
+local RAW = {["iron-ore"] = true, ["copper-ore"] = true, stone = true, coal = true}
+data.mined = {}
+local function mine(item, n)
+  assert(RAW[item], item .. " is not mined by hand")
+  local got = n > 0 and inv().insert{name = item, count = n} or 0
+  data.mined[item] = (data.mined[item] or 0) + got
+  return got
+end
+local function have(item) return inv().get_item_count(item) end
+
+-- the base: furnaces, power and labs near the capsule
+local BASE = {x = -880, y = -330}
+local DIR4 = {defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west}
+
+local function place_near(name, cx, cy, r, ok)
+  local s, p = surface(), player()
+  for d = 0, r do
+    for dx = -d, d do
+      for dy = -d, d do
+        if math.max(math.abs(dx), math.abs(dy)) == d then
+          for _, dir in ipairs(DIR4) do
+            local pos = {cx + dx, cy + dy}
+            if s.can_place_entity{name = name, position = pos, direction = dir, force = "player",
+                build_check_type = defines.build_check_type.manual} then
+              -- stand a few tiles off, within reach but never on the spot
+              for _, o in ipairs({{0, 5}, {5, 0}, {0, -5}, {-5, 0}, {4, 4}, {-4, -4}}) do
+                local q = s.find_non_colliding_position("character", {pos[1] + o[1], pos[2] + o[2]}, 2, 0.5)
+                if q and math.max(math.abs(q.x - pos[1]), math.abs(q.y - pos[2])) >= 3 then p.teleport(q) break end
+              end
+              local e = build(name, pos[1], pos[2], dir)
+              if e and e.valid and e.name == name then
+                if not ok or ok(e) then return e end
+                p.mine_entity(e, true)
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+local function owners(fb, i)
+  local out = {}
+  pcall(function() for _, c in pairs(fb.get_connections(i)) do out[#out + 1] = c.owner end end)
+  return out
+end
+local function linked(e, i, other)
+  local ok, fb = pcall(function() return e.fluidbox end)
+  if not ok then log("TOC-PLAY note no fluidbox on " .. tostring(e.valid and e.name) .. " " .. tostring(e.valid and e.type)) return false end
+  for _, o in pairs(owners(fb, i)) do if o == other then return true end end
+  return false
+end
+
+-- wait-steps -------------------------------------------------------------
+local function step_smelt(input, output, target, label)
+  return function()
+    if t_step == 0 then t_step = game.tick end
+    if game.tick % 60 ~= 0 then return end
+    for _, f in pairs(data.furnaces) do
+      local res = f.get_output_inventory()
+      for _, it in pairs(res.get_contents()) do
+        local got = inv().insert{name = it.name, count = it.count}
+        if got > 0 then res.remove{name = it.name, count = got} end
+      end
+    end
+    if have(output) >= target then
+      rec("smelt " .. (label or output), true, string.format("%d %s (%d s of game time)", have(output), output, (game.tick - t_step) / 60))
+      return true
+    end
+    if game.tick - t_step > 3 * 3600 * 60 then rec("smelt " .. output, false, have(output) .. "/" .. target) return "stop" end
+    go(BASE.x, BASE.y)
+    for _, f in pairs(data.furnaces) do
+      local fuel = f.get_fuel_inventory()
+      if fuel.get_item_count("coal") < 5 then
+        if have("coal") < 10 then mine("coal", 100) end
+        hand(f, "coal", 10, defines.inventory.fuel)
+      end
+      local src = f.get_inventory(defines.inventory.crafter_input)
+      if src.is_empty() then
+        if RAW[input] and have(input) < 20 then mine(input, 200) end
+        if have(input) > 0 then hand(f, input, 20, defines.inventory.crafter_input) end
+      end
+    end
+  end
+end
+
+local function step_craft(recipe, n)
+  return function()
+    local p = player()
+    local item = (prototypes.recipe[recipe].products[1] or {}).name
+    if not data.crafting then
+      local r = p.force.recipes[recipe]
+      if not (r and r.enabled) then rec("craft " .. n .. " " .. recipe, false, "recipe locked") return "stop" end
+      data.craft_target = have(item) + n
+      local ok, started = pcall(p.begin_crafting, {count = n, recipe = recipe, silent = true})
+      if not ok or started < n then
+        rec("craft " .. n .. " " .. recipe, false, "started " .. tostring(started) .. " " .. tostring(ok and "" or started))
+        return "stop"
+      end
+      data.crafting = game.tick
+      log("TOC-PLAY note craft start " .. recipe .. " x" .. n .. " started " .. started .. " have " .. have(item) .. " target " .. data.craft_target)
+      return
+    end
+    if p.crafting_queue_size == 0 then
+      local ok = have(item) >= data.craft_target
+      local c = {} for _, it in pairs(inv().get_contents()) do c[#c + 1] = it.name .. "=" .. it.count end
+      rec("craft " .. n .. " " .. recipe, ok, string.format("%d in hand, target %d (%d s of game time)%s", have(item), data.craft_target,
+        (game.tick - data.crafting) / 60, ok and "" or (" free slots " .. inv().count_empty_stacks() .. " inv " .. table.concat(c, ","))))
+      data.crafting = nil
+      return ok and true or "stop"
+    end
+  end
+end
+
+local function feed_power()
+  if data.boiler and data.boiler.valid and data.boiler.get_fuel_inventory().get_item_count("coal") < 20 then
+    if have("coal") < 50 then mine("coal", 100) end
+    hand(data.boiler, "coal", 50, defines.inventory.fuel)
+  end
+end
+
+local function step_research(tech)
+  return function()
+    local f = player().force
+    local t = f.technologies[tech]
+    if t.researched then
+      rec("research " .. tech, true, string.format("(%d s of game time)", data.research and (game.tick - data.research) / 60 or 0))
+      data.research = nil
+      return true
+    end
+    if not data.research then
+      if not t.enabled then rec("research " .. tech, false, "not available") return "stop" end
+      local n = t.research_unit_count
+      for _, ing in pairs(t.research_unit_ingredients) do
+        if have(ing.name) < n * ing.amount then
+          data.research_needs = {ing.name, n * ing.amount - have(ing.name)}
+          return -- the caller's craft steps run first (see research())
+        end
+      end
+      f.cancel_current_research()
+      f.add_research(t)
+      data.research = game.tick
+      log("TOC-PLAY note research start " .. tech .. " current " .. tostring(f.current_research and f.current_research.name))
+    end
+    if game.tick % 120 ~= 0 then return end
+    go(data.labs[1].position.x, data.labs[1].position.y + 3)
+    feed_power()
+    for _, l in pairs(data.labs) do
+      for _, ing in pairs(t.research_unit_ingredients) do
+        local li = l.get_inventory(defines.inventory.lab_input)
+        if li.get_item_count(ing.name) < 5 then
+          go(l.position.x, l.position.y + 2)
+          hand(l, ing.name, 20, defines.inventory.lab_input)
+        end
+      end
+    end
+    if game.tick - data.research > 2 * 3600 * 60 then rec("research " .. tech, false, "progress " .. f.research_progress) return "stop" end
+  end
+end
+
+-- research a technology: craft exactly the packs it needs, then run the labs
+local function research(tech)
+  local list = {}
+  local t = prototypes.technology[tech]
+  for _, ing in pairs(t.research_unit_ingredients) do
+    list[#list + 1] = function()
+      if not data.sub then
+        local need = t.research_unit_count * ing.amount - have(ing.name)
+        if need <= 0 then return true end
+        data.sub = step_craft(ing.name, need)
+      end
+      local r = data.sub()
+      if r then data.sub = nil end
+      return r
+    end
+  end
+  list[#list + 1] = step_research(tech)
+  return list
+end
+
+local BOOT = {}
+local function add(...) for _, f in ipairs({...}) do BOOT[#BOOT + 1] = f end end
+local function addl(l) for _, f in ipairs(l) do BOOT[#BOOT + 1] = f end end
+
+add(function()
+  -- stone furnaces from hand-mined stone
+  mine("stone", 120)
+  return true
+end, step_craft("stone-furnace", 24), function()
+  data.furnaces = {}
+  for i = 0, 23 do
+    local e = place_near("stone-furnace", BASE.x + (i % 8) * 3, BASE.y + math.floor(i / 8) * 3, 6)
+    if e then data.furnaces[#data.furnaces + 1] = e end
+  end
+  rec("build 24 furnaces", #data.furnaces == 24, #data.furnaces .. " built")
+  return #data.furnaces > 0 and true or "stop"
+end,
+step_smelt("iron-ore", "iron-plate", 400),
+step_smelt("copper-ore", "copper-plate", 300),
+function()
+  local t = player().force.technologies
+  rec("smelting unlocks steam power and electronics (triggers)", t["steam-power"].researched and t["electronics"].researched,
+    "steam-power=" .. tostring(t["steam-power"].researched) .. " electronics=" .. tostring(t["electronics"].researched))
+  return true
+end,
+step_craft("lab", 1),
+function()
+  local t = player().force.technologies["automation-science-pack"]
+  rec("crafting a lab unlocks red science (trigger)", t.researched, "")
+  return t.researched and true or "stop"
+end,
+step_smelt("iron-ore", "iron-plate", 1600, "iron for the power plant and labs"),
+step_smelt("copper-ore", "copper-plate", 700),
+function()
+  -- wood for the poles: chop trees near the base
+  local got = 0
+  for _, tr in pairs(surface().find_entities_filtered{type = "tree", position = BASE, radius = 200, limit = 20}) do
+    if have("wood") >= 20 then break end
+    player().teleport(surface().find_non_colliding_position("character", tr.position, 6, 0.5) or tr.position)
+    if player().mine_entity(tr, false) then got = got + 1 end
+  end
+  rec("chop trees for wood", have("wood") >= 5, have("wood") .. " wood from " .. got .. " trees")
+  return have("wood") >= 5 and true or "stop"
+end,
+step_craft("offshore-pump", 1), step_craft("boiler", 1), step_craft("steam-engine", 1),
+step_craft("small-electric-pole", 10), step_craft("lab", 7),
+function()
+  -- the power plant on the nearest shore: offshore pump, then a boiler that gets water, then an
+  -- engine that gets steam (tried spot by spot: built, watched for a second, picked up if dry)
+  local s, P = surface(), data
+  if not P.pump then
+    local water = s.find_tiles_filtered{position = BASE, radius = 400, collision_mask = "water_tile", limit = 4000}
+    table.sort(water, function(a, b) return (a.position.x - BASE.x) ^ 2 + (a.position.y - BASE.y) ^ 2 < (b.position.x - BASE.x) ^ 2 + (b.position.y - BASE.y) ^ 2 end)
+    for i = 1, math.min(#water, 400), 5 do
+      P.pump = place_near("offshore-pump", water[i].position.x, water[i].position.y, 2)
+      if P.pump then break end
+    end
+    if not P.pump then rec("power plant", false, "no shore for the offshore pump") return "stop" end
+    P.cands = {}
+    return
+  end
+  local function candidates(name, c, r)
+    local out = {}
+    for dx = -r, r do for dy = -r, r do for _, dir in ipairs(DIR4) do
+      local pos = {c.x + dx, c.y + dy}
+      if s.can_place_entity{name = name, position = pos, direction = dir, force = "player", build_check_type = defines.build_check_type.manual} then
+        out[#out + 1] = {pos, dir}
+      end
+    end end end
+    return out
+  end
+  local function fluid(e, f) local ok, n = pcall(e.get_fluid_count, f) return ok and n or 0 end
+  local function try(name, around, r, test)
+    P.try = P.try or {name = name, list = candidates(name, around, r), i = 0}
+    local T = P.try
+    if T.e and T.e.valid then
+      if game.tick < T.at then return end
+      if test(T.e) then P.try = nil return T.e end
+      player().mine_entity(T.e, true)
+      T.e = nil
+    end
+    T.i = T.i + 1
+    local c = T.list[T.i]
+    if not c then P.try = nil return false end
+    player().teleport(s.find_non_colliding_position("character", {c[1][1], c[1][2] + 6}, 4, 0.5) or c[1])
+    T.e = build(name, c[1][1], c[1][2], c[2])
+    if T.e and name == "boiler" then hand(T.e, "coal", 20, defines.inventory.fuel) end
+    T.at = game.tick + 90
+  end
+  if not P.boiler then
+    local b = try("boiler", P.pump.position, 4, function(e) return fluid(e, "water") > 0 end)
+    if b == false then rec("power plant", false, "no boiler spot gets water") return "stop" end
+    P.boiler = b
+    return
+  end
+  if not P.engine then
+    local e = try("steam-engine", P.boiler.position, 5, function(e) return fluid(e, "steam") > 0 end)
+    if e == false then rec("power plant", false, "no engine spot gets steam") return "stop" end
+    P.engine = e
+    return
+  end
+  local pole = place_near("small-electric-pole", P.engine.position.x, P.engine.position.y, 4,
+    function(e) return e.electric_network_id and e.electric_network_id == P.engine.electric_network_id end)
+  P.pole = pole
+  feed_power()
+  rec("power plant: offshore pump, boiler, steam engine, pole", pole ~= nil,
+    string.format("pump at %.0f,%.0f", P.pump.position.x, P.pump.position.y))
+  return pole and true or "stop"
+end,
+function()
+  local labs, net = {}, data.engine.electric_network_id
+  local last = data.pole
+  for i = 1, 8 do
+    local pole = place_near("small-electric-pole", last.position.x + 5, last.position.y, 4,
+      function(e) return e.electric_network_id == net end)
+    if not pole then break end
+    last = pole
+    local lab = place_near("lab", pole.position.x, pole.position.y + 2.5, 4, function(e) return e.electric_network_id == net end)
+    if lab then labs[#labs + 1] = lab end
+  end
+  data.labs = labs
+  rec("8 labs on the steam engine's network", #labs == 8, #labs .. " labs")
+  return #labs > 0 and true or "stop"
+end)
+addl(research("automation"))
+addl(research("logistic-science-pack"))
+addl(research("steel-processing"))
+addl(research("lamp"))
+add(step_smelt("iron-ore", "iron-plate", 1800, "iron for green science"))
+add(step_smelt("copper-ore", "copper-plate", 500, "copper for green science"))
+addl(research("automation-2"))
+add(step_smelt("iron-ore", "iron-plate", 1500, "more iron"))
+addl(research("engine"))
+add(step_smelt("iron-ore", "iron-plate", 900, "iron for fluid handling"))
+addl(research("fluid-handling"))
+add(step_smelt("iron-plate", "steel-plate", 4, "steel for the pump"))
+add(step_smelt("iron-ore", "iron-plate", 200, "iron for the act I kit"))
+add(function() mine("stone", 100) return true end)
+add(step_craft("toc-coal-washery", 1), step_craft("assembling-machine-1", 1), step_craft("iron-gear-wheel", 2),
+  step_craft("pipe", 4),
+function()
+  -- engine units are not handcrafted: an assembling machine on the labs' network makes one
+  local net = data.engine.electric_network_id
+  local last = data.labs[#data.labs]
+  local am = place_near("assembling-machine-1", last.position.x, last.position.y + 4, 4,
+    function(e) return e.electric_network_id == net end)
+  if not am then rec("assembling machine on the network", false, "") return "stop" end
+  am.set_recipe("engine-unit")
+  local a = hand(am, "steel-plate", 2, defines.inventory.crafter_input)
+  local b = hand(am, "iron-gear-wheel", 2, defines.inventory.crafter_input)
+  local c = hand(am, "pipe", 4, defines.inventory.crafter_input)
+  data.am = am
+  rec("assembling machine set to engine units and fed", a > 0 and b > 0 and c > 0, a .. " steel, " .. b .. " gears, " .. c .. " pipes")
+  return true
+end,
+until_("assembling machine makes an engine unit", function()
+  feed_power()
+  if take(data.am, "engine-unit", 2) > 0 or have("engine-unit") > 0 then return true end
+end, 300, function() return have("engine-unit") .. " in hand" end),
+step_craft("pump", 1), step_craft("burner-mining-drill", 6), step_craft("small-lamp", 5),
+function()
+  mine("coal", 400 - have("coal"))
+  if have("stone") < 1500 then mine("stone", 1500 - have("stone")) end
+  local m = {}
+  for k, v in pairs(data.mined) do m[#m + 1] = k .. " " .. v end
+  rec("act I kit made by the player", true, "mined by hand so far: " .. table.concat(m, ", "))
+  return true
+end)
+
+steps = {
+  function()
+    local p = player()
+    if p and p.character and p.surface.name == api.surface then
+      local n = inv().get_item_count("toc-coal-washery")
+      rec("real start: player at the capsule, no kit", n == 0 and storage.kit_given == nil,
+        string.format("%.0f,%.0f; washeries in the inventory: %d", p.position.x, p.position.y, n))
+      return true
+    end
+    if game.tick > 600 then rec("real start", false, "no player in the Valley") return "stop" end
+  end,
+
+  -- ACT I · the washery
+  function()
+    go(-709.5, -224)
+    local e, why = build("toc-coal-washery", -709.5, -229.5)
+    data.washery = e
+    local got, w2 = hand(e, "coal", 50, defines.inventory.fuel)
+    rec("washery: build it in the gap and fuel it", e ~= nil and got == 50, why .. "; " .. w2)
+    return e and true or "stop"
+  end,
+  until_("washery wakes", awake("washery"), 300, state("washery")),
+
+  -- ACT I · the pumphouse: washed coal out of the player's own washery
+  revealed("pumphouse"),
+  function()
+    go(-709.5, -224)
+    take(data.washery, "toc-washed-coal", 100)
+    if inv().get_item_count("toc-washed-coal") < 100 then
+      if game.tick - (data.wait_wc or game.tick) > 300 * 60 then
+        rec("washed coal from the washery", false, "only " .. inv().get_item_count("toc-washed-coal")) return "stop"
+      end
+      data.wait_wc = data.wait_wc or game.tick
+      return
+    end
+    rec("washed coal from the washery", true, inv().get_item_count("toc-washed-coal") .. " in hand")
+    return true
+  end,
+  function()
+    go(-1204, -66)
+    local e, why = build("pump", -1204, -69.5, defines.direction.east)
+    local got, w2 = hand(R("pumphouse").bunker, "toc-washed-coal", 100)
+    rec("pumphouse: pump in the gap, washed coal in the bunker", e ~= nil and got > 0, why .. "; " .. w2)
+    return (e and got > 0) and true or "stop"
+  end,
+  until_("pumphouse wakes", awake("pumphouse"), 300, state("pumphouse")),
+
+  -- ACT I · the limekilns
+  revealed("limekilns"),
+  function()
+    go(-485.5, -598)
+    local ok, notes = 0, {}
+    for _, d in pairs({{-487, -604, "east"}, {-484, -604, "west"}, {-487, -602, "east"}, {-484, -602, "west"},
+                       {-487, -600, "east"}, {-484, -600, "west"}}) do
+      local e, why = build("burner-mining-drill", d[1], d[2], defines.direction[d[3]])
+      local got = e and hand(e, "coal", 50, defines.inventory.fuel) or 0
+      if e and got > 0 then ok = ok + 1 else notes[#notes + 1] = why end
+    end
+    rec("limekilns: six fuelled drills by the quarry belt", ok == 6, ok .. " placed " .. table.concat(notes, "; "))
+    return ok > 0 and true or "stop"
+  end,
+  until_("limekilns wake", awake("limekilns"), 400, state("limekilns")),
+
+  -- ACT I · the incline: the radio has to point the player at it first (m13 charts it)
+  revealed("incline"),
+  function()
+    local I = R("incline")
+    if I.state == "awake" then rec("incline wakes", true, "runs=" .. tostring(I.runs)) return true end
+    if t_step == 0 then t_step = game.tick end
+    if game.tick - t_step > 600 * 60 then rec("incline wakes", false, "runs=" .. tostring(I.runs)) return "stop" end
+    if game.tick < (data.next_load or 0) then return end
+    go(I.top.position.x, I.top.position.y + 3)
+    local function n(t) local c = 0 for _, it in pairs(t.get_inventory(defines.inventory.chest).get_contents()) do c = c + it.count end return c end
+    local add = math.max(60, n(I.foot) + 60 - n(I.top))
+    local got, why = hand(I.top, "stone", add)
+    if got == 0 and not data.top_noted then data.top_noted = true log("TOC-PLAY note incline top: " .. why) end
+    data.next_load = game.tick + 12 * 60
+  end,
+  function()
+    local f = game.forces.player
+    rec("incline gives back the railway and landfill", f.technologies["railway"].researched
+      and f.technologies["landfill"].enabled, "railway=" .. tostring(f.technologies["railway"].researched)
+      .. " landfill research open=" .. tostring(f.technologies["landfill"].enabled))
+    return true
+  end,
+
+  -- ACT II · Grindle Row: wade the strait, feed the village by hand
+  step_smelt("stone", "stone-brick", 700, "stone into bricks for Grindle Row"),
+  function()
+    mine("coal", 1600 - have("coal"))
+    go(690, 20)
+    data.v = storage.act2.village
+    return true
+  end,
+  until_("Grindle Row hears the player (m9)", function() return storage.radio.queued.m9 or storage.radio.sent.m9 end, 30,
+    function()
+      local v, p = storage.act2.village, player()
+      return string.format("player %.0f,%.0f on %s; village built=%s first_seen=%s depot=%s act2 built=%s",
+        p.position.x, p.position.y, p.surface.name, tostring(v.built), tostring(v.first_seen),
+        tostring(v.depot and v.depot.valid), tostring(storage.act2.built))
+        .. " connected=" .. #game.connected_players .. " p.connected=" .. tostring(p.connected)
+        .. " ticked=" .. tostring(v.acc and v.acc.coal) .. " last_status=" .. tostring(v.status_tick)
+    end),
+  function()
+    local v = storage.act2.village
+    go(v.depot.position.x, v.depot.position.y + 3)
+    local got, why = hand(v.depot, "coal", 700)
+    rec("Grindle Row: coal into the goods shed by hand", got > 0, why)
+    return got > 0 and true or "stop"
+  end,
+  until_("Grindle Row grows to stage 2", function() return storage.act2.village.stage >= 2 end, 30 * 60,
+    function() return "stage " .. storage.act2.village.stage .. " trust " .. math.floor(storage.act2.trust or 0) end),
+  function()
+    local v = storage.act2.village
+    local a = hand(v.depot, "stone-brick", 700)
+    local b = hand(v.depot, "coal", 900)
+    rec("Grindle Row: bricks and more coal", a > 0 and b > 0, a .. " bricks, " .. b .. " coal")
+    return true
+  end,
+  until_("Grindle Row grows to stage 3", function() return storage.act2.village.stage >= 3 end, 40 * 60,
+    function()
+      local f = game.forces.player.technologies
+      return "stage " .. storage.act2.village.stage .. " trust " .. math.floor(storage.act2.trust or 0)
+        .. " bakery patent shown=" .. tostring(f["toc-company-bakery"].enabled)
+    end),
+
+  -- ACT II · the Maestro Pit: finding it gives circuits; wire the cage, three shifts by hand
+  function()
+    local S = storage.ruins.maestro
+    if have("coal") < 100 then mine("coal", 100) end
+    go(S.cage.position.x, S.cage.position.y + 4)
+    return true
+  end,
+  until_("finding the Maestro gives the circuit network", function()
+    return game.forces.player.technologies["circuit-network"].researched end, 30, function() return "" end),
+  function()
+    local S = storage.ruins.maestro
+    local red = defines.wire_connector_id.circuit_red
+    local ok = false
+    pcall(function()
+      ok = S.cage.get_wire_connector(red, true).connect_to(S.winder.get_wire_connector(red, true), false,
+        defines.wire_origin.player)
+    end)
+    rec("Maestro: red wire from the cage to the winder", ok, "")
+    data.shift = 0
+    return ok and true or "stop"
+  end,
+  function()
+    local S = storage.ruins.maestro
+    if S.state == "awake" then rec("Maestro wakes after three shifts", true, "shift " .. S.shift) return true end
+    if t_step == 0 then t_step = game.tick end
+    if game.tick - t_step > 10 * 3600 then rec("Maestro wakes after three shifts", false, "shift " .. S.shift .. " " .. S.state) return "stop" end
+    if S.shift ~= data.shift then
+      data.shift = S.shift
+      local cage = S.cage.get_inventory(defines.inventory.chest)
+      local load = ({{"coal", 50}, {"small-lamp", 5}, {"coal", 50}})[S.shift]
+      -- what came back up (coal from a day shift) comes out first, by hand
+      if load and S.cage.operable and not cage.is_empty() then
+        for _, it in pairs(cage.get_contents()) do take(S.cage, it.name, it.count, defines.inventory.chest) end
+      end
+      if load and cage.is_empty() then
+        local got, why = hand(S.cage, load[1], load[2])
+        log("TOC-PLAY note maestro shift " .. S.shift .. ": " .. why)
+      else
+        data.shift = nil -- try again when the cage is empty
+      end
+    end
+  end,
+
+  -- ACT II · the Emsbach bridge, rebuilt with the villages' Trust through the works board
+  function()
+    local st = storage.act2.works["emsbach-bridge"]
+    go(st.board.position.x, st.board.position.y + 2)
+    return true
+  end,
+  function()
+    local p = player()
+    local f = p.gui.screen.toc_works
+    if not (f and f.valid) then
+      if t_step == 0 then t_step = game.tick end
+      if game.tick - t_step > 300 then rec("works board opens near it", false, "") return "stop" end
+      return
+    end
+    t_step = 0
+    local btn = f.toc_works_ask
+    rec("works board opens near it", true, "button enabled=" .. tostring(btn.enabled) .. " trust "
+      .. math.floor(storage.act2.trust or 0))
+    if not btn.enabled then return "stop" end
+    api.on_gui_click({element = btn, player_index = p.index, button = defines.mouse_button_type.left,
+      alt = false, control = false, shift = false, name = defines.events.on_gui_click, tick = game.tick})
+    return true
+  end,
+  until_("villages rebuild the Emsbach bridge", function() return storage.act2.works["emsbach-bridge"].state == "done" end,
+    120, function() return storage.act2.works["emsbach-bridge"].state end),
+  function()
+    go(1500, 880)
+    return true
+  end,
+  until_("radio reaches Emsbach (m18)", function() return storage.radio.queued.m18 or storage.radio.sent.m18 end, 30,
+    function() return "" end),
+  function()
+    local ids = {}
+    for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id end
+    rec("radio heard on the way", #ids >= 8, #ids .. " messages: " .. table.concat(ids, ","))
+    return true
+  end,
+}
+
+function M.start(a)
+  api = a
+  -- the bootstrap runs right after the start check
+  for i = #BOOT, 1, -1 do table.insert(steps, 2, BOOT[i]) end
+  script.on_nth_tick(1, function()
+    if cur > #steps then return end
+    if game.tick < wait_until then return end
+    local ok, r = pcall(steps[cur])
+    if not ok then
+      rec("step " .. cur, false, tostring(r))
+      r = "stop"
+    end
+    if r == "stop" then finish(); cur = #steps + 1
+    elseif r then
+      cur = cur + 1
+      t_step = 0
+      wait_until = game.tick + 30
+      if cur > #steps then finish() end
+    end
+  end)
+end
+
+return M

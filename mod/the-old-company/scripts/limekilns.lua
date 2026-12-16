@@ -94,7 +94,7 @@ end
 
 function K.tick()
   local R = lib.ruin(K.ID)
-  lib.watch(K.ID, {x = KR.x, y = KR.y})
+  lib.watch(K.ID, {x = KR.x, y = KR.y}, nil, "xL1", "xL2", {"washery"})
   if R.state ~= "stirring" then return end
   -- A kiln counts as burning if it worked in the last 10 s: kilns fed from one
   -- belt take turns, and the line is judged by its rhythm, not one instant.

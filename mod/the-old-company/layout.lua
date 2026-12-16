@@ -3,6 +3,9 @@
 -- The ground itself (sea, coasts, cliffs) comes from the map generator: see terrain.lua.
 return {
   capsule = {x = -910, y = -310, clear_radius = 40},
+  -- A pond near the capsule: the nearest natural water is 420 tiles away, and the first
+  -- steam engine needs an offshore pump (apuesta, 16 Dec 2026).
+  pond = {x = -840, y = -300, rx = 9, ry = 5},
   resources = {
     {name = "iron-ore", x = -810, y = -130, radius = 44, amount = 700000}, -- Iron ore
     {name = "copper-ore", x = -1050, y = -170, radius = 36, amount = 450000}, -- Copper ore

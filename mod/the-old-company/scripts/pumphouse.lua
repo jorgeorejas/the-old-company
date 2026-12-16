@@ -180,7 +180,7 @@ function P.tick()
     and not (R.shaft and R.shaft.valid and R.engine and R.engine.valid) then
     P.repair(lib.surface())
   end
-  lib.watch(P.ID, {x = PR.x, y = PR.y})
+  lib.watch(P.ID, {x = PR.x, y = PR.y}, nil, "xP1", "xP2", {"washery"})
   if R.state ~= "stirring" then return end
   if not (R.pump and R.pump.valid) then P.on_destroyed(); return end
   if water_left(R) < 500 then wake() end

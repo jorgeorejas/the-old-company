@@ -186,7 +186,7 @@ print("act2 built:", storage.act2.built, "houses:", #V.houses, "depot:", V.depot
 player.surface = {name = "toc-valley"}
 game.players = {player}
 player.position = {x = -200, y = -190}; advance(1)
-player.position = {x = 10, y = -150}; advance(1)
+player.position = {x = 690, y = 8}; advance(1)
 print("queued after walking in:", table.concat(storage.radio.queue, ","))
 advance(1300)
 print("m9 sent:", storage.radio.sent.m9 == true, "ask open:", storage.asks_open and storage.asks_open[1], "buttons:", player.gui.screen.toc_radio.inner.toc_ask ~= nil)

@@ -78,4 +78,10 @@ return {
   },
   -- the villages rebuild the Emsbach bridge with their Trust (scripts/act2/works.lua)
   xB = {n = "new", urgent = true},
+  -- Hints for the two act I ruins the approved script left without any (20 and 40 min stuck).
+  -- The first hint also names the ruin, so it charts it for a player who has not found it.
+  xP1 = {n = "new", reveal = {"pumphouse"}, drop_if_awake = "pumphouse"},
+  xP2 = {n = "new", drop_if_awake = "pumphouse"},
+  xL1 = {n = "new", reveal = {"limekilns"}, drop_if_awake = "limekilns"},
+  xL2 = {n = "new", drop_if_awake = "limekilns"},
 }

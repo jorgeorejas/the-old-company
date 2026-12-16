@@ -1,6 +1,6 @@
 # Prototipo jugable: estado
 
-Estado a 16 dic 2026: **v0.9.1** en `main` (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero y un primer trozo del acto II (Cwm Doran). Actualiza esta página con cada PR que cambie lo que hay en el juego.
+Estado a 16 dic 2026: **v0.9.4** en `main` (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero y un primer trozo del acto II (Cwm Doran). Actualiza esta página con cada PR que cambie lo que hay en el juego.
 
 ## Cómo se juega
 
@@ -29,6 +29,8 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 | Plano inclinado (cierre) | Cargarlo tres veces | Restaura la calzada sobre el estrecho; radio m15 y devuelve la llave Railway (sin trenes antes) |
 | 2 ruinas menores | Con caja del archivo | Mensajes extra |
 
+- **Apuesta (16 dic 2026, Claude, hilo «hasta que sea jugable»):** la casa de bombas y las caleras no tenían pistas de atasco (el guion aprobado solo las daba para las ruinas grandes), aunque la regla común de [ruinas.md](ruinas.md) las pide en todas. Ahora la radio da xP1/xP2 y xL1/xL2 a los 20 y 40 min de encontrarlas ([radio-guion.md](radio-guion.md)).
+- **Apuesta (16 dic 2026, Claude, mismo hilo):** tras el lavadero nada llevaba al jugador a las demás ruinas: la casa de bombas, las caleras y el plano inclinado quedan fuera de lo cartografiado al empezar, y sus mensajes con `reveal` salían al despertarlas o a los 20 min de haberlas encontrado. Ahora, si el jugador aún no ha encontrado una ruina, su reloj de atasco empieza cuando despiertan las anteriores (casa de bombas y caleras tras el lavadero; plano inclinado tras las dos), y la primera pista la nombra y la marca en el mapa (xP1, xL1, m13). En la partida completa automática llegan a los 30, 10 y 20 min.
 - Lámparas muertas (`toc-dead-lamp`) que pasan a lámparas normales al despertar.
 - Sprites propios: lavadero, horno de cal, caldera de la Compañía, pozo inundado, bocamina, vagoneta, escombrera ([arte.md](arte.md)).
 - Radio arriba a la izquierda con historial ([radio.md](radio.md)).
@@ -67,6 +69,8 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 
 ## Lecciones
 
+- Un elemento de interfaz no puede llamarse como una propiedad de LuaGuiElement (`text`, `caption`…): la ventana del tablón de obras se llamaba `text` y cerraba la partida al acercarse al puente de Emsbach (arreglado en 0.9.3). Solo lo pilló la partida completa con jugador (`e2e_playthrough`).
+
 - `create_entity` falla en silencio sobre agua: probar cada ruina sin ventana tras cualquier cambio de mapa.
 - No dar forma a chunks nuevos en `prepare()`: `on_chunk_generated` del acto I borra los recursos después.
 - Sin `require` en tiempo de ejecución (rompe `on_init`); en `mod-lua` usar `package.loaded[...]`.
@@ -77,7 +81,7 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 - Terreno como barrera, pantalla de inicio con mapa, mapa guardado en el escenario — hilo en curso.
 - Acto II: sprite propio del huerto y del tablón de obras; Tallyman's Crossing (ruina de señales 2) y la placa de récord de Emsbach (m23) sin colocar en Emsbach.
 - Récords, actos III y IV, epílogo: sin empezar.
-- Tubos ocultos de las ruinas. `test/control_test.lua` (viejo) falla de antes; usar `control_test2.lua`.
+- Tubos ocultos de las ruinas. `test/control_test.lua` (viejo) falla de antes; usar `control_test2.lua` (al día desde 0.9.2: anda hasta Grindle Row en su sitio de Nauvis).
 
 ## Historial de versiones
 
@@ -96,3 +100,6 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 | 0.8.1 | 16 dic | Terreno de Nauvis 8960000 (PR 25), capturas y jugador sin ventana (PR 26–27), menos escenarios (PR 28) |
 | 0.9.0 | 16 dic | Samar, Emsbach, Low Kessick, pan y conservas, tablón de obras (puente de Emsbach) |
 | 0.9.1 | 16 dic | Llaves del árbol tecnológico: railway, elevated-rail y circuit-network vuelven con sus ruinas; cinco más cerradas (PR 29) |
+| 0.9.2 | 16 dic | Auditoría de jugabilidad del escenario real (`e2e_progress`, `e2e_soak`); pistas de atasco en la casa de bombas y las caleras |
+| 0.9.3 | 16 dic | Partida completa automática de los actos I y II con jugador (`e2e_playthrough`); arreglado el cierre de la partida al abrir el tablón de obras; la radio lleva a cada ruina siguiente |
+| 0.9.4 | 16 dic | La partida completa automática fabrica e investiga de verdad (solo la mena se da como picada a mano); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)) |

@@ -524,8 +524,10 @@ function lib.radio_pump()
   end
 end
 
--- Discovery and timed hints for a ruin: {id, centre, study_msg, hint20, hint40}
-function lib.watch(id, centre, study_msg, hint20, hint40)
+-- Discovery and timed hints for a ruin: {id, centre, study_msg, hint20, hint40, after}
+-- The stuck clock starts when the player finds the ruin, or, for a ruin not found yet, once
+-- every ruin in `after` is awake: then the first hint names it (and its `reveal` charts it).
+function lib.watch(id, centre, study_msg, hint20, hint40, after)
   local R = lib.ruin(id)
   if R.state == "awake" then return end
   for _, player in pairs(game.connected_players) do
@@ -538,8 +540,16 @@ function lib.watch(id, centre, study_msg, hint20, hint40)
       end
     end
   end
-  if R.discovered_tick then
-    local t = game.tick - R.discovered_tick
+  local since = R.discovered_tick
+  if not since and after then
+    for _, prev in ipairs(after) do
+      local P = storage.ruins[prev]
+      if not (P and P.state == "awake") then since = nil break end
+      since = math.max(since or 0, P.awake_tick or 0)
+    end
+  end
+  if since then
+    local t = game.tick - since
     if hint20 and t >= 20 * 3600 then lib.enqueue(hint20) end
     if hint40 and t >= 40 * 3600 then lib.enqueue(hint40) end
   end
@@ -558,6 +568,7 @@ function lib.grant_tech(name)
 end
 
 function lib.wake_all(R)
+  R.awake_tick = R.awake_tick or game.tick
   -- dead lamps come back as real lamps once the ruin has power again
   for i, e in pairs(R.entities or {}) do
     if e.valid and e.name == "toc-dead-lamp" then

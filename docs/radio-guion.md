@@ -30,6 +30,15 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 | 14 | Pista: 40 min en el plano inclinado | If the empties won't climb, look at what's coming down. The Company ran it heavy at the top and light at the bottom, always. Load the top. |
 | 15 | Se despierta el plano inclinado | That's the gorge open. First time anything's gone down that rope in thirty years. The three basins are past it. Mind the weather; it rains down there like it's being paid. |
 
+**Apuesta (16 dic 2026, Claude, fuera del guion aprobado):** pistas de atasco para las dos ruinas del acto I que llegaron después del guion. Texto en `locale/*/radio.cfg`.
+
+| Id | Momento | Texto |
+| --- | --- | --- |
+| xP1 | Pista: 20 min en la casa de bombas | The Ermita's drainage pump went for scrap the week they flooded the shaft. And the boiler beside it never burned anything but washed coal. Tomos made sure of that, and the Company never argued with Tomos. |
+| xP2 | Pista: 40 min en la casa de bombas | There's still a gap by the flooded shaft where the old pump stood. Put a pump back in it, and keep that boiler's bunker full of washed coal from the washery. Nothing else will light it. |
+| xL1 | Pista: 20 min en las caleras | The limekilns up by the quarry: three kilns and one drill. The Company always counted the kilns and never the hands digging for them. My grandmother said a kiln that goes cold is a day's work lost. |
+| xL2 | Pista: 40 min en las caleras | One drill can't keep three kilns lit. Put more drills on the limestone up the belt, until the last kiln in the row never goes cold. |
+
 ## Acto II: las tres cuencas
 
 Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro.
