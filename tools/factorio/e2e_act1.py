@@ -17,6 +17,8 @@ S = "local s = game.surfaces['toc-valley'] "
 MINUTE = 3600
 
 
+LIB = "local lib = package.loaded['__the-old-company__/scripts/lib.lua'] "
+
 def state(f, rid):
     return f.lua(f"rcon.print(storage.ruins.{rid}.state)", mod=True)
 
@@ -159,8 +161,29 @@ rcon.print(table.concat(o, '; '))""")
                 detail += "; " + limekilns_detail(f)
             row(rid, ok and s1 in ("stirring", "awake"), detail)
 
+        # The sea is act I's barrier: no landfill until the incline wakes.
+        landfill = f.lua("rcon.print(tostring(game.forces.player.technologies['landfill'].enabled))")
+        row("landfill locked before the incline", landfill == "false", f"landfill enabled={landfill}")
+
+        # Morwen names the incline and the causeway (m13): both are revealed on the game map.
+        f.lua(LIB + "lib.enqueue('m13')", mod=True)
+        sent, used = "false", 0
+        while sent != "true" and used < 6 * MINUTE:
+            f.run_ticks(600)
+            used += 600
+            sent = f.lua("rcon.print(tostring(storage.radio.sent['m13'] == true))", mod=True)
+        # A server with no player charts nothing, so here only what is revealed; e2e_gui (with a
+        # player) checks the chunks are charted.
+        revealed = f.lua("rcon.print('incline=' .. tostring(storage.revealed and storage.revealed.incline == true) "
+                         ".. ' causeway=' .. tostring(storage.revealed and storage.revealed.causeway == true))", mod=True)
+        row("m13 reveals the strait", sent == "true" and "false" not in revealed,
+            f"m13 sent={sent} after {used // 60} s; revealed: {revealed}")
+
         ok, used, seen, note = check_incline(f)
         row("incline", ok, f"path {' -> '.join(seen)}; {used // 60} s; {note}")
+        f.run_ticks(60)
+        landfill = f.lua("rcon.print(tostring(game.forces.player.technologies['landfill'].enabled))")
+        row("landfill open after the incline", landfill == "true", f"landfill enabled={landfill}")
 
         # Let the radio catch up (debug gap is 1 minute) and look at it.
         f.run_ticks(3 * MINUTE)
