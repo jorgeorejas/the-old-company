@@ -62,6 +62,7 @@ El servidor sin ventana no pinta, así que un Factorio con ventana entra en él 
 - **La tanda del acto I** (sin argumentos): la cápsula y cada ruina antes de despertar, `/toc-wake all` y un minuto de juego, cada ruina después, y la radio con el historial abierto (`radio`, la pantalla entera, y `radio-panel`, el panel a tamaño real). Deja además una hoja de contactos en `art/screens/act1-<fecha>.png`.
 - **Fotos sueltas**: `capsule-before`, `<ruina>-before`, `<ruina>-after` (lavadero `washery`, `pumphouse`, `limekilns`, `incline`, `minor1`, `minor2`) y `radio`. Una `-after` despierta las ruinas antes.
 - **Un sitio cualquiera**: `--at NOMBRE=X,Y[@ZOOM]` (zoom 1 por defecto; 0,5 ve el doble). `--setup "<lua>"` corre en el mod antes de las fotos (poner algo, abrir una ventana, avanzar), y `--gui` saca la interfaz del jugador, centrada en él.
+- El cliente abre siempre **sin sonido** (todos los volúmenes a 0 en su `config.ini`); lo pidió Jorge.
 - `--branch B` cambia la carpeta de salida; `--keep` deja abiertos el servidor y el cliente.
 
 Cada foto se saca a 1920 × 1200 y se guarda entera en `.factorio-test/screens/` (no se sube) y a 960 px de ancho, en 256 colores (unos 300 kB), en `art/screens/<rama>/`, para subirla con el PR que enseña.
