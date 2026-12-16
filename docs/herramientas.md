@@ -1,0 +1,53 @@
+# Herramientas de prueba
+
+Resumen de cómo se prueba el mod. El manual completo de órdenes está en [`tools/factorio/README.md`](../tools/factorio/README.md).
+
+## Reglas de Jorge
+
+- **Decidido (16 dic 2026):** abrir Factorio **siempre sin sonido**, también para capturas y pruebas. `screens.py` pone todos los volúmenes a 0 en el `config.ini` del cliente.
+- **Decidido (16 dic 2026):** probar todo **sin ventana** siempre que se pueda. Lo único que aún pide un cliente con ventana son las capturas de la interfaz (`--client`), y solo si Jorge no está jugando (Steam deja abrir un solo Factorio).
+- Las pruebas nunca tocan sus partidas, ajustes ni mods: usan `.factorio-test/` (o `$TOC_FACTORIO_DATA`).
+
+## Dónde corren
+
+El contenedor de los hilos de Claude **no tiene Factorio**. Las pruebas con el juego las corre una sesión en el Mac de Jorge (Remote Control), en un worktree aparte (por ejemplo `~/dev/herencia-arte-<tema>`), nunca en su checkout principal. Tras cada tanda se limpia `.factorio-test` salvo `act-1-debug.zip`.
+
+## Pruebas sin el juego
+
+```sh
+npm install
+node test/run.js test/data_test.lua      # también control_test2 y gate_freeplay_test
+python3 test/locale_check.py             # misma clave en en y es-ES
+```
+
+Harness Lua (fengari) con mocks de las etapas data y control.
+
+## Pruebas con el juego (sin ventana)
+
+| Orden | Qué comprueba |
+| --- | --- |
+| `python3 -m tools.factorio.e2e_act1` | Despierta cada ruina del acto I como un jugador; ruinas menores, radio, tecnologías, sin errores de Lua |
+| `python3 -m tools.factorio.e2e_act2` | Terreno al este del estrecho, Grindle Row, tablón, consumo, Confianza, etapa 2, Hollow Cross |
+| `python3 -m tools.factorio.e2e_signals` | Cada ruina de señales: falla con las señales de la Compañía, la solución cabe en las palancas y despierta |
+| `python3 -m tools.factorio.e2e_player` | Un personaje suelto anda (velocidad, camino de piedra, muros, mar) |
+| `python3 -m tools.factorio.e2e_gui` | `--test-scenario` con jugador: aparece junto a la cápsula, kit, botón de radio, historial, `/toc-goto`, primer mensaje |
+
+Servidor de pruebas por RCON: `python3 -m tools.factorio start|status|lua|mod-lua|tick|save|log|stop`. `.mcp.json` registra el servidor MCP `factorio` para Claude Code.
+
+## Capturas
+
+```sh
+python3 -m tools.factorio screens                         # tanda del acto I, sin ventana
+python3 -m tools.factorio screens --map --at valle=0,-600@0.05
+python3 -m tools.factorio screens --client radio          # con cliente (interfaz)
+```
+
+- Sin ventana (por defecto): el servidor dice por RCON qué hay en cada vista y `render.py` la dibuja con los sprites del juego (`--dump-data`). Aproximación fiel; no dibuja transiciones de casillas, humo, luces ni interfaz.
+- Salida en `art/screens/<rama>/` a 960 px. En la descripción de un PR (repo privado), enlazar con `https://github.com/jorgeorejas/herencia-arte/blob/<sha>/art/screens/<rama>/x.png?raw=true`.
+
+## Semillas del mapa
+
+- `python3 -m tools.factorio.nauvis_seeds`: comprueba sobre el terreno de Nauvis que todo lo construido queda en tierra (la herramienta del mapa vigente).
+- `python3 -m tools.factorio.seeds`: la del Valle por islas ([islas.md](islas.md), histórico).
+
+Ambas piden al juego la elevación con `calculate_tile_properties` sin generar chunks y dejan vistas previas en `.factorio-test/`.

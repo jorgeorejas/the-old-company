@@ -1,0 +1,189 @@
+# Guion de la radio (copia)
+
+> Copia del Claude Doc [The Old Company: radio script](https://claude.ai/artifact/9vzQh7JnQFQRevz4WEhbSP), tomada el 16 dic 2026. Aprobado por Jorge el 15 dic 2026 («lo veo perfecto», con los tres cambios de abajo). Los mensajes 1 a 10 están en el [boceto de la radio](https://claude.ai/artifact/Tvg8eb5ZJd5wtX54ySBPo4) y, ya en el juego, en `mod/the-old-company/locale/*/radio.cfg`. Si cambia el texto en el juego, cambia también aquí. Decisiones del área: [radio.md](radio.md).
+
+Guion completo de Morwen Hale: los 33 mensajes que faltan del arco (11 a 43), los 9 del epílogo y 3 postales, en inglés. Aprobado por el director el 15 de diciembre de 2026, con los tres cambios de abajo. Los mensajes 1 a 10 están en el [boceto de la radio](https://claude.ai/artifact/Tvg8eb5ZJd5wtX54ySBPo4).
+
+## Cómo leer el guion
+
+Cada mensaje lleva su número, el momento que lo dispara y el texto. Las pistas salen a los 20 y a los 40 minutos de atasco en las ruinas grandes. Las preguntas tienen dos respuestas y el silencio, y la reacción llega en el siguiente hito.
+
+- **Voz:** seca y cálida, de 2 a 5 frases, habla de gente y nunca explica una mecánica.
+- **El doble giro:** en el acto III el canal pasa a LIVE y descubres que te oía en directo. En el epílogo descubres además dónde estaba: el relé 7 es Upcast Station.
+- **Silencio:** cada reacción tiene su variante para cuando callas. El mensaje final cambia si callaste en 4 o más de las 6 preguntas.
+
+**Cambios en mensajes ya aprobados, para cuadrar con el mapa y el epílogo:**
+
+- Mensaje 8: las cuencas son Cwm Doran, Samar y Emsbach. Nuevo texto: *"Three valleys. Doran was a surveyor, Samar a saint nobody remembers, Emsbach a banker. Guess which one paid best."*
+- Mensajes 9 y 10: el primer pueblo es Grindle Row, en Cwm Doran. Saint Orrin queda en el puerto, en el acto III.
+- Epílogo, paso 3: la frase «I'm not a recording. I never was» ya se usa en el acto III. En la estación pasa a *"I told you I wasn't a recording. I never told you where I was."*
+
+## Acto I: Ermita Head
+
+Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 11 | Pista: 40 min en el lavadero | Tomos never wired the washery to the mains. Said a machine that needs the engines to start can't be the thing that starts the engines. He was talking about the Company. He was also talking about the washery. |
+| 12 | Primer récord de la Compañía batido | There's a bronze plate on that wall with a number on it. The Company put it there so the men would chase it. You just did, without anyone telling you to. I'm not sure if that's good news. |
+| 13 | Pista: 20 min en el plano inclinado | The incline never had an engine. Full wagons went down, empties came up, and the rope did the rest. My mother called it the only honest machine in the Valley: nothing in, nothing out, just weight. |
+| 14 | Pista: 40 min en el plano inclinado | If the empties won't climb, look at what's coming down. The Company ran it heavy at the top and light at the bottom, always. Load the top. |
+| 15 | Se despierta el plano inclinado | That's the gorge open. First time anything's gone down that rope in thirty years. The three basins are past it. Mind the weather; it rains down there like it's being paid. |
+
+## Acto II: las tres cuencas
+
+Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 16 | Llegas a Cwm Doran | Cwm Doran. Iron, slate, and chapels with more seats than people. Grindle Row is the terrace at the bottom; they'll be watching your trains like a sermon. |
+| 17 | Llegas a Samar y a Low Kessick | Samar's the copper valley. The men there came from far off and sang underground so they'd know where the others were. Low Kessick still leaves its lamps on at night for the ones who didn't come up. |
+| 18 | Llegas a Emsbach | Emsbach did the Company's coal and the Company's books, in that order. Everything there is square, even the slag heaps. Don't let it fool you; the mess is underneath. |
+| 19 | Pista: 20 min en Hollow Cross Junction | My uncle drove the night goods through Hollow Cross. He said the bridge was the safest bit of track in the Valley and the Company signalled it anyway, because signals look like care. The crossing underneath, they left to luck. |
+| 20 | Se despierta Hollow Cross Junction | Twelve trains and not a scratch. The Company never managed that in a week. The north line's yours now. |
+| 21 | Grindle Row llega a la etapa 2 (pregunta 2 de 6) | Grindle Row's building a new street with your bricks. They want to name it, and they asked me who after. I said I'd ask you. Who? |
+| 22 | Siguiente hito tras la pregunta 2 | Según tu respuesta: |
+
+**Respuestas a la pregunta 2:**
+
+- *A. "After Tomos. He kept the washery going."*
+- *B. "After the Company. They built the Valley."*
+- *Silencio.*
+
+**Mensaje 22, variantes:**
+
+- **A:** Tomos Street. His sister cried, then told everyone she hadn't. Thank you.
+- **B:** Company Street. They did it, but nobody's painted the sign yet. Give them time; or don't.
+- **Silencio:** They called it New Street in the end. Nobody minds. Nobody asked them either, for a long time.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 23 | Primer récord batido en el acto II | That plate in Emsbach was the Company's proudest number. Year 19, I think. The men who made it got a ham each and a week's notice. |
+| 24 | Pista: 20 min en el pozo Maestro | The Maestro cage brought up coal by day and men by night, same rope, same winder. Whoever ran it had to know what was on the end before they pulled. |
+| 25 | Pista: 40 min en el pozo Maestro | The winder at the Maestro reads the cage. Send it something it recognises and it'll pull. Send it anything else and it waits, the way it waited the night of the fall. |
+| 26 | Se despierta el pozo Maestro | The Maestro's turning. That wheel's the last thing half this Valley saw of their fathers, and now it's working for you. Make it worth something. The coast is open. |
+
+## Acto III: la costa de Saltmouth
+
+Aquí llega el primer giro: el canal pasa de RECORDING a LIVE. Cierra con el cargadero de mineral.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 27 | Llegas a Saltmouth y a Saint Orrin | Saltmouth. The oil comes up through the marsh on its own if you let it, black on the reeds. Saint Orrin's the harbour; I've owed them a visit for twelve years. |
+| 28 | Primer tren a Saint Orrin. El canal pasa a LIVE | Según lo que respondiste en la pregunta 1: |
+
+**Mensaje 28, variantes (el indicador de la radio pasa a LIVE y ya no vuelve atrás):**
+
+- **A:** "No. I crashed here. I'm on my own." That's what you told me, back at Grindle Row. I've been listening the whole time. I'm not a recording. I never was.
+- **B:** "Does it matter, if I get the trains running?" You said that to me, months ago. You got the trains running. I've been listening the whole time. I'm not a recording. I never was.
+- **Silencio:** I asked if you were with the Company, and you said nothing. I've been listening to that nothing ever since. I'm not a recording. I never was.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 29 | Saint Orrin llega a la etapa 2 (pregunta 3 de 6) | The harbourmaster at Saint Orrin wants to know if you'll stay once this is all running. He's not the only one asking. |
+| 30 | Siguiente hito tras la pregunta 3 | Según tu respuesta: |
+
+**Respuestas a la pregunta 3:**
+
+- *A. "I'll stay."*
+- *B. "I'm only passing through."*
+- *Silencio.*
+
+**Mensaje 30, variantes:**
+
+- **A:** People have said that to this Valley before. You're the first one who's fixed a wagon while saying it.
+- **B:** Honest. The Company said it was staying, and look. Passing through and leaving it better is more than most managed.
+- **Silencio:** Fair enough. I don't know if I'm staying either.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 31 | Ves Thornfell desde la costa | Thornfell, up on the hill. Empty since the winter the Company stopped the coal trains to make a point. If you ever feel like proving the Company wrong, that's where I'd start. |
+| 32 | Primer récord batido en el acto III | The oil plate. They hit that number the month before the marsh caught fire. Nobody put up a plate for that. |
+| 33 | Pista: 20 min en el cargadero de mineral | The ore staithe tipped straight into the ships' holds. The tide set the timetable, not the Company, which drove them mad. |
+| 34 | Pista: 40 min en el cargadero de mineral | Nothing loads at the staithe until the water says so. Watch what the tide gauge is wired to. The Company tried to fight the sea with a clock and lost every time. |
+| 35 | Se despierta el cargadero de mineral | Ore going out over the water again. You can see Number One Works from the end of the staithe. The gate's open. I'd go carefully; the Company kept its best secrets behind that wall. |
+
+## Acto IV: Number One Works
+
+Cierra con la decisión del horno alto. Morwen nunca dice qué elegir.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 36 | Cruzas la tapia de Number One Works | Number One Works. The Company's ledgers call everything in here "the work", as if there was only ever one. Most of what's on these floors was never meant for the Valley. |
+| 37 | Encuentras el libro de cuentas del horno (pregunta 4 de 6) | The furnace ledger says its steel was for "the work upstairs". I know what that means. Do you want me to tell you, or would you rather find out yourself? |
+| 38 | Siguiente hito tras la pregunta 4 | Según tu respuesta: |
+
+**Respuestas a la pregunta 4:**
+
+- *A. "Tell me."*
+- *B. "I'd rather see it for myself."*
+- *Silencio.*
+
+**Mensaje 38, variantes:**
+
+- **A:** A station. In orbit, above the Valley. The Company was building a way out for the people who mattered to it, and paying for it in coal. That's what all of this was for.
+- **B:** Then keep your eyes up at night. It's not hiding; it just never needed to be seen from down there.
+- **Silencio:** I'll take that as "not yet". It's waited thirty years. It can wait for you.
+
+| # | Momento | Mensaje |
+| --- | --- | --- |
+| 39 | Primer récord batido en el acto IV | That was the furnace's number. Nine hundred plates a minute, year thirty-one. Last plate they ever put up. You've beaten the Company at its own game; I'm still deciding how I feel about that. |
+| 40 | Pista: 20 min en el horno alto | My father said the furnace ate everything except its own slag, and that was the only thing it ever choked on. Find where the slag goes. |
+| 41 | Pista: 40 min en el horno alto | The furnace won't hold heat while its waste has nowhere to go. The Company tipped it in the river. You'll have to do better than that, or at least somewhere else. |
+| 42 | Llegas al mando del horno, antes de decidir (pregunta 5 de 6) | You're at the furnace. I won't tell you what to do; it's not my Valley any more than it's yours. But tell me this. What did the Company owe these people? |
+| 43 | Justo después de la pregunta 5, antes de la decisión | Según tu respuesta: |
+
+**Respuestas a la pregunta 5:**
+
+- *A. "Everything."*
+- *B. "Nothing. It was a job."*
+- *Silencio.*
+
+**Mensaje 43, variantes:**
+
+- **A:** Then you know what I think. Your hand's on the lever, not mine.
+- **B:** Maybe. A job's a promise too, if you squint. Your hand's on the lever, not mine.
+- **Silencio:** Quiet to the end. Your hand's on the lever, not mine.
+
+## Epílogo: Upcast Station
+
+Nueve mensajes, de la hora 32 a la 36. Donde hay dos textos, el primero es para «Finish the work» y el segundo para «Give it to the villages».
+
+| # | Momento | Finish the work | Give it to the villages |
+| --- | --- | --- | --- |
+| E1 | 32:00, justo después de decidir en el horno | So it burns. Listen to it; it's never sounded that sure of itself. The launch pad's behind the furnace house. | So it goes to them. Twelve wagons of the Company's best iron, rolling downhill for once. The launch pad's behind the furnace house. |
+| E2 | Pista a los 20 min en la plataforma de lanzamiento | The pad's older than I am. The Company used it for one thing: sending iron up to the work, and never bringing anything back down. | (igual) |
+| E3 | 32:30, despega el cohete | That's you going up. Don't look down; it's only the Valley, and it'll still be there. | (igual) |
+| E4 | 33:00, entras en Upcast. Morwen aparece en el hub | I told you I wasn't a recording. I never told you where I was. Relay seven is this station. Welcome upstairs. | (igual) |
+| E5 | 33:10, en el hub (pregunta 6 de 6) | Twelve years up here on my own. Do you want to know why I stayed? | (igual) |
+
+**Respuestas a la pregunta 6:**
+
+- *A. "Tell me."*
+- *B. "You don't owe me that."*
+- *Silencio.*
+
+**E6, 33:30, los propulsores muertos. Empieza por la reacción y sigue con la pista:**
+
+- **A:** When the Company left, they took the shuttle and the oxidiser plant's last batch. Someone had to keep the relay up so the Valley could hear a voice now and then. Turned out to be me.
+- **B:** No. But you'd have earned it. Another time.
+- **Silencio:** Fine. You're good at quiet. So's this place.
+- **Pista, igual en los tres:** The thrusters have fuel. What they haven't had in twelve years is something to burn it with. The Company took that with them.
+
+| # | Momento | Finish the work | Give it to the villages |
+| --- | --- | --- | --- |
+| E7 | 34:30, empiezas la obra o el reparto | Eleven hundred tiles, every one on the Company's drawing. Build it the way they meant it. Someone should keep the books, and I suppose that's me. | Strip the wings and drop them to the villages. Saint Orrin first; they'll know what to do with steel. I'm going down in the last pod. Tell Saint Orrin to put the kettle on. |
+| E8 | 35:30, programas la salida hacia Nauvis | Set it like a timetable. The rock-breakers will keep the path clear. I'll be on the bridge, pretending I'm not nervous. | (Desde Saint Orrin, por radio.) Set it like a timetable. I can see your thrusters from the harbour wall. Half the town's out watching. |
+| E9 | 36:00, órbita de Nauvis | Nauvis. Smaller than I thought. We've got a whole station and a ledger full of Company debts. Let's see what they're worth out here. | Nauvis. Saint Orrin says you're the brightest thing in the sky tonight. The kettle's on, if you ever come back down. |
+
+**Coletilla de E9 si callaste en 4 o más preguntas:** You never said much. That's all right. Neither did the Valley, and it turned out fine.
+
+## Postales después del final
+
+Tres mensajes cortos cuando ya juegas Space Age normal, separados por varias horas de juego. Son lo único que dice la radio después de la victoria.
+
+| # | Momento | Finish the work | Give it to the villages |
+| --- | --- | --- | --- |
+| P1 | Primer aterrizaje en otro planeta | Another planet. I've written it in the ledger under "assets". Don't tell anyone. | Saint Orrin heard you landed somewhere new. The harbourmaster says it doesn't count unless you bring back a postcard. |
+| P2 | Un pueblo del Valle recibe 1.000 entregas | Grindle Row's still ordering bricks, even frozen as they are. Stubborn lot. I've sent down a crate from the books; don't tell the Company. | Grindle Row's on its fifth street. One's named after you now, whether you like it or not. |
+| P3 | 10 horas después de P2 | Relay seven, signing off for the night. The books balance. First time in thirty years. | Relay seven's a teapot stand now. This is Morwen, from the harbour, signing off. Come home when you're tired of the stars. |
