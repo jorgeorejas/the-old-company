@@ -41,11 +41,27 @@ python3 -m tools.factorio.e2e_signals     # --keep deja el servidor abierto; o s
 
 Arranca el escenario `signal-ruins` y, en cada ruina, comprueba que se construye sin errores, que con las señales de la Compañía la prueba falla (choque, espera larga o atasco, y dónde), que la solución cabe en las palancas y que con ella la ruina despierta en menos de cinco minutos de juego. Como sin ventana no hay jugador cerca, activa `remote.call("toc_signals", "always_run", true)`, que solo existe para las pruebas.
 
+## Prueba del personaje
+
+```sh
+python3 -m tools.factorio.e2e_player      # --keep deja el servidor abierto al acabar
+```
+
+Sin ventana no hay jugador, pero sí puede haber un personaje suelto (`create_entity{name = "character"}`) al que se hace andar con su `walking_state`, la misma orden que dan las teclas. Comprueba que en un segundo sobre hierba recorre lo que dice su velocidad, que el camino de piedra de las ruinas es más rápido, que un muro de la herrería (minor1) lo para y que el mar también.
+
+## Prueba con jugador (`--test-scenario`)
+
+```sh
+python3 -m tools.factorio.e2e_gui
+```
+
+Factorio puede cargar un escenario sin ventana **con un jugador** y correrlo hasta que un script llame a `script.finish_test(passed)` (`--test-scenario`). El escenario `player-test` del mod es `act-1-debug` guiado por `scripts/player_test.lua`: comprueba que el jugador aparece en el Valle junto a la cápsula, el kit de pruebas, el botón de la radio (clic abre y cierra, clic derecho abre el historial, el botón de cerrar), `/toc-goto`, que el jugador anda y que llega el primer mensaje de radio. No necesita servidor ni RCON y usa su propia carpeta (`.factorio-test/gui-test`), así que puede correr junto a un servidor de pruebas.
+
 ## MCP
 
 `.mcp.json` en la raíz registra el servidor `factorio` para Claude Code en este repo, con las herramientas `factorio_start`, `factorio_stop`, `factorio_lua`, `factorio_run_ticks`, `factorio_status`, `factorio_save`, `factorio_log`, `factorio_e2e_act1` y `factorio_screenshots`.
 
-Sin ventana no hay jugador conectado: lo que depende de `on_player_created` (kit de pruebas, botón de la radio, teletransporte) no se prueba aquí. Para ver el juego están las capturas (sin ventana por defecto).
+En el servidor sin ventana no hay jugador conectado: lo que depende de `on_player_created` (kit de pruebas, botón de la radio, teletransporte) se prueba con `e2e_gui` (abajo). Para ver el juego están las capturas (sin ventana por defecto).
 
 `FACTORIO_BIN` cambia el ejecutable (por defecto, el de Steam en el Mac).
 

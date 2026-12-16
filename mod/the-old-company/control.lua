@@ -12,7 +12,9 @@ if level.level_name == "signal-ruins" then
 end
 -- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap
 -- and /toc-wake to skip any ruin.
-local DEBUG = level.level_name == "act-1-debug"
+-- "player-test" is act-1-debug driven by scripts/player_test.lua under factorio --test-scenario
+-- (headless, with a player): tools/factorio/e2e_gui.py.
+local DEBUG = level.level_name == "act-1-debug" or level.level_name == "player-test"
 
 local lib = require("scripts.lib")
 local mapgen = require("scripts.mapgen")
@@ -293,7 +295,7 @@ script.on_nth_tick(600, function()
   for _, mod in pairs(RUINS) do mod.upkeep() end
 end)
 
-script.on_event(defines.events.on_gui_click, function(event)
+local function on_gui_click(event)
   local el = event.element
   if not (el and el.valid) then return end
   local player = game.get_player(event.player_index)
@@ -310,7 +312,8 @@ script.on_event(defines.events.on_gui_click, function(event)
   elseif el.name == "toc_radio_history" then
     lib.show_history(player)
   end
-end)
+end
+script.on_event(defines.events.on_gui_click, on_gui_click)
 
 ---------------------------------------------------------------------------
 -- Commands (for testing the prototype)
@@ -383,4 +386,10 @@ if DEBUG then
     end
     if player then player.print({"toc-msg.woken", what}) end
   end)
+end
+
+if level.level_name == "player-test" then
+  require("scripts.player_test").start({
+    lib = lib, goto_place = goto_place, on_gui_click = on_gui_click, surface = SURFACE, capsule = CAPSULE,
+  })
 end

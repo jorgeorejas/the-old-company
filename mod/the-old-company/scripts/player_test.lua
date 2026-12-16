@@ -1,0 +1,168 @@
+-- Automatic test of what needs a player, for `factorio --test-scenario the-old-company/player-test`
+-- (headless, with a real player; tools/factorio/e2e_gui.py runs it). Only loaded in that scenario.
+--
+-- Steps run one after another from on_nth_tick(1). Each writes "TOC-TEST PASS|FAIL <name> <detail>"
+-- to the log and the whole list to script-output/toc-test/results.json, then script.finish_test.
+-- Log lines are for the test runner, not the player: plain English, not locale.
+local M = {}
+
+local api
+local results = {}
+local steps = {}
+local cur = 1
+local wait_until = 0
+local data = {}
+
+local function rec(name, ok, detail)
+  results[#results + 1] = {name = name, ok = ok and true or false, detail = detail or ""}
+  log(string.format("TOC-TEST %s %s %s", ok and "PASS" or "FAIL", name, detail or ""))
+end
+
+local function player() return game.get_player(1) end
+
+local function dist(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
+
+local function radio_frame(p)
+  local f = p.gui.screen.toc_radio
+  return f and f.valid and f or nil
+end
+
+local function find_toggle(p)
+  local function search(el)
+    if el.name == "toc_radio_toggle" then return el end
+    for _, c in pairs(el.children) do
+      local r = search(c)
+      if r then return r end
+    end
+  end
+  return search(p.gui.top) or search(p.gui.left)
+end
+
+local function click(p, el, button)
+  api.on_gui_click({element = el, player_index = p.index, button = button or defines.mouse_button_type.left,
+    alt = false, control = false, shift = false, name = defines.events.on_gui_click, tick = game.tick})
+end
+
+local function finish()
+  local passed = true
+  for _, r in pairs(results) do passed = passed and r.ok end
+  helpers.write_file("toc-test/results.json", helpers.table_to_json({passed = passed, tick = game.tick,
+    results = results}), false)
+  log("TOC-TEST DONE " .. (passed and "passed" or "failed"))
+  pcall(function() script.finish_test(passed) end)
+end
+
+-- each step returns true when done (or nothing to be called again next tick)
+steps = {
+  function() -- wait for the player and their character
+    local p = player()
+    if p and p.character and p.surface.name == api.surface then
+      rec("player in the Valley", true, string.format("%s at %.1f,%.1f", p.surface.name, p.position.x, p.position.y))
+      return true
+    end
+    if game.tick > 600 then
+      rec("player in the Valley", false, p and (p.surface.name .. (p.character and "" or ", no character")) or "no player")
+      return "stop"
+    end
+  end,
+  function()
+    local p = player()
+    local d = dist(p.position, api.capsule)
+    rec("starts at the capsule", d < 40, string.format("%.1f tiles from it", d))
+    local inv = p.get_main_inventory()
+    local n = inv and inv.get_item_count("toc-coal-washery") or 0
+    rec("debug kit given", n >= 2, n .. " coal washeries in the inventory")
+    return true
+  end,
+  function()
+    local p = player()
+    local t = find_toggle(p)
+    rec("radio button", t ~= nil, t and (t.type .. " with sprite " .. tostring(t.sprite)) or "not found in top/left GUI")
+    if not t then return true end
+    local f = api.lib.radio_frame(p)
+    f.visible = false -- whatever it was at the start
+    click(p, t)
+    local open = f.visible
+    click(p, t)
+    local closed = not f.visible
+    rec("radio opens and closes with a click", open and closed, string.format("open %s, closed %s", tostring(open), tostring(closed)))
+    click(p, t, defines.mouse_button_type.right)
+    f = radio_frame(p)
+    local hist = f and f.visible and f.inner and f.inner.hist and f.inner.hist.visible
+    rec("right click opens the history", hist, hist and (#f.inner.hist.children .. " entries") or "history not shown")
+    if f and f.head then
+      local close
+      for _, c in pairs(f.head.children) do if c.name == "toc_radio_close" then close = c end end
+      if not close then
+        for _, c in pairs(f.children) do if c.name == "toc_radio_close" then close = c end end
+      end
+      if close then
+        click(p, close)
+        rec("close button closes the radio", not f.visible, "")
+      end
+    end
+    return true
+  end,
+  function()
+    local p = player()
+    local r = api.lib.find_ruin("washery")
+    api.goto_place(p, "washery")
+    local target = {x = r.x, y = r.y + r.h / 2 + 4}
+    local d = dist(p.position, target)
+    rec("/toc-goto washery", d < 20, string.format("%.1f tiles from the spot below the ruin", d))
+    data.walk_from = p.position
+    data.walk_ticks = 0
+    local tile = p.surface.get_tile(p.position.x, p.position.y)
+    data.walk_tile = tile.name
+    return true
+  end,
+  function() -- walk east for 60 ticks, as if holding D
+    local p = player()
+    if data.walk_ticks < 60 then
+      p.walking_state = {walking = true, direction = defines.direction.east}
+      data.walk_ticks = data.walk_ticks + 1
+      return
+    end
+    local dx = p.position.x - data.walk_from.x
+    local speed = prototypes.entity["character"].running_speed * 60
+    rec("player walks", dx > speed * 0.5 and dx < speed * 1.6,
+      string.format("%.2f tiles east in 1 s from %s (base speed %.2f)", dx, data.walk_tile, speed))
+    return true
+  end,
+  function() -- the first radio message (m1 after 30 s, debug gap 1 min) reaches the player's window
+    local log_ = storage.radio and storage.radio.log or {}
+    if #log_ >= 1 then
+      local f = radio_frame(player())
+      rec("first radio message arrives", true, string.format("%d message(s) by %.0f s; window %s", #log_,
+        game.tick / 60, f and (f.visible and "open" or "closed") or "missing"))
+      return true
+    end
+    if game.tick > 60 * 150 then
+      rec("first radio message arrives", false, "none by 150 s")
+      return true
+    end
+  end,
+}
+
+function M.start(a)
+  api = a
+  script.on_nth_tick(1, function()
+    if game.tick < wait_until then return end
+    local step = steps[cur]
+    if not step then return end
+    local ok, res = pcall(step)
+    if not ok then
+      rec("step " .. cur, false, "Lua error: " .. tostring(res))
+      res = "stop"
+    end
+    if res == "stop" then
+      cur = #steps + 1
+      finish()
+    elseif res then
+      cur = cur + 1
+      if not steps[cur] then finish() end
+    end
+  end)
+end
+
+return M
