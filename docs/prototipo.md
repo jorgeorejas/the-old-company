@@ -1,6 +1,6 @@
 # Prototipo jugable: estado
 
-Estado a 16 dic 2026: **v0.9.4** en `main` (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero y un primer trozo del acto II (Cwm Doran). Actualiza esta página con cada PR que cambie lo que hay en el juego.
+Estado a 16 dic 2026: **v0.9.5** en `main` (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero y un primer trozo del acto II (Cwm Doran). Actualiza esta página con cada PR que cambie lo que hay en el juego.
 
 ## Cómo se juega
 
@@ -11,6 +11,7 @@ Estado a 16 dic 2026: **v0.9.4** en `main` (`mod/the-old-company/`, `factorio_ve
   - Los escenarios de pruebas automáticas (`player-test`, `signal-ruins`) viven en el mod aparte `tools/factorio/test-mod/the-old-company-tests/`. **No añadir escenarios de pruebas al mod**: van ahí.
 - Factorio 2.1 **no carga** mods con `factorio_version` 2.0. El código lee `mods.base` y usa `recipe.categories` / `item.fuel_categories` de 2.1.
 - En el Mac de Jorge el mod está enlazado desde la carpeta de mods al repo: carga lo que haya en la rama sacada. Tras cada merge hay que dejar su checkout en `main` con `git pull`.
+- **Apuesta (16 dic 2026, Claude, a partir de «quiero que al principio te lleve un poco de la mano», Jorge tras jugar v0.9.4):** guía de inicio. Una ventana pequeña a la derecha de la radio da un paso cada vez, con su número («1 de 8»), una flecha amarilla junto al jugador hacia el sitio (si está a más de 40 casillas) y una marca en el mapa. Los pasos: ir al lavadero, mirar la ruina, fundir hierro, fabricar y poner la pieza que falta, dejar que despierte, montar el vapor en el estanque, investigar Automatización e ir a la casa de bombas y las caleras (que se marcan en el mapa al llegar a ese paso). Un paso ya hecho se salta. Al terminar dice que desde ahí guían la radio y el plano, y se cierra al minuto. Va aparte de la radio porque Morwen nunca explica mecánicas ([radio.md](radio.md)), y nunca nombra la pieza que falta en una ruina ([ruinas.md](ruinas.md)). Se quita en Ajustes > Ajustes de mods («Guía de inicio», por jugador). Código: `scripts/guide.lua`; textos: `locale/*/guide.cfg`. Capturas en el PR 37.
 - Órdenes: `/toc-goto <ruina|gorge>`, `/toc-goto-washery`, `/toc-status`, `/toc-radio`, `/toc-wake`, `/toc-feed`; señales: `/toc-sig-goto`, `/toc-sig-status`, `/toc-sig-wake`.
 
 ## Textos
@@ -103,3 +104,4 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 | 0.9.2 | 16 dic | Auditoría de jugabilidad del escenario real (`e2e_progress`, `e2e_soak`); pistas de atasco en la casa de bombas y las caleras |
 | 0.9.3 | 16 dic | Partida completa automática de los actos I y II con jugador (`e2e_playthrough`); arreglado el cierre de la partida al abrir el tablón de obras; la radio lleva a cada ruina siguiente |
 | 0.9.4 | 16 dic | La partida completa automática fabrica e investiga de verdad (solo la mena se da como picada a mano); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)) |
+| 0.9.5 | 16 dic | Guía de inicio: un paso cada vez, con flecha y marca en el mapa, hasta llegar a la casa de bombas y las caleras (apuesta) |

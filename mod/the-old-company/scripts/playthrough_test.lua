@@ -13,6 +13,7 @@
 -- washed coal comes out of the player's own washery.
 -- Log lines are for the test runner: plain English, not locale.
 local M = {}
+local G = require("scripts.guide")
 
 local api
 local results = {}
@@ -307,6 +308,23 @@ local BOOT = {}
 local function add(...) for _, f in ipairs({...}) do BOOT[#BOOT + 1] = f end end
 local function addl(l) for _, f in ipairs(l) do BOOT[#BOOT + 1] = f end end
 
+local function guide_step()
+  return (G.current())
+end
+
+-- the start guide: its window and the arrow to the washery are up before the player does anything
+add(until_("start guide shows step 1 with an arrow to the washery", function()
+  local f = player().gui.screen.toc_guide
+  local P = storage.guide and storage.guide.players[1]
+  return f and f.valid and guide_step() == "go-washery" and P and P.arrow and P.arrow.valid and P.tag and P.tag.valid
+end, 10, function()
+  local f = player().gui.screen.toc_guide
+  local P = storage.guide and storage.guide.players[1] or {}
+  return string.format("%s frame=%s arrow=%s tag=%s char=%s surf=%s", guide_step(), tostring(f and f.valid),
+    tostring(P.arrow and P.arrow.valid), tostring(P.tag and P.tag.valid), tostring(player().character ~= nil),
+    player().surface.name)
+end))
+
 add(function()
   -- stone furnaces from hand-mined stone
   mine("stone", 120)
@@ -494,6 +512,7 @@ steps = {
     return e and true or "stop"
   end,
   until_("washery wakes", awake("washery"), 300, state("washery")),
+  until_("start guide moves on to the next ruins", function() return guide_step() == "next-ruins" end, 10, guide_step),
 
   -- ACT I · the pumphouse: washed coal out of the player's own washery
   revealed("pumphouse"),
@@ -676,6 +695,13 @@ steps = {
     local ids = {}
     for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id end
     rec("radio heard on the way", #ids >= 8, #ids .. " messages: " .. table.concat(ids, ","))
+      local seen = {}
+    for _, h in ipairs(storage.guide.history or {}) do seen[#seen + 1] = h.id end
+    local want = {}
+    for _, st in ipairs(G.STEPS) do want[#want + 1] = st.id end
+    local f = player().gui.screen.toc_guide
+    rec("start guide went through every step in order and closed", table.concat(seen, ",") == table.concat(want, ",")
+      and not (f and f.valid), table.concat(seen, ","))
     return true
   end,
 }

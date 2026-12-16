@@ -33,6 +33,8 @@ Cada ruina es una línea de producción fantasma: máquinas en gris con huecos. 
 
 En el prototipo el hueco es de 3×3 y el lavadero se fabrica con horno + 5 engranajes + 5 tubos (apuesta de v0.2, aceptada en tarjeta el 15 dic).
 
+**Apuesta (16 dic 2026, Claude):** la guía de inicio ([prototipo.md](prototipo.md)) acompaña al jugador hasta el lavadero y le dice que pase el ratón por las máquinas y que fabrique lo que falta, pero no nombra la pieza: el acertijo sigue siendo suyo.
+
 ## Descartado
 
 - Receta oculta o proporción equivocada como primer acertijo: se guardan para ruinas posteriores.

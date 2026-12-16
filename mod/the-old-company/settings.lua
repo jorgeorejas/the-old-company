@@ -8,4 +8,11 @@ data:extend({
     maximum_value = 60,
     order = "a",
   },
+  {
+    type = "bool-setting",
+    name = "toc-guide",
+    setting_type = "runtime-per-user",
+    default_value = true,
+    order = "b",
+  },
 })

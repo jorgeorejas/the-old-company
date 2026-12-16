@@ -30,6 +30,7 @@ local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
 local keys = require("scripts.keys")
+local guide = require("scripts.guide")
 lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
 local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
@@ -287,6 +288,7 @@ local function on_built(event)
   if not (e and e.valid) then return end
   if e.type == "rail-signal" or e.type == "rail-chain-signal" then sig.on_built(event) return end
   if e.type == "locomotive" then lib.enqueue("m7") return end
+  guide.on_built(e)
   washery.on_built(e)
   pumphouse.on_built(e)
   limekilns.on_built(e)
@@ -295,6 +297,7 @@ end
 local build_filters = {
   {filter = "name", name = "toc-coal-washery"},
   {filter = "type", type = "locomotive"},
+  {filter = "name", name = "steam-engine"},
   {filter = "type", type = "pump"},
   {filter = "type", type = "mining-drill"},
   {filter = "type", type = "rail-signal"},
@@ -343,6 +346,7 @@ script.on_nth_tick(60, function()
   keys.tick()
   sig.on_second()
   lib.radio_pump()
+  guide.tick()
 end)
 
 script.on_nth_tick(600, function()
