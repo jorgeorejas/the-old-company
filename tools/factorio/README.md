@@ -45,7 +45,7 @@ Arranca el escenario `signal-ruins` y, en cada ruina, comprueba que se construye
 
 `.mcp.json` en la raíz registra el servidor `factorio` para Claude Code en este repo, con las herramientas `factorio_start`, `factorio_stop`, `factorio_lua`, `factorio_run_ticks`, `factorio_status`, `factorio_save`, `factorio_log`, `factorio_e2e_act1` y `factorio_screenshots`.
 
-Sin ventana no hay jugador conectado: lo que depende de `on_player_created` (kit de pruebas, botón de la radio, teletransporte) no se prueba aquí. Para eso, y para ver el juego, están las capturas.
+Sin ventana no hay jugador conectado: lo que depende de `on_player_created` (kit de pruebas, botón de la radio, teletransporte) no se prueba aquí. Para ver el juego están las capturas (sin ventana por defecto).
 
 `FACTORIO_BIN` cambia el ejecutable (por defecto, el de Steam en el Mac).
 
@@ -53,15 +53,24 @@ Sin ventana no hay jugador conectado: lo que depende de `on_player_created` (kit
 
 ```sh
 python3 -m tools.factorio screens                          # la tanda del acto I y su hoja de contactos
-python3 -m tools.factorio screens washery-after radio      # solo esas
-python3 -m tools.factorio screens --at caleras=-910,-850@1.5 --setup "game.players[1].teleport({-910,-840})" --gui
+python3 -m tools.factorio screens washery-after            # solo esas
+python3 -m tools.factorio screens --at caleras=-910,-850@1.5 --setup "<lua>"
+python3 -m tools.factorio screens --map --at valle=0,-600@0.05   # vista de mapa, para zonas grandes
+python3 -m tools.factorio screens --client radio           # con un cliente de verdad (interfaz)
 ```
 
-El servidor sin ventana no pinta, así que un Factorio con ventana entra en él como jugador (multijugador en 127.0.0.1) y el servidor le pide cada foto por RCON con `game.take_screenshot`. Si no hay servidor de pruebas abierto, arranca uno con `act-1-debug` (o `--save x.zip`) y lo cierra al acabar.
+**Sin ventana** (por defecto, `tools/factorio/render.py`): el servidor sin ventana dice por RCON qué hay en cada vista (casillas, entidades, dirección, variante, si trabajan) y la foto se dibuja aquí con Pillow a partir de los sprites del propio juego. No se abre nada, no suena nada y funciona aunque Jorge esté jugando. La tanda del acto I tarda unos 26 s.
 
-- **La tanda del acto I** (sin argumentos): la cápsula y cada ruina antes de despertar, `/toc-wake all` y un minuto de juego, cada ruina después, y la radio con el historial abierto (`radio`, la pantalla entera, y `radio-panel`, el panel a tamaño real). Deja además una hoja de contactos en `art/screens/act1-<fecha>.png`.
+- Las definiciones de los sprites salen de `data.raw`, que el mismo ejecutable vuelca con `--dump-data` (sin ventana, unos 2 s) a `.factorio-test/dump/`; se rehace sola cuando cambia el mod (`python3 -m tools.factorio dump-data` la fuerza). Los PNG se leen de la carpeta `data/` del juego y del mod del repo.
+- Se dibujan: casillas, menas, árboles, rocas, acantilados, máquinas, cofres, tuberías, cintas, muros, lámparas (encendidas si tienen energía), el fuego de lo que trabaja y las sombras. No se dibujan: transiciones entre casillas (bordes en escalera), decorativos, humo, luces, el agua animada (va en su color de mapa) ni la interfaz. Lo que no sabe dibujar sale como caja de su color de mapa y aparece en `drawn_as_boxes`; `python3 -m tools.factorio render-why NOMBRE` dice por qué.
+- `--map`: un color por casilla y cajas para las entidades, como el mapa del juego. Sirve para ver una isla entera (zoom 0,05 ≈ 1200 × 750 casillas, unos 20 s).
+- Es una aproximación fiel para ver la composición y comprobar que las cosas están donde deben; para la imagen exacta del juego, `--client`.
+
+**Con cliente** (`--client`, y siempre para `--gui` y `radio`): un Factorio con ventana entra en el servidor como jugador (multijugador en 127.0.0.1) y el servidor le pide cada foto por RCON con `game.take_screenshot`.
+
+- **La tanda del acto I** (sin argumentos): la cápsula y cada ruina antes de despertar, `/toc-wake all` y un minuto de juego, cada ruina después; con `--client`, también la radio con el historial abierto (`radio` y `radio-panel`). Deja además una hoja de contactos en `art/screens/act1-<fecha>.png`.
 - **Fotos sueltas**: `capsule-before`, `<ruina>-before`, `<ruina>-after` (lavadero `washery`, `pumphouse`, `limekilns`, `incline`, `minor1`, `minor2`) y `radio`. Una `-after` despierta las ruinas antes.
-- **Un sitio cualquiera**: `--at NOMBRE=X,Y[@ZOOM]` (zoom 1 por defecto; 0,5 ve el doble). `--setup "<lua>"` corre en el mod antes de las fotos (poner algo, abrir una ventana, avanzar), y `--gui` saca la interfaz del jugador, centrada en él.
+- **Un sitio cualquiera**: `--at NOMBRE=X,Y[@ZOOM]` (zoom 1 por defecto; 0,5 ve el doble). `--setup "<lua>"` corre en el mod antes de las fotos, y `--gui` (con cliente) saca la interfaz del jugador, centrada en él.
 - El cliente abre siempre **sin sonido** (todos los volúmenes a 0 en su `config.ini`); lo pidió Jorge.
 - `--branch B` cambia la carpeta de salida; `--keep` deja abiertos el servidor y el cliente.
 
@@ -75,11 +84,11 @@ Cada foto se saca a 1920 × 1200 y se guarda entera en `.factorio-test/screens/`
 
 Con `<sha>` el commit que sube la captura (o el nombre de la rama, mientras no se borre). Ni rutas relativas ni `raw.githubusercontent.com`: en un repo privado salen rotas en la descripción del PR. Es la forma que ya usa el otro repo privado de Jorge.
 
-Cosas del Factorio de Steam en el Mac:
+Cosas del Factorio de Steam en el Mac (para `--client`):
 
 - Abierto desde la terminal, pide a Steam que lo relance, y Steam enseña el aviso de «argumentos personalizados». Con `SteamAppId=427520` en el entorno no lo hace: el cliente se abre directamente, sin aviso.
 - El cliente tiene su propia configuración y carpeta de datos (`.factorio-test/client/`) y usa los mods de `.factorio-test/mods`: no toca las partidas, los ajustes ni los mods de Jorge. Steam Cloud le baja el `player-data` y la biblioteca de planos de la cuenta; para que nunca suba nada, el cliente se cierra matándolo (SIGKILL), no saliendo.
-- Steam deja abrir un solo Factorio: si Jorge está jugando, `screens` no arranca y lo dice.
+- Steam deja abrir un solo Factorio: si Jorge está jugando, `screens --client` no arranca y lo dice (sin ventana sí funciona).
 - El cliente abre una ventana (sin pantalla completa) mientras dura la tanda, alrededor de un minuto.
 
 ## Semillas del mapa

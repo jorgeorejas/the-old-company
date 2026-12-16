@@ -1,6 +1,12 @@
-"""Screenshots of the mod, taken by a real Factorio client.
+"""Screenshots of the mod.
 
-The headless server cannot render, so a graphical client joins it over the
+By default they are drawn without any game window (tools/factorio/render.py):
+the headless server says what is in each view and the picture is composed here
+from the game's own sprites. Nothing opens, nothing plays sound, and it works
+while the player has Factorio open.
+
+With client=True (or for anything with the GUI: --gui, the radio) they are taken
+by a real Factorio client instead. The headless server cannot render, so a graphical client joins it over the
 network (multiplayer on 127.0.0.1) and the server asks it, by RCON, to take
 each picture with game.take_screenshot. The client has its own config and
 write-data under <data>/client and uses the same private mod folder as the
@@ -259,6 +265,36 @@ class Shooter:
         return path
 
 
+class Drawn(Shooter):
+    """The same shots, drawn from the server's data by render.py: no client, no window."""
+
+    def __init__(self, f, out_branch=None, style="sprites"):
+        self.style = style
+        self.notes = {}
+        super().__init__(f, None, out_branch)
+
+    def shot(self, name, x, y, zoom, gui=False, setup=None, setup_mod=True):
+        if gui:
+            raise FactorioError("the GUI can only be shot by a real client (use --client)")
+        if setup:
+            self.f.lua(setup, mod=setup_mod)
+        from . import render
+        im, info = render.picture(self.f, x, y, zoom, FULL, self.style)
+        full = self.full / f"{name}.png"
+        im.save(full)
+        from PIL import Image
+        small_im = im.resize((SMALL_W, round(im.height * SMALL_W / im.width)), Image.LANCZOS)
+        small = self.small / f"{name}.png"
+        small_im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(small, optimize=True)
+        self.taken.append((name, small))
+        if info["boxed"] or info["missing"]:
+            self.notes[name] = {k: info[k] for k in ("boxed", "missing") if info[k]}
+        return small
+
+    def radio(self):
+        raise FactorioError("the radio is GUI: shoot it with --client")
+
+
 def parse_target(spec):
     """NAME=X,Y[@ZOOM]"""
     m = re.fullmatch(r"([\w.-]+)=(-?[\d.]+),(-?[\d.]+)(?:@([\d.]+))?", spec)
@@ -267,17 +303,24 @@ def parse_target(spec):
     return m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4) or 1)
 
 
-def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_branch=None, gui=False, keep=False):
-    """Take shots and return the list of small PNG paths (and the contact sheet for the act1 set)."""
+def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_branch=None, gui=False, keep=False,
+        client=False, style="sprites"):
+    """Take shots and return the list of small PNG paths (and the contact sheet for the act1 set).
+    Drawn headless unless client=True; the GUI (gui=True, the "radio" shot) always needs the client."""
+    names = list(names or ())
+    client = client or gui or "radio" in names
     f = Factorio.running()
     started = False
     if f is None:
         f = Factorio.start(scenario=scenario, save=save)
         started = True
-    client = Client(f)
+    cl = Client(f) if client else None
     try:
-        client.start()
-        s = Shooter(f, client, out_branch)
+        if cl:
+            cl.start()
+            s = Shooter(f, cl, out_branch)
+        else:
+            s = Drawn(f, out_branch, style)
         if setup:
             f.lua(setup, mod=True)
         act1 = not names and not targets
@@ -287,7 +330,8 @@ def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_bra
             s.wake_all()
             for r in RUINS:
                 s.place(r, "-after")
-            s.radio()
+            if cl:
+                s.radio()
         for n in names or ():
             s.named(n)
         for t in targets:
@@ -297,11 +341,18 @@ def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_bra
         if act1:
             day = datetime.date.today().isoformat()
             result["sheet"] = str(s.contact_sheet(REPO / "art" / "screens" / f"act1-{day}.png"))
+        result["mode"] = "client" if cl else f"drawn ({style})"
+        if not cl:
+            if act1:
+                result["skipped"] = ["radio (GUI: use --client)"]
+            if s.notes:
+                result["drawn_as_boxes"] = s.notes
         result["ruins"] = f.status().get("ruins")
         result["errors"] = f.errors()
         return result
     finally:
         if not keep:
-            client.stop()
+            if cl:
+                cl.stop()
             if started:
                 f.stop()

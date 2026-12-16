@@ -46,10 +46,13 @@ TOOLS = [
                     "Returns the pass/fail table.",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "factorio_screenshots",
-     "description": "Screenshots taken by a real Factorio client that joins the test server (starts a debug "
-                    "server if none is running; refuses while the player's own Factorio is open). With no "
-                    "shots and no targets: the whole Act I set (capsule and each ruin before, /toc-wake all, "
-                    "each ruin after, radio with history) plus a contact sheet. shots: names from that set "
+     "description": "Pictures of the game, drawn without any window from the game's own sprites and what the "
+                    "test server reports (starts a debug server if none is running). style 'map' draws the map "
+                    "view instead (good for big areas). client=true (or gui, or the 'radio' shot) uses a real "
+                    "Factorio client that joins the server instead (opens a muted window; refuses while the "
+                    "player's own Factorio is open). With no shots and no targets: the whole Act I set (capsule "
+                    "and each ruin before, /toc-wake all, each ruin after; radio only with the client) plus a "
+                    "contact sheet. shots: names from that set "
                     "(e.g. 'washery-before', 'incline-after', 'radio'). targets: 'NAME=X,Y[@ZOOM]'. setup: Lua "
                     "run in the mod before the shots. gui: include the GUI in target shots. Returns the 960 px "
                     "PNG paths under art/screens/<branch>/ (to commit and embed in a PR) and the full-size folder.",
@@ -57,7 +60,8 @@ TOOLS = [
          "shots": {"type": "array", "items": {"type": "string"}},
          "targets": {"type": "array", "items": {"type": "string"}},
          "setup": {"type": "string"}, "gui": {"type": "boolean"}, "branch": {"type": "string"},
-         "save": {"type": "string"}}}},
+         "save": {"type": "string"}, "client": {"type": "boolean"},
+         "style": {"type": "string", "enum": ["sprites", "map"]}}}},
 ]
 
 
@@ -96,7 +100,8 @@ def call(name, a):
         from . import screens
         return json.dumps(screens.run(names=a.get("shots") or [], targets=a.get("targets") or [],
                                       setup=a.get("setup"), gui=bool(a.get("gui")), out_branch=a.get("branch"),
-                                      save=a.get("save")), indent=1)
+                                      save=a.get("save"), client=bool(a.get("client")),
+                                      style=a.get("style") or "sprites"), indent=1)
     raise FactorioError(f"unknown tool {name}")
 
 

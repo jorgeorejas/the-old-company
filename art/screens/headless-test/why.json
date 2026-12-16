@@ -1,0 +1,379 @@
+[
+ {
+  "name": "steam-engine",
+  "type": "generator",
+  "graphics_keys": {
+   "pictures": [
+    "east",
+    "north"
+   ]
+  },
+  "layers": [
+   {
+    "file": "__base__/graphics/entity/steam-engine/steam-engine-V.png",
+    "box": [
+     0,
+     0,
+     225,
+     391
+    ],
+    "scale": 0.5,
+    "shadow": false,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/steam-engine/steam-engine-V.png"
+   },
+   {
+    "file": "__base__/graphics/entity/steam-engine/steam-engine-V-shadow.png",
+    "box": [
+     0,
+     0,
+     330,
+     307
+    ],
+    "scale": 0.5,
+    "shadow": true,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/steam-engine/steam-engine-V-shadow.png"
+   }
+  ]
+ },
+ {
+  "name": "toc-water-main",
+  "type": "infinity-pipe",
+  "graphics_keys": {
+   "pictures": [
+    "corner_down_left",
+    "corner_down_left_disabled_visualization",
+    "corner_down_left_visualization",
+    "corner_down_right",
+    "corner_down_right_disabled_visualization",
+    "corner_down_right_visualization",
+    "corner_up_left",
+    "corner_up_left_disabled_visualization",
+    "corner_up_left_visualization",
+    "corner_up_right",
+    "corner_up_right_disabled_visualization",
+    "corner_up_right_visualization",
+    "cross",
+    "cross_disabled_visualization",
+    "cross_visualization",
+    "ending_down",
+    "ending_down_disabled_visualization",
+    "ending_down_visualization",
+    "ending_left",
+    "ending_left_disabled_visualization",
+    "ending_left_visualization",
+    "ending_right",
+    "ending_right_disabled_visualization",
+    "ending_right_visualization",
+    "ending_up",
+    "ending_up_disabled_visualization",
+    "ending_up_visualization",
+    "fluid_background",
+    "gas_flow",
+    "high_temperature_flow",
+    "horizontal_window_background",
+    "low_temperature_flow",
+    "middle_temperature_flow",
+    "straight_horizontal",
+    "straight_horizontal_disabled_visualization",
+    "straight_horizontal_visualization",
+    "straight_horizontal_window",
+    "straight_horizontal_window_disabled_visualization",
+    "straight_horizontal_window_visualization",
+    "straight_vertical",
+    "straight_vertical_disabled_visualization",
+    "straight_vertical_single",
+    "straight_vertical_single_disabled_visualization",
+    "straight_vertical_single_visualization",
+    "straight_vertical_visualization",
+    "straight_vertical_window",
+    "straight_vertical_window_disabled_visualization",
+    "straight_vertical_window_visualization",
+    "t_down",
+    "t_down_disabled_visualization",
+    "t_down_visualization",
+    "t_left",
+    "t_left_disabled_visualization",
+    "t_left_visualization",
+    "t_right",
+    "t_right_disabled_visualization",
+    "t_right_visualization",
+    "t_up",
+    "t_up_disabled_visualization",
+    "t_up_visualization",
+    "vertical_window_background"
+   ]
+  },
+  "layers": [
+   {
+    "file": "__base__/graphics/entity/pipe/pipe-straight-vertical-single.png",
+    "box": [
+     0,
+     0,
+     160,
+     160
+    ],
+    "scale": 0.5,
+    "shadow": false,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/pipe/pipe-straight-vertical-single.png"
+   }
+  ]
+ },
+ {
+  "name": "toc-flooded-shaft",
+  "type": "storage-tank",
+  "graphics_keys": {
+   "pictures": [
+    "flow_sprite",
+    "fluid_background",
+    "frozen_patch",
+    "gas_flow",
+    "picture",
+    "window_background"
+   ]
+  },
+  "layers": [
+   {
+    "file": "__the-old-company__/graphics/entity/flooded-shaft.png",
+    "box": [
+     0,
+     0,
+     230,
+     390
+    ],
+    "scale": 0.5,
+    "shadow": false,
+    "found": true,
+    "path": "~/dev/herencia-arte-headless/mod/the-old-company/graphics/entity/flooded-shaft.png"
+   },
+   {
+    "file": "__the-old-company__/graphics/entity/flooded-shaft-shadow.png",
+    "box": [
+     0,
+     0,
+     230,
+     390
+    ],
+    "scale": 0.5,
+    "shadow": true,
+    "found": true,
+    "path": "~/dev/herencia-arte-headless/mod/the-old-company/graphics/entity/flooded-shaft-shadow.png"
+   }
+  ]
+ },
+ {
+  "name": "toc-outfall",
+  "type": "infinity-pipe",
+  "graphics_keys": {
+   "pictures": [
+    "corner_down_left",
+    "corner_down_left_disabled_visualization",
+    "corner_down_left_visualization",
+    "corner_down_right",
+    "corner_down_right_disabled_visualization",
+    "corner_down_right_visualization",
+    "corner_up_left",
+    "corner_up_left_disabled_visualization",
+    "corner_up_left_visualization",
+    "corner_up_right",
+    "corner_up_right_disabled_visualization",
+    "corner_up_right_visualization",
+    "cross",
+    "cross_disabled_visualization",
+    "cross_visualization",
+    "ending_down",
+    "ending_down_disabled_visualization",
+    "ending_down_visualization",
+    "ending_left",
+    "ending_left_disabled_visualization",
+    "ending_left_visualization",
+    "ending_right",
+    "ending_right_disabled_visualization",
+    "ending_right_visualization",
+    "ending_up",
+    "ending_up_disabled_visualization",
+    "ending_up_visualization",
+    "fluid_background",
+    "gas_flow",
+    "high_temperature_flow",
+    "horizontal_window_background",
+    "low_temperature_flow",
+    "middle_temperature_flow",
+    "straight_horizontal",
+    "straight_horizontal_disabled_visualization",
+    "straight_horizontal_visualization",
+    "straight_horizontal_window",
+    "straight_horizontal_window_disabled_visualization",
+    "straight_horizontal_window_visualization",
+    "straight_vertical",
+    "straight_vertical_disabled_visualization",
+    "straight_vertical_single",
+    "straight_vertical_single_disabled_visualization",
+    "straight_vertical_single_visualization",
+    "straight_vertical_visualization",
+    "straight_vertical_window",
+    "straight_vertical_window_disabled_visualization",
+    "straight_vertical_window_visualization",
+    "t_down",
+    "t_down_disabled_visualization",
+    "t_down_visualization",
+    "t_left",
+    "t_left_disabled_visualization",
+    "t_left_visualization",
+    "t_right",
+    "t_right_disabled_visualization",
+    "t_right_visualization",
+    "t_up",
+    "t_up_disabled_visualization",
+    "t_up_visualization",
+    "vertical_window_background"
+   ]
+  },
+  "layers": [
+   {
+    "file": "__base__/graphics/entity/pipe/pipe-straight-vertical-single.png",
+    "box": [
+     0,
+     0,
+     160,
+     160
+    ],
+    "scale": 0.5,
+    "shadow": false,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/pipe/pipe-straight-vertical-single.png"
+   }
+  ]
+ },
+ {
+  "name": "stone-wall",
+  "type": "wall",
+  "graphics_keys": {
+   "pictures": [
+    "corner_left_down",
+    "corner_right_down",
+    "ending_left",
+    "ending_right",
+    "filling",
+    "gate_connection_patch",
+    "single",
+    "straight_horizontal",
+    "straight_vertical",
+    "t_up",
+    "water_connection_patch"
+   ]
+  },
+  "layers": [
+   {
+    "file": "__base__/graphics/entity/wall/wall-single.png",
+    "box": [
+     0,
+     0,
+     64,
+     86
+    ],
+    "scale": 0.5,
+    "shadow": false,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/wall/wall-single.png"
+   },
+   {
+    "file": "__base__/graphics/entity/wall/wall-single-shadow.png",
+    "box": [
+     0,
+     0,
+     98,
+     60
+    ],
+    "scale": 0.5,
+    "shadow": true,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/wall/wall-single-shadow.png"
+   }
+  ]
+ },
+ {
+  "name": "small-lamp",
+  "type": "lamp",
+  "graphics_keys": {
+   "picture_off": [
+    "layers"
+   ],
+   "picture_on": [
+    "filename",
+    "height",
+    "priority",
+    "scale",
+    "shift",
+    "width"
+   ]
+  },
+  "layers": [
+   {
+    "file": "__base__/graphics/entity/small-lamp/lamp.png",
+    "box": [
+     0,
+     0,
+     83,
+     70
+    ],
+    "scale": 0.5,
+    "shadow": false,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp.png"
+   },
+   {
+    "file": "__base__/graphics/entity/small-lamp/lamp-shadow.png",
+    "box": [
+     0,
+     0,
+     76,
+     47
+    ],
+    "scale": 0.5,
+    "shadow": true,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp-shadow.png"
+   }
+  ]
+ },
+ {
+  "name": "toc-dead-lamp",
+  "type": "simple-entity-with-owner",
+  "graphics_keys": {
+   "picture": [
+    "layers"
+   ]
+  },
+  "layers": [
+   {
+    "file": "__base__/graphics/entity/small-lamp/lamp.png",
+    "box": [
+     0,
+     0,
+     83,
+     70
+    ],
+    "scale": 0.5,
+    "shadow": false,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp.png"
+   },
+   {
+    "file": "__base__/graphics/entity/small-lamp/lamp-shadow.png",
+    "box": [
+     0,
+     0,
+     76,
+     47
+    ],
+    "scale": 0.5,
+    "shadow": true,
+    "found": true,
+    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp-shadow.png"
+   }
+  ]
+ }
+]

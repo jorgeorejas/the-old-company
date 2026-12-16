@@ -1,0 +1,48 @@
+{
+ "act1": {
+  "shots": [
+   "~/dev/herencia-arte-headless/art/screens/headless-test/capsule-before.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/washery-before.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/pumphouse-before.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/limekilns-before.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/incline-before.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/minor1-before.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/minor2-before.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/washery-after.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/pumphouse-after.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/limekilns-after.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/incline-after.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/minor1-after.png",
+   "~/dev/herencia-arte-headless/art/screens/headless-test/minor2-after.png"
+  ],
+  "full": "~/dev/herencia-arte-headless/.factorio-test/screens",
+  "sheet": "~/dev/herencia-arte-headless/art/screens/act1-2026-12-16.png",
+  "mode": "drawn (sprites)",
+  "skipped": [
+   "radio (GUI: use --client)"
+  ],
+  "ruins": {
+   "washery": "awake",
+   "pumphouse": "awake",
+   "limekilns": "awake",
+   "incline": "awake",
+   "maestro": "dormant"
+  },
+  "errors": ""
+ },
+ "map": {
+  "shots": [
+   "~/dev/herencia-arte-headless/art/screens/headless-test/valle-mapa.png"
+  ],
+  "full": "~/dev/herencia-arte-headless/.factorio-test/screens",
+  "mode": "drawn (map)",
+  "ruins": {
+   "washery": "dormant",
+   "pumphouse": "dormant",
+   "limekilns": "dormant",
+   "incline": "dormant",
+   "maestro": "dormant"
+  },
+  "errors": ""
+ }
+}

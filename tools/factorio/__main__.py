@@ -15,10 +15,14 @@ USAGE = """usage: python -m tools.factorio <command>
   status                            tick, ruin states, radio
   save NAME                         save to the private saves folder
   log [N] [REGEX]                   last lines of the server logs
-  screens [SHOT...] [--at NAME=X,Y[@ZOOM]]... [--setup LUA] [--gui] [--branch B] [--save FILE] [--keep]
-                                    screenshots by a real client: no shots = the whole Act I set
-                                    (before/after each ruin, capsule, radio) plus a contact sheet;
-                                    shots: capsule-before, washery-before, washery-after, ..., radio"""
+  screens [SHOT...] [--at NAME=X,Y[@ZOOM]]... [--setup LUA] [--map] [--client] [--gui] [--branch B] [--save FILE] [--keep]
+                                    pictures of the game: no shots = the whole Act I set
+                                    (before/after each ruin, capsule) plus a contact sheet;
+                                    shots: capsule-before, washery-before, washery-after, ..., radio.
+                                    Drawn without any window from the game's sprites; --map draws the
+                                    map view instead. --client (and --gui, radio) use a real client.
+  render-why ENTITY...              how the drawings draw these entities (graphics keys, layers, files)
+  dump-data                         refresh the cached data.raw dump the drawings use"""
 
 
 def main(argv):
@@ -64,14 +68,25 @@ def main(argv):
                     targets.append(rest[i + 1]); i += 1
                 elif a in ("--setup", "--branch", "--save"):
                     opts[a[2:]] = rest[i + 1]; i += 1
-                elif a in ("--gui", "--keep"):
+                elif a in ("--gui", "--keep", "--client"):
                     opts[a[2:]] = True
+                elif a == "--map":
+                    opts["style"] = "map"
                 else:
                     names.append(a)
                 i += 1
             if "branch" in opts:
                 opts["out_branch"] = opts.pop("branch")
             print(json.dumps(screens.run(names=names, targets=targets, **opts), indent=1))
+        elif cmd == "render-why":
+            from . import render
+            r = render.renderer()
+            print(json.dumps([r.why(n) for n in rest], indent=1))
+        elif cmd == "dump-data":
+            from . import render
+            raw = render.data_raw(refresh=True)
+            print(f"{sum(len(v) for v in raw.values() if isinstance(v, dict))} prototypes, "
+                  f"{raw.get('_meta', {}).get('dump_seconds')} s")
         else:
             print(USAGE)
             return 2
