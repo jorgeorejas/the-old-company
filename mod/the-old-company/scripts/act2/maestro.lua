@@ -217,13 +217,11 @@ function M.tick()
   -- The Company left its wiring behind: finding the pit gives the circuit network.
   if S.discovered_tick and not S.wires_given then
     S.wires_given = true
-    pcall(function()
-      local t = game.forces["player"].technologies["circuit-network"]
-      if t and not t.researched then
-        t.researched = true
-        lib.note({"toc-msg.maestro-wires"})
-      end
-    end)
+    -- Company key: the circuit network leaves the lab until the pit is found
+    local t = game.forces["player"].technologies["circuit-network"]
+    local had = t and t.researched
+    lib.grant_tech("circuit-network")
+    if t and not had and t.researched then lib.note({"toc-msg.maestro-wires"}) end
   end
   if S.state == "awake" then return end
   if not (S.cage and S.cage.valid and S.winder and S.winder.valid) then return end

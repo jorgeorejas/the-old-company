@@ -4,6 +4,7 @@
 -- * signals: 1.5 tiles off the rail centre line, at k+0.5 along it, facing the
 --   train they protect; right-hand running.
 -- * passing loop 4 tiles north of an E-W line: an S-bend of 16 tiles each way.
+local _lib_ok, LIB = pcall(require, "scripts.lib") -- for the Company keys (lib.keys)
 local D = defines.direction
 
 local geo = {}
@@ -181,10 +182,14 @@ function geo.hollow_cross_spec(o)
   end
   spec.reward = function(ctx)
     if o.reward_tech then
-      pcall(function()
-        local t = game.forces["player"].technologies[o.reward_tech]
-        if t then t.enabled = true; t.researched = true end
-      end)
+      -- behind a Company key: it comes back through the key (scripts/keys.lua)
+      local keys = LIB and LIB.keys -- set by control.lua
+      if not (keys and keys.grant(o.reward_tech)) then
+        pcall(function()
+          local t = game.forces["player"].technologies[o.reward_tech]
+          if t then t.enabled = true; t.researched = true end
+        end)
+      end
     end
     if o.reward_rails ~= false then
       for _, r in ipairs(L.reward_rails or {}) do ctx.rail(r[1], r[2], r[3], r[4]) end

@@ -106,6 +106,7 @@ function I.wake()
   lib.open_landfill()
   lib.enqueue("m15")
   lib.note({"toc-msg.act1-end"})
+  lib.grant_tech("railway") -- Company key: no trains until the incline runs again
 end
 
 function I.tick()

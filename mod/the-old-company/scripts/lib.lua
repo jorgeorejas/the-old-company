@@ -547,6 +547,9 @@ end
 
 -- Grant a reward technology.
 function lib.grant_tech(name)
+  -- a technology behind a Company key comes back through its key (scripts/keys.lua)
+  -- (control.lua sets lib.keys at load: no require at run time)
+  if lib.keys and lib.keys.grant(name) then return end
   pcall(function()
     local t = game.forces["player"].technologies[name]
     t.enabled = true

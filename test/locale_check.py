@@ -28,6 +28,12 @@ used = set()
 for f in glob.glob(f'{MOD}/**/*.lua', recursive=True):
     used |= set(re.findall(r'\{"(toc-[\w-]+\.[\w-]+)"', open(f, encoding='utf-8').read()))
     used |= {'toc-radio.' + k for k in re.findall(r'^  (\w+) = \{', open(f).read(), re.M)} if f.endswith('radio-messages.lua') else set()
+# Company keys (key-list.lua): the texts are named by each key's id
+for f in glob.glob(f'{MOD}/key-list.lua'):
+    for kid, van in re.findall(r'id = "([\w-]+)", vanilla = \{([^}]*)\}', open(f).read()):
+        used |= {f'toc-key.desc-{kid}', f'toc-key.trigger-{kid}'}
+        if van.count('"') > 2: used.add(f'toc-key.name-{kid}')
+used = {u for u in used if not u.endswith('-')}
 for k in sorted(used):
     if k not in en and not k.startswith('toc-state.') and not k.startswith('toc-radio.'):
         print('code uses missing key', k); bad += 1

@@ -1,6 +1,6 @@
 # Prototipo jugable: estado
 
-Estado a 16 dic 2026: **v0.8.1** en `main` (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero y un primer trozo del acto II (Cwm Doran). Actualiza esta página con cada PR que cambie lo que hay en el juego.
+Estado a 16 dic 2026: **v0.9.1** en `main` (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero y un primer trozo del acto II (Cwm Doran). Actualiza esta página con cada PR que cambie lo que hay en el juego.
 
 ## Cómo se juega
 
@@ -26,7 +26,7 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 | Lavadero (primera) | Poner el lavadero (hueco 3×3; horno + 5 engranajes + 5 tubos) y darle carbón | Patente Coal washing (+20 %) y radio |
 | Casa de bombas | Bomba en el pozo inundado; drena en menos de 1 min | Radio (patente Drained seams: **pendiente**) |
 | Caleras | Taladros en la cantera de caliza junto a la cinta; hornos por ritmo (10 s) | Patente Company brickwork (+10 %) |
-| Plano inclinado (cierre) | Cargarlo tres veces | Restaura la calzada sobre el estrecho; radio m15 (llave Railway: **pendiente**) |
+| Plano inclinado (cierre) | Cargarlo tres veces | Restaura la calzada sobre el estrecho; radio m15 y devuelve la llave Railway (sin trenes antes) |
 | 2 ruinas menores | Con caja del archivo | Mensajes extra |
 
 - Lámparas muertas (`toc-dead-lamp`) que pasan a lámparas normales al despertar.
@@ -41,7 +41,7 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 
 - Grindle Row (690, 8): almacén 6×2 abierto y tablón (combinador constante con lo que falta). Carbón 30/min; etapa 2 tras 600 de carbón (ladrillo 20/min, calle nueva). Confianza: 1 por carbón, 2 por ladrillo; todavía no se gasta.
 - Preguntas de Morwen como botones bajo el mensaje; la reacción llega en el siguiente hito después de contestar. La calle nueva toma el nombre de la respuesta a la pregunta 2.
-- Pozo Maestro (860, 390), primer acertijo de circuitos: el cable de la jaula a la máquina está cortado; la máquina tira si las señales de sus cables son exactamente lo que pide la pizarra. 3 turnos (50 carbón, 5 lámparas, 50 carbón). Encontrarlo da circuit-network. Cierra el acto II (m26).
+- Pozo Maestro (860, 390), primer acertijo de circuitos: el cable de la jaula a la máquina está cortado; la máquina tira si las señales de sus cables son exactamente lo que pide la pizarra. 3 turnos (50 carbón, 5 lámparas, 50 carbón). Encontrarlo devuelve la llave Circuit network ([arbol.md](arbol.md)). Cierra el acto II (m26).
 - Menas de Doran: hierro 1,2M, carbón 250k, piedra 120k, cobre 150k.
 - Hollow Cross en el Valle (origen (1070, 500)); ver [ruinas-senales.md](ruinas-senales.md).
 
@@ -74,7 +74,6 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 
 ## Pendiente
 
-- Llaves del árbol (candados de railway, elevated-rail, circuit-network) — hilo en curso.
 - Terreno como barrera, pantalla de inicio con mapa, mapa guardado en el escenario — hilo en curso.
 - Acto II: sprite propio del huerto y del tablón de obras; Tallyman's Crossing (ruina de señales 2) y la placa de récord de Emsbach (m23) sin colocar en Emsbach.
 - Récords, actos III y IV, epílogo: sin empezar.
@@ -96,3 +95,4 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 | 0.8.0 | 16 dic | Valle por islas (PR 23, histórico) |
 | 0.8.1 | 16 dic | Terreno de Nauvis 8960000 (PR 25), capturas y jugador sin ventana (PR 26–27), menos escenarios (PR 28) |
 | 0.9.0 | 16 dic | Samar, Emsbach, Low Kessick, pan y conservas, tablón de obras (puente de Emsbach) |
+| 0.9.1 | 16 dic | Llaves del árbol tecnológico: railway, elevated-rail y circuit-network vuelven con sus ruinas; cinco más cerradas (PR 29) |

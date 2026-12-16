@@ -30,6 +30,11 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
     recipe = {["stone-brick"] = {type="recipe", name="stone-brick"}},
     concrete_item = nil,
     locomotive = {locomotive = {type="locomotive", name="locomotive", energy_source={type="burner"}}},
+    technology = {
+      railway = {type="technology", name="railway", icon="r.png", icon_size=256, effects={{type="unlock-recipe", recipe="rail"}}},
+      ["planet-discovery-vulcanus"] = {type="technology", name="planet-discovery-vulcanus", icons={{icon="v.png", icon_size=256}}, effects={{type="unlock-space-location", space_location="vulcanus"}}},
+      ["planet-discovery-gleba"] = {type="technology", name="planet-discovery-gleba", icons={{icon="g.png", icon_size=256}}, effects={{type="unlock-space-location", space_location="gleba"}}},
+    },
   }}
   function data:extend(list) for _, p in ipairs(list) do self.raw[p.type] = self.raw[p.type] or {}; self.raw[p.type][p.name] = p end end
   package.loaded["data"] = nil
@@ -44,6 +49,12 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
     " company boiler:", table.concat(data.raw.boiler["toc-company-boiler"].energy_source.fuel_categories, ","),
     " washery:", table.concat(data.raw["assembling-machine"]["toc-coal-washery"].energy_source.fuel_categories, ","),
     " planet:", data.raw.planet["toc-valley"] and "yes", " am2 upgrade kept:", data.raw["assembling-machine"]["assembling-machine-2"].next_upgrade)
+  -- Company keys: own technology per key, scripted trigger, vanilla effects, off outside the scenario
+  local kr, kp = data.raw.technology["toc-key-railway"], data.raw.technology["toc-key-planets"]
+  assert(kr and kr.research_trigger.type == "scripted" and kr.enabled == false and kr.effects[1].recipe == "rail", "toc-key-railway")
+  assert(kp and #kp.effects == 2 and kp.localised_name[1] == "toc-key.name-planets", "toc-key-planets")
+  assert(data.raw.technology["toc-key-fluid-wagon"] == nil, "no key without its vanilla technology")
+  print("  keys:", kr.name, kp.name, kr.localised_name[1])
 end
 
 print("rail mask:", data.raw["straight-rail"]["straight-rail"].collision_mask.layers.toc_slope, "concrete cond:", data.raw.item.concrete.place_as_tile.condition.layers.toc_slope,

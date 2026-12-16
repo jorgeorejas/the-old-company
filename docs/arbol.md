@@ -44,21 +44,29 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 | Epílogo | Upcast Station | Space Age | Space platform, space science | Disparadores normales |
 | Epílogo | Llegada a Nauvis (cierre) | Llave | Vulcanus, Fulgora, Gleba | Luego Space Age normal |
 
-## Implementación
+## Implementación (v0.9.1, PR 29)
 
 Las llaves solo existen en el escenario: las partidas normales de Jorge no cambian.
 
-1. Cada llave es una tecnología propia (`toc-key-railway`, etc.) con `research_trigger = {type = "scripted", trigger_description = ...}` (desde Factorio 2.0.69), los mismos efectos que la vainilla y `enabled = false` en data.
-2. Al empezar el escenario se apaga la tecnología vainilla y se enciende la llave cuando se descubre su ruina.
-3. Al despertar la ruina: `LuaForce.script_trigger_research(llave)` y la vainilla pasa a investigada, para que sus dependientes vuelvan a su sitio.
-4. Probar sin ventana que una llave apagada no se completa sola (hubo un bug así en 2.0.66).
+- `mod/the-old-company/key-list.lua`: la lista de llaves (id, tecnologías vainilla, ruina que la muestra). La leen data y control.
+- `data-final-fixes.lua`: crea `toc-key-<id>` por llave, con `research_trigger = {type = "scripted"}` (Factorio 2.0.69+), los efectos de la vainilla, `enabled = false` y oculta.
+- `scripts/keys.lua`, solo en el escenario:
+  - `setup()` (al empezar y al actualizar el mod): apaga y oculta cada vainilla con llave que aún no esté investigada; lo que depende de ella queda bloqueado. Una partida vieja que ya la tenía cuenta como devuelta.
+  - `tick()` (cada segundo): muestra la llave cuando su ruina cuenta como encontrada (`keys.finders` en `control.lua`: plano inclinado y pozo Maestro por su `discovered_tick`; Hollow Cross al acercarse a 110 casillas).
+  - `grant(nombre_vainilla)`: completa la llave con `LuaForce.script_trigger_research`, deja la vainilla investigada y avisa en el chat («Company patent recovered»). `lib.grant_tech` pasa por aquí, así que una ruina que dé una tecnología con llave la devuelve por su llave.
+- Textos en `[toc-key]` de `locale/en` y `locale/es-ES` (nombre, descripción y texto del disparador). `test/locale_check.py` comprueba los de cada llave de `key-list.lua`.
+- Para añadir una llave: una línea en `key-list.lua`, sus textos en los dos idiomas y `lib.grant_tech("<vainilla>")` donde despierte su ruina (y un `finder` en `control.lua` si se muestra al encontrarla).
+- Pruebas: `node test/run.js test/keys_test.lua` (cerrar, mostrar, devolver, los tres planetas, partida vieja), `test/data_test.lua` (las llaves en data, 2.0 y 2.1), `e2e_act1` (railway, circuit-network y ciencia morada cerradas al empezar; el plano inclinado devuelve railway) y `e2e_act2` (Hollow Cross devuelve elevated-rail por su llave).
+- `lib.keys` lo pone `control.lua` al cargar; `lib.grant_tech` y `signals/geo.lua` lo usan (nunca `require` en tiempo de ejecución, y no hay que leer `package.loaded`: Factorio guarda los módulos como `__the-old-company__/scripts/keys.lua`). La lista se llama `key-list.lua` porque `require("keys")` desde `scripts/keys.lua` se cargaba a sí mismo.
+- En 2.1 la tecnología `rail-signals` ya no existe: las señales vienen en `automated-rail-transportation`.
 
 Precedente oficial: en Fulgora, Recycling se abre al minar una vault ruin.
 
 ## Estado
 
 - Patentes Coal washing y Company brickwork: en el mod.
-- Llaves: **sin candado todavía**: elevated-rail y circuit-network se pueden investigar antes de su ruina. Hay un hilo implementándolas (16 dic).
+- Llaves (v0.9.1): Railway vuelve con el plano inclinado, Elevated rail con Hollow Cross y Circuit network al encontrar el pozo Maestro. Fluid wagon, Production science pack, Quality module, Rocket silo y los tres planetas están cerradas hasta que existan sus ruinas.
+- Patente Drained seams, mejoras de las ruinas menores e investigaciones de los pueblos: sin hacer.
 
 ## Descartado
 

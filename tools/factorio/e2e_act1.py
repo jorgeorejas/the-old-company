@@ -161,6 +161,15 @@ rcon.print(table.concat(o, '; '))""")
                 detail += "; " + limekilns_detail(f)
             row(rid, ok and s1 in ("stirring", "awake"), detail)
 
+        KEYS_LUA = """
+local t = game.forces.player.technologies
+local function s(n) local x = t[n]; return x and (n .. ' enabled=' .. tostring(x.enabled) .. ' researched=' .. tostring(x.researched)) or (n .. ' missing') end
+rcon.print(s('railway') .. '; ' .. s('toc-key-railway') .. '; ' .. s('circuit-network') .. '; ' .. s('production-science-pack'))"""
+        keys0 = f.lua(KEYS_LUA)
+        row("keys locked before the incline",
+            "railway enabled=false researched=false" in keys0 and "circuit-network enabled=false" in keys0
+            and "production-science-pack enabled=false" in keys0, keys0)
+
         # The sea is act I's barrier: no landfill until the incline wakes.
         landfill = f.lua("rcon.print(tostring(game.forces.player.technologies['landfill'].enabled))")
         row("landfill locked before the incline", landfill == "false", f"landfill enabled={landfill}")
@@ -181,6 +190,10 @@ rcon.print(table.concat(o, '; '))""")
 
         ok, used, seen, note = check_incline(f)
         row("incline", ok, f"path {' -> '.join(seen)}; {used // 60} s; {note}")
+        keys1 = f.lua(KEYS_LUA)
+        row("incline gives the railway key",
+            "railway enabled=true researched=true" in keys1 and "toc-key-railway enabled=true researched=true" in keys1
+            and "circuit-network enabled=false" in keys1, keys1)
         f.run_ticks(60)
         landfill = f.lua("rcon.print(tostring(game.forces.player.technologies['landfill'].enabled))")
         row("landfill open after the incline", landfill == "true", f"landfill enabled={landfill}")

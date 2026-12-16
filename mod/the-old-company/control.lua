@@ -26,6 +26,8 @@ local limekilns = require("scripts.limekilns")
 local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
+local keys = require("scripts.keys")
+lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
 local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
@@ -159,7 +161,23 @@ local function freeplay_tweaks()
   end
 end
 
+-- Company keys (scripts/keys.lua): where each key's ruin counts as found.
+local LA2 = require("layout-act2")
+keys.finders = {
+  incline = function() return lib.ruin("incline").discovered_tick ~= nil end,
+  maestro = function() return lib.ruin("maestro").discovered_tick ~= nil end,
+  ["hollow-cross"] = function()
+    local o = LA2.hollowcross_origin
+    if not o then return false end
+    for _, p in pairs(game.connected_players) do
+      if p.surface.name == SURFACE and lib.dist(p.position, {x = o.x + 70, y = o.y}) < 110 then return true end
+    end
+    return false
+  end,
+}
+
 local function unlock_for_scenario()
+  keys.setup()
   for _, force in pairs(game.forces) do
     for _, r in pairs({"toc-coal-washery", "toc-wash-coal"}) do
       local rec = force.recipes and force.recipes[r]
@@ -303,6 +321,7 @@ script.on_nth_tick(60, function()
     for _, mod in pairs(RUINS) do mod.tick() end
   end
   act2.tick()
+  keys.tick()
   sig.on_second()
   lib.radio_pump()
 end)
@@ -395,6 +414,7 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
   for _, line in pairs(act2.status()) do player.print(line) end
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
+  player.print("keys: " .. keys.status())
 end)
 
 if DEBUG then

@@ -52,3 +52,30 @@ for _, group in pairs(data.raw) do
     end
   end
 end
+
+-- Company keys (key-list.lua): a technology of our own per key, with a scripted trigger and the
+-- vanilla effects. Disabled and invisible here; only the scenario shows and completes them.
+for i, k in ipairs(require("key-list")) do
+  local first = data.raw.technology[k.vanilla[1]]
+  if first then
+    local effects = {}
+    for _, name in ipairs(k.vanilla) do
+      local v = data.raw.technology[name]
+      for _, e in ipairs(v and v.effects or {}) do effects[#effects + 1] = util.table.deepcopy(e) end
+    end
+    local icons = first.icons and util.table.deepcopy(first.icons)
+      or {{icon = first.icon, icon_size = first.icon_size or 256}}
+    data:extend({{
+      type = "technology",
+      name = "toc-key-" .. k.id,
+      localised_name = #k.vanilla == 1 and {"toc-key.name", {"technology-name." .. k.vanilla[1]}} or {"toc-key.name-" .. k.id},
+      localised_description = {"toc-key.desc-" .. k.id},
+      icons = icons,
+      effects = effects,
+      research_trigger = {type = "scripted", trigger_description = {"toc-key.trigger-" .. k.id}, icons = util.table.deepcopy(icons)},
+      enabled = false,
+      visible_when_disabled = false, -- the scenario shows it when its ruin is found
+      order = "a-toc-k-" .. string.format("%02d", i),
+    }})
+  end
+end

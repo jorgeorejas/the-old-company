@@ -77,7 +77,7 @@ rcon.print('house walls ' .. ok .. '/' .. walls .. ' depot=' .. tostring(v.depot
         f.run_ticks(600)
         used += 600
         st = hc_state(f)
-    tech = f.lua("rcon.print(tostring(game.forces.player.technologies['elevated-rail'].researched))")
+    tech = f.lua("local t = game.forces.player.technologies rcon.print(tostring(t['elevated-rail'].researched and t['toc-key-elevated-rail'].researched))")
     row("Hollow Cross wakes", placed == "true" and st[0] == "awake" and tech == "true",
         f"solution attached={placed}; state={st[0]} after {used // 60} s; elevated-rail researched={tech}")
     f.lua("storage.sig.always_run = nil", mod=True)

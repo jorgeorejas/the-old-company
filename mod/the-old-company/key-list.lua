@@ -1,0 +1,23 @@
+-- Company keys (area «árbol tecnológico», decided 16 Dec 2026).
+--
+-- A key is a Factorio technology that leaves the lab: only waking (or finding)
+-- its ruin gives it back. Each key has its own technology "toc-key-<id>" with a
+-- scripted trigger ("Wake the Ermita Incline") and the same effects as the
+-- vanilla ones. Data stage: data-final-fixes.lua builds them, disabled and
+-- invisible, so normal games never see them. Runtime: scripts/keys.lua locks
+-- the vanilla technologies in the scenario, shows a key when its ruin is found
+-- and completes it when the ruin gives it back.
+--
+-- Shared by data and control stages: plain data only.
+return {
+  -- ruin = the place whose discovery shows the key (nil: hidden until granted;
+  -- those ruins are not in the prototype yet)
+  {id = "railway", vanilla = {"railway"}, ruin = "incline"},
+  {id = "elevated-rail", vanilla = {"elevated-rail"}, ruin = "hollow-cross"},
+  {id = "circuit-network", vanilla = {"circuit-network"}, ruin = "maestro"},
+  {id = "fluid-wagon", vanilla = {"fluid-wagon"}},                         -- Saint Orrin harbour (act III)
+  {id = "production-science-pack", vanilla = {"production-science-pack"}}, -- ore loader (act III end)
+  {id = "quality-module", vanilla = {"quality-module"}},                   -- blast furnace (act IV)
+  {id = "rocket-silo", vanilla = {"rocket-silo"}},                         -- old launch pad (act IV end)
+  {id = "planets", vanilla = {"planet-discovery-vulcanus", "planet-discovery-fulgora", "planet-discovery-gleba"}}, -- arrival at Nauvis
+}
