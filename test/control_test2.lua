@@ -16,7 +16,7 @@ local handlers, nth = {}, {}
 script = {level = {level_name = "the-old-company", mod_name = "the-old-company"},
   on_init = function(f) handlers.init = f end,
   on_configuration_changed = function(f) handlers.cc = f end,
-  on_event = function(ev, f) handlers[ev] = f end,
+  on_event = function(ev, f) if ev ~= nil then handlers[ev] = f end end,
   on_nth_tick = function(n, f) nth[n] = f end,
   register_on_object_destroyed = function() return 1 end,
 }

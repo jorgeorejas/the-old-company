@@ -1,6 +1,7 @@
 -- Shared helpers: geometry, entity building, dormant/awake states, rendering, radio.
 local layout = require("layout")
 local MESSAGES = require("scripts.radio-messages")
+local L2 = require("layout-act2")
 
 local lib = {}
 lib.SURFACE = "toc-valley"
@@ -290,7 +291,7 @@ function lib.radio_frame(player)
   local f = screen.toc_radio
   local was_visible
   if f and f.valid then
-    if f.inner and f.inner.hhead then return f end
+    if f.inner and f.inner.hhead and f.head.toc_radio_map then return f end
     -- A window from an older version of the mod (saved in the game): rebuild it.
     was_visible = f.visible
     f.destroy()
@@ -308,6 +309,9 @@ function lib.radio_frame(player)
   local hb = add_el(head, {type = "button", name = "toc_radio_history", caption = {"toc-ui.radio-log"},
     tooltip = {"toc-ui.radio-log-tooltip"}})
   pcall(function() hb.style.height = 24; hb.style.top_margin = 0; hb.style.padding = {0, 8} end)
+  local mb = add_el(head, {type = "button", name = "toc_radio_map", caption = {"toc-ui.map-button"},
+    tooltip = {"toc-ui.map-button-tooltip"}})
+  pcall(function() mb.style.height = 24; mb.style.top_margin = 0; mb.style.padding = {0, 8} end)
   add_el(head, {type = "button", name = "toc_radio_close", caption = "x", style = "mini_button"})
   local inner = add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
   add_el(inner, {type = "label", name = "who", caption = {"toc-ui.speaker"}, style = "caption_label"})
@@ -394,6 +398,74 @@ function lib.show_history(player, on)
   if on then f.visible = true; lib.fill_history(player) end
 end
 
+---------------------------------------------------------------------------
+-- The sea is the barrier of act I (as in Story Missions): no landfill until the
+-- incline wakes and the causeway is rebuilt.
+---------------------------------------------------------------------------
+function lib.lock_landfill(locked)
+  for _, force in pairs(game.forces) do
+    local tech = force.technologies and force.technologies["landfill"]
+    if tech then
+      pcall(function()
+        tech.enabled = not locked
+        tech.visible_when_disabled = true
+      end)
+    end
+  end
+end
+
+function lib.open_landfill()
+  lib.lock_landfill(false)
+end
+
+---------------------------------------------------------------------------
+-- Revealing places on the game map (M) when Morwen names them, as Story Missions
+-- charts each objective when it becomes active. ids: ruin ids of both acts, or
+-- "halt", "causeway", "grindle", "doran".
+---------------------------------------------------------------------------
+local function place_area(id)
+  local function around(x, y, r) return {{x - r, y - r}, {x + r, y + r}} end
+  if id == "halt" then return around(layout.halt.x, layout.halt.y, 48) end
+  if id == "causeway" then
+    local a, b = layout.causeway.from, layout.causeway.to
+    return {{math.min(a.x, b.x) - 64, math.min(a.y, b.y) - 64}, {math.max(a.x, b.x) + 64, math.max(a.y, b.y) + 64}}
+  end
+  if id == "grindle" then return around(L2.village.x, L2.village.y, 96) end
+  if id == "doran" then return around(L2.doran.x, L2.doran.y, L2.doran.radius + 40) end
+  for _, rs in pairs({layout.ruins, L2.ruins}) do
+    for _, r in pairs(rs) do
+      if r.id == id then
+        local hw, hh = r.w / 2 + 48, r.h / 2 + 48
+        return {{r.x - hw, r.y - hh}, {r.x + hw, r.y + hh}}
+      end
+    end
+  end
+end
+lib.place_area = place_area
+
+function lib.reveal(ids)
+  local surface = game.surfaces[lib.SURFACE]
+  if not surface then return end
+  storage.revealed = storage.revealed or {}
+  for _, id in pairs(type(ids) == "table" and ids or {ids}) do
+    local area = place_area(id)
+    if area then
+      for _, force in pairs({game.forces["player"]}) do pcall(force.chart, surface, area) end
+      storage.revealed[id] = true
+    end
+  end
+end
+
+-- For saves made before places were revealed: reveal what the radio has named already.
+function lib.reveal_heard()
+  local R = storage.radio
+  if not (R and R.sent) then return end
+  for id in pairs(R.sent) do
+    local msg = MESSAGES[id]
+    if msg and msg.reveal then lib.reveal(msg.reveal) end
+  end
+end
+
 function lib.enqueue(id)
   local R = storage.radio
   if not MESSAGES[id] or R.sent[id] or R.queued[id] then return end
@@ -417,6 +489,7 @@ local function deliver(id)
     player.print({"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
+  if msg.reveal then lib.reveal(msg.reveal) end
   if lib.on_deliver then pcall(lib.on_deliver, id, msg) end
 end
 
