@@ -26,6 +26,7 @@ local limekilns = require("scripts.limekilns")
 local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
+local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 sig.register(sig_ruins.hollow_cross_valley)
@@ -169,6 +170,7 @@ local function unlock_for_scenario()
       if tech then pcall(function() tech.visible_when_disabled = true end) end
     end
   end
+  lib.lock_landfill(not lib.is_awake("incline"))
 end
 
 local DEBUG_KIT = {
@@ -204,6 +206,7 @@ script.on_init(function()
     bring_to_valley(player)
     lib.ensure_toggle(player)
     give_debug_kit(player)
+    if level.level_name ~= "player-test" then valley_map.first(player) end
   end
 end)
 
@@ -221,6 +224,7 @@ script.on_configuration_changed(function()
   for _, R in pairs(storage.ruins or {}) do
     if type(R) == "table" and R.overlay then lib.destroy_render(R.overlay); R.overlay = nil end
   end
+  if storage.world_built and not storage.revealed then lib.reveal_heard() end
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end
@@ -236,6 +240,7 @@ script.on_event(defines.events.on_player_created, function(event)
   bring_to_valley(player)
   lib.ensure_toggle(player)
   give_debug_kit(player)
+  if level.level_name ~= "player-test" then valley_map.first(player) end
 end)
 
 script.on_event(defines.events.on_player_respawned, function(event)
@@ -322,13 +327,27 @@ local function on_gui_click(event)
     end
   elseif el.name == "toc_radio_history" then
     lib.show_history(player)
+  elseif el.name == "toc_radio_map" then
+    valley_map.toggle(player)
+  elseif el.name == "toc_map_close" then
+    valley_map.close(player)
   end
 end
 script.on_event(defines.events.on_gui_click, on_gui_click)
 
+script.on_event(defines.events.on_gui_closed, function(event)
+  local el = event.element
+  if el and el.valid and el.name == "toc_valley_map" then el.destroy() end
+end)
+
 ---------------------------------------------------------------------------
 -- Commands (for testing the prototype)
 ---------------------------------------------------------------------------
+commands.add_command("toc-map", {"toc-cmd.toc-map"}, function(cmd)
+  local player = game.get_player(cmd.player_index)
+  if player then valley_map.toggle(player) end
+end)
+
 commands.add_command("toc-radio", {"toc-cmd.toc-radio"}, function(cmd)
   local player = game.get_player(cmd.player_index)
   if player then
@@ -407,6 +426,6 @@ end
 
 if level.level_name == "player-test" then
   require("scripts.player_test").start({
-    lib = lib, goto_place = goto_place, on_gui_click = on_gui_click, surface = SURFACE, capsule = CAPSULE,
+    lib = lib, goto_place = goto_place, on_gui_click = on_gui_click, surface = SURFACE, capsule = CAPSULE, valley_map = valley_map,
   })
 end

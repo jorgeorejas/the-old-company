@@ -23,11 +23,29 @@ El mapa ha pasado por tres versiones. Lo vigente es el **terreno de Nauvis con s
 
 Referencia: Story Missions (GreenFlag) usa el generador de Nauvis más retoques en el editor, guarda el mapa en el escenario (4–14 MB por nivel), cartografía solo ±25 casillas alrededor de cada objetivo, abre pasos con `set_tiles` y apaga relleno (landfill) y explosivos de acantilados.
 
+### Barrera, plano del Valle y revelado (PR 30, v0.9.0)
+
+**Decidido (16 dic 2026, Jorge en tarjeta del chat del proyecto):** seguir con el mar como barrera, la pantalla de inicio con el mapa del Valle y el mapa guardado en el escenario.
+
+- **Barrera** (`scripts/lib.lua`, `lock_landfill`): la tecnología de relleno de agua está apagada (pero a la vista) hasta que despierta el plano inclinado (`scripts/incline.lua`), que también reconstruye la calzada. Antes de eso, el estrecho solo se cruza a pie por el bajío. El agua profunda (`toc-ermita-deep-water`) no admite pilares de vía elevada.
+- **Plano del Valle** (`scripts/valley_map.lua`): se abre una vez al llegar y luego desde el botón «Mapa» de la radio o con `/toc-map`; se cierra con Esc. Hay una imagen por idioma, porque los nombres van escritos en ella: `graphics/gui/valley-map-{en,es}.png`. La dibuja `art/map/valley_map.py` a partir de la vista del mapa, las coordenadas de `layout*.lua` y los nombres de los archivos de idioma. Si cambia el mapa, el plano o un nombre, hay que volver a ejecutarlo.
+- **Revelar sitios** (campo `reveal` en `scripts/radio-messages.lua`, `lib.reveal`): al empezar solo se ve el entorno de la Cápsula (±256 casillas). Cuando llega un mensaje, se cartografía el sitio que nombra:
+
+| Mensaje | Sitio |
+|---|---|
+| m2 | lavadero |
+| m7 | apeadero de Ermita |
+| m13, m14 | plano inclinado (m13 también el estrecho) |
+| m15 | estrecho y Grindle Row |
+| xL / xP | caleras / casa de bombas |
+| m8, m16 | Cwm Doran (m16 también Grindle Row) |
+| m24, m25 | pozo Maestro |
+
+En las partidas viejas, al actualizar el mod se revela lo que la radio ya había nombrado.
+
 ### Pendiente del terreno
 
-- Terreno como barrera de verdad (sin relleno en el estrecho).
-- Pantalla de inicio con el mapa y revelado de sitios por radio.
-- Guardar el mapa prehecho en el escenario si Jorge quiere retocarlo en el editor (decenas de MB).
+- Guardar el mapa prehecho en el escenario (zona de los actos I y II; decenas de MB) y retocarlo a mano en el editor.
 - Bordes entre actos II y III cuando lleguen Samar y Emsbach.
 - Comprobar si la vía elevada pasa sobre acantilados. Dato: los pilares de vía elevada van sobre el agua de Nauvis sin investigar nada; `support_range` 9.
 

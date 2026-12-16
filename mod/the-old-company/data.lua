@@ -422,6 +422,13 @@ data:extend({{
   type = "sprite", name = "toc-relay-radio",
   filename = G .. "icons/relay-radio.png", size = 64, flags = {"gui-icon"},
 }})
+-- The Valley map on the start screen (art/map/valley_map.py), one per language.
+for _, lang in pairs({"en", "es"}) do
+  data:extend({{
+    type = "sprite", name = "toc-valley-map-" .. lang,
+    filename = G .. "gui/valley-map-" .. lang .. ".png", width = 1168, height = 632, flags = {"gui"},
+  }})
+end
 require("data-act2")
 
 -- Signal ruins: ghost trains and the signal box

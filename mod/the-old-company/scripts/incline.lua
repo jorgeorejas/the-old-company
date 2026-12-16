@@ -103,6 +103,7 @@ function I.wake()
   local line = mapgen.restore_causeway(surface)
   lib.draw("draw_line", {surface = surface, color = {0.85, 0.6, 0.2, 0.6}, width = 4, from = line[1], to = line[#line], render_mode = "chart"})
   lib.label(surface, {"toc-place.ledge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y + 40}, 2)
+  lib.open_landfill()
   lib.enqueue("m15")
   lib.note({"toc-msg.act1-end"})
 end

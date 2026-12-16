@@ -5,6 +5,8 @@
 -- to the log and the whole list to script-output/toc-test/results.json, then script.finish_test.
 -- Log lines are for the test runner, not the player: plain English, not locale.
 local M = {}
+local MESSAGES = require("scripts.radio-messages")
+local LAYOUT = require("layout")
 
 local api
 local results = {}
@@ -142,6 +144,50 @@ steps = {
       string.format("on %s; yard ruins: %s; %d rail signals", p.surface.name, table.concat(placed, ", "), n))
     api.goto_place(p, "washery")
     rec("/toc-goto back to the Valley", p.surface.name == api.surface, p.surface.name)
+    return true
+  end,
+  function() -- the Valley map: opens for a new player, closes with its x
+    local p = player()
+    storage.map_shown = storage.map_shown or {}
+    storage.map_shown[p.index] = nil -- as a player who has just arrived
+    api.valley_map.first(p)
+    local f = p.gui.screen.toc_valley_map
+    local opened = f and f.valid
+    rec("Valley map opens on arrival", opened, opened and ("sprite " .. api.valley_map.sprite(p)) or "no toc_valley_map frame")
+    if not opened then return true end
+    local close
+    local function search(el)
+      if el.name == "toc_map_close" then close = el end
+      for _, c in pairs(el.children) do search(c) end
+    end
+    search(f)
+    if close then click(p, close) end
+    local gone = not (p.gui.screen.toc_valley_map and p.gui.screen.toc_valley_map.valid)
+    rec("Valley map closes with its x", close ~= nil and gone, close and (gone and "closed" or "still open") or "no toc_map_close button")
+    api.valley_map.first(p)
+    local again = p.gui.screen.toc_valley_map
+    rec("Valley map opens once only", not (again and again.valid), again and again.valid and "opened a second time" or "")
+    return true
+  end,
+  function() -- m13 names the incline and the causeway: their chunks get charted on the game map
+    local p = player()
+    local msg = MESSAGES.m13
+    local s = game.surfaces[api.surface]
+    local function charted(pos) return p.force.is_chunk_charted(s, {math.floor(pos.x / 32), math.floor(pos.y / 32)}) end
+    if not data.m13 then
+      data.m13 = game.tick
+      data.m13_before = charted(LAYOUT.causeway.from) or charted(LAYOUT.causeway.to)
+      api.lib.reveal(msg.reveal)
+      return
+    end
+    if game.tick < data.m13 + 120 then return end
+    local o, ok = {}, true
+    for _, q in pairs({{"causeway-from", LAYOUT.causeway.from}, {"causeway-to", LAYOUT.causeway.to}, {"incline", api.lib.find_ruin("incline")}}) do
+      local c = charted(q[2])
+      ok = ok and c
+      o[#o + 1] = q[1] .. "=" .. tostring(c)
+    end
+    rec("m13 charts the strait", ok and not data.m13_before, "uncharted before: " .. tostring(not data.m13_before) .. "; reveal " .. table.concat(msg.reveal, ",") .. "; " .. table.concat(o, " "))
     return true
   end,
   function() -- the first radio message (m1 after 30 s, debug gap 1 min) reaches the player's window

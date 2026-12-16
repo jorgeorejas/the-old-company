@@ -2,11 +2,13 @@
 -- The words live in locale/*/radio.cfg under [toc-radio], key = message id.
 -- drop_if_awake: a hint that is dropped if the washery wakes before it is sent.
 -- urgent: skips the minimum gap between messages.
+-- reveal: places charted on the game map (M) when the message is heard (lib.reveal).
 return {
   m1 = {
     n = 1,
   },
   m2 = {
+    reveal = {"washery"},
     n = 2,
     drop_if_awake = "washery",
   },
@@ -26,26 +28,30 @@ return {
     n = 5,
   },
   m7 = {
+    reveal = {"halt"},
     n = 7,
   },
   m6 = {
     n = 6,
   },
   m13 = {
+    reveal = {"incline", "causeway"},
     n = 13,
     drop_if_awake = "incline",
   },
   m14 = {
+    reveal = {"incline"},
     n = 14,
     drop_if_awake = "incline",
   },
   m15 = {
+    reveal = {"causeway", "grindle"},
     n = 15,
     urgent = true,
   },
   -- Act II · Cwm Doran (approved script; 8-10 from the radio sketch, with the 15 Dec changes)
-  m8 = {n = 8},
-  m16 = {n = 16},
+  m8 = {n = 8, reveal = {"doran"}},
+  m16 = {n = 16, reveal = {"grindle", "doran"}},
   m9 = {n = 9, ask = 1},
   m10a = {n = 10},
   m10b = {n = 10},
@@ -54,15 +60,17 @@ return {
   m22a = {n = 22},
   m22b = {n = 22},
   m22c = {n = 22},
-  m24 = {n = 24, drop_if_awake = "maestro"},
-  m25 = {n = 25, drop_if_awake = "maestro"},
+  m24 = {n = 24, reveal = {"maestro"}, drop_if_awake = "maestro"},
+  m25 = {n = 25, reveal = {"maestro"}, drop_if_awake = "maestro"},
   m26 = {n = 26, urgent = true},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
+    reveal = {"limekilns"},
     n = "new",
     urgent = true,
   },
   xP = {
+    reveal = {"pumphouse"},
     n = "new",
     urgent = true,
   },
