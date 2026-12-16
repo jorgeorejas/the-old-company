@@ -12,7 +12,7 @@ local L2 = require("layout-act2")
 local T = {}
 
 -- The chosen map seed. tools/factorio seeds tries others; change it here once chosen.
-T.SEED = 634273
+T.SEED = 4701609
 
 -- Elevation: max(noise * NOISE + BIAS, (ANCHOR + 100) * raise - 100) - depth * (strait profile).
 -- raise is 1 near what is built and fades out along a ragged edge (WOBBLE noise), so the
@@ -21,6 +21,9 @@ T.SEED = 634273
 T.NOISE, T.BIAS, T.ANCHOR = 40, 2, 10
 T.INPUT_SCALE = 1 / 320
 T.WOBBLE = {scale = 1 / 70, amount = 0.6}
+-- Small-scale detail added to the elevation: the big noise is so smooth that where the sea is
+-- shallow over a wide area the shallow/deep edge came out as a straight line.
+T.DETAIL = {scale = 1 / 60, amount = 1.5}
 
 -- The strait between the acts: a gently winding line, x = X0 + TILT * y + sum of
 -- amp * sin(2 pi y / len + phase). depth at the axis, fading to 0 at half tiles either side
@@ -95,6 +98,7 @@ end
 -- surface's map_seed, for tools/factorio/seeds.py to try other seeds.
 local function set(prefix, seed)
   local S = T.STRAIT
+  local P0 = prefix
   local axis = num(S.x0) .. " + " .. num(S.tilt) .. " * y"
   for _, w in pairs(S.wind) do
     axis = axis .. " + " .. num(w.amp) .. " * sin(" .. num(2 * math.pi / w.len) .. " * y + " .. num(w.phase) .. ")"
@@ -105,17 +109,23 @@ local function set(prefix, seed)
   end
   local edge = num(S.half) .. " * (1 + 0.35 * " .. noise(7400, 3, 1 / 90, 0.5) .. ")"
   local along = "clamp((" .. num(S.reach) .. " - abs(y - (" .. num(S.yc) .. "))) / " .. num(S.reach * 0.4) .. ", 0, 1)"
-  local strait = "max(0, 1 - abs(x - (" .. axis .. ")) / (" .. edge .. ")) * " .. along
+  -- small-scale noise on the profile too (none at the axis, none past the edge), so where the
+  -- natural sea is shallow the edge of the deep water is ragged, not a line parallel to the axis
+  local raw = "max(0, 1 - abs(x - (" .. axis .. ")) / (" .. edge .. "))"
+  local strait = "clamp(" .. P0 .. "_strait_raw * (1 + 0.8 * (1 - " .. P0 .. "_strait_raw) * "
+    .. noise(7500, 2, 1 / 40, 0.5) .. "), 0, 1) * " .. along
   local wobble = noise(7200, 3, T.WOBBLE.scale, 0.5)
   local base = noise(7100, 6, T.INPUT_SCALE, 0.55)
   local P = prefix
   return {
     {type = "noise-expression", name = P .. "_anchor", expression = anchor_expr()},
+    {type = "noise-expression", name = P .. "_strait_raw", expression = raw},
     {type = "noise-expression", name = P .. "_strait", expression = strait},
     {type = "noise-expression", name = P .. "_raise",
       expression = "clamp(2.5 * " .. P .. "_anchor - 0.2 + " .. num(T.WOBBLE.amount) .. " * " .. wobble .. ", 0, 1)"},
     {type = "noise-expression", name = P .. "_elevation",
-      expression = "max(" .. num(T.NOISE) .. " * " .. base .. " + " .. num(T.BIAS) .. ", "
+      expression = "max(" .. num(T.NOISE) .. " * " .. base .. " + " .. num(T.BIAS) .. " + " .. num(T.DETAIL.amount)
+        .. " * " .. noise(7600, 3, T.DETAIL.scale, 0.5) .. ", "
         .. num(T.ANCHOR + 100) .. " * " .. P .. "_raise - 100) - " .. num(S.depth) .. " * " .. P .. "_strait"},
     -- cliffs follow the elevation contours, broken into lengths with gaps, never on anchors
     {type = "noise-expression", name = P .. "_cliffiness",
