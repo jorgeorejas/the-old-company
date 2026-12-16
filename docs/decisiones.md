@@ -33,6 +33,7 @@ Todas las decisiones las toma Jorge (director). «Chat» es el chat del proyecto
 | Semilla 4701609 para el Valle por islas (luego sustituida) | Tarjeta | [islas.md](islas.md) |
 | Valle al estilo Story Missions: terreno de Nauvis tal cual, mover el plano encima, retoques a mano, mapa guardado en el escenario | Tarjeta + «si, empieza» | [mapa.md](mapa.md) |
 | Terreno de Nauvis con semilla 8960000, agua tamaño 2 / frecuencia 0,5 | Tarjeta | [mapa.md](mapa.md) |
+| Seguir con el mapa: mar como barrera sin relleno hasta el plano inclinado, plano del Valle al empezar con sitios revelados por la radio, mapa guardado en el escenario | Tarjeta (chat del proyecto) | [mapa.md](mapa.md) |
 | Abrir Factorio siempre sin sonido (capturas y pruebas) | Hilo | [herramientas.md](herramientas.md) |
 | Probar todo sin ventana (capturas y jugador headless) | Hilo | [herramientas.md](herramientas.md) |
 | Menos escenarios: solo la partida y el de pruebas; los de pruebas automáticas, en un mod aparte | Hilo | [prototipo.md](prototipo.md) |
