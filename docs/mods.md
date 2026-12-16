@@ -3,6 +3,7 @@
 **Decidido (16 dic 2026, Jorge en tarjeta):** «solo el pack ligero».
 
 - Comparativa original: [Mods existentes para el pack de The Old Company](https://claude.ai/artifact/37V8WY2mWzwwSKnf6Gq99d)
+- Prueba en partida de Abandoned Ruins y Cargo Ships, con capturas: [mods-prueba.md](mods-prueba.md)
 
 Jorge propuso no hacerlo todo nosotros. Conclusión: lo central (ruinas-acertijo, radio, pueblos, llaves del árbol, ruinas de señales) no lo cubre ningún mod; merecen la pena librerías y piezas de interfaz que ya funcionan en 2.1 y no tocan recetas ni tecnologías.
 
@@ -23,7 +24,7 @@ Jorge propuso no hacerlo todo nosotros. Conclusión: lo central (ruinas-acertijo
 - Ruinas (Abandoned Ruins): ruinas al azar con botín; las nuestras son acertijos fijos.
 - Pueblos: Research Towns sustituye los laboratorios (buena referencia, MIT); Tycoon 2 solo está para 2.0.
 - Comida (Baketorio, Food Industry): overhauls enteros; hacen falta 2 recetas, las hacemos nosotros.
-- Misiones y diálogos (Quest Book, Dialogue box): sin interfaz para historias propias o abandonados.
+- Misiones y diálogos (Quest Book, Dialogue box): sin interfaz para historias propias o abandonados. Quest Book se puede instalar a la vez: The Old Company no hace nada fuera de su escenario, pero Quest Book probablemente se activa dentro de él.
 - Mapas de islas: ya decidido el terreno de Nauvis con mapa guardado.
 - Story Missions: 2.0 e incompatible con Space Age; solo referencia.
 - Dectorio 2.1 (fork, GPLv3): nuestro arte ya cubre las ruinas.

@@ -32,6 +32,7 @@ Marcas que se usan en todas las páginas:
 | [epilogo.md](epilogo.md) | Epílogo orbital y los dos finales | Cerrada 15 dic |
 | [arbol.md](arbol.md) | Árbol tecnológico: llaves, patentes | Cerrada 16 dic |
 | [mods.md](mods.md) | Mods externos que entran en el pack | Decidido 16 dic |
+| [mods-prueba.md](mods-prueba.md) | Abandoned Ruins y Cargo Ships probados en la partida, con capturas | Prueba 16 dic |
 | [prototipo.md](prototipo.md) | Estado del mod jugable (actos I y II) | Vivo |
 | [herramientas.md](herramientas.md) | Pruebas sin ventana, capturas, e2e, semillas | Vivo |
 | [arte.md](arte.md) | Cómo se hacen los sprites | Vivo |
