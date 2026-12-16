@@ -17,6 +17,9 @@ end
 -- "player-test" (test-only mod) is act-1-debug driven by scripts/player_test.lua under factorio --test-scenario
 -- (headless, with a player): tools/factorio/e2e_gui.py.
 local DEBUG = level.level_name == "act-1-debug" or level.level_name == "player-test"
+-- "valley-bake" (test-only mod) makes the Valley's ground and nothing else, for
+-- tools/factorio/bake.py to save as the scenarios' map (blueprint.zip): no ruins, no players.
+local BAKE = level.level_name == "valley-bake"
 
 local lib = require("scripts.lib")
 local mapgen = require("scripts.mapgen")
@@ -125,6 +128,10 @@ local function setup_valley()
   surface.request_to_generate_chunks({x = -480, y = -590}, 2)   -- limestone quarry
   surface.request_to_generate_chunks({x = 403, y = -50}, 3)   -- the strait
   surface.force_generate_chunk_requests()
+  if not created and not storage.world_built then
+    -- the scenario's saved map (tools/factorio/bake.py): its ground is already shaped
+    act2.terrain.mark_shaped(surface)
+  end
   if created or not storage.world_built then
     build_world(surface)
     storage.world_built = true
@@ -215,6 +222,10 @@ end
 
 script.on_init(function()
   init_storage()
+  if BAKE then -- only the ground: bake.py asks for the chunks
+    get_or_create_valley()
+    return
+  end
   if DEBUG then storage.radio_gap_ticks = 60 * 60 end
   unlock_for_scenario()
   freeplay_tweaks()
@@ -307,11 +318,13 @@ script.on_event(defines.events.on_entity_damaged, sig.on_damaged,
   {{filter = "name", name = "toc-ghost-locomotive"}, {filter = "name", name = "toc-ghost-wagon"}})
 script.on_event(defines.events.on_player_driving_changed_state, sig.on_driving)
 script.on_nth_tick(sig.POLL, function()
+  if BAKE then return end
   sig.on_tick()
   sig.on_later()
 end)
 
 script.on_nth_tick(60, function()
+  if BAKE then return end
   if storage.old_world then
     storage.old_world = nil
     lib.note({"toc-msg.old-save"})
@@ -327,6 +340,7 @@ script.on_nth_tick(60, function()
 end)
 
 script.on_nth_tick(600, function()
+  if BAKE then return end
   for _, mod in pairs(RUINS) do mod.upkeep() end
 end)
 

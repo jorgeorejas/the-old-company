@@ -43,9 +43,26 @@ Referencia: Story Missions (GreenFlag) usa el generador de Nauvis más retoques 
 
 En las partidas viejas, al actualizar el mod se revela lo que la radio ya había nombrado.
 
+### Mapa guardado en el escenario
+
+**Decidido (16 dic 2026, Jorge en tarjeta del chat del proyecto):** guardar el mapa en el escenario, como Story Missions.
+
+- Cada escenario que se juega en el Valle lleva su mapa en `blueprint.zip`: `the-old-company`, `act-1-debug` y, en el mod de pruebas, `player-test`.
+- Lo que se guarda es la zona de los actos I y II (con Samar y Emsbach) más 256 casillas de margen: 7797 chunks, 3520 × 2272 casillas.
+  - Ocupa 6,5 MB por escenario. Story Missions ocupa entre 4 y 14 MB por nivel.
+  - Una partida nueva arranca en 1 s.
+- Solo va el terreno: el suelo de Nauvis y lo que le añade el mod (menas, vía vieja, bajío de la calzada, suelo seco bajo las ruinas).
+  - Las ruinas, el pueblo y las ruinas de señales los construye `on_init` encima, como antes.
+  - `act2.terrain.mark_shaped` evita que se pongan dos veces las menas de Doran, Samar y Emsbach.
+- Fuera de esa zona el juego sigue generando con la misma semilla, así que no se ven costuras.
+- Ventaja: el mapa ya no cambia si Factorio cambia su ruido en otra versión.
+- Se rehace con `python3 -m tools.factorio.bake` (ver [herramientas.md](herramientas.md)).
+  - Hay que rehacerlo tras cualquier cambio en `terrain.lua`, `layout*.lua` o el moldeado del terreno (`scripts/mapgen.lua`, `scripts/act2/terrain.lua`), y pasar después los e2e.
+  - Al rehacerlo cambian unos 20 MB en git (tres copias), así que conviene agrupar los cambios.
+
 ### Pendiente del terreno
 
-- Guardar el mapa prehecho en el escenario (zona de los actos I y II; decenas de MB) y retocarlo a mano en el editor.
+- Retocar a mano el mapa guardado: en el editor, o con `set_tiles` en la herramienta antes de guardarlo.
 - Bordes entre actos II y III cuando lleguen Samar y Emsbach.
 - Comprobar si la vía elevada pasa sobre acantilados. Dato: los pilares de vía elevada van sobre el agua de Nauvis sin investigar nada; `support_range` 9.
 

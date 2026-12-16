@@ -80,6 +80,17 @@ function T.apply(surface, area)
   apply_south(surface, area)
 end
 
+-- A map saved with the scenario (tools/factorio/bake.py) was shaped when it was made:
+-- mark its chunks so prepare() does not place the ores a second time.
+function T.mark_shaped(surface)
+  for chunk in surface.get_chunks() do
+    if surface.is_chunk_generated(chunk) then
+      if mapgen.hits(BOX, chunk.area) then memo("chunks", chunk.area) end
+      if mapgen.hits(BOX_S, chunk.area) then memo("chunks_south", chunk.area) end
+    end
+  end
+end
+
 function T.on_chunk_generated(event)
   local surface = event.surface
   if not (surface and surface.valid and surface.name == lib.SURFACE) then return end

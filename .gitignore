@@ -12,3 +12,7 @@ art/icons/options/sheet-vs-official.png
 
 # Factorio de pruebas (tools/factorio)
 .factorio-test/
+
+# the Valley map saved with each scenario (tools/factorio/bake.py)
+!mod/the-old-company/scenarios/*/blueprint.zip
+!tools/factorio/test-mod/the-old-company-tests/scenarios/*/blueprint.zip

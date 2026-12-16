@@ -59,7 +59,7 @@ Factorio puede cargar un escenario sin ventana **con un jugador** y correrlo has
 
 ## Escenarios que solo usan las pruebas
 
-En Jugar > Escenarios solo aparecen la partida (`the-old-company`) y el escenario de pruebas con órdenes (`act-1-debug`, que también tiene el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`). Los escenarios que solo usan las pruebas automáticas (`player-test` y `signal-ruins`) viven en un mod aparte, `test-mod/the-old-company-tests/`, que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio.
+En Jugar > Escenarios solo aparecen la partida (`the-old-company`) y el escenario de pruebas con órdenes (`act-1-debug`, que también tiene el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`). Los escenarios que solo usan las pruebas automáticas (`player-test`, `signal-ruins` y `valley-bake`, el de la herramienta del mapa) viven en un mod aparte, `test-mod/the-old-company-tests/`, que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio.
 
 ## MCP
 
@@ -110,6 +110,10 @@ Cosas del Factorio de Steam en el Mac (para `--client`):
 - El cliente tiene su propia configuración y carpeta de datos (`.factorio-test/client/`) y usa los mods de `.factorio-test/mods`: no toca las partidas, los ajustes ni los mods de Jorge. Steam Cloud le baja el `player-data` y la biblioteca de planos de la cuenta; para que nunca suba nada, el cliente se cierra matándolo (SIGKILL), no saliendo.
 - Steam deja abrir un solo Factorio: si Jorge está jugando, `screens --client` no arranca y lo dice (sin ventana sí funciona).
 - El cliente abre una ventana (sin pantalla completa) mientras dura la tanda, alrededor de un minuto.
+
+## Mapa guardado en los escenarios
+
+`python3 -m tools.factorio.bake` genera el terreno del Valle sin ruinas (escenario `valley-bake` del mod de pruebas), lo guarda y lo convierte con `--map2scenario`. Después copia el `blueprint.zip` a `the-old-company`, `act-1-debug` y `player-test`. Con `--dry-run` lo deja solo en `.factorio-test`. Hay que rehacerlo tras cambiar el terreno o la colocación, y pasar después los e2e. Detalles en [docs/herramientas.md](../../docs/herramientas.md).
 
 ## Semillas del mapa
 

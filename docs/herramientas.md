@@ -45,6 +45,22 @@ python3 -m tools.factorio screens --client radio          # con cliente (interfa
 - Sin ventana (por defecto): el servidor dice por RCON qué hay en cada vista y `render.py` la dibuja con los sprites del juego (`--dump-data`). Aproximación fiel; no dibuja transiciones de casillas, humo, luces ni interfaz.
 - Salida en `art/screens/<rama>/` a 960 px. En la descripción de un PR (repo privado), enlazar con `https://github.com/jorgeorejas/herencia-arte/blob/<sha>/art/screens/<rama>/x.png?raw=true`.
 
+## Mapa guardado en los escenarios
+
+```sh
+python3 -m tools.factorio.bake             # hornea y copia blueprint.zip a los escenarios
+python3 -m tools.factorio.bake --dry-run   # hornea solo en .factorio-test
+```
+
+`tools/factorio/bake.py` hace cuatro pasos, todos sin ventana:
+
+1. Carga el escenario `valley-bake` del mod de pruebas. En él el mod crea solo la superficie del Valle: ni ruinas, ni pueblo, ni jugador, y los temporizadores del mod no corren.
+2. Genera los chunks alrededor de lo que colocan `layout*.lua`, con 256 casillas de margen, y borra los de las demás superficies.
+3. Guarda la partida y la convierte en escenario con `factorio --map2scenario`.
+4. Copia el `blueprint.zip` resultante a `the-old-company`, `act-1-debug` y `player-test`. El `script.dat` de la conversión no se usa.
+
+Tarda unos 40 s. Después se pasan todos los e2e: se ejecutan sobre el mapa guardado. Ver [mapa.md](mapa.md).
+
 ## Semillas del mapa
 
 - `python3 -m tools.factorio.nauvis_seeds`: comprueba sobre el terreno de Nauvis que todo lo construido queda en tierra (la herramienta del mapa vigente).
