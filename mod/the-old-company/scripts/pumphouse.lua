@@ -13,15 +13,15 @@ local SHAFT = {x = PR.x - 6.5, y = PR.y + 0.5}
 local GAP = {x = PR.x - 4, y = PR.y + 0.5}      -- 1x2 pump lying east-west
 local SEAM = {name = "coal", x = PR.x + 18, y = PR.y, radius = 9, amount = 120000}
 
--- The brook's bank cuts into the shaft's footprint, and a tank cannot stand on
--- water, so the ground there is made solid first.
+-- A tank cannot stand on water: if the coast reaches the shaft's footprint, the
+-- ground there is made solid first.
 local function make_dry(surface)
   local tiles = {}
   for _, b in pairs(mapgen.KEEP_DRY) do
     for x = b.left_top.x, b.right_bottom.x - 1 do
       for y = b.left_top.y, b.right_bottom.y - 1 do
         local t = surface.get_tile(x, y)
-        if t and t.valid and (t.name == "water" or t.name == "deepwater" or t.name == "water-shallow") then
+        if t and t.valid and mapgen.is_water(t.name) then
           tiles[#tiles + 1] = {name = "stone-path", position = {x, y}}
         end
       end
@@ -84,7 +84,7 @@ function P.build(surface)
   local x0, y0 = PR.x, PR.y
 
   R.shaft = add(P.make_shaft(surface))
-  -- Drain line from the gap to the brook outfall.
+  -- Drain line from the gap to the outfall.
   for x = x0 - 2.5, x0 + 3.5 do add(make(surface, "pipe", {x, y0 + 0.5})) end
   lib.water_main(surface, {x0 + 4.5, y0 + 0.5}, "toc-outfall", "at-most", 0)
   -- Boiler (washed coal only), its bunker and inserter, steam engine, water.

@@ -1,7 +1,7 @@
 -- The Old Company · Act II layout, first slice: Cwm Doran (the iron basin).
 -- Absolute tile coordinates, same frame as layout.lua (map 4000 x 2500 centred on 0, 0).
--- East of the gorge mouth (x = -310) the trunk river and the old line carry on east;
--- Cwm Doran opens to the south of them. Samar and Emsbach come later.
+-- East of the strait (terrain.lua) the old line carries on east; Cwm Doran opens to the
+-- south of it. Samar and Emsbach come later. The ground comes from the map generator.
 return {
   -- Everything this slice touches; chunks outside it are left to act I.
   box = {left_top = {x = -320, y = -320}, right_bottom = {x = 480, y = 420}},
@@ -9,8 +9,6 @@ return {
   basins_x = -290,
   doran = {x = 90, y = 120, radius = 170},
 
-  river = {width = 16, -- same tile as act I: no landfill
-    points = {{-310, -240}, {-150, -262}, {50, -252}, {250, -222}, {470, -205}}},
   old_rail = {{-310, -200}, {-180, -188}, {-60, -168}, {60, -156}, {200, -146}, {470, -140}},
 
   resources = {

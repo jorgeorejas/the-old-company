@@ -31,7 +31,7 @@ Despierta cada ruina como lo haría un jugador (lavadero puesto y con carbón, b
 python3 -m tools.factorio.e2e_act2        # --keep deja el servidor abierto al acabar
 ```
 
-Comprueba el terreno al este de la garganta (río, vía vieja, menas de Doran), que Grindle Row está construido (casas, almacén y tablón de pedidos), que el tablón marca lo que falta, que el pueblo gasta carbón y da Confianza, y que pasa a la etapa 2 con ladrillos tras usar 600 de carbón.
+Comprueba el terreno al este del estrecho (el bajío de la vía vieja, el mar, las menas de Doran), que Grindle Row está construido (casas, almacén y tablón de pedidos), que el tablón marca lo que falta, que el pueblo gasta carbón y da Confianza, y que pasa a la etapa 2 con ladrillos tras usar 600 de carbón.
 
 ## Prueba de las ruinas de señales
 
@@ -62,6 +62,7 @@ El servidor sin ventana no pinta, así que un Factorio con ventana entra en él 
 - **La tanda del acto I** (sin argumentos): la cápsula y cada ruina antes de despertar, `/toc-wake all` y un minuto de juego, cada ruina después, y la radio con el historial abierto (`radio`, la pantalla entera, y `radio-panel`, el panel a tamaño real). Deja además una hoja de contactos en `art/screens/act1-<fecha>.png`.
 - **Fotos sueltas**: `capsule-before`, `<ruina>-before`, `<ruina>-after` (lavadero `washery`, `pumphouse`, `limekilns`, `incline`, `minor1`, `minor2`) y `radio`. Una `-after` despierta las ruinas antes.
 - **Un sitio cualquiera**: `--at NOMBRE=X,Y[@ZOOM]` (zoom 1 por defecto; 0,5 ve el doble). `--setup "<lua>"` corre en el mod antes de las fotos (poner algo, abrir una ventana, avanzar), y `--gui` saca la interfaz del jugador, centrada en él.
+- El cliente abre siempre **sin sonido** (todos los volúmenes a 0 en su `config.ini`); lo pidió Jorge.
 - `--branch B` cambia la carpeta de salida; `--keep` deja abiertos el servidor y el cliente.
 
 Cada foto se saca a 1920 × 1200 y se guarda entera en `.factorio-test/screens/` (no se sube) y a 960 px de ancho, en 256 colores (unos 300 kB), en `art/screens/<rama>/`, para subirla con el PR que enseña.
@@ -80,3 +81,13 @@ Cosas del Factorio de Steam en el Mac:
 - El cliente tiene su propia configuración y carpeta de datos (`.factorio-test/client/`) y usa los mods de `.factorio-test/mods`: no toca las partidas, los ajustes ni los mods de Jorge. Steam Cloud le baja el `player-data` y la biblioteca de planos de la cuenta; para que nunca suba nada, el cliente se cierra matándolo (SIGKILL), no saliendo.
 - Steam deja abrir un solo Factorio: si Jorge está jugando, `screens` no arranca y lo dice.
 - El cliente abre una ventana (sin pantalla completa) mientras dura la tanda, alrededor de un minuto.
+
+## Semillas del mapa
+
+```sh
+python3 -m tools.factorio.seeds                 # semillas 1..30
+python3 -m tools.factorio.seeds 1897 42 7       # solo estas
+python3 -m tools.factorio.seeds --range 100 160
+```
+
+No genera ni un chunk: pide al juego la elevación y los acantilados que usaría el generador (`calculate_tile_properties`) cada 8 casillas, con la semilla de prueba. Comprueba que las ruinas, la cápsula, el pueblo y las menas quedan en tierra, que la vía vieja no pisa agua fuera del estrecho, que Ermita Head y Cwm Doran son islas distintas y el ancho mínimo del estrecho (48 o más). Deja una vista previa por semilla y `seeds.json` en `.factorio-test/seeds/`, y lista las mejores al final. La semilla elegida se fija en `mod/the-old-company/terrain.lua` (`T.SEED`).

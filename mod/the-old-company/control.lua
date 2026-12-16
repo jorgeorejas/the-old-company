@@ -35,17 +35,38 @@ local RUINS = {washery, pumphouse, limekilns, incline}
 ---------------------------------------------------------------------------
 -- The Valley surface
 ---------------------------------------------------------------------------
+local TERRAIN = require("terrain")
+
+-- The ground is the map generator's (terrain.lua): fixed seed, our elevation, our sea tile,
+-- cliffs on the contours. Ores and enemies are ours or off.
 local function configure_mapgen(surface)
   local mgs = surface.map_gen_settings
+  mgs.seed = TERRAIN.SEED
   mgs.width = 4000
   mgs.height = 2500
   mgs.starting_points = {{x = CAPSULE.x, y = CAPSULE.y}}
   mgs.no_enemies_mode = true
-  if mgs.cliff_settings then mgs.cliff_settings.richness = 0 end
+  mgs.property_expression_names = mgs.property_expression_names or {}
+  for k, v in pairs(TERRAIN.PROPERTIES) do mgs.property_expression_names[k] = v end
+  if mgs.cliff_settings then
+    mgs.cliff_settings.name = "cliff"
+    mgs.cliff_settings.cliff_elevation_0 = TERRAIN.CLIFFS.elevation_0
+    mgs.cliff_settings.cliff_elevation_interval = TERRAIN.CLIFFS.interval
+    mgs.cliff_settings.richness = TERRAIN.CLIFFS.richness
+  end
+  -- deep water is our sea tile (no landfill, no rail supports)
+  local as = mgs.autoplace_settings or {}
+  as.tile = as.tile or {settings = {}}
+  as.tile.settings = as.tile.settings or {}
+  if prototypes.tile["toc-ermita-deep-water"] then
+    as.tile.settings["deepwater"] = nil
+    as.tile.settings["toc-ermita-deep-water"] = {}
+  end
+  mgs.autoplace_settings = as
   if mgs.autoplace_controls then
     for name, c in pairs(mgs.autoplace_controls) do
       local proto = prototypes.autoplace_control[name]
-      if name == "water" or (proto and (proto.category == "resource" or proto.category == "enemy")) then
+      if proto and (proto.category == "resource" or proto.category == "enemy") then
         c.size = 0
       end
     end
@@ -79,7 +100,7 @@ local function build_world(surface)
   for _, mod in pairs(RUINS) do mod.build(surface) end
   minor.build(surface)
   lib.label(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
-  lib.label(surface, {"toc-place.gorge"}, {-570, -330}, 2.5)
+  lib.label(surface, {"toc-place.gorge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y}, 2.5)
 end
 
 local function setup_valley()
@@ -89,7 +110,7 @@ local function setup_valley()
     surface.request_to_generate_chunks({x = r.x, y = r.y}, 2)
   end
   surface.request_to_generate_chunks({x = -920, y = -910}, 2)   -- limestone quarry
-  surface.request_to_generate_chunks({x = -570, y = -280}, 3)   -- the gorge
+  surface.request_to_generate_chunks({x = -450, y = -250}, 3)   -- the strait
   surface.force_generate_chunk_requests()
   if created or not storage.world_built then
     build_world(surface)
@@ -308,8 +329,8 @@ local function goto_place(player, where)
   local surface = game.surfaces[SURFACE]
   if not (player and surface) then return end
   local target
-  if where == "gorge" then
-    target = {x = -570, y = -240}
+  if where == "gorge" then -- the strait and its causeway
+    target = {x = -590, y = -262}
   elseif act2.goto_target(where) then
     target = act2.goto_target(where)
   else

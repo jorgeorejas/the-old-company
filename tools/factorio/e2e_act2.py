@@ -1,6 +1,6 @@
 """End-to-end check of Act II (Cwm Doran slice) on a private headless server.
 
-Checks the terrain east of the gorge (river, old line, Doran ores), that Grindle Row
+Checks the terrain east of the strait (the shoal on the old line, the sea, Doran ores), that Grindle Row
 is built (houses, goods shed, demand board), that the board shows what is missing,
 that the village uses coal and pays Trust, grows to stage 2 with bricks after 600 coal,
 that the Maestro Pit wakes after three shifts sent through a wired cage,
@@ -98,11 +98,16 @@ local ores = {}
 for _, o in pairs({{'iron-ore', 140, 130}, {'coal', -130, 70}, {'stone', -200, -60}, {'copper-ore', 330, 40}}) do
   ores[#ores + 1] = o[1] .. '=' .. s.count_entities_filtered{name = o[1], area = {{o[2] - 8, o[3] - 8}, {o[2] + 8, o[3] + 8}}}
 end
--- the river meanders (scripts/natural.lua): look for its deep water anywhere across x = 50
-local river = '?'
-for y = -330, -180 do local n = t(50, y) if n:find('deep%-water') then river = n .. '@' .. y break end end
-rcon.print('river(50,*)=' .. river .. ' rail(60,-156)=' .. t(60, -156) .. ' ' .. table.concat(ores, ' '))""")
-        row("Doran terrain", "deep-water" in terrain and "stone-path" in terrain and "=0" not in terrain, terrain)
+-- the strait (terrain.lua): the old line crosses it on a shoal until the incline wakes
+local shoal, sea = 0, 0
+for x = -560, -340 do
+  local n = t(x, -245 + (x + 470) * 45 / 160)
+  if n == 'toc-shoal' then shoal = shoal + 1 end
+end
+for x = -470, -440 do if t(x, -400) == 'toc-ermita-deep-water' then sea = sea + 1 end end
+rcon.print('shoal=' .. shoal .. ' strait_sea=' .. sea .. ' rail(60,-156)=' .. t(60, -156) .. ' ' .. table.concat(ores, ' '))""")
+        row("Doran terrain", "shoal=0" not in terrain and "strait_sea=0" not in terrain and "stone-path" in terrain
+            and "=0 " not in terrain + " ", terrain)
 
         built = f.lua("""
 local v = storage.act2 and storage.act2.village

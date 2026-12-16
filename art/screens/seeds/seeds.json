@@ -1,0 +1,39 @@
+{
+ "chosen": 4701609,
+ "sweep": "seeds 400000+k*6007 (k<200) and 2000000+k*7741 (k<400): 28 + 60 pass; picked by eye among those with Ermita on real land (>= 0.8 km2), then rechecked after the detail-noise fix",
+ "best": [
+  {
+   "rank": 1,
+   "seed": 4701609,
+   "land_pct": 50,
+   "islands": 2,
+   "strait_min": 232,
+   "ermita_km2": 4.46,
+   "cliff_pct": 46.3,
+   "ok": true,
+   "look": "Ermita on a long northern coast with beaches; Doran a ragged island in the bay south of it; open sea to the south"
+  },
+  {
+   "rank": 2,
+   "seed": 4879652,
+   "land_pct": 50,
+   "islands": 2,
+   "strait_min": 240,
+   "ermita_km2": 2.36,
+   "cliff_pct": 42.3,
+   "ok": true,
+   "look": "Ermita on a western headland; Doran an island at the mouth of a sound full of inlets and sandbanks; big gulf to the south"
+  },
+  {
+   "rank": 3,
+   "seed": 3888804,
+   "land_pct": 35,
+   "islands": 2,
+   "strait_min": 232,
+   "ermita_km2": 1.29,
+   "cliff_pct": 38.6,
+   "ok": true,
+   "look": "Most sea: Ermita a peninsula in the north-west, Doran an island off a southern mainland, wide channels between"
+  }
+ ]
+}
