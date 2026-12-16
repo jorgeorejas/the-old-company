@@ -62,3 +62,110 @@ board.next_upgrade = nil
 board.fast_replaceable_group = nil
 
 data:extend({cage, winder, board})
+
+-- Samar, Emsbach and the villages' third stage ----------------------------------------
+-- Factorio 2.0 and 2.1 name a recipe's category differently (see data.lua).
+local function is_21()
+  local v = (mods and mods["base"]) or "2.0.0"
+  local a, b = v:match("^(%d+)%.(%d+)")
+  a, b = tonumber(a) or 2, tonumber(b) or 0
+  return a > 2 or (a == 2 and b >= 1)
+end
+local function set_category(recipe, cat)
+  if is_21() then recipe.categories = {cat} else recipe.category = cat end
+end
+local G = "__the-old-company__/graphics/"
+local function icon(name) return {{icon = G .. "icons/" .. name .. ".png", icon_size = 64}} end
+
+-- Company notice board: where the villages' Trust rebuilds a broken work (scripts/act2/works.lua).
+local works_board = deepcopy(cc)
+works_board.name = "toc-works-board"
+works_board.minable = nil
+works_board.next_upgrade = nil
+works_board.fast_replaceable_group = nil
+works_board.icons = icon("icon-notice-board")
+works_board.icon = nil
+works_board.icon_size = nil
+data:extend({works_board})
+
+-- Bread and tins. They spoil only where the game has spoiling (Space Age installed).
+local spoils = feature_flags and feature_flags["spoiling"]
+local spoil_to = data.raw.item["spoilage"] and "spoilage" or nil
+local grain = {type = "item", name = "toc-grain", icons = icon("icon-grain"), subgroup = "intermediate-product",
+  order = "z[toc]-a[grain]", stack_size = 100}
+local bread = {type = "item", name = "toc-bread", icons = icon("icon-bread"), subgroup = "intermediate-product",
+  order = "z[toc]-b[bread]", stack_size = 50}
+local tins = {type = "item", name = "toc-tins", icons = icon("icon-tins"), subgroup = "intermediate-product",
+  order = "z[toc]-c[tins]", stack_size = 50}
+if spoils then
+  bread.spoil_ticks = 30 * 60 * 60     -- 30 min (villages area)
+  tins.spoil_ticks = 3 * 60 * 60 * 60  -- 3 h
+  bread.spoil_result = spoil_to
+  tins.spoil_result = spoil_to
+end
+
+-- Company allotment: grows grain from water (an assembling machine 2 with one fixed recipe).
+data:extend({{type = "recipe-category", name = "toc-farming"}})
+local am2 = data.raw["assembling-machine"]["assembling-machine-2"]
+local farm_item = {type = "item", name = "toc-farm", icons = icon("icon-farm"), subgroup = "production-machine",
+  order = "z[toc-farm]", place_result = "toc-farm", stack_size = 20}
+local extend = {grain, bread, tins, farm_item}
+if am2 then
+  local farm = deepcopy(am2)
+  farm.name = "toc-farm"
+  farm.icons = icon("icon-farm")
+  farm.icon = nil
+  farm.icon_size = nil
+  farm.minable = {mining_time = 0.3, result = "toc-farm"}
+  farm.crafting_categories = {"toc-farming"}
+  farm.fixed_recipe = "toc-grow-grain"
+  farm.next_upgrade = nil
+  farm.fast_replaceable_group = nil
+  farm.module_slots = 0
+  farm.allowed_effects = {"consumption", "speed"}
+  extend[#extend + 1] = farm
+end
+
+local grow = {type = "recipe", name = "toc-grow-grain", enabled = false, energy_required = 20,
+  icons = icon("icon-grain"), subgroup = "intermediate-product", order = "z[toc]-a[grain]",
+  ingredients = {{type = "fluid", name = "water", amount = 20}},
+  results = {{type = "item", name = "toc-grain", amount = 4}}}
+set_category(grow, "toc-farming")
+-- baked in any furnace, like a plate
+local bake = {type = "recipe", name = "toc-bake-bread", enabled = false, energy_required = 6,
+  ingredients = {{type = "item", name = "toc-grain", amount = 2}},
+  results = {{type = "item", name = "toc-bread", amount = 1}}}
+set_category(bake, "smelting")
+local pack = {type = "recipe", name = "toc-pack-tins", enabled = false, energy_required = 4,
+  ingredients = {{type = "item", name = "toc-grain", amount = 2}, {type = "item", name = "iron-plate", amount = 1}},
+  results = {{type = "item", name = "toc-tins", amount = 2}}}
+local farm_recipe = {type = "recipe", name = "toc-farm", enabled = false, energy_required = 4,
+  ingredients = {{type = "item", name = "stone-brick", amount = 10}, {type = "item", name = "pipe", amount = 10},
+    {type = "item", name = "iron-gear-wheel", amount = 5}},
+  results = {{type = "item", name = "toc-farm", amount = 1}}}
+extend[#extend + 1] = grow
+extend[#extend + 1] = bake
+extend[#extend + 1] = pack
+extend[#extend + 1] = farm_recipe
+
+-- Company patents the villages open (tree decisions, 16 Dec 2026): Grindle Row's stage 2
+-- shows the bakery, Low Kessick's the cannery. Researched in the lab like any technology,
+-- but hidden until the village asks (scripts/act2/village.lua turns them on).
+local packs = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}}
+extend[#extend + 1] = {
+  type = "technology", name = "toc-company-bakery",
+  icons = {{icon = G .. "icons/icon-bread.png", icon_size = 64}},
+  effects = {{type = "unlock-recipe", recipe = "toc-farm"}, {type = "unlock-recipe", recipe = "toc-grow-grain"},
+    {type = "unlock-recipe", recipe = "toc-bake-bread"}},
+  unit = {count = 100, ingredients = packs, time = 30},
+  enabled = false, visible_when_disabled = false, order = "a-toc-c",
+}
+extend[#extend + 1] = {
+  type = "technology", name = "toc-company-cannery",
+  icons = {{icon = G .. "icons/icon-tins.png", icon_size = 64}},
+  prerequisites = {"toc-company-bakery"},
+  effects = {{type = "unlock-recipe", recipe = "toc-pack-tins"}},
+  unit = {count = 100, ingredients = packs, time = 30},
+  enabled = false, visible_when_disabled = false, order = "a-toc-d",
+}
+data:extend(extend)

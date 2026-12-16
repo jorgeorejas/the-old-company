@@ -72,7 +72,7 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
 ### Pendiente de zonas
 
 - Nombres definitivos de zonas.
-- Ruinas y pueblos de Samar, Emsbach y la costa.
+- Ruinas de Samar y Emsbach (ladrillera, cargadero de hierro, Tallyman's Crossing) y todo lo de la costa. Samar y Emsbach ya tienen sitio (apuesta, 16 dic): Samar al sur de la isla de Doran, Emsbach al este del canal de Kessick; ver [prototipo.md](prototipo.md).
 
 ## Histórico
 

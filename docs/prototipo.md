@@ -33,7 +33,7 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 - Sprites propios: lavadero, horno de cal, caldera de la Compañía, pozo inundado, bocamina, vagoneta, escombrera ([arte.md](arte.md)).
 - Radio arriba a la izquierda con historial ([radio.md](radio.md)).
 
-## Acto II: Cwm Doran (primer trozo)
+## Acto II: las tres cuencas
 
 **Decidido (15 dic 2026, tarjeta):** el primer prototipo del acto II es «Cwm Doran completa»: Grindle Row + Hollow Cross + castillete del pozo Maestro. Código: `layout-act2.lua`, `data-act2.lua`, `scripts/act2/`, `locale/*/act2.cfg`.
 
@@ -44,6 +44,26 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 - Pozo Maestro (860, 390), primer acertijo de circuitos: el cable de la jaula a la máquina está cortado; la máquina tira si las señales de sus cables son exactamente lo que pide la pizarra. 3 turnos (50 carbón, 5 lámparas, 50 carbón). Encontrarlo da circuit-network. Cierra el acto II (m26).
 - Menas de Doran: hierro 1,2M, carbón 250k, piedra 120k, cobre 150k.
 - Hollow Cross en el Valle (origen (1070, 500)); ver [ruinas-senales.md](ruinas-senales.md).
+
+### Samar, Emsbach y Low Kessick (v0.9.0, hilo «Completar el acto II»)
+
+Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` (parte sur, con su propia memoria de chunks), `scripts/act2/village.lua` (ya sirve para varios pueblos), `scripts/act2/works.lua` (tablón de obras), `data-act2.lua` (grano, pan, conservas, huerto, patentes), `locale/*/act2-south.cfg`. Versión del acto II en partida: 4 (las partidas viejas reciben el sur al cargar).
+
+**Decidido (16 dic 2026, Jorge en tarjeta):** la Confianza se gasta en un **tablón de obras con botón** junto a cada obra rota de la Compañía. Te acercas, una ventana dice qué es, cuánto cuesta y cuánta Confianza tienen los pueblos; «Ask the villages» la gasta y una cuadrilla la rehace en un minuto. Nunca se cambia por objetos.
+
+**Apuestas sin confirmar:**
+
+- **Samar** (cobre, Asturias) es el sur de la misma isla que Cwm Doran; **Emsbach** (carbón y piedra, Ruhr) es la tierra al este, al otro lado del canal de Kessick. Sitios leídos del mapa de la semilla 8960000 (`art/screens/nauvis/valley-8960000.png`).
+- **Ramal sur de la vía vieja**: sale de la troncal en (950, −24), baja entre el pozo Maestro y Hollow Cross, pasa por Low Kessick y cruza el canal en recto (y = 840) hasta Emsbach (1500, 880).
+- **Puente de Emsbach** (primera obra del tablón): roto, es un bajío que se vadea (x 1296–1424). Cuesta **1.500 de Confianza**; al rehacerlo queda terraplén con vía recta puesta de lado a lado. Ojo: al sur del canal (y ≈ 900–990) hay una franja de playa natural por la que también se puede tender vía; el puente es el atajo de la línea vieja, no una barrera total.
+- **Menas**: Samar cobre 1,4M (1170, 930), carbón 200k, piedra 80k; Emsbach carbón 1,2M (1510, 950), piedra 150k.
+- **Low Kessick** (1060, 770), con apeadero en la vía: mismo almacén y tablón de pedidos que Grindle Row, 3 filas de casas (8, 6, 5). Manía: deja una luz tenue en todas las ventanas desde el principio («por los que no subieron») y paga **doble Confianza por las conservas**. En la etapa 2 abre la patente «Company cannery».
+- **Grindle Row**: las filas 2 y 3 pasan al oeste de la bahía (la fila 2 vieja caía en el agua en el mapa de Nauvis; las partidas que ya la tenían la conservan). Manía: el pan por debajo del **75 %** de frescura paga media Confianza (el resto de pueblos, 50 %). En la etapa 2 abre «Company bakery».
+- **Etapas en el prototipo**: 1 carbón (crece tras 600), 2 + ladrillo (crece tras 600 ladrillos), 3 + pan y conservas (fila 3). La 4 (piezas) espera a la costa.
+- **Pan y conservas**: el **huerto de la Compañía** (máquina de ensamblaje 2 con receta fija, aún sin sprite propio) da 4 de grano con 20 de agua en 20 s; el pan se hornea en cualquier horno (2 grano → 1 pan); las conservas, en ensambladora (2 grano + 1 placa de hierro → 2). Consumo: pan 10/min (4 de Confianza), conservas 5/min (6). Caducan solo con Space Age (pan 30 min, conservas 3 h; lo podrido se queda en el almacén para que el jugador se lo lleve). Los pueblos gastan primero lo más pasado.
+- **Patentes**: «Company bakery» (huerto, grano, pan) y «Company cannery» (conservas; requiere la panadería), 100 × (roja + verde) cada una, ocultas hasta que el pueblo las pide.
+- **Radio**: m17 al entrar en Samar, m18 en Emsbach (texto del guion aprobado); xB, nuevo fuera del guion, cuando los pueblos acaban el puente.
+- Depuración: `/toc-goto lowkessick|emsbach|bridge`, `/toc-trust [N]`, `/toc-feed` llena los dos pueblos.
 
 ## Lecciones
 
@@ -56,7 +76,7 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 
 - Llaves del árbol (candados de railway, elevated-rail, circuit-network) — hilo en curso.
 - Terreno como barrera, pantalla de inicio con mapa, mapa guardado en el escenario — hilo en curso.
-- Acto II: Samar, Emsbach, Low Kessick, pan y conservas (etapa 3), gasto de Confianza.
+- Acto II: sprite propio del huerto y del tablón de obras; Tallyman's Crossing (ruina de señales 2) y la placa de récord de Emsbach (m23) sin colocar en Emsbach.
 - Récords, actos III y IV, epílogo: sin empezar.
 - Tubos ocultos de las ruinas. `test/control_test.lua` (viejo) falla de antes; usar `control_test2.lua`.
 
@@ -75,3 +95,4 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 | 0.7.4 | 15 dic | Río y menas con formas naturales (PR 22, histórico) |
 | 0.8.0 | 16 dic | Valle por islas (PR 23, histórico) |
 | 0.8.1 | 16 dic | Terreno de Nauvis 8960000 (PR 25), capturas y jugador sin ventana (PR 26–27), menos escenarios (PR 28) |
+| 0.9.0 | 16 dic | Samar, Emsbach, Low Kessick, pan y conservas, tablón de obras (puente de Emsbach) |

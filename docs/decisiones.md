@@ -40,9 +40,10 @@ Todas las decisiones las toma Jorge (director). «Chat» es el chat del proyecto
 | Área «árbol tecnológico» cerrada: todas las apuestas («Lo veo bien») | Hilo | [arbol.md](arbol.md) |
 | Mods externos: «solo el pack ligero» (flib obligatoria; Informatron y Better Victory Screen opcionales); sin Alien Biomes | Tarjeta | [mods.md](mods.md) |
 | Documentar todo el diseño en `docs/` del repo | Hilo | [README.md](README.md) |
+| La Confianza se gasta en un tablón de obras con botón junto a cada obra rota (primera: el puente de Emsbach) | Tarjeta | [pueblos.md](pueblos.md) |
 
 ## Sin confirmar que conviene llevar a Jorge
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
-- Detalles del acto II (sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
+- Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)).

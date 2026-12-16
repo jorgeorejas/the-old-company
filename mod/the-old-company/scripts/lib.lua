@@ -125,7 +125,8 @@ function lib.water_main(surface, pos, name, mode, pct)
   return m
 end
 
-function lib.clear_floor(surface, box, tile)
+-- keep_water: leave water tiles as they are (a village yard on a coast).
+function lib.clear_floor(surface, box, tile, keep_water)
   for _, e in pairs(surface.find_entities_filtered{area = box, type = {"tree", "simple-entity", "resource", "fish"}}) do
     if e.valid then e.destroy() end
   end
@@ -158,7 +159,13 @@ function lib.clear_floor(surface, box, tile)
     for y = math.floor(box.left_top.y), math.ceil(box.right_bottom.y) - 1 do
       local d = math.max(math.abs(x + 0.5 - cx) / hx, math.abs(y + 0.5 - cy) / hy)
       local keep = 1.02 - d * 0.72
-      if blob(x, y) < keep then
+      local wet = false
+      if keep_water then
+        local t = surface.get_tile(x, y)
+        local ok, w = pcall(function() return t.collides_with("water_tile") end)
+        wet = ok and w or false
+      end
+      if blob(x, y) < keep and not wet then
         floor[#floor + 1] = {name = tile or "stone-path", position = {x, y}}
       end
     end

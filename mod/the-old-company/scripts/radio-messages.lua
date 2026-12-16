@@ -63,6 +63,8 @@ return {
   m24 = {n = 24, reveal = {"maestro"}, drop_if_awake = "maestro"},
   m25 = {n = 25, reveal = {"maestro"}, drop_if_awake = "maestro"},
   m26 = {n = 26, urgent = true},
+  m17 = {n = 17},
+  m18 = {n = 18},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},
@@ -74,4 +76,6 @@ return {
     n = "new",
     urgent = true,
   },
+  -- the villages rebuild the Emsbach bridge with their Trust (scripts/act2/works.lua)
+  xB = {n = "new", urgent = true},
 }

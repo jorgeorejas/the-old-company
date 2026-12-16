@@ -27,7 +27,7 @@ Harness Lua (fengari) con mocks de las etapas data y control.
 | Orden | Qué comprueba |
 | --- | --- |
 | `python3 -m tools.factorio.e2e_act1` | Despierta cada ruina del acto I como un jugador; ruinas menores, radio, tecnologías, sin errores de Lua |
-| `python3 -m tools.factorio.e2e_act2` | Terreno al este del estrecho, Grindle Row, tablón, consumo, Confianza, etapa 2, Hollow Cross |
+| `python3 -m tools.factorio.e2e_act2` | Terreno al este del estrecho, Grindle Row, tablón, consumo, Confianza, etapa 2, Hollow Cross; Samar y Emsbach, Low Kessick, patentes de panadería y conservera, etapa 3, frescura del pan, puente de Emsbach con Confianza (20 filas) |
 | `python3 -m tools.factorio.e2e_signals` | Cada ruina de señales: falla con las señales de la Compañía, la solución cabe en las palancas y despierta |
 | `python3 -m tools.factorio.e2e_player` | Un personaje suelto anda (velocidad, camino de piedra, muros, mar) |
 | `python3 -m tools.factorio.e2e_gui` | `--test-scenario` con jugador: aparece junto a la cápsula, kit, botón de radio, historial, `/toc-goto`, primer mensaje |

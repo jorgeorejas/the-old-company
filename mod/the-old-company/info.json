@@ -4,7 +4,7 @@
   "title": "The Old Company (Acts I–II prototype)",
   "author": "Jorge",
   "factorio_version": "2.1",
-  "description": "Prototype. Start in the Valley and wake the dormant ruins of Ermita Head (Act I), then cross the sound to Cwm Doran and keep Grindle Row supplied (Act II, first slice). Peaceful, story by radio.",
+  "description": "Prototype. Start in the Valley and wake the dormant ruins of Ermita Head (Act I), then cross the sound to the three basins of Act II: keep Grindle Row and Low Kessick supplied and let their Trust rebuild the Company's works. Peaceful, story by radio.",
   "dependencies": [
     "base >= 2.0.0",
     "? space-age"

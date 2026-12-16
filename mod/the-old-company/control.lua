@@ -316,6 +316,7 @@ local function on_gui_click(event)
   if not (el and el.valid) then return end
   local player = game.get_player(event.player_index)
   if act2.ask.on_gui_click(el, player) then return end
+  if act2.works.on_gui_click(el, player) then return end
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then
@@ -401,7 +402,12 @@ if DEBUG then
   commands.add_command("toc-feed", {"toc-cmd.toc-feed"}, function(cmd)
     act2.village.debug_feed(tonumber(cmd.parameter or "") or 200)
     local player = cmd.player_index and game.get_player(cmd.player_index)
-    if player then player.print(act2.village.status()) end
+    if player then for _, l in pairs(act2.village.status_all()) do player.print(l) end end
+  end)
+  commands.add_command("toc-trust", {"toc-cmd.toc-trust"}, function(cmd)
+    act2.village.add_trust(tonumber(cmd.parameter or "") or 500)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    if player then player.print({"toc-msg.trust-now", act2.village.trust()}) end
   end)
   local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)

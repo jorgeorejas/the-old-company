@@ -6,6 +6,10 @@ that the village uses coal and pays Trust, grows to stage 2 with bricks after 60
 that the Maestro Pit wakes after three shifts sent through a wired cage,
 that Hollow Cross Junction is built east of Cwm Doran without harming act II,
 fails with the Company's signals and wakes with the solution (elevated rail),
+the south (Samar and Emsbach): the branch line, the shoal at the broken Emsbach bridge, the ores,
+Low Kessick built whole, the bakery and cannery patents opening at stage 2, Grindle Row's stage 3
+with bread and tins (stale bread pays half Trust),
+the villages rebuilding the bridge with their Trust (track across, Trust spent),
 and that no Lua error was logged.
 
     python -m tools.factorio.e2e_act2            # starts and stops its own server
@@ -77,6 +81,113 @@ rcon.print('house walls ' .. ok .. '/' .. walls .. ' depot=' .. tostring(v.depot
     row("Hollow Cross wakes", placed == "true" and st[0] == "awake" and tech == "true",
         f"solution attached={placed}; state={st[0]} after {used // 60} s; elevated-rail researched={tech}")
     f.lua("storage.sig.always_run = nil", mod=True)
+
+
+V = "local V = package.loaded['__the-old-company__/scripts/act2/village.lua'] "
+W = "local W = package.loaded['__the-old-company__/scripts/act2/works.lua'] "
+
+
+def walls(name):
+    """Lua: valid walls / walls expected for a village (19 per house)."""
+    return f"""local v = {name}
+local ok, n = 0, 0
+for _, h in pairs(v.houses) do n = n + 19 for _, w in pairs(h.walls or {{}}) do if w.valid then ok = ok + 1 end end end
+"""
+
+
+def south(f, row):
+    """Samar and Emsbach: terrain, Low Kessick, bread and tins, the Emsbach bridge."""
+    terrain = f.lua(S + """
+local function t(x, y) local x_ = s.get_tile(x, y) return x_ and x_.valid and x_.name or '?' end
+local shoal = 0
+for x = 1300, 1420 do for y = 836, 843 do if t(x, y) == 'toc-shoal' then shoal = shoal + 1 end end end
+local path = 0
+for x = 1061, 1179, 6 do local y = math.floor(740 + (x - 1060) / 6) if t(x, y) == 'stone-path' or t(x, y - 1) == 'stone-path' then path = path + 1 end end
+local ores = {}
+for _, o in pairs({{'copper-ore', 1170, 930}, {'coal', 960, 880}, {'coal', 1510, 950}, {'stone', 1460, 792}}) do
+  ores[#ores + 1] = o[1] .. '=' .. s.count_entities_filtered{name = o[1], area = {{o[2] - 8, o[3] - 8}, {o[2] + 8, o[3] + 8}}}
+end
+rcon.print('bridge_shoal=' .. shoal .. ' branch_path=' .. path .. '/20 ' .. table.concat(ores, ' '))""")
+    row("Samar and Emsbach terrain", "bridge_shoal=0" not in terrain and "branch_path=0/" not in terrain
+        and "=0 " not in terrain + " ", terrain)
+
+    lk = f.lua(V + W + walls("V.state('lowkessick')") + """
+local v = V.state('lowkessick')
+local g = V.state()
+local ok2, n2 = 0, 0
+for _, h in pairs(g.houses) do n2 = n2 + 19 for _, w in pairs(h.walls or {}) do if w.valid then ok2 = ok2 + 1 end end end
+local st = W.state('emsbach-bridge')
+rcon.print('lk houses=' .. #v.houses .. ' walls=' .. ok .. '/' .. n .. ' depot=' .. tostring(v.depot and v.depot.valid)
+  .. ' board=' .. tostring(v.signal and v.signal.valid) .. ' | grindle walls=' .. ok2 .. '/' .. n2
+  .. ' | works board=' .. tostring(st.board and st.board.valid) .. ' state=' .. st.state
+  .. ' | act2 v' .. storage.act2.version)""", mod=True)
+    nums = [p.split("=")[1] for p in lk.split() if p.startswith("walls=")]
+    whole = all(a == b for a, b in (x.split("/") for x in nums))
+    row("Low Kessick built", "lk houses=8" in lk and "depot=true" in lk and "works board=true" in lk and whole, lk)
+
+    techs = f.lua("""
+local t = game.forces.player.technologies
+rcon.print('bakery=' .. tostring(t['toc-company-bakery'].enabled) .. ' cannery=' .. tostring(t['toc-company-cannery'].enabled))""")
+    row("bakery opens at Grindle stage 2", "bakery=true" in techs and "cannery=false" in techs, techs)
+
+    # Low Kessick to stage 2 (as if 600 coal had been used): the cannery appears
+    f.lua(V + "V.state('lowkessick').used.coal = 600 rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    lk2 = f.lua(V + """
+local v = V.state('lowkessick')
+rcon.print('stage=' .. v.stage .. ' houses=' .. #v.houses .. ' cannery=' .. tostring(game.forces.player.technologies['toc-company-cannery'].enabled))""", mod=True)
+    row("Low Kessick stage 2 opens the cannery", "stage=2" in lk2 and "houses=14" in lk2 and "cannery=true" in lk2, lk2)
+
+    # Grindle Row to stage 3 (600 bricks used): row 3 and bread and tins on the board
+    f.lua(V + "V.state().used['stone-brick'] = 600 rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    g3 = f.lua(V + walls("V.state()") + """
+local v = V.state()
+local cb = v.signal.get_or_create_control_behavior()
+local sec = cb.get_section(1)
+local o = {}
+for i = 1, 4 do local sl = sec and sec.get_slot(i) if sl and sl.value then o[#o + 1] = sl.value.name .. '=' .. tostring(sl.min) end end
+rcon.print('stage=' .. v.stage .. ' houses=' .. #v.houses .. ' walls=' .. ok .. '/' .. n .. ' board ' .. table.concat(o, ' '))""", mod=True)
+    nums = [p.split("=")[1] for p in g3.split() if p.startswith("walls=")]
+    whole = all(a == b for a, b in (x.split("/") for x in nums))
+    row("Grindle Row stage 3", "stage=3" in g3 and "houses=19" in g3 and "toc-bread=300" in g3 and "toc-tins=150" in g3 and whole, g3)
+
+    # Bread: 20 fresh, then 20 stale (spoiled 60 %, under Grindle Row's 75 %): half Trust.
+    # Tins at Low Kessick pay double. Measured over 2 s (10 bread a minute is 1 every 6 s).
+    def trust():
+        return int(float(f.lua("rcon.print(storage.act2.trust)", mod=True)))
+    pays = []
+    for label, setup in (("fresh bread", "V.state().depot.get_inventory(defines.inventory.chest).insert{name = 'toc-bread', count = 20}"),
+                         ("stale bread", "local i = V.state().depot.get_inventory(defines.inventory.chest) i.insert{name = 'toc-bread', count = 20} "
+                          "for k = 1, #i do local st = i[k] if st.valid_for_read and st.name == 'toc-bread' then pcall(function() st.spoil_percent = 0.6 end) end end")):
+        f.lua(V + """
+local v = V.state()
+local i = v.depot.get_inventory(defines.inventory.chest)
+i.clear()
+v.acc = {}
+""" + setup + " rcon.print('ok')", mod=True)
+        t0 = trust()
+        f.run_ticks(60 * 60)
+        used = f.lua(V + "rcon.print(20 - V.state().depot.get_inventory(defines.inventory.chest).get_item_count('toc-bread'))", mod=True)
+        pays.append((label, used, trust() - t0))
+    (_, u1, p1), (_, u2, p2) = pays
+    row("bread pays by freshness", u1 == u2 and u1 != "0" and p1 > 0 and p1 == 2 * p2,
+        "; ".join(f"{l}: {u} used, +{p} Trust" for l, u, p in pays))
+
+    # The Emsbach bridge: not enough Trust, then enough; a crew rebuilds it in a minute.
+    early = f.lua(W + "storage.act2.trust = 100 rcon.print(tostring(W.ask('emsbach-bridge')))", mod=True)
+    f.lua(W + "storage.act2.trust = 1600 rcon.print('ok')", mod=True)
+    asked = f.lua(W + "rcon.print(tostring(W.ask('emsbach-bridge')) .. ' trust=' .. storage.act2.trust)", mod=True)
+    f.run_ticks(62 * 60)
+    done = f.lua(W + S + """
+local st = W.state('emsbach-bridge')
+local shoal = #s.find_tiles_filtered{area = {{1296, 830}, {1424, 850}}, name = 'toc-shoal'}
+local rails = s.count_entities_filtered{area = {{1280, 836}, {1440, 842}}, type = 'straight-rail'}
+rcon.print('state=' .. st.state .. ' rails=' .. rails .. ' shoal_left=' .. shoal .. ' tiles=' .. tostring(st.tiles)
+  .. ' xB=' .. tostring(storage.radio.queued.xB or storage.radio.sent.xB))""", mod=True)
+    row("villages rebuild the Emsbach bridge", early == "false" and asked.startswith("true trust=1") and "state=done" in done
+        and "rails=0" not in done and "shoal_left=0" in done and "xB=true" in done,
+        f"with 100 Trust: {early}; with 1600: {asked}; after 62 s: {done}")
 
 
 def main(argv):
@@ -174,6 +285,7 @@ rcon.print('ok')""", mod=True))
         row("Maestro wakes", "state=awake" in detail, detail)
 
         hollow_cross(f, row)
+        south(f, row)
 
         # the engine's own "[toc signals]" lines (a failed test run) are not Lua errors
         errs = "\n".join(l for l in f.errors().splitlines() if "[toc signals]" not in l)

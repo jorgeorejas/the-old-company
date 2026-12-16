@@ -1,4 +1,5 @@
--- Act II, first slice: Cwm Doran and Grindle Row.
+-- Act II: the three basins. Cwm Doran (Grindle Row, Hollow Cross, the Maestro Pit), Samar
+-- (Low Kessick) and Emsbach, with the broken bridge the villages rebuild with their Trust.
 -- Radio (approved script): 8 you reach the three basins, 16 Cwm Doran, 9 Grindle Row sees
 -- your smoke (question 1), 10 reaction at the first delivery, 21 Grindle Row reaches
 -- stage 2 (question 2), 22 reaction once the new street is lived in.
@@ -8,12 +9,13 @@ local terrain = require("scripts.act2.terrain")
 local village = require("scripts.act2.village")
 local ask = require("scripts.act2.ask")
 local maestro = require("scripts.act2.maestro")
+local works = require("scripts.act2.works")
 -- required here, not inside setup: require only works while control.lua loads
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 
 local M = {}
-M.terrain, M.village, M.ask, M.maestro = terrain, village, ask, maestro
+M.terrain, M.village, M.ask, M.maestro, M.works = terrain, village, ask, maestro, works
 
 local function st()
   storage.act2 = storage.act2 or {}
@@ -42,6 +44,16 @@ function M.setup(surface)
     sig.place(surface, sig_ruins.hollow_cross_valley, o)
     s.version = 3
   end
+  -- v4: Samar and Emsbach (the south branch, Low Kessick, the broken Emsbach bridge),
+  -- Grindle Row's third row, bread and tins
+  if (s.version or 1) < 4 then
+    terrain.prepare_south(surface)
+    village.build(surface, L.low_kessick.id)
+    works.build(surface)
+    -- a save already past Grindle Row's stage 2 gets the bakery patent it missed
+    if village.state().stage >= 2 then village.unlock(L.village.unlocks) end
+    s.version = 4
+  end
 end
 
 function M.tick()
@@ -52,9 +64,12 @@ function M.tick()
       local p = player.position
       if p.x > L.basins_x and lib.in_box(p.x, p.y, L.box) then lib.enqueue("m8") end
       if lib.dist(p, L.doran) < L.doran.radius then lib.enqueue("m16") end
+      if lib.dist(p, L.south.samar) < L.south.samar.radius then lib.enqueue("m17") end
+      if lib.dist(p, L.south.emsbach) < L.south.emsbach.radius then lib.enqueue("m18") end
     end
   end
   village.tick()
+  works.tick()
   maestro.tick()
   local v = village.state()
   local R = storage.radio
@@ -82,7 +97,10 @@ function M.tick()
 end
 
 function M.status()
-  return {village.status(), maestro.status()}
+  local out = village.status_all()
+  for _, l in ipairs(works.status()) do out[#out + 1] = l end
+  out[#out + 1] = maestro.status()
+  return out
 end
 
 function M.goto_target(where)
@@ -90,6 +108,14 @@ function M.goto_target(where)
     return {x = L.village.x, y = L.village.halt.y + 6}
   elseif where == "basins" then
     return {x = L.basins_x + 20, y = L.basins_y}
+  elseif where == "lowkessick" or where == "samar" then
+    local K = L.low_kessick
+    return {x = K.x, y = K.halt.y + 6}
+  elseif where == "emsbach" then
+    return {x = L.south.emsbach.x, y = L.south.emsbach.y}
+  elseif where == "bridge" then
+    local b = L.south.bridge.board
+    return {x = b.x - 3, y = b.y + 3}
   end
   for _, r in pairs(L.ruins) do
     if r.id == where then return {x = r.x, y = r.y + r.h / 2 + 4} end

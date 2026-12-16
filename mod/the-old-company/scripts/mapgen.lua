@@ -39,7 +39,8 @@ M.CAUSEWAY_HW = layout.causeway.half_width
 -- Lay an old line on the generated ground: a stone-path trackbed; where it crosses water
 -- outside the strait an embankment; inside the strait a shoal you can wade, until restored.
 -- Cliffs on or near the line go (trains would hit them).
-function M.lay_line(surface, area, pts)
+-- gap(px, py): optional, true where water on the line is a shoal instead of the strait.
+function M.lay_line(surface, area, pts, gap)
   local lt, rb = area.left_top, area.right_bottom
   local hw = M.CAUSEWAY_HW
   for _, e in pairs(surface.find_entities_filtered{area = area, type = "cliff"}) do
@@ -54,7 +55,9 @@ function M.lay_line(surface, area, pts)
         local t = surface.get_tile(x, y)
         local wet = is_water(t.name)
         local name
-        if TR.in_strait(px, py) then
+        local in_gap
+        if gap then in_gap = gap(px, py) else in_gap = TR.in_strait(px, py) end
+        if in_gap then
           if wet then name = M.SHOAL end
         elseif d <= 1.5 then
           name = "stone-path"

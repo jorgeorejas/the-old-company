@@ -35,11 +35,19 @@ Reparto en el mapa ([mapa.md](mapa.md)): Grindle Row (Cwm Doran) y Low Kessick (
 
 Grindle Row está construido en Cwm Doran (centro en (690, 8) tras el traslado a Nauvis): almacén abierto 6×2 y tablón de pedidos (combinador constante con lo que falta). **Apuestas sin confirmar:** carbón 30/min; etapa 2 tras 600 de carbón (ladrillo 20/min, calle nueva cuyo nombre sale de la pregunta 2 de la radio); Confianza 1 por carbón y 2 por ladrillo, todavía no se gasta en nada. Ver [prototipo.md](prototipo.md).
 
+### Gasto de la Confianza
+
+**Decidido (16 dic 2026, Jorge en tarjeta):** tablón de obras con botón. Junto a cada obra grande rota de la Compañía hay un tablón; al acercarte, una ventana dice la obra, su precio en Confianza y cuánta tienen los pueblos. «Ask the villages» la gasta y una cuadrilla la rehace en un minuto. La primera obra es el puente de Emsbach (1.500, apuesta). Descartado: obra automática al llegar al precio, y Confianza como peaje para despertar ruinas.
+
+### Low Kessick y la etapa 3 (apuestas)
+
+Low Kessick (Samar) es el segundo pueblo: mismo almacén y tablón, 3 filas de casas, abre la patente de la conservera en la etapa 2. Manías propuestas: Low Kessick deja luz en todas las ventanas y paga doble por las conservas; Grindle Row quiere el pan fresco (media Confianza por debajo del 75 %). Etapa 3 = pan (10/min, 4 de Confianza) y conservas (5/min, 6). Detalle y recetas en [prototipo.md](prototipo.md).
+
 ## Pendiente
 
-- La manía de cada uno de los cinco pueblos.
+- La manía de Saint Orrin, Marrow Bank y Ebbwater.
 - Ajustar consumo por minuto y Confianza por etapa al jugar.
-- Pan y conservas (etapa 3), Low Kessick y el gasto de Confianza.
+- Obras de Confianza de los actos III y IV (muelle de Saint Orrin, puentes de la costa).
 
 ## Fuentes
 
