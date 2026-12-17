@@ -109,16 +109,30 @@ function I.wake()
   lib.grant_tech("railway") -- Company key: no trains until the incline runs again
 end
 
+-- What the tubs say on hover while the incline sleeps (apuesta, 17 Dec 2026, Claude: a
+-- playtest found only "one tub at the top, one at the foot" and loaded the wrong one): the rule
+-- of the rope, not how much to load, and both loads as they are now.
+local function tub_hover(R, top_n, foot_n)
+  if R.state == "awake" then return end
+  local label = {"toc-hover.incline-tub", top_n, foot_n, R.runs or 0, RUNS_TO_WAKE}
+  if R.run_end then label = {"toc-hover.incline-tub-running", R.runs or 0, RUNS_TO_WAKE} end
+  for _, t in pairs({R.top, R.foot}) do
+    lib.set(t, "custom_status", {diode = defines.entity_status_diode.yellow, label = label})
+  end
+end
+
 function I.tick()
   local R = lib.ruin(I.ID)
   lib.watch(I.ID, {x = IR.x, y = IR.y}, nil, "m13", "m14", {"pumphouse", "limekilns"})
   if not (R.top and R.top.valid and R.foot and R.foot.valid) then return end
   if R.run_end then
     if game.tick >= R.run_end then finish_run(R) else move_cars(R) end
+    tub_hover(R, lib.count(inv(R.top)), lib.count(inv(R.foot)))
     return
   end
   local top_n, foot_n = lib.count(inv(R.top)), lib.count(inv(R.foot))
   if top_n >= MIN_LOAD and top_n > foot_n then start_run(R, R.top.surface) end
+  tub_hover(R, top_n, foot_n)
 end
 
 function I.upkeep() end

@@ -86,4 +86,10 @@ return {
   xL2 = {n = "new", drop_if_awake = "limekilns"},
   -- a beat in the long research towards the pumphouse's piece: Steel processing is done
   xPs = {n = "new", drop_if_awake = "pumphouse"},
+  -- Act II beats through the villages' long middle (scripts/act2/init.lua, M.beats)
+  xG2 = {n = "new"},
+  xBk = {n = "new"},
+  xG3 = {n = "new"},
+  xK1 = {n = "new", reveal = {"lowkessick"}},
+  xT = {n = "new", reveal = {"bridge"}},
 }

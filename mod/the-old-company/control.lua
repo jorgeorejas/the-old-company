@@ -31,6 +31,7 @@ local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
 local keys = require("scripts.keys")
 local guide = require("scripts.guide")
+local goals = require("scripts.goals")
 lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
 local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
@@ -47,6 +48,7 @@ if yard then
 end
 require("scripts.signals.radio")
 lib.on_deliver = function(id, msg) act2.ask.on_deliver(id, msg) end
+lib.on_radio_built = function(player) act2.ask.restore(player) end
 
 local SURFACE = lib.SURFACE
 local CAPSULE = lib.CAPSULE
@@ -347,6 +349,7 @@ script.on_nth_tick(60, function()
   sig.on_second()
   lib.radio_pump()
   guide.tick()
+  goals.tick()
 end)
 
 script.on_nth_tick(600, function()

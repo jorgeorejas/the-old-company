@@ -43,6 +43,11 @@ En el prototipo el hueco es de 3×3 y el lavadero se fabrica con horno + 5 engra
 - La guía de inicio llega ahora hasta el plano inclinado ([prototipo.md](prototipo.md)) y sigue sin nombrar ninguna pieza.
 - **Apuesta (17 dic 2026, Claude, tras la segunda ronda de partidas a ciegas; `scripts/guide.lua`):** en la casa de bombas la guía nombra la investigación que da su pieza (Fluid handling y las tres anteriores) y que lleva motores, hechos en una máquina de ensamblaje; la máquina sigue sin nombrarse. Es el límite de la regla: esa pieza no se deduce mirando la ruina sino el árbol tecnológico, y sin esto solo la encontraba quien conocía Factorio vainilla. Las demás ruinas no nombran ni investigación ni ingredientes.
 
+**Apuesta (17 dic 2026, Claude, tras la tercera ronda de partidas a ciegas, v0.9.7):** dos piezas dicen un poco más al pasar el ratón, sin dar la solución entera:
+
+- **Plano inclinado:** las dos vagonetas dicen la regla del cable y lo que lleva cada una mientras la ruina duerme: «A loaded tub at the top runs down and hauls the other one up; the top must be heavier. Top 0 · foot 600 · runs 0 of 3» (en marcha: «On the rope: the heavier tub is going down»). No dice cuánto cargar ni con qué. Los dos jugadores lo resolvieron probando; uno cargó primero la de abajo. Código: `scripts/incline.lua`.
+- **Caleras:** el taladro de la Compañía dice «The Company's only drill here, and one drill can't keep three kilns lit», como la pista clara xL2. La pieza que falta en las caleras es precisamente más taladros, así que la frase no dice cuántos ni dónde.
+
 **Apuesta (17 dic 2026, Claude, mismo motivo):** la pista velada sale a los **10 min** de atasco y la clara a los **20** (antes 20 y 40, la fila de arriba). Ver [radio.md](radio.md).
 
 ## Descartado

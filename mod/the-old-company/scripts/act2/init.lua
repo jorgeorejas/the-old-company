@@ -15,6 +15,7 @@ local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 
 local M = {}
+M.ASK_OPEN_MIN = 5 -- minutes a question stays open when the player says nothing
 M.terrain, M.village, M.ask, M.maestro, M.works = terrain, village, ask, maestro, works
 
 local function st()
@@ -75,10 +76,15 @@ function M.tick()
   local R = storage.radio
   -- The reaction to a question comes at the next milestone after it was asked,
   -- so the player always has a while to answer (or to stay quiet).
-  -- Question 1: the next delivery Grindle Row uses.
+  -- Question 1: the next coal Grindle Row uses once the player has answered, or once the
+  -- question has been open for ASK_OPEN_MIN minutes. (Until 0.9.6 it was the next coal used at
+  -- all: a village with coal in its shed uses some every second, so the buttons went away one
+  -- second after they appeared and nobody could answer. Both round-3 blind playtests.)
   if R.sent.m9 and not s.reacted1 then
     s.base1 = s.base1 or (v.used.coal or 0)
-    if (v.used.coal or 0) > s.base1 then
+    s.asked1 = s.asked1 or game.tick
+    local waited = game.tick - s.asked1 >= M.ASK_OPEN_MIN * 3600
+    if (ask.answer(1) or waited) and (v.used.coal or 0) > s.base1 then
       s.reacted1 = true
       ask.reaction(1, "m10")
     end
@@ -94,6 +100,37 @@ function M.tick()
       lib.label(lib.surface(), {street[a]}, {L.village.street2_label.x, L.village.street2_label.y}, 1.4)
     end
   end
+  M.beats(v)
+end
+
+-- Radio beats through act II's long middle (apuesta, 17 Dec 2026, Claude: both round-3
+-- playtests heard nothing for over an hour after Grindle Row's stage 2). New lines, not in the
+-- approved script: xG2 first bricks used, xBk bakery researched before bread is wanted, xG3
+-- stage 3, xK1 Low Kessick not found 10 min after stage 2, xT enough Trust for the bridge.
+function M.beats(v)
+  local s = st()
+  if not s.beats then
+    -- a save from before 0.9.7: what has already happened is not announced late
+    s.beats = true
+    local sent = storage.radio.sent
+    if (v.used["stone-brick"] or 0) > 0 then sent.xG2 = true end
+    if v.stage >= 3 then sent.xG2, sent.xBk, sent.xG3 = true, true, true end
+  end
+  if (v.used["stone-brick"] or 0) > 0 and v.stage < 3 then lib.enqueue("xG2") end
+  if v.stage >= 3 then lib.drop("xG2") end
+  local f = game.forces["player"]
+  local bakery = f and f.technologies and f.technologies["toc-company-bakery"]
+  if bakery and bakery.researched and v.stage < 3 then lib.enqueue("xBk") end
+  if v.stage >= 3 then lib.drop("xBk"); lib.enqueue("xG3") end
+  local t2 = v.stage_tick and v.stage_tick[2]
+  if v.stage >= 2 and not t2 then v.stage_tick = v.stage_tick or {}; v.stage_tick[2] = game.tick; t2 = game.tick end
+  local lk = village.state(L.low_kessick.id)
+  if t2 and game.tick - t2 >= 10 * 3600 and not lk.first_seen then lib.enqueue("xK1") end
+  if lk.first_seen then lib.drop("xK1") end
+  local bridge = works.state(L.south.bridge.id)
+  if bridge.state == "broken" and village.trust() >= L.south.bridge.cost then lib.enqueue("xT") end
+  -- a line still waiting in the queue when what it asks for is done is dropped
+  if bridge.state ~= "broken" then lib.drop("xT") end
 end
 
 function M.status()

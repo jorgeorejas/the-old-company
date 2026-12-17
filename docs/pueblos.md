@@ -43,6 +43,17 @@ Grindle Row está construido en Cwm Doran (centro en (690, 8) tras el traslado a
 
 Low Kessick (Samar) es el segundo pueblo: mismo almacén y tablón, 3 filas de casas, abre la patente de la conservera en la etapa 2. Manías propuestas: Low Kessick deja luz en todas las ventanas y paga doble por las conservas; Grindle Row quiere el pan fresco (media Confianza por debajo del 75 %). Etapa 3 = pan (10/min, 4 de Confianza) y conservas (5/min, 6). Detalle y recetas en [prototipo.md](prototipo.md).
 
+### Lo que el pueblo dice que quiere (apuesta, 17 dic 2026, Claude, v0.9.7)
+
+Tras la tercera ronda de partidas a ciegas: los dos jugadores llegaron a Grindle Row y no supieron qué quería (dieron con el carbón probando), cuándo crecería ni para qué servía la Confianza; los dos hornearon pan en la etapa 2, que el pueblo no quiere, y se les pudrió en el almacén. Ahora, con el mismo mecanismo de las notas del acto I (la línea de estado al pasar el ratón):
+
+- **Almacén y tablón de pedidos** dicen la etapa, la Confianza («los pueblos la gastan en los tablones de la Compañía»), cada mercancía que quiere ahora con lo que falta para llenar la reserva, cuánto le queda para la siguiente etapa («Stage 3 after 600 Stone brick used: 247 so far») y qué no quiere todavía y desde qué etapa, con el aviso de que eso espera en el almacén y que el pan y las conservas se echan a perder allí. Diodo verde si la reserva está llena, amarillo si falta algo, rojo si está vacía.
+- **No se rechaza nada**: el almacén es un cofre y no admite filtros. En cambio, la primera vez que aparece en un almacén una mercancía de una etapa posterior, una nota en el chat lo dice («Grindle Row doesn't want Bread yet (from stage 3). It waits in the goods shed and goes stale there.»).
+- **Al llegar a la etapa 2** una nota dice que ahora quiere ladrillos y que el pan y las conservas llegan en la etapa 3, tras 600 ladrillos. La patente de la panadería y la frase xBk de la radio dicen lo mismo.
+- La ventana de metas del acto II ([prototipo.md](prototipo.md)) enseña lo mismo mientras lleva al jugador de un pueblo a otro.
+
+Código: `scripts/act2/village.lua`; textos: `locale/*/act2.cfg`, sección `[toc-village]`.
+
 ## Pendiente
 
 - La manía de Saint Orrin, Marrow Bank y Ebbwater.

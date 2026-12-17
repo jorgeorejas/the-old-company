@@ -1,0 +1,252 @@
+-- Act goals (apuesta, 17 Dec 2026, Claude, after round-3 blind playtests found act II "almost
+-- unplayable blind"; slice 2 of the build order in docs/prototipo.md). When the start guide is
+-- over, a window of its own leads through act II one goal at a time, with the guide's arrow and
+-- map pin and a live progress line (stage, what the goods shed is short of, Trust). A goal
+-- already done is skipped; the window closes a minute after the last one. It never names the
+-- piece a ruin is missing. Words: locale/*/goals.cfg, section [toc-goals]. Off with the
+-- per-player setting toc-goals, apart from toc-guide: turning the tutorial off still leaves
+-- the goals.
+local lib = require("scripts.lib")
+local L = require("layout-act2")
+local G = require("scripts.guide")
+local village = require("scripts.act2.village")
+local works = require("scripts.act2.works")
+local sig = require("scripts.signals.engine")
+local maestro = require("scripts.act2.maestro")
+
+local GO = {}
+
+local GRINDLE, KESSICK = L.village, L.low_kessick
+local END_SECONDS = 60
+
+local function vstate(id) return village.state(id) end
+
+local function shed(d) return {x = d.depot.x, y = d.depot.y + 2, r = 14} end
+
+local function ruin_at(id)
+  for _, r in pairs(L.ruins) do
+    if r.id == id then return {x = r.x, y = r.y, r = math.max(G.HERE_MIN, math.min(r.w, r.h) / 2)} end
+  end
+end
+
+local function hollow_cross()
+  local ok, rs = pcall(sig.ruins)
+  local R = ok and rs and rs["hollow-cross"]
+  return R
+end
+
+local function nl(lines)
+  local out = {""}
+  for i, l in ipairs(lines) do
+    if i > 1 then out[#out + 1] = "\n" end
+    out[#out + 1] = l
+  end
+  return out
+end
+
+-- Live lines for a village: its stage and what the next one takes, the shed, the Trust.
+local function village_lines(d)
+  local v = vstate(d.id)
+  return {
+    {"toc-goals.village-line", {"toc-place." .. d.id}, v.stage, village.grow_text(d.id)},
+    {"toc-goals.shed-line", village.wants_text(d.id)},
+    {"toc-goals.trust-line", village.trust()},
+  }
+end
+
+local function used(g)
+  local n = 0
+  for _, d in ipairs(village.DEFS) do n = n + (vstate(d.id).used[g] or 0) end
+  return n
+end
+
+local function grow_need(stage)
+  local gr = village.STAGES[stage] and village.STAGES[stage].grow
+  return gr and gr.used or 0
+end
+
+-- Each goal: id (locale key), text parameters, where it points, research it lists and ticks
+-- off, live progress lines and when it is done.
+GO.GOALS = {
+  -- trains are the way over this distance once Railway is back (the incline gave it)
+  {id = "grindle", params = function() return {{"technology-name.railway"}} end, target = function() return shed(GRINDLE) end, reveal = {"grindle"},
+   done = function() local v = vstate(GRINDLE.id) return v.first_seen ~= nil or v.first_delivery ~= nil end},
+  {id = "coal", params = function() return {grow_need(1)} end, target = function() return shed(GRINDLE) end,
+   lines = function() return village_lines(GRINDLE) end,
+   done = function() return vstate(GRINDLE.id).stage >= 2 end},
+  {id = "bricks", params = function() return {grow_need(2)} end, target = function() return shed(GRINDLE) end,
+   techs = {"toc-company-bakery"},
+   lines = function() return village_lines(GRINDLE) end,
+   done = function() return vstate(GRINDLE.id).stage >= 3 end},
+  {id = "lowkessick", reveal = {"lowkessick"}, target = function() return shed(KESSICK) end,
+   lines = function() return village_lines(KESSICK) end,
+   done = function() return vstate(KESSICK.id).stage >= 2 end},
+  {id = "bread", target = function() return shed(GRINDLE) end,
+   techs = {"toc-company-bakery", "toc-company-cannery"},
+   lines = function()
+     local l = village_lines(GRINDLE)
+     table.insert(l, 1, {"toc-goals.bread-line", used("toc-bread"), used("toc-tins")})
+     return l
+   end,
+   done = function() return used("toc-bread") > 0 and used("toc-tins") > 0 end},
+  {id = "hollowcross", reveal = {"hollowcross"},
+   target = function()
+     local R = hollow_cross()
+     if R and R.box and R.box.valid then return {x = R.box.position.x, y = R.box.position.y, r = 30} end
+     local o = L.hollowcross_origin
+     return {x = o.x + 70, y = o.y, r = 30}
+   end,
+   done = function() local R = hollow_cross() return R ~= nil and R.state == "awake" end},
+  {id = "bridge", reveal = {"bridge"}, params = function() return {L.south.bridge.cost} end,
+   target = function() local b = L.south.bridge.board return {x = b.x + 0.5, y = b.y + 0.5, r = 8} end,
+   lines = function() return {{"toc-goals.trust-of", village.trust(), L.south.bridge.cost}} end,
+   done = function() return works.state(L.south.bridge.id).state ~= "broken" end},
+  {id = "maestro", reveal = {"maestro"}, target = function() return ruin_at("maestro") end,
+   lines = function()
+     local R = storage.ruins and storage.ruins.maestro or {}
+     local n = #maestro.SHIFTS
+     return {{"toc-goals.shifts", math.max(0, math.min((R.shift or 1) - 1, n)), n}}
+   end,
+   done = function() return lib.is_awake("maestro") end},
+}
+
+local function state()
+  storage.goals = storage.goals or {players = {}, history = {}, revealed = {}}
+  return storage.goals
+end
+
+local function wanted(player)
+  local ok, v = pcall(function() return player.mod_settings["toc-goals"].value end)
+  return not ok or v ~= false
+end
+
+local function frame(player)
+  local screen = player.gui.screen
+  local f = screen.toc_goals
+  if f and f.valid then return f end
+  f = lib.add_el(screen, {type = "frame", name = "toc_goals", direction = "vertical"})
+  local head = lib.add_el(f, {type = "flow", name = "head", direction = "horizontal"})
+  lib.add_el(head, {type = "label", name = "title", caption = {"toc-goals.title"}, style = "frame_title"})
+  local drag = lib.add_el(head, {type = "empty-widget", name = "drag", style = "draggable_space_header"})
+  pcall(function()
+    drag.style.horizontally_stretchable = true
+    drag.style.height = 24
+    drag.style.minimal_width = 24
+    drag.drag_target = f
+  end)
+  lib.add_el(head, {type = "label", name = "count", caption = ""})
+  local inner = lib.add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
+  local body = lib.add_el(inner, {type = "label", name = "body", caption = ""})
+  local lines = lib.add_el(inner, {type = "label", name = "lines", caption = ""})
+  local list = lib.add_el(inner, {type = "label", name = "list", caption = ""})
+  local where = lib.add_el(inner, {type = "label", name = "where", caption = ""})
+  G.style_text(body)
+  G.style_text(lines, {0.95, 0.8, 0.55})
+  G.style_text(list)
+  G.style_text(where, {0.7, 0.7, 0.7})
+  pcall(function()
+    lines.style.top_margin = 4
+    list.style.top_margin = 4
+    where.style.top_margin = 4
+    head.count.style.left_margin = 8
+    head.count.style.top_margin = 2
+  end)
+  pcall(function()
+    local scale = player.display_scale
+    -- where the start guide stands, right of the radio (at 440 the radio's Map and close
+    -- buttons went under it at a small UI scale)
+    f.location = {x = math.floor(480 * scale), y = math.floor(110 * scale)}
+  end)
+  return f
+end
+
+local function hide(player, P)
+  local f = player.gui.screen.toc_goals
+  if f and f.valid then f.destroy() end
+  G.clear_marks(P)
+end
+
+local function show(player, P, idx)
+  local f = frame(player)
+  local goal = GO.GOALS[idx]
+  if not goal then
+    f.inner.body.caption = {"toc-goals.end"}
+    f.inner.lines.visible = false
+    f.inner.list.visible = false
+    f.inner.where.caption = ""
+    f.head.count.caption = ""
+    G.clear_marks(P)
+    return
+  end
+  local body = {"toc-goals." .. goal.id}
+  for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
+  f.inner.body.caption = body
+  f.head.count.caption = {"toc-goals.count", idx, #GO.GOALS}
+  local lines = goal.lines and goal.lines()
+  f.inner.lines.visible = lines ~= nil
+  if lines then f.inner.lines.caption = nl(lines) end
+  f.inner.list.visible = goal.techs ~= nil
+  if goal.techs then f.inner.list.caption = G.tech_list(goal) end
+  local target = goal.target and goal.target(player)
+  local d, here = G.point(player, P, goal, target)
+  if here then
+    f.inner.where.caption = {"toc-guide.here"}
+  elseif d then
+    f.inner.where.caption = {"toc-guide.distance", math.floor(d)}
+  else
+    f.inner.where.caption = ""
+  end
+end
+
+-- The first goal not done yet (nil once all are).
+function GO.current()
+  for i, g in ipairs(GO.GOALS) do
+    local ok, done = pcall(g.done)
+    if not (ok and done) then return i, g end
+  end
+end
+
+-- Act II has begun for the goals: the incline is awake and the start guide has had its say.
+function GO.active()
+  return lib.is_awake("incline") and G.finished()
+end
+
+-- Once a second from control.lua.
+function GO.tick()
+  if not storage.world_built then return end
+  local S = state()
+  local active = GO.active()
+  local idx, goal
+  if active then
+    idx, goal = GO.current()
+    local id = goal and goal.id or "end"
+    if S.cur ~= id then
+      -- the goals between the old one and this one are done (in order, as they were seen)
+      if S.cur then
+        S.history[#S.history + 1] = {id = S.cur, tick = game.tick}
+        for _, player in pairs(game.connected_players) do
+          lib.sound(player, {"utility/new_objective", "utility/console_message"})
+        end
+      end
+      S.cur, S.cur_tick = id, game.tick
+      -- a save that had finished act II before the goals existed does not see the end note
+      if id == "end" and #S.history == 0 then S.cur_tick = game.tick - END_SECONDS * 60 - 1 end
+    end
+    if goal and goal.reveal and not S.revealed[goal.id] then
+      S.revealed[goal.id] = true
+      lib.reveal(goal.reveal)
+    end
+  end
+  local over = not active or (not goal and game.tick - (S.cur_tick or 0) > END_SECONDS * 60)
+  for _, player in pairs(game.players) do
+    local P = S.players[player.index] or {}
+    S.players[player.index] = P
+    if over or not player.connected or not wanted(player) then
+      hide(player, P)
+    else
+      show(player, P, idx)
+    end
+  end
+end
+
+return GO

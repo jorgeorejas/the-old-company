@@ -199,7 +199,7 @@ local function frame(player)
     if at then f.location = at return end
     local scale = player.display_scale
     -- right of the radio window, so the two never cover each other
-    f.location = {x = math.floor(440 * scale), y = math.floor(110 * scale)}
+    f.location = {x = math.floor(480 * scale), y = math.floor(110 * scale)}
   end)
   return f
 end
@@ -419,6 +419,19 @@ end
 
 G.engine_running = engine_running
 G.tech_name = tech_name
+-- shared with the act goals (scripts/goals.lua): the same arrow, pins and research list
+G.point, G.clear_marks, G.add_pin, G.style_text = point, clear_marks, add_pin, style_text
+G.tech_list = tech_list
+G.HERE_MIN = HERE_MIN
+
+-- The start guide is over (act I done and its closing words shown), whether or not a player
+-- has it turned on: the act goals take over from here.
+function G.finished()
+  local S = state()
+  if G.STEPS[S.step] then return false end
+  local news_on = S.woke_news and game.tick - S.woke_news.tick <= WOKE_SECONDS * 60
+  return game.tick - (S.step_tick or 0) > END_SECONDS * 60 and not news_on
+end
 
 function G.current()
   local S = state()
