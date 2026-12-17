@@ -1,0 +1,11 @@
+Hollow Cross signal box, hover readout (v0.9.8, English), from a blind-play observation:
+python3 -m tools.factorio.play act hc-hover '[{"do":"walk","to":[1048,476]},{"do":"wait","seconds":45},{"do":"hover","at":[1048,470]}]'
+
+Under your mouse at 0:05:44: Signal box (toc-signal-box) at [1048, 470] — Last failed test (run 6): Company train 2 (in from the east) and Company train 1 (northbound main) met at the junction where the line from the east joins the northbound main, by the overturned wagon. Levers in use: 2 of 3., neutral
+  Every signal inside the ruin takes one of its levers. After a test, it says what went wrong.
+
+Written on the ground by the box:
+  Written on the ground at [1071.9, 476.1]: "✕"
+  Written on the ground at [1048, 466.8]: "Hollow Cross Junction"
+  Written on the ground at [1048, 471.6]: "Levers in use: 2 of 3"
+  Written on the ground at [1048, 472.4]: "Last test: two trains collided"

@@ -103,6 +103,18 @@ L.solution = {
   },
 }
 
+-- Named places, for the signal box's account of a failed test (engine.lua, place_words):
+-- {x, y, key}; the words are toc-sig-place.hollow-cross-<key>. The nearest one is used.
+L.places = {
+  {1, -26, "junction"},
+  {-1, 0, "bridge"},
+  {-7, -22, "ramp"},
+  {-4, -58, "switch"},
+  {-1, -120, "north"},
+  {-1, 120, "south"},
+  {70, -7, "east"},
+}
+
 -- The clue: a wagon on its side beside the junction.
 L.clue = {x = 10, y = -34}
 

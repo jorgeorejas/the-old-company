@@ -166,6 +166,32 @@ function W.tick()
   end
 end
 
+-- A pin on the map at a work's notice board, from when the villages have the Trust for it
+-- until it is rebuilt (apuesta, 17 Dec 2026, Claude: a round-4 playtest heard of "the
+-- Company's board by the channel" with nothing on the map to find it by). Every second.
+function W.pin_boards()
+  local surface = lib.surface()
+  if not surface then return end
+  local force = game.forces["player"]
+  for _, w in ipairs(WORKS) do
+    local st = state(w.id)
+    if st.state == "broken" and village.trust() >= w.cost then
+      if not (st.pin and st.pin.valid) then
+        local at = {w.board.x + 0.5, w.board.y + 0.5}
+        pcall(force.chart, surface, {{at[1] - 16, at[2] - 16}, {at[1] + 16, at[2] + 16}})
+        local ok, tag = pcall(force.add_chart_tag, surface, {position = at, icon = {type = "virtual", name = "signal-info"}})
+        if not (ok and tag) then
+          ok, tag = pcall(force.add_chart_tag, surface, {position = at, icon = {type = "virtual", name = "signal-check"}})
+        end
+        if ok and tag then st.pin = tag end
+      end
+    elseif st.state ~= "broken" and st.pin then
+      if st.pin.valid then st.pin.destroy() end
+      st.pin = nil
+    end
+  end
+end
+
 function W.on_gui_click(el, player)
   if el.name ~= "toc_works_ask" then return false end
   local id = el.tags and el.tags.id

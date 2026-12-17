@@ -319,6 +319,22 @@ local function update_hover(v)
   end
 end
 
+-- The shed's hover and demand board read again now, not at the next second (apuesta, 17 Dec
+-- 2026, Claude: both round-4 playtests saw "900 short" right after filling the shed). From
+-- control.lua when a player fills or empties the shed, closes it, or points at it.
+function V.refresh_entity(e)
+  if not (e and e.valid and e.name == "toc-village-depot") then return false end
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    if v.depot == e then
+      update_signal(v)
+      update_hover(v)
+      return true
+    end
+  end
+  return false
+end
+
 -- A good a later stage wants, found in the shed: say once that it will wait there (and may spoil).
 local function warn_early(d, v, i)
   v.warned = v.warned or {}

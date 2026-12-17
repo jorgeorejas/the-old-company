@@ -636,6 +636,21 @@ steps = {
   until_("start guide skips the pumphouse and points at the incline", function()
     return guide_step() == "incline" and storage.revealed and storage.revealed.incline
   end, 10, guide_step),
+  -- 0.9.8: the power and research steps pin the nearest copper (they went by unseen here)
+  function()
+    local ok, detail = true, {}
+    for _, st in ipairs(G.STEPS) do
+      if st.id == "power" or st.id == "research" then
+        local pins = st.pins and st.pins(player()) or {}
+        local c = pins[1]
+        local good = c and c.icon and c.icon.name == "copper-ore" and math.abs(c.x + 1050) < 1 and math.abs(c.y + 170) < 1
+        ok = ok and good and true or false
+        detail[#detail + 1] = st.id .. " " .. serpent.line(c)
+      end
+    end
+    rec("the power and research steps pin the nearest copper ore", ok, table.concat(detail, "; "))
+    return true
+  end,
   -- the count says so: "11 of 11 · step 10 done earlier"
   function()
     local f = player().gui.screen.toc_guide
@@ -682,14 +697,27 @@ steps = {
     return true
   end,
 
-  -- 0.9.7: the act goals take over a minute after the start guide ends, pointing at Grindle Row
-  until_("act goals take over after the start guide: Grindle Row, with an arrow and a pin", function()
+  -- 0.9.8: the act goals open the moment the incline wakes (round 4 saw 20 minutes of nothing),
+  -- in the guide's place, with what the incline gave back, the arrow to Grindle Row, its pin and
+  -- rail pins along the old line from Ermita Halt across the causeway
+  until_("act goals open at once when the incline wakes: Grindle Row, the incline's news, arrow, pin, rail pins", function()
     local f = player().gui.screen.toc_goals
     local P = storage.goals and storage.goals.players[1]
     local gf = player().gui.screen.toc_guide
-    return f and f.valid and storage.goals.cur == "grindle" and P and P.arrow and P.arrow.valid and P.tag and P.tag.valid
-      and not (gf and gf.valid)
-  end, 90, function() return tostring(storage.goals and storage.goals.cur) end),
+    local rails = 0
+    for _, t in pairs(P and P.pins or {}) do
+      if t.valid and t.icon and t.icon.name == "rail" then rails = rails + 1 end
+    end
+    return f and f.valid and storage.goals.cur == "grindle" and f.inner.news.visible and P and P.arrow and P.arrow.valid
+      and P.tag and P.tag.valid and rails == 3 and not (gf and gf.valid)
+  end, 5, function()
+    local P = storage.goals and storage.goals.players[1] or {}
+    local n = 0
+    for _, t in pairs(P.pins or {}) do if t.valid then n = n + 1 end end
+    local f = player().gui.screen.toc_goals
+    return tostring(storage.goals and storage.goals.cur) .. " pins " .. n .. " window " .. tostring(f and f.valid)
+      .. " incline awake " .. tostring(R("incline").state)
+  end),
 
   -- ACT II · Grindle Row: wade the strait, feed the village by hand
   step_smelt("stone", "stone-brick", 700, "stone into bricks for Grindle Row"),
@@ -711,8 +739,17 @@ steps = {
   function()
     local v = storage.act2.village
     go(v.depot.position.x, v.depot.position.y + 3)
+    local p = player()
+    p.update_selected_entity({v.depot.position.x, v.depot.position.y + 12})
     local got, why = hand(v.depot, "coal", 700)
     rec("Grindle Row: coal into the goods shed by hand", got > 0, why)
+    -- 0.9.8: pointing at the shed right after filling it shows the new shortage, not the old one
+    p.update_selected_entity(v.depot.position)
+    local l, short
+    pcall(function() l = v.depot.custom_status.label end)
+    pcall(function() short = tonumber(l[4][1] == "toc-village.want-short" and l[4][4] or (l[4][1] == "toc-village.want-ok" and 0)) end)
+    rec("the shed's hover is fresh the moment coal goes in", short ~= nil and short <= 900 - got,
+      "short " .. tostring(short) .. " after " .. got .. " coal")
     return got > 0 and true or "stop"
   end,
   until_("act goals move on to Grindle Row's coal, with live progress", function()
@@ -720,6 +757,18 @@ steps = {
     local c = f and f.valid and f.inner.lines.visible and f.inner.lines.caption
     return storage.goals.cur == "coal" and type(c) == "table"
   end, 10, function() return tostring(storage.goals.cur) end),
+  -- 0.9.8: the coal goal pins Cwm Doran's coal, stone and iron
+  until_("the coal goal pins Cwm Doran's coal, stone and iron", function()
+    local P = storage.goals.players[1] or {}
+    local icons = {}
+    for _, t in pairs(P.pins or {}) do if t.valid and t.icon then icons[t.icon.name] = true end end
+    return icons.coal and icons.stone and icons["iron-ore"]
+  end, 5, function()
+    local P = storage.goals.players[1] or {}
+    local l = {}
+    for _, t in pairs(P.pins or {}) do l[#l + 1] = t.valid and t.icon and t.icon.name or "?" end
+    return table.concat(l, ",")
+  end),
   -- 0.9.7: the shed and the board say on hover what the village wants, its stage and what comes later
   until_("the goods shed and the demand board say what Grindle Row wants on hover", function()
     local v = storage.act2.village
@@ -839,12 +888,44 @@ steps = {
     end
   end,
 
-  -- ACT II · the Emsbach bridge, rebuilt with the villages' Trust through the works board
+  -- ACT II · Hollow Cross: stand by the signal box and watch the Company's signals fail a test.
+  -- 0.9.8: the box says on hover which trains met and where, and the levers in use; walking
+  -- away stops the test quietly (no test runs with nobody near)
+  function()
+    local HC = storage.sig and storage.sig.ruins["hollow-cross"]
+    if not (HC and HC.box and HC.box.valid) then rec("Hollow Cross has its signal box", false, "") return "stop" end
+    go(HC.box.position.x, HC.box.position.y + 4)
+    return true
+  end,
+  until_("Hollow Cross: the signal box tells the last failed test in player words", function()
+    local HC = storage.sig.ruins["hollow-cross"]
+    local l
+    pcall(function() l = HC.box.custom_status.label end)
+    local found = {}
+    local function walk(t) if type(t) ~= "table" then return end
+      if type(t[1]) == "string" then found[t[1]] = (found[t[1]] or 0) + 1 end
+      for k = 2, #t do walk(t[k]) end end
+    walk(l)
+    return HC.fails >= 1 and found["toc-sig.report"] and found["toc-sig.train"] and found["toc-sig.hover-levers"]
+  end, 300, function()
+    local HC = storage.sig.ruins["hollow-cross"]
+    local l
+    pcall(function() l = HC.box.custom_status.label end)
+    return "runs " .. HC.runs .. " fails " .. HC.fails .. " " .. serpent.line(l)
+  end),
   function()
     local st = storage.act2.works["emsbach-bridge"]
     go(st.board.position.x, st.board.position.y + 2)
     return true
   end,
+  until_("Hollow Cross stops its test once nobody is near", function()
+    return storage.sig.ruins["hollow-cross"].run == nil
+  end, 5, function() return "" end),
+  -- 0.9.8: once the villages have the Trust, the notice board is pinned on the map
+  until_("the notice board is pinned once the villages have the Trust for the bridge", function()
+    local st = storage.act2.works["emsbach-bridge"]
+    return (storage.act2.trust or 0) >= 1500 and st.pin and st.pin.valid
+  end, 5, function() return "trust " .. math.floor(storage.act2.trust or 0) end),
   function()
     local p = player()
     local f = p.gui.screen.toc_works
@@ -864,6 +945,10 @@ steps = {
   end,
   until_("villages rebuild the Emsbach bridge", function() return storage.act2.works["emsbach-bridge"].state == "done" end,
     120, function() return storage.act2.works["emsbach-bridge"].state end),
+  until_("the notice board's pin goes once the bridge is rebuilt", function()
+    local st = storage.act2.works["emsbach-bridge"]
+    return not (st.pin and st.pin.valid)
+  end, 5, function() return "" end),
   function()
     go(1500, 880)
     return true

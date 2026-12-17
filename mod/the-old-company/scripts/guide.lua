@@ -80,6 +80,25 @@ local function pond_shore(player)
   return {x = P.x, y = P.y, r = HERE_MIN}
 end
 
+-- The nearest patch of an ore of act I's layout, for a pin with its icon (apuesta, 17 Dec
+-- 2026, Claude: a round-4 playtest found copper only by scanning the map, though the poles and
+-- the lab of the power and research steps need it).
+local function ore_pin(name)
+  return function(player)
+    local from = player and player.valid and player.position or layout.capsule
+    local best, bd
+    for _, r in pairs(layout.resources) do
+      if r.name == name then
+        local d = lib.dist(from, r)
+        if not bd or d < bd then best, bd = r, d end
+      end
+    end
+    if best then return {{x = best.x, y = best.y, icon = {type = "item", name = name}}} end
+    return {}
+  end
+end
+G.ore_pin = ore_pin
+
 -- Each step: id (locale key), where it points (target: arrow and pin; pins: more pins,
 -- no arrow), the research it waits on (techs: listed and ticked off) and when it is done.
 G.STEPS = {
@@ -96,9 +115,9 @@ G.STEPS = {
    done = function() return awake("washery") end},
   -- done when an engine actually makes power (apuesta, 17 Dec 2026; was: when one was placed),
   -- or, for a save that has gone past it, once Automation is researched
-  {id = "power", target = pond_shore,
+  {id = "power", target = pond_shore, pins = ore_pin("copper-ore"),
    done = function() return engine_running() or researched("automation") end},
-  {id = "research",
+  {id = "research", pins = ore_pin("copper-ore"),
    done = function() return researched("automation") end},
   -- Both ruins go on the map, but one at a time on foot (apuesta, 17 Dec 2026, after a
   -- playtest walked 850 tiles to the pumphouse and was sent back): the arrow and the pin
@@ -143,6 +162,11 @@ end
 
 local function wanted(player)
   local ok, v = pcall(function() return player.mod_settings["toc-guide"].value end)
+  return not ok or v ~= false
+end
+
+local function goals_wanted(player)
+  local ok, v = pcall(function() return player.mod_settings["toc-goals"].value end)
   return not ok or v ~= false
 end
 
@@ -232,7 +256,8 @@ local function add_pin(player, surface, at)
   local tag
   pcall(function()
     -- a chart tag's text is a plain string, not localised: the pin is an icon only
-    tag = player.force.add_chart_tag(surface, {position = {at.x, at.y}, icon = {type = "virtual", name = "signal-check"}})
+    -- (at.icon: an ore or a rail for the pins that mark one; the check mark otherwise)
+    tag = player.force.add_chart_tag(surface, {position = {at.x, at.y}, icon = at.icon or {type = "virtual", name = "signal-check"}})
   end)
   return tag
 end
@@ -409,7 +434,12 @@ function G.tick()
   for _, player in pairs(game.players) do
     local P = S.players[player.index] or {}
     S.players[player.index] = P
-    if over or not player.connected or not wanted(player) then
+    -- the act goals open the moment the incline wakes and carry its news (apuesta, 17 Dec 2026,
+    -- Claude: a round-4 playtest saw nothing on screen for 20 minutes after act I): a player with
+    -- the goals on gets them straight away, in the guide's place; the end note stays for the rest
+    -- (incline awake, not "steps over": a step left undone, as after /toc-wake, kept the guide's
+    -- window and arrow under the goals' own)
+    if over or not player.connected or not wanted(player) or (awake("incline") and goals_wanted(player)) then
       hide(player, P)
     else
       show(player, P, S.step, S)
@@ -423,6 +453,13 @@ G.tech_name = tech_name
 G.point, G.clear_marks, G.add_pin, G.style_text = point, clear_marks, add_pin, style_text
 G.tech_list = tech_list
 G.HERE_MIN = HERE_MIN
+
+-- What an act I ruin just gave back, while it is news (the act goals show the incline's).
+function G.news()
+  local S = state()
+  local n = S.woke_news
+  if n and game.tick - n.tick <= WOKE_SECONDS * 60 then return woke_text(n.id) end
+end
 
 -- The start guide is over (act I done and its closing words shown), whether or not a player
 -- has it turned on: the act goals take over from here.

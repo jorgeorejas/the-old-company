@@ -60,6 +60,8 @@ do
     limit_s = nil,      -- coal trains may queue
     jam_s = 150,
     msgs = {wake = "xS2"},
+    places = {{X, Y, "crossing"}, {WEIGH_X, Y, "weighbridge"}, {X, -70, "north"}, {-70, Y, "west"},
+      {X, 70, "south"}, {90, Y, "east"}},
     build = function(ctx)
       geo.line_ns(ctx, X, -99, 101)
       geo.line_ew(ctx, Y, -129, 101)
@@ -121,6 +123,8 @@ do
     box = {x = -24, y = -22},
     jam_s = 150,
     msgs = {wake = "xS3"},
+    places = {{X, Y, "crossing"}, {LOAD_X, Y, "loader"}, {30, Y, "block"}, {X, -70, "north"},
+      {-110, Y, "west"}, {X, 70, "south"}, {170, Y, "east"}},
     build = function(ctx)
       geo.line_ns(ctx, X, -99, 101)
       geo.line_ew(ctx, Y, -229, 181)
