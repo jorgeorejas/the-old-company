@@ -64,6 +64,8 @@ La báscula de Tallyman's Crossing cuenta el carbón para los récords ([ruinas-
 
 ## Estado y pendiente
 
+- **Apuesta (17 dic 2026, Claude, integración):** plan de implementación en [records-impl.md](records-impl.md). Cambios que propone a esta página: el mejor año del hierro (900/min, año 31) se abre en el acto IV, en el muro de placas de Number One, para que cuadre con m39; «Ermita Pit iron works» y «Low Furnaces» son un muro de placas en Ermita Halt; «Brickfield road» son las caleras; «Valley line depot» y la placa de Emsbach (mejor año del carbón, año 19) van en Tallyman's Crossing; «Signal works» es la caseta de Hollow Cross; «Coast refinery» es el alambique de Ebbwater ([acto3.md](acto3.md)); cada comentario de Morwen se ata a la placa que nombra su texto; ocultos a 4 veces el mejor año ([acto4.md](acto4.md)).
+
 - **No implementado** en el prototipo.
 - Comprobar que la API 2.x permite fijar la calidad del resultado de una receta.
 - Ajustar cifras y años de las 30 placas al jugar el arco.

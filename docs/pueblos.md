@@ -45,6 +45,8 @@ Low Kessick (Samar) es el segundo pueblo: mismo almacén y tablón, 3 filas de c
 
 ## Pendiente
 
+- **Apuesta (17 dic 2026, Claude, integración):** manías de Saint Orrin, Marrow Bank, Ebbwater y Thornfell, etapa 4 (engranajes y motores) y calzada de Thornfell en [acto3.md](acto3.md#pueblos); calzada de Number One (2.500) en [acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one); un pueblo en la etapa 4 que «sube» recibe 500 de Confianza.
+
 - La manía de Saint Orrin, Marrow Bank y Ebbwater.
 - Ajustar consumo por minuto y Confianza por etapa al jugar.
 - Obras de Confianza de los actos III y IV (muelle de Saint Orrin, puentes de la costa).
