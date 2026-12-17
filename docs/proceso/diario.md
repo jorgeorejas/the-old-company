@@ -1,0 +1,189 @@
+# Diario de creación de The Old Company
+
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (17 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+
+Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
+
+Las capturas son del juego real (cliente con ventana el 15 dic; dibujadas desde el servidor sin ventana a partir del 16) y están en [`art/screens/`](../../art/screens/). Los gráficos de Factorio no se suben nunca al repo: las capturas sí, porque son nuestras.
+
+## Cómo se trabaja
+
+- **Jorge dirige, Claude construye.** Jorge es el director creativo y el único jugador para el que se diseña ([prd.md](../prd.md)). Decide en el chat del proyecto en claude.ai, en tarjetas de elección dentro de los hilos o contestando dentro de un boceto. Todo lo que propone Claude y Jorge no ha confirmado se marca como **apuesta** ([README.md](../README.md)).
+- **Bocetos jugables.** Cada área de diseño se abre con un boceto en claude.ai: una página con un simulador pequeño y preguntas dentro, cada una con la apuesta de Claude ya marcada. Jorge contesta o acepta, y el área se cierra con un resumen de decisiones. Así se cerraron el 15 dic las ruinas, la radio, los pueblos, los récords, el mapa, las ruinas de señales y el epílogo, y el 16 dic el árbol tecnológico. Los enlaces a cada boceto están al principio de la página de su área.
+- **Hilos en paralelo.** Cada tema va en su hilo de Claude Code (enlazado como «project thread» en el PR), con su rama y su PR. El 15 dic Jorge decidió que los hilos mergean sus propios PR sin esperar visto bueno ([decisiones.md](../decisiones.md)).
+- **El juego se prueba en el Mac de Jorge.** El contenedor de los hilos no tiene Factorio. Las pruebas con el juego las corre una sesión de Claude Code en el Mac (Remote Control), en un worktree aparte, nunca en el checkout de Jorge ([herramientas.md](../herramientas.md)). De ahí salen los commits firmados como «Jorge Orejas»: 20 de los 21 llevan a Claude de coautor. Los 33 firmados como «Jorge» son los merges de GitHub; los 42 de «Claude» vienen de los hilos.
+- **Sin ventana y sin sonido.** Desde el 16 dic, Factorio se abre siempre sin sonido y todo lo que se puede se prueba sin ventana: servidor headless, jugador simulado con `--test-scenario`, capturas dibujadas con Pillow (decisiones de Jorge del 16 dic, [herramientas.md](../herramientas.md)).
+- **`docs/` manda.** Desde el PR 31 cada PR que cambia el diseño o el juego actualiza `docs/` en el mismo PR ([CLAUDE.md](../../CLAUDE.md)).
+
+## Antes del repo: el PRD y las ocho decisiones (15 dic)
+
+El proyecto empezó como un PRD en claude.ai, «Herencia», un mod de Factorio sobre una colonia industrial que ya fracasó: ruinas que son acertijos sin texto, una radio que cuenta qué pasó y pueblos que piden mercancías por tren ([prd.md](../prd.md)). El 15 dic Jorge tomó las ocho decisiones de partida ([README.md](../README.md)): el nombre pasa a **The Old Company**, en inglés por si se publica; ambientación en cuencas mineras europeas ficticias; radio solo guionizada; unas 36 h de arco; récords sin reinicios; dos finales; planos prohibidos dentro de las ruinas; y empezar directamente en el Valle.
+
+Ese mismo día se cerraron casi todas las áreas de diseño con sus bocetos, la mayoría con todas las apuestas aceptadas («lo veo perfecto»), y se aprobó el guion completo de la radio de Morwen Hale con tres cambios ([radio-guion.md](../radio-guion.md)).
+
+## 15 dic: del primer commit a dos actos jugables
+
+### Tubería de arte: Vertex sí, isométrico por IA no
+
+El primer commit del repo (`f1ca48b`) monta la tubería de arte con Vertex AI: un script generador, notas y pruebas de modelos (`vertex-test/`). Ese día, en el hilo de sprites, Jorge rechazó las imágenes isométricas generadas por IA para los edificios (ElevenLabs: «espantosos») y decidió sprites con piezas propias sobre bases de Factorio, sin piezas vainilla tal cual ([arte.md](../arte.md)).
+
+El flujo que quedó: Claude modela el edificio en Blender con la cámara de Factorio (ortográfica a 45°, estirada ×√2, 64 px por casilla) y una pasada de sombra; Vertex repinta ese render en el Mac de Jorge; y el repintado se recorta con la silueta exacta de Blender para que la forma y la escala no cambien. El primer edificio fue el lavadero (PR 2): tres tomas, Jorge eligió la 2. Luego se cambió el remate redondo de la chimenea por una olla de hierro y se repintó otra vez; entró la toma 4, hecha con la 2 como referencia.
+
+| Blender (maqueta con la olla de hierro) | Vertex (toma 4, recortada; la que lleva el mod) |
+| --- | --- |
+| ![Lavadero en Blender](../../art/washery/blender-preview.png) | ![Lavadero repintado](../../art/washery/vertex-4-preview.png) |
+
+Todas las tomas, con la primera maqueta: [making-of del arte](arte.md#lavadero).
+
+Los iconos siguieron el mismo camino: diez de objetos y dos de tecnología con el estilo de los de Factorio, más un estudio de los iconos vainilla de edificios y cofres para elegir los del lavadero (opción a) y la bocamina (opción c).
+
+### El mod entra en el repo (v0.3 → v0.5)
+
+El PR 1 trae el prototipo del acto I (v0.3: Valle, río, lavadero, casa de bombas, caleras, plano inclinado, ruinas menores, radio), un arnés de pruebas Lua sobre fengari y el estudio de Blender. El sprite del lavadero en el mod aún era el de IA rechazado; el de Blender lo sustituyó en el PR 2.
+
+En pocas horas:
+
+- **v0.4.0:** el mod se juega como escenario y las partidas normales no se tocan (decisión de Jorge). Primera versión que carga en el Mac de Jorge. La radio pasa a ser un botón con icono.
+- **v0.5.0:** todo el texto sale a `locale/`, en inglés y español a la vez (decisión de Jorge).
+- **v0.5.1–v0.5.4:** suelo gastado con bordes irregulares en vez de un rectángulo, historial de la radio, y fuera el rectángulo oscuro sobre las ruinas dormidas, que cortaba el río con bordes rectos.
+- **v0.5.5–v0.5.7 (PR 6–8):** la casa de bombas no podía despertar. El pozo inundado y la máquina de vapor caían sobre la orilla del arroyo y no se construían. Se vio con comprobaciones en el servidor sin ventana, una detrás de otra, hasta que la cadena entera funcionó.
+
+### Claude aprende a jugar: servidor, e2e y capturas
+
+El PR 9 da a Claude un Factorio propio: servidor headless con su propia carpeta de datos, cliente RCON, CLI, un servidor MCP y la primera prueba de punta a punta del acto I (9/9). La prueba encontró enseguida un fallo de diseño real: las caleras no se podían despertar (PR 10). El taladro de la Compañía no tenía mena, uno solo no da para tres hornos y la cinta empezaba en el borde pobre de la cantera.
+
+El PR 13 añade capturas: un cliente con ventana entra en el servidor y hace fotos cuando se las pide. Desde ahí cada PR lleva sus capturas. La radio se movió arriba a la izquierda porque tapaba el minimapa (PR 14).
+
+![Lavadero de Ermita despierto](../../art/screens/factorio-screens/washery-after.png)
+
+*El lavadero de Ermita despierto, con el cliente en español (`art/screens/factorio-screens/`).*
+
+![Radio arriba a la izquierda](../../art/screens/radio-left/radio.png)
+
+*La radio en su sitio nuevo, v0.5.10 (PR 14).*
+
+### Sprites propios para todo el acto I
+
+Horno de cal redondo (PR 12; Blender + toma 4 de Vertex, con luz cálida al arder) y, en el PR 17, caldera de la Compañía, pozo inundado, bocamina, vagoneta del plano inclinado y escombrera. Fallo conocido que se quedó: Vertex convierte en rocas el tablón de la escombrera en todas las tomas ([arte.md](../arte.md)).
+
+![Caldera del lavadero de cerca](../../art/screens/act1-ruins/washery-boiler-close.png)
+
+*La caldera de la Compañía en el lavadero (PR 17).*
+
+### Acto II y ruinas de señales
+
+Jorge eligió en una tarjeta el primer trozo del acto II: «Cwm Doran completa». El PR 15 (v0.7.0) trae el terreno al este de la garganta, Grindle Row (el primer pueblo, que consume carbón y ladrillos y paga Confianza), mensajes de radio con preguntas de dos botones y el pozo Maestro, la primera ruina de circuitos.
+
+En paralelo, otro hilo midió la geometría de vías de Factorio 2.1 con scripts en el servidor ([rail-geometry-2.1.md](../rail-geometry-2.1.md); su PR 16 se cerró y el documento entró por otra rama) y construyó las cuatro ruinas de señales: trenes fantasma de la Compañía que chocan o se atascan con las señales que dejó la Compañía y pasan limpios con la solución (PR 18–19, 18/18 en el juego real). Hollow Cross se colocó en el Valle (PR 20). Jorge cerró las ruinas 1 y 2; la 3 y la 4 siguen siendo apuestas ([ruinas-senales.md](../ruinas-senales.md)).
+
+### El Valle, primera vuelta: un río dibujado
+
+El primer Valle era un río dibujado a mano con laderas, puentes, vado y garganta ([mapa.md](../mapa.md), Histórico). Jorge lo veía artificial y pidió formas naturales: el PR 22 (v0.7.4) le dio meandros, orillas irregulares y menas con lóbulos.
+
+![Antes y después del río](../../art/screens/claude-project-thread-lj9jyn/valley-before-after.png)
+
+*Antes y después del PR 22, dibujado con el código real del mod.*
+
+No bastó. Ese mismo día, en el hilo «Diseñar el Valle como islas», Jorge decidió otra cosa: un mapa orgánico al estilo del juego, «no forcemos un valle», con mar y acantilados como barreras ([islas.md](../islas.md)).
+
+## 16 dic: el Valle de verdad, pruebas sin ventana y jugable
+
+### Islas, y luego Nauvis tal cual
+
+El PR 23 (v0.8.0) hizo el Valle con el generador de mapas de Factorio: nuestro ruido de elevación con semilla fija, anclas de tierra bajo todo lo construido y un estrecho de mar entre los actos I y II. Una herramienta ordenaba semillas sin generar el mapa. Primero se eligió la 634273 de 120; luego, con más mar y costas más irregulares, la 4701609 de 600 (88 pasaban), con 4879652 y 3888804 como alternativas.
+
+![Semilla 4701609](../../art/screens/seeds/seed-4701609.png)
+
+*Vista previa de la semilla 4701609, la elegida para el Valle por islas (`art/screens/seeds/`).*
+
+Duró unas horas. Jorge pidió «inspirarnos mucho en cómo lo hace Story Missions, que es muy natural» ([islas.md](../islas.md)). El PR 24, que cartografiaba la costa al empezar, se cerró sin mergear. En el PR 25 se dejó de forzar el terreno: Nauvis tal cual, con semilla fija, y el plano de los actos se movió encima de un mapa donde cabía. Jorge eligió la primera de cuatro candidatas: semilla 8960000, agua tamaño 2 y frecuencia 0,5. Ermita Head queda en la tierra grande del oeste y Cwm Doran en una isla al este, separadas por un estrecho natural de unas 130 casillas que la vía vieja cruza por un bajío.
+
+![El Valle sobre Nauvis](../../art/screens/nauvis/valley-8960000.png)
+
+*Semilla 8960000 con el plano de los actos encima (PR 25).*
+
+![El estrecho](../../art/screens/valle-nauvis/estrecho.png)
+
+*El estrecho en el juego, dibujado sin ventana (`art/screens/valle-nauvis/`).*
+
+### Todo sin ventana
+
+Jorge pidió abrir Factorio siempre sin sonido y probar todo sin ventana. En la misma mañana:
+
+- **PR 26:** las capturas ya no abren Factorio. El servidor exporta lo que hay en la vista y la imagen se compone con Pillow a partir de los sprites del juego y del mod. Una tanda del acto I tarda 16–26 s.
+- **PR 27:** el personaje y el jugador se prueban sin ventana (`e2e_player`, `e2e_gui`).
+- **PR 28:** la lista de escenarios se queda en dos; los de pruebas automáticas pasan a un mod aparte.
+
+![Acto I sin ventana](../../art/screens/act1-2026-12-16.png)
+
+*Las ruinas del acto I antes y después de despertar, dibujadas desde el servidor (PR 26).*
+
+### El mapa de la Compañía, el mar como barrera y el mapa horneado
+
+Con el Valle ya sobre Nauvis, Jorge aprobó en una tarjeta el resto del plan «a lo Story Missions» (PR 30, v0.9.0): un plano de la Compañía que se abre al llegar, sitios que aparecen en el mapa cuando la radio los nombra y el relleno de agua bloqueado hasta que despierta el plano inclinado. El PR 32 lo probó con un jugador sin ventana. El PR 35 guardó el mapa dentro de los escenarios, como hace Story Missions: 7797 chunks horneados, 6,5 MB por escenario, y una partida nueva arranca en un segundo.
+
+### Acto II completo, llaves y mods de fuera
+
+- **PR 33:** Samar, Emsbach, Low Kessick (el segundo pueblo), pan y conservas con caducidad de Space Age, y el tablón de obras: Jorge decidió en una tarjeta que la Confianza se gasta en obras, y la primera es el puente de Emsbach.
+- **PR 29:** llaves de la Compañía en el árbol tecnológico. Railway, Elevated rail y Circuit network vuelven cuando despierta su ruina, y cinco más quedan cerradas para ruinas futuras. Jorge cerró el área con «Lo veo bien» ([arbol.md](../arbol.md)).
+- **Mods externos:** Jorge eligió «solo el pack ligero» y nada de Alien Biomes ([mods.md](../mods.md)). El PR 34 probó en la partida Abandoned Ruins (botín fuera de época, torretas enemigas) y Cargo Ships (sus vías de agua no caben en nuestro mar) ([mods-prueba.md](../mods-prueba.md)).
+
+![Abandoned Ruins en el Valle](../../art/screens/mods-trial/ruins-turbo-furnaces.png)
+
+*Una ruina de Abandoned Ruins con hornos eléctricos, fuera de época para el acto I (PR 34).*
+
+### Todo el diseño, en `docs/`
+
+El PR 31 copió al repo todo el diseño que vivía en los bocetos de claude.ai: una página por área, el registro de decisiones y la regla de mantenerlo al día. Desde ahí el repo es la referencia, no los bocetos.
+
+### Jugable de verdad
+
+El PR 36 (v0.9.4) es una partida completa de los actos I y II hecha por un jugador sin ventana, sin kit ni órdenes de depuración: solo anda, construye y mete cosas a mano. Salieron un cierre del juego al abrir el tablón de obras y un hueco de guía: después del lavadero nada llevaba a la casa de bombas, las caleras ni el plano inclinado. Claude propuso como apuesta que la radio nombre y marque la ruina siguiente, y un estanque junto a la Cápsula para la primera máquina de vapor.
+
+![Tablón de obras del puente de Emsbach](../../art/screens/jugable/works-board.png)
+
+*El tablón del puente de Emsbach, que antes cerraba el juego (PR 36).*
+
+Jorge jugó v0.9.4 y pidió: «quiero que al principio te lleve un poco de la mano». El PR 37 (v0.9.5) añade una guía de inicio como apuesta: una ventana aparte de la radio con un paso cada vez, una flecha y una marca en el mapa, ocho pasos hasta la casa de bombas y las caleras. Va aparte porque Morwen nunca explica mecánicas, y nunca nombra la pieza que falta, para que la ruina siga siendo un acertijo.
+
+![Guía de inicio, paso 1](../../art/screens/guia-inicio/guide-start.png)
+
+*Paso 1 de 8: la flecha apunta al lavadero, a 212 casillas (PR 37).*
+
+## 17 dic: pruebas a ciegas
+
+Para ver si alguien que no conoce el diseño sabe jugar, Claude lanzó partidas a ciegas: agentes con un papel (un veterano de Factorio y un novato) que juegan por turnos la partida real sin ventana, a través de un arnés de texto, sin conocer el diseño, y apuntan un diario. Antes, una lectura de lo publicado sobre tutoriales y pruebas con jugadores (el estudio de Foldit en CHI 2012, los Friday Facts de Wube sobre el tutorial de Factorio, los playtests de Valve, los comentarios de Half-Life 2) dio una lista de comprobación ([pruebas-a-ciegas.md](pruebas-a-ciegas.md#por-qué-así)). Entre otras cosas: enseñar justo cuando se puede hacer, cada canal con un solo trabajo (la radio da el sentido y la guía las instrucciones), y que quien se salte la historia pueda terminar igual.
+
+**Ronda 1 (v0.9.5, guía de 8 pasos).** Los dos despertaron el lavadero (a los 5:34 y 6:45 de juego) y se perdieron al acabar la guía:
+
+- La guía terminaba en «ve a ver la casa de bombas y las caleras». La casa de bombas pide una bomba que sale mucho más tarde en el árbol y nada lo decía. Las caleras no tenían recuadro marcado y un horno dormido no decía nada al pasar el ratón.
+- El veterano paró a los 30 min, tras unos 14 sin rumbo; el novato, a los 27, tras 12 sin ninguna indicación. Al veterano la radio le dio 3 mensajes en media hora.
+- Malentendidos que enseñaron algo: «Coal washing» en gris se leyó como «aún no puedo hacer el lavadero»; la guía pedía 20 placas y los tubos llegan a las 50; la marca del estanque caía en el agua; el orden de las dos ruinas obligaba a cruzar el mapa dos veces.
+
+**Cambios entre rondas (v0.9.6, en curso, apuestas de Claude):** la guía sigue por todo el acto I en 11 pasos (caleras, casa de bombas y plano inclinado), pide 50 placas, las máquinas dormidas dicen qué entra y qué sale, el recuadro marcado dice que falta algo y de qué tamaño, las pistas de la radio llegan a los 10 y 20 min y las patentes en gris dicen que vuelven solas.
+
+**Ronda 2 (guía de 11 pasos).** Los dos despertaron 2 de las 3 ruinas del acto I. El lavadero a los 5:54 y 8:35, y las caleras a los 20:54 y 23:47; las dos ya se entendían por los textos al pasar el ratón. Los dos llegaron a investigar Fluid handling (a la 1:40 y 1:45) y se pararon ante la casa de bombas por un límite del arnés, no del juego: el arnés no puede elegir la receta de una máquina de ensamblaje y el motor de la bomba solo sale de una. Puntos flojos que quedaron: la guía mandaba de las caleras a la casa de bombas y de vuelta (850 casillas cada vez), daba el vapor por hecho al poner la caldera y no al dar corriente, no nombraba la investigación de la bomba y no decía qué devuelve cada ruina. Esos cambios también entraron en v0.9.6 como apuestas, en la rama de las pruebas, aún sin PR.
+
+**Ronda 3:** _en curso; pendiente de resultados._
+
+Las lecciones se aplicaron también al diseño de los actos III y IV que Jorge delegó en Claude ese día (PR 38, abierto, todo como apuesta): cada ruina dice al pasar el ratón qué entra y qué sale, el hueco dice que falta algo y siempre hay una meta siguiente visible.
+
+## Lo que se tiró
+
+| Qué | Cuándo | Por qué | Dónde queda |
+| --- | --- | --- | --- |
+| Nombre «Herencia» | 15 dic | Jorge: en inglés, por si se publica | [README.md](../README.md) |
+| Sprites isométricos generados por IA | 15 dic | Jorge: «espantosos»; piezas propias sobre bases de Factorio | [arte.md](../arte.md) |
+| Primer sprite del lavadero (IA) | 15 dic | Sustituido por Blender + repintado (PR 2) | Historial de git |
+| Rectángulo oscuro sobre las ruinas dormidas | 15 dic | Bordes rectos que cortaban el río (PR 5) | Historial de git |
+| Valle de río dibujado a mano | 15 dic | Se veía artificial; ni con meandros convenció | [mapa.md](../mapa.md), Histórico |
+| Valle por islas con ruido propio | 16 dic | Jorge prefirió el terreno natural, como Story Missions | [islas.md](../islas.md) |
+| Cartografiar la costa al empezar (PR 24) | 16 dic | Cerrado al pasar a Nauvis | PR 24 |
+| Capturas con cliente con ventana | 16 dic | Sin ventana ni sonido; el cliente solo para la interfaz | [herramientas.md](../herramientas.md) |
+| Guía de 8 pasos que acababa en «ve a ver dos ruinas» | 17 dic | Los dos jugadores a ciegas se perdieron justo después | [prototipo.md](../prototipo.md) |
+
+## Cifras
+
+- Del primer commit a v0.9.5: dos días (15 y 16 dic). Versiones del mod de la 0.3 a la 0.9.5 ([prototipo.md](../prototipo.md)).
+- 96 commits en `main`. 38 PR: 35 mergeados, 2 cerrados (16 y 24) y 1 abierto (38).
+- Pruebas con el juego real en v0.9.5 (PR 37): partida completa 80/80, acto I 14/14, acto II 20/20, señales 18/18, interfaz 17/17, progreso 39/39.

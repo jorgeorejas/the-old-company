@@ -1,0 +1,111 @@
+# Making-of del arte
+
+Galería de todo lo que dibuja el mod y de cómo se llegó a cada pieza: maquetas, tomas, opciones descartadas y lo que se rechazó. Las reglas del arte y el flujo de trabajo están en [docs/arte.md](../arte.md) y el estilo de los iconos en [art/icons/STYLE.md](../../art/icons/STYLE.md); aquí no se repiten, solo se enseñan.
+
+Todo lo que sale aquí es nuestro: los gráficos del mod (`mod/the-old-company/graphics/`), los archivos de trabajo de `art/` y versiones anteriores sacadas del historial de git. Los gráficos de Factorio que se usaron como referencia no se suben (`.gitignore`), así que no aparecen.
+
+Las hojas de esta página las hace `python3 art/proceso/hojas.py` (Pillow, sin IA) y quedan en [art/proceso/](../../art/proceso/). Si cambia un sprite o un icono, se vuelve a ejecutar.
+
+## Lo que lleva el mod
+
+### Sprites del mapa
+
+Siete edificios con sprite propio, cada uno con su sombra aparte. Tamaño del archivo, 64 px por casilla.
+
+![Sprites del mapa](../../art/proceso/sprites-sheet.png)
+
+| Pieza | Archivo | Toma | Commit |
+| --- | --- | --- | --- |
+| Lavadero | `entity/coal-washery.png` | Vertex 4 sobre la 2.ª maqueta | 51509fe |
+| Horno de cal | `entity/lime-kiln.png` | Vertex 4 sobre la base redonda | 543c39b |
+| Caldera de la Compañía | `entity/company-boiler.png` | Vertex 1 | 468e2bd |
+| Pozo inundado | `entity/flooded-shaft.png` | Vertex 1 | 468e2bd |
+| Bocamina | `entity/pithead.png` | Vertex 2 | 468e2bd |
+| Vagoneta | `entity/incline-tub.png` | Vertex 2 | 468e2bd |
+| Escombrera | `entity/spoil-heap.png` | Vertex 2 | 468e2bd |
+
+La caldera solo cambia mirando al norte (el script la pone siempre así); el pozo inundado oculta la ventana de fluido del tanque (PR 17).
+
+### Iconos y tecnologías
+
+Diecisiete iconos de 64 px y dos tecnologías de 256 px.
+
+![Iconos del mod](../../art/proceso/icons-sheet.png)
+
+- **Acto I** (lavadero, carbón lavado, horno de cal, ladrillos, caldera, pozo, bocamina, carbonera, vagoneta, escombrera, caja de archivo) y las dos tecnologías: `art/icons/make.sh` con Vertex, dos tomas por icono, y `art/icons/key.py` para quitar el magenta y encajar a 64 o 256 (7c4f177, en el mod desde 2c019b4, v0.3.2).
+- **Radio**: el icono del botón de la barra, mismo flujo (35aee57).
+- **Acto II** (tablón de obras, huerto, grano, pan, conservas): llegaron con el PR 33 (77fe7b4). Son planos, sin el render de STYLE.md, y el repo no guarda el script que los hizo. El sprite propio del huerto y del tablón sigue **pendiente** ([prototipo.md](../prototipo.md)).
+
+### El plano del Valle
+
+La pantalla de llegada enseña un plano antiguo de la Compañía, en inglés y en español. Lo dibuja `art/map/valley_map.py`: lee la vista previa de alturas del mapa elegido (Nauvis, semilla 8960000), la redibuja como tinta sobre papel y escribe los nombres desde los archivos de idioma del mod (28362fe, v0.9.0).
+
+![Plano del Valle, español](../../mod/the-old-company/graphics/gui/valley-map-es.png)
+
+Versión inglesa: [valley-map-en.png](../../mod/the-old-company/graphics/gui/valley-map-en.png).
+
+## Cómo se hizo cada pieza
+
+El camino de un sprite: maqueta en Blender (`art/blender/<pieza>.py` sobre `studio.py`) → `make_sprite.py` la estira ×√2 y saca la sombra → `repaint.py` la repinta con Vertex sobre magenta, con el lavadero y el horno ya aprobados como referencia de estilo (y sprites vainilla como referencia extra, que no se suben) → cada toma se recorta a la silueta exacta de la maqueta → se elige una y entra en el mod. Por eso todas las tomas de una pieza tienen el mismo contorno y la misma sombra.
+
+Archivos de trabajo de cada pieza en `art/<pieza>/`:
+
+- `render.png`, `render-shadow.png`: salida de Blender sin estirar.
+- `blender.png`, `blender-shadow.png`, `blender-preview.png`: la maqueta estirada, su sombra y la vista previa sobre tierra.
+- `vertex-N.png`, `vertex-N-preview.png`: las tomas repintadas.
+
+### Lavadero
+
+La primera pieza hecha así (PR 2). Seis tomas sobre dos maquetas: la primera tenía un remate redondo provisional en la chimenea; la segunda lleva una olla de hierro (21afb48). La toma 2 entró en el mod en v0.3.1; la 4, hecha con la 2 como referencia extra, la sustituyó porque «su olla se lee como una olla de hierro hueca con una banda oxidada» (mensaje de 51509fe). [arte.md](../arte.md) apunta la «variante 2 elegida por Jorge»; la 4 se pidió para que se pareciera a la 2 con la chimenea nueva.
+
+![Lavadero: maquetas y tomas](../../art/proceso/washery-variants.png)
+
+### Horno de cal
+
+La base empezó cuadrada (d05d0e4, v0.5.9, primero con la maqueta tal cual en el mod). De tres tomas, la 1 y la 3 convirtieron el horno en una torre redonda; la 2 respetó la base y entró en el mod (09c3e71). Después se rehízo la base redonda en Blender para que encajara con lo que pintaba Vertex (c38d242), y de dos tomas nuevas con la 3 como referencia entró la 4 (543c39b), recortada a la silueta erosionada 1 px para que no quedaran esquinas oscuras ni borde magenta.
+
+![Horno de cal: base cuadrada y redonda](../../art/proceso/limekiln-variants.png)
+
+### Ruinas del acto I
+
+Caldera, pozo inundado, bocamina, vagoneta y escombrera: primero entraron las maquetas tal cual (ef03035, v0.5.11) y luego el repintado, tres tomas cada una y cinco la escombrera (468e2bd, PR 17). Las elegidas se limpiaron de borde magenta; en algunas tomas descartadas aún se ve.
+
+![Ruinas del acto I: caldera, pozo, bocamina](../../art/proceso/ruins-takes.png)
+
+![Ruinas pequeñas: vagoneta y escombrera](../../art/proceso/ruins-small-takes.png)
+
+Fallo conocido: Vertex convirtió el tablón de la escombrera en rocas en todas las tomas.
+
+### Iconos: opciones de edificio y contenedor
+
+Tras la primera tanda de iconos se estudiaron los iconos oficiales de edificios y cofres (las reglas quedaron en la sección «Iconos de edificios y contenedores» de [STYLE.md](../../art/icons/STYLE.md)) y se hicieron opciones nuevas para el lavadero y la bocamina (0a3ea26). Entraron la opción a del lavadero y la c de la bocamina (6066641, v0.3.3). Los textos que se mandaron a Vertex para cada opción están en [art/icons/make.sh](../../art/icons/make.sh) (`opt-coal-washery-a`, `opt-pithead-c`, …).
+
+![Opciones de icono](../../art/proceso/icon-options.png)
+
+## Antes y después
+
+El prototipo v0.3 (5cc5efd, PR 1) traía otro arte. El sprite del lavadero era la imagen isométrica generada por IA que se rechazó, y su icono era esa misma imagen encogida. Los demás iconos y las dos tecnologías salían de `art/sprites/draw_icons.py`: polígonos con contorno, dibujados con Pillow. Todo eso se sustituyó en el mismo día (15 dic 2026).
+
+![Antes y después](../../art/proceso/before-after.png)
+
+En la partida, con capturas de un cliente real (468e2bd):
+
+| | Antes (sprites vainilla) | Después (sprites propios) |
+| --- | --- | --- |
+| Lavadero | ![](../../art/screens/act1-ruins/washery-before.png) | ![](../../art/screens/act1-ruins/washery-after.png) |
+| Casa de bombas | ![](../../art/screens/act1-ruins/pumphouse-before.png) | ![](../../art/screens/act1-ruins/pumphouse-after.png) |
+| Plano inclinado | ![](../../art/screens/act1-ruins/incline-before.png) | ![](../../art/screens/act1-ruins/incline-after.png) |
+
+Primeros planos: [caldera del lavadero](../../art/screens/act1-ruins/washery-boiler-close.png), [bocamina](../../art/screens/act1-ruins/washery-pithead-close.png), [pozo inundado](../../art/screens/act1-ruins/pumphouse-shaft-close.png), [vagoneta](../../art/screens/act1-ruins/incline-tub-close.png).
+
+## Lo que se rechazó
+
+- **Imágenes isométricas generadas por IA** (ElevenLabs). Jorge las llamó «espantosos» (15 dic 2026, hilo de sprites); ver [arte.md](../arte.md) y [decisiones.md](../decisiones.md). Lo que quedó en el repo de ese camino es el lavadero de v0.3 de la sección anterior. De ahí sale la regla de esta página: el material de proceso y de promoción se hace con capturas de la partida y con nuestros sprites, nunca con imágenes generadas.
+- **Piezas vainilla tal cual.** Las ruinas usaban los sprites de Factorio hasta el PR 17; las capturas de «antes» los enseñan.
+- **Primera tanda de iconos del lavadero y la bocamina.** El lavadero era el edificio entero en pequeño y la bocamina una caja como el cofre de hierro; se cambiaron tras el estudio de [STYLE.md](../../art/icons/STYLE.md) (ver las opciones de arriba).
+- **Tomas que cambian la forma.** El horno de cal hecho torre (tomas 1 y 3) y el tablón de la escombrera hecho rocas.
+
+## Pendiente
+
+- Sprites propios del huerto y del tablón de obras, y que los iconos del acto II pasen por el mismo flujo que los del acto I.
+- La caldera de la Compañía solo tiene imagen mirando al norte.

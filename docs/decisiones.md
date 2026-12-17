@@ -42,9 +42,16 @@ Todas las decisiones las toma Jorge (director). «Chat» es el chat del proyecto
 | Documentar todo el diseño en `docs/` del repo | Hilo | [README.md](README.md) |
 | La Confianza se gasta en un tablón de obras con botón junto a cada obra rota (primera: el puente de Emsbach) | Tarjeta | [pueblos.md](pueblos.md) |
 
+## 17 dic 2026
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| Documentar en el repo el proceso de creación, el arte y el marketing (`docs/proceso/`, `marketing/`, README del repo) | Hilo | [proceso/README.md](proceso/README.md) |
+
 ## Sin confirmar que conviene llevar a Jorge
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).
 - Guía de inicio (16 dic, a petición de Jorge tras jugar v0.9.4): los 8 pasos, sus textos, la flecha y la marca en el mapa, que vaya en ventana aparte de la radio y que se pueda quitar en ajustes ([prototipo.md](prototipo.md)).
+- Kit de marketing (17 dic): textos, imágenes, posts y tráiler; si se publica en el portal y si los posts cuentan cómo está hecho ([marketing/README.md](../marketing/README.md)).

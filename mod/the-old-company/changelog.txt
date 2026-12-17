@@ -1,0 +1,166 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.9.5
+Date: 2026-12-16
+  Features:
+    - Start guide: a small window next to the radio gives one step at a time ("1 of 8"), with a yellow arrow by the
+      player when the place is more than 40 tiles away and a pin on the map. It walks you to the washery, the
+      missing piece, steam at the pond, Automation, and then to the pumphouse and the limekilns. Steps you have
+      already done are skipped.
+    - The guide never names the piece a ruin is missing: the puzzle stays yours.
+    - "Start guide" can be turned off per player in Settings > Mod settings.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.4
+Date: 2026-12-16
+  Changes:
+    - A pond next to the pod, for the first steam engine (the nearest natural water was 420 tiles away).
+  Info:
+    - The automated full playthrough of Acts I and II now crafts and researches for real; only ore, stone and coal
+      are handed over as if mined by hand.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.3
+Date: 2026-12-16
+  Bugfixes:
+    - Fixed the game closing when you walked up to the works board at the Emsbach bridge.
+  Changes:
+    - The radio leads you to each next ruin: if you have not found a ruin yet, its hints start once the earlier
+      ruins wake, and the first hint names it and marks it on the map.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.2
+Date: 2026-12-16
+  Features:
+    - The pumphouse and the limekilns now have stuck hints on the radio, at 20 and 40 minutes, like the other big
+      ruins.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.1
+Date: 2026-12-16
+  Features:
+    - Company keys: Railway, Elevated rail and Circuit network leave the lab and come back with their ruins (the
+      incline, Hollow Cross Junction and the Maestro Pit). Five more technologies are locked for later acts.
+    - The Valley map is saved in the scenarios, so every new game starts on the same terrain.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.0
+Date: 2026-12-16
+  Major Features:
+    - Samar, Emsbach and the village of Low Kessick in Act II, on a south branch of the old railway.
+    - Bread and tins: the Company farm grows grain, bread is baked in any furnace and tins are made in an assembler.
+      With Space Age they spoil.
+    - Trust is spent at a works board next to each broken Company work: "Ask the villages" and a crew rebuilds it in
+      a minute. The first one is the Emsbach bridge.
+  Features:
+    - Patents "Company bakery" and "Company cannery", opened by the villages.
+    - Company map of the Valley on arrival, and from the radio's Map button or /toc-map.
+    - Places appear on the game map when the radio names them.
+    - No landfill until the incline wakes: the sea is the barrier of Act I.
+---------------------------------------------------------------------------------------------------
+Version: 0.8.1
+Date: 2026-12-16
+  Changes:
+    - The Valley is now plain Nauvis terrain on a fixed seed (8960000), with the ruins, ores and old railway moved
+      onto it.
+    - Shorter scenario list: automated test scenarios moved to a separate test mod.
+---------------------------------------------------------------------------------------------------
+Version: 0.8.0
+Date: 2026-12-16
+  Changes:
+    - The Valley by islands: sea, islands and cliffs, with a sea strait between Acts I and II and a broken causeway
+      on a shoal that the incline rebuilds. Replaced in 0.8.1.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.4
+Date: 2026-12-15
+  Changes:
+    - More natural Valley: meandering river and brook with ragged banks, wandering slopes, lobed ore patches.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.3
+Date: 2026-12-15
+  Locale:
+    - Scenario names and descriptions say Acts I–II (English and Spanish).
+---------------------------------------------------------------------------------------------------
+Version: 0.7.2
+Date: 2026-12-15
+  Features:
+    - Signal ruins: Hollow Cross Junction is placed in the Valley, east of Cwm Doran.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.0
+Date: 2026-12-15
+  Major Features:
+    - Act II: Cwm Doran, the village of Grindle Row and the Maestro Pit, the first circuit ruin, which closes Act
+      II.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.0
+Date: 2026-12-15
+  Features:
+    - First slice of Act II: land east of the gorge, Grindle Row and new radio messages, some with questions.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.11
+Date: 2026-12-15
+  Graphics:
+    - Our own sprites for the Company boiler, flooded shaft, pithead, incline tub and spoil heap.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.10
+Date: 2026-12-15
+  Gui:
+    - The radio window sits at the top left so it never covers the minimap; the history shows h:mm:ss.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.9
+Date: 2026-12-15
+  Graphics:
+    - Our own lime kiln sprite, with a warm glow while it burns.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.8
+Date: 2026-12-15
+  Bugfixes:
+    - The limekilns can be woken by a player: the belt starts in the rich middle of the quarry and the kilns are
+      judged by rhythm (each one burning within 10 s).
+---------------------------------------------------------------------------------------------------
+Version: 0.5.7
+Date: 2026-12-15
+  Bugfixes:
+    - Pumphouse: solid ground under the whole machine room, so the steam engine is no longer lost on the brook bank.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.6
+Date: 2026-12-15
+  Bugfixes:
+    - Pumphouse: the brook never covers the flooded shaft, and the shaft is rebuilt if it is lost.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.5
+Date: 2026-12-15
+  Bugfixes:
+    - Pumphouse: solid ground for the flooded shaft; any pump inside the ruin counts.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.4
+Date: 2026-12-15
+  Graphics:
+    - No more hard-edged dark rectangle over dormant ruins (also removed from older saves).
+---------------------------------------------------------------------------------------------------
+Version: 0.5.3
+Date: 2026-12-15
+  Bugfixes:
+    - Fixed a crash on History in games saved with an older radio window.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.2
+Date: 2026-12-15
+  Features:
+    - Radio history, numbered by arrival with the game time.
+  Graphics:
+    - Worn paving, spoil heap and chimney pot.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.1
+Date: 2026-12-15
+  Graphics:
+    - Worn paving around the ruins with smooth, irregular edges.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.0
+Date: 2026-12-15
+  Locale:
+    - All text in locale files, in English and Spanish.
+---------------------------------------------------------------------------------------------------
+Version: 0.4.1
+Date: 2026-12-15
+  Features:
+    - Debug scenario: Act I with a starting kit, a 1-minute radio gap and /toc-wake.
+---------------------------------------------------------------------------------------------------
+Version: 0.4.0
+Date: 2026-12-15
+  Major Features:
+    - Played as a scenario: Play > Scenarios > The Old Company. The mod does nothing in any other game.
+    - First version that loads in Factorio 2.1: the radio and /toc-status.
