@@ -69,6 +69,20 @@ function P.repair(surface)
   end
 end
 
+-- What each piece says on hover (lib.hover_note): what goes in and what comes out,
+-- never the missing piece. Also on older saves (control.lua).
+function P.notes(surface)
+  local R = lib.ruin(P.ID)
+  if R.state == "awake" then return end
+  local x0, y0 = PR.x, PR.y
+  lib.hover_note_at(surface, SHAFT, "shaft", "toc-flooded-shaft")
+  for x = x0 - 2.5, x0 + 3.5 do lib.hover_note_at(surface, {x = x, y = y0 + 0.5}, "drain-pipe", "pipe") end
+  lib.hover_note_at(surface, {x = x0 + 0.5, y = y0 - 3}, "pumphouse-boiler", "toc-company-boiler")
+  lib.hover_note_at(surface, ENGINE, "pumphouse-engine", "steam-engine")
+  lib.hover_note_at(surface, {x = x0 - 1.5, y = y0 - 3.5}, "bunker-inserter", "burner-inserter")
+  lib.gap_marker(surface, R, "toc-gap-2x1", GAP)
+end
+
 function P.build(surface)
   local R = lib.ruin(P.ID)
   local box = lib.ruin_box(PR, 3)
@@ -109,6 +123,7 @@ function P.build(surface)
   }
   for i = 1, #poles - 1 do lib.connect_poles(poles[i], poles[i + 1]) end
 
+  P.notes(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   -- The bunker can be filled while the ruin sleeps.
   if R.bunker then
@@ -181,6 +196,13 @@ function P.tick()
     P.repair(lib.surface())
   end
   lib.watch(P.ID, {x = PR.x, y = PR.y}, nil, "xP1", "xP2", {"washery"})
+  -- Steel processing, the first of the long research towards the missing piece, once the
+  -- pumphouse is on the map: Morwen marks it (apuesta, 17 Dec 2026: an hour of research
+  -- went by with nothing from the Valley)
+  if R.state ~= "awake" and storage.revealed and storage.revealed[P.ID] then
+    local t = game.forces["player"].technologies["steel-processing"]
+    if t and t.researched then lib.enqueue("xPs") end
+  end
   if R.state ~= "stirring" then return end
   if not (R.pump and R.pump.valid) then P.on_destroyed(); return end
   if water_left(R) < 500 then wake() end

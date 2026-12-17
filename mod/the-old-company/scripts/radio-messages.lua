@@ -84,4 +84,6 @@ return {
   xP2 = {n = "new", drop_if_awake = "pumphouse"},
   xL1 = {n = "new", reveal = {"limekilns"}, drop_if_awake = "limekilns"},
   xL2 = {n = "new", drop_if_awake = "limekilns"},
+  -- a beat in the long research towards the pumphouse's piece: Steel processing is done
+  xPs = {n = "new", drop_if_awake = "pumphouse"},
 }

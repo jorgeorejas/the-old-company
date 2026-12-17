@@ -6,7 +6,7 @@ Guion completo de Morwen Hale: los 33 mensajes que faltan del arco (11 a 43), lo
 
 ## Cómo leer el guion
 
-Cada mensaje lleva su número, el momento que lo dispara y el texto. Las pistas salen a los 20 y a los 40 minutos de atasco en las ruinas grandes. Las preguntas tienen dos respuestas y el silencio, y la reacción llega en el siguiente hito.
+Cada mensaje lleva su número, el momento que lo dispara y el texto. Las pistas salen a los 20 y a los 40 minutos de atasco en las ruinas grandes. **Apuesta (17 dic 2026, Claude):** en el juego salen a los 10 y a los 20 minutos ([radio.md](radio.md)); las tablas de abajo conservan el texto aprobado. Las preguntas tienen dos respuestas y el silencio, y la reacción llega en el siguiente hito.
 
 - **Voz:** seca y cálida, de 2 a 5 frases, habla de gente y nunca explica una mecánica.
 - **El doble giro:** en el acto III el canal pasa a LIVE y descubres que te oía en directo. En el epílogo descubres además dónde estaba: el relé 7 es Upcast Station.
@@ -38,6 +38,12 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 | xP2 | Pista: 40 min en la casa de bombas | There's still a gap by the flooded shaft where the old pump stood. Put a pump back in it, and keep that boiler's bunker full of washed coal from the washery. Nothing else will light it. |
 | xL1 | Pista: 20 min en las caleras | The limekilns up by the quarry: three kilns and one drill. The Company always counted the kilns and never the hands digging for them. My grandmother said a kiln that goes cold is a day's work lost. |
 | xL2 | Pista: 40 min en las caleras | One drill can't keep three kilns lit. Put more drills on the limestone up the belt, until the last kiln in the row never goes cold. |
+
+**Apuesta (17 dic 2026, Claude, tras la segunda ronda de partidas a ciegas):** un hito en la hora de investigación que pide la casa de bombas. Sale al terminar Steel processing si la casa de bombas ya está en el mapa y no ha despertado.
+
+| Id | Momento | Texto |
+| --- | --- | --- |
+| xPs | Steel processing investigado, casa de bombas en el mapa | Steel, then. My father said you could read the Company's mood in its steel: bright when the shares were up. The first thing they made with it here went to the Ermita. And that boiler by the shaft only ever burned washed coal, so don't feed all of yours to your own fires. |
 
 ## Acto II: las tres cuencas
 

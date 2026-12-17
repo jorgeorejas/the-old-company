@@ -6,6 +6,7 @@
 -- grant(vanilla_name): the ruin gives the key back: the key is completed by its
 --   scripted trigger and the vanilla technologies become researched again.
 local LIST = require("key-list") -- not "keys": that name is this file
+local lib = require("scripts.lib")
 
 local K = {}
 
@@ -82,7 +83,7 @@ function K.grant(name)
   if not S.granted[k.id] then
     S.granted[k.id] = true
     local name_ls = key and key.localised_name or {"technology-name." .. k.vanilla[1]}
-    for _, p in pairs(game.connected_players) do p.print({"toc-key.granted", name_ls}) end
+    for _, p in pairs(game.connected_players) do lib.print(p, {"toc-key.granted", name_ls}) end
   end
   return true
 end

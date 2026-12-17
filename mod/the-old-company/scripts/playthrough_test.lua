@@ -14,6 +14,7 @@
 -- Log lines are for the test runner: plain English, not locale.
 local M = {}
 local G = require("scripts.guide")
+local LAYOUT_RUIN = require("scripts.lib").find_ruin
 
 local api
 local results = {}
@@ -111,7 +112,7 @@ local function until_(name, cond, limit_s, detail)
 end
 
 local function revealed(place)
-  return until_("radio points the player to the " .. place, function() return storage.revealed and storage.revealed[place] end,
+  return until_("radio or start guide points the player to the " .. place, function() return storage.revealed and storage.revealed[place] end,
     45 * 60, function()
       local ids = {} for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id end
       return "heard " .. table.concat(ids, ",")
@@ -250,6 +251,9 @@ local function step_research(tech)
     local f = player().force
     local t = f.technologies[tech]
     if t.researched then
+      if tech == "automation" and not data.power_seen then
+        rec("start guide: the power step counts an engine once it makes power", false, "never saw an engine making power")
+      end
       rec("research " .. tech, true, string.format("(%d s of game time)", data.research and (game.tick - data.research) / 60 or 0))
       data.research = nil
       return true
@@ -279,6 +283,10 @@ local function step_research(tech)
           hand(l, ing.name, 20, defines.inventory.lab_input)
         end
       end
+    end
+    if tech == "automation" and not data.power_seen and G.engine_running() then
+      data.power_seen = true
+      rec("start guide: the power step counts an engine once it makes power", true, "labs researching on it")
     end
     if game.tick - data.research > 2 * 3600 * 60 then rec("research " .. tech, false, "progress " .. f.research_progress) return "stop" end
   end
@@ -428,6 +436,8 @@ function()
   feed_power()
   rec("power plant: offshore pump, boiler, steam engine, pole", pole ~= nil,
     string.format("pump at %.0f,%.0f", P.pump.position.x, P.pump.position.y))
+  -- placed and full of steam, but nothing on the network uses it yet: not power for the guide
+  rec("start guide: an engine with nothing to run is not power yet", not G.engine_running(), "")
   return pole and true or "stop"
 end,
 function()
@@ -501,6 +511,19 @@ steps = {
     end
     if game.tick > 600 then rec("real start", false, "no player in the Valley") return "stop" end
   end,
+  function()
+    -- what a dormant ruin says on hover: a note on each piece, and the marked gaps as entities
+    local n = 0
+    for _ in pairs(storage.hover_notes or {}) do n = n + 1 end
+    local W, P = storage.ruins.washery, storage.ruins.pumphouse
+    local gaps = W.gap_entity and W.gap_entity.valid and P.gap_entity and P.gap_entity.valid
+    local label
+    pcall(function() label = W.pithead.custom_status.label[1] end)
+    rec("dormant ruins say what goes in and out on hover, and the gaps can be hovered",
+      n >= 40 and gaps and label == "entity-status.toc-dormant-note",
+      string.format("%d notes; gaps %s; pithead status %s", n, tostring(gaps), tostring(label)))
+    return true
+  end,
 
   -- ACT I · the washery
   function()
@@ -513,9 +536,47 @@ steps = {
   end,
   until_("washery wakes", awake("washery"), 300, state("washery")),
   until_("start guide moves on to the next ruins", function() return guide_step() == "next-ruins" end, 10, guide_step),
+  until_("the guide window says what the washery gave back", function()
+    local f = player().gui.screen.toc_guide
+    local news = f and f.valid and f.inner.news
+    return news and news.visible and type(news.caption) == "table" and news.caption[1] == "toc-guide.woke-washery"
+  end, 5, function() return serpent.line(storage.guide.woke_news) end),
+  -- the arrow and pin go to the limekilns, which can be woken now; the pumphouse gets a second pin
+  until_("next ruins: arrow and pin on the limekilns, a second pin on the pumphouse", function()
+    local P = storage.guide.players[1]
+    local K, H = LAYOUT_RUIN("limekilns"), LAYOUT_RUIN("pumphouse")
+    local pin = P and P.pins and P.pins[1]
+    return P.arrow and P.arrow.valid and P.tag and P.tag.valid and pin and pin.valid
+      and math.abs(P.tag.position.x - K.x) < 1 and math.abs(P.tag.position.y - K.y) < 1
+      and math.abs(pin.position.x - H.x) < 1 and math.abs(pin.position.y - H.y) < 1
+  end, 10, function() return guide_step() end),
 
   -- ACT I · the pumphouse: washed coal out of the player's own washery
   revealed("pumphouse"),
+  -- Steel processing is researched and the pumphouse is on the map: Morwen's line for it waits its turn
+  until_("radio has the Steel processing line ready (xPs)", function()
+    return storage.radio.queued.xPs or storage.radio.sent.xPs
+  end, 5, function() return "" end),
+  -- the research the pumphouse step names and lists, by the game's own names ("Automation 2"
+  -- has no technology-name.automation-2 key: a playtest screenshot showed "Unknown key")
+  function()
+    local bad = {}
+    for _, step in ipairs(G.STEPS) do
+      for _, list in pairs({step.techs or {}, step.name_techs or {}}) do
+        for _, name in ipairs(list) do
+          local ls = G.tech_name(name)
+          if not prototypes.technology[name] or (type(ls) == "table" and ls[1] == "technology-name." .. name
+              and serpent.line(prototypes.technology[name].localised_name) ~= serpent.line(ls)) then
+            bad[#bad + 1] = name
+          end
+        end
+      end
+    end
+    local a2 = G.tech_name("automation-2")
+    rec("the guide names its research as the game does", #bad == 0 and a2[1] ~= "technology-name.automation-2",
+      "bad=" .. table.concat(bad, ",") .. " automation-2=" .. serpent.line(a2))
+    return true
+  end,
   function()
     go(-709.5, -224)
     take(data.washery, "toc-washed-coal", 100)
@@ -537,9 +598,27 @@ steps = {
     return (e and got > 0) and true or "stop"
   end,
   until_("pumphouse wakes", awake("pumphouse"), 300, state("pumphouse")),
+  -- the pumphouse seen (and woken) first does not move the guide on: it still wants the limekilns
+  function()
+    rec("start guide still points at the limekilns after the pumphouse", guide_step() == "next-ruins", guide_step())
+    return true
+  end,
 
   -- ACT I · the limekilns
   revealed("limekilns"),
+  function()
+    -- where the guide's pin is: the ruin itself, by the kilns
+    local c = LAYOUT_RUIN("limekilns")
+    go(c.x, c.y + 14)
+    return true
+  end,
+  -- both new ruins seen and the pumphouse already awake: the guide's next step is the limekilns
+  until_("start guide points at the limekilns, with a pin", function()
+    local P = storage.guide and storage.guide.players[1]
+    local c = LAYOUT_RUIN("limekilns")
+    return guide_step() == "limekilns" and P and P.tag and P.tag.valid
+      and math.abs(P.tag.position.x - c.x) < 1 and math.abs(P.tag.position.y - c.y) < 1
+  end, 10, guide_step),
   function()
     go(-485.5, -598)
     local ok, notes = 0, {}
@@ -553,6 +632,19 @@ steps = {
     return ok > 0 and true or "stop"
   end,
   until_("limekilns wake", awake("limekilns"), 400, state("limekilns")),
+  -- the pumphouse step is skipped (awake already); the incline step shows it on the map at once
+  until_("start guide skips the pumphouse and points at the incline", function()
+    return guide_step() == "incline" and storage.revealed and storage.revealed.incline
+  end, 10, guide_step),
+  -- the count says so: "11 of 11 · step 10 done earlier"
+  function()
+    local f = player().gui.screen.toc_guide
+    local c = f and f.valid and f.head.count.caption
+    local early = storage.guide.early or {}
+    rec("the count says the pumphouse step was done earlier", type(c) == "table" and c[1] == "toc-guide.count-early"
+      and early[1] == 10 and #early == 1, serpent.line(c))
+    return true
+  end,
 
   -- ACT I · the incline: the radio has to point the player at it first (m13 charts it)
   revealed("incline"),
@@ -569,6 +661,7 @@ steps = {
     if got == 0 and not data.top_noted then data.top_noted = true log("TOC-PLAY note incline top: " .. why) end
     data.next_load = game.tick + 12 * 60
   end,
+  until_("start guide ends with the incline awake", function() return guide_step() == "end" end, 10, guide_step),
   function()
     local f = game.forces.player
     rec("incline gives back the railway and landfill", f.technologies["railway"].researched

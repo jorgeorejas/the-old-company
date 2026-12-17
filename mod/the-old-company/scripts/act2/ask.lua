@@ -70,7 +70,7 @@ function A.on_gui_click(el, player)
   answers()[q] = k
   A.close(q)
   for _, p in pairs(game.connected_players) do
-    p.print({"", "[color=0.75,0.85,1]", {"toc-ui.ask-you", player.name}, "[/color] ", {KEYS[q][k]}})
+    lib.print(p, {"", "[color=0.75,0.85,1]", {"toc-ui.ask-you", player.name}, "[/color] ", {KEYS[q][k]}})
   end
   return true
 end

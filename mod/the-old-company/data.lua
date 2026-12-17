@@ -417,6 +417,27 @@ do
   end
 end
 
+-- The marked gap of a ruin, as something to hover (apuesta, 17 Dec 2026): invisible,
+-- collides with nothing (the missing piece is built over it), and its name and
+-- description say that something is missing there and how big it is.
+for _, g in pairs({{name = "toc-gap-3x3", w = 3, h = 3}, {name = "toc-gap-2x1", w = 2, h = 1}}) do
+  data:extend({{
+    type = "simple-entity-with-owner",
+    name = g.name,
+    icons = {{icon = "__core__/graphics/icons/unknown.png", icon_size = 64}},
+    flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "not-flammable",
+      "not-repairable", "not-upgradable", "no-copy-paste"},
+    hidden_in_factoriopedia = true,
+    max_health = 1,
+    collision_box = {{-g.w / 2 + 0.1, -g.h / 2 + 0.1}, {g.w / 2 - 0.1, g.h / 2 - 0.1}},
+    collision_mask = {layers = {}},
+    selection_box = {{-g.w / 2, -g.h / 2}, {g.w / 2, g.h / 2}},
+    selection_priority = 1,
+    picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1},
+    render_layer = "floor",
+  }})
+end
+
 -- Sprite for the radio button in the mod button row
 data:extend({{
   type = "sprite", name = "toc-relay-radio",

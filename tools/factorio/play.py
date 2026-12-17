@@ -1,0 +1,758 @@
+"""Blind play: the real game of The Old Company, played turn by turn by someone who sees only
+what a player would see (an AI agent, usually).
+
+    python3 -m tools.factorio.play new GAME            # a fresh game; prints the first observation
+    python3 -m tools.factorio.play act GAME 'ACTIONS'  # ACTIONS: a JSON list (see `help`)
+    python3 -m tools.factorio.play look GAME           # the last observation again
+    python3 -m tools.factorio.play undo GAME           # forget the last turn
+    python3 -m tools.factorio.play help                # the actions, for the player
+
+Each turn runs Factorio headless with a real player (`--test-scenario`, scenario "blind-play" of
+the test-only mod), muted, in the game's own folder (.factorio-test/blind/GAME/), so several
+games can run side by side. The driver (test mod, blind_play.lua) acts only through the player:
+it walks with the keys along the game's pathfinder route, mines by holding the button, crafts,
+builds from the cursor, moves items by hand into what opens and is in reach, clicks the mod's
+buttons through the mod's own click handler, and waits. Factorio cannot save during a test, so
+every turn replays all earlier turns from the start (the game is deterministic); each turn's end
+is checked against what it was when first played. Every turn is kept (turns/NNNN.json) and
+logged in journal.md; undo drops the last one.
+"""
+import base64
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import zlib
+from pathlib import Path
+
+from .server import MOD_DIR, MOD_NAME, MODS_ON, TEST_MOD_DIR, TEST_MOD_NAME, binary, data_dir
+
+SCENARIO = f"{TEST_MOD_NAME}/blind-play"
+CAP_SECONDS = 600          # one turn: at most 10 minutes of game time
+FIRST_TURN = [{"do": "wait", "seconds": 2}]
+
+HELP = """\
+THE OLD COMPANY: BLIND PLAY
+You are the player. You see what is on your screen, one turn at a time; each turn you give a
+list of actions and the game plays them out in real game time, then shows you the screen again.
+
+You start as a person would: the game just began, the start guide and Morwen's radio talk to you
+on the screen, an arrow by your character and pins on your map point the way. You start with
+what Factorio's own crash site gives every new game (a burner mining drill, a stone furnace, a
+few iron plates and some wood: see your inventory); nothing else is given to you. The commands
+(whoever runs you types these):
+  python3 -m tools.factorio.play new GAME | act GAME 'ACTIONS' | look GAME | undo GAME | help
+
+Coordinates are tiles: x grows to the east, y grows to the SOUTH (north is -y).
+Actions are a JSON list. They run in order; if one fails, the rest of the turn is skipped and
+you are told why ("FAIL"). Lines marked "note" are things you notice that don't stop the turn
+(taking from something empty, say). A turn stops after 10 minutes of game time.
+
+  {"do": "walk", "to": [x, y]}                 walk there (finds a way round trees, buildings, forests
+       and cliffs, heading part of the way first when it must; takes real time). If the spot is
+       water you walk to the nearest land. If you can't get there you are told where you got to.
+  {"do": "mine", "at": [x, y], "seconds": 20}  walk up and mine by hand what is there: ore, stone,
+                                               coal, a tree, a rock, or one of your own buildings.
+       or "count": 10 instead of seconds (stop after that many items). Ore with neither: 10 s.
+       You walk close enough to reach it (ore: within your ore reach, shown under "You are at").
+  {"do": "recipes"}                            open the crafting menu (E): every recipe you know and
+       can make by hand, by group, with what goes in, how long it takes and how many you can make
+       now (* = you lack ingredients). Every screen also lists recipes you learnt since last turn.
+  {"do": "craft", "recipe": "stone-furnace", "count": 2}      queue a hand craft (it takes time;
+       crafting goes on while you do other things). Add "wait": true to wait until these are done
+       (the queue is crafted in order, so whatever you queued before them comes first).
+  {"do": "build", "item": "stone-furnace", "at": [x, y], "dir": "north"}   walk up and build from
+       your hand (stepping aside first if you stand on the spot). dir: north (default), east,
+       south, west. An offshore pump's dir is the side the water is on: the screen lists the
+       shore ("Shore") and where a pump fits; if it doesn't fit, you are told the nearest place.
+       An inserter's dir is the side it takes FROM: dir east takes from the tile east of it and
+       drops on the tile west. Building one (and hovering it) tells you where it takes from and
+       drops into. A pump's dir is the way it pumps: it lets fluid out on that side.
+  {"do": "rotate", "at": [x, y]}               turn a building (add "reverse": true for the other way)
+  {"do": "insert", "item": "coal", "count": 5, "into": [x, y]}  put items into a building by hand
+       (into the slot the game picks; or say "slot": "fuel" | "input"). No count: all you have.
+       If only some fit, or the slot is full, what fits goes in and you get a note.
+  {"do": "take", "from": [x, y], "item": "iron-plate", "count": 50}  take items out by hand
+       (no item: everything in its output; no count: all of it). Nothing there, or your
+       inventory being full, is only a note.
+  {"do": "set-recipe", "at": [x, y], "recipe": "engine-unit"}   choose what an assembling
+       machine (or a chemical plant) makes, in its window: a recipe you know that the machine
+       can make ("none" clears it; what the old recipe left in it comes back to you). Opening a
+       machine with no recipe lists what it can make. A furnace has no recipe to choose: it
+       smelts what you put in. Then insert the ingredients (or feed it with inserters) and take
+       the products out.
+  {"do": "open", "at": [x, y]}                 open a building's window (you then see what is in it:
+       a machine's recipe, what goes in and out, how far it is, its slots; a pipe, boiler, engine
+       or pump's fluid and its connection points: the tile each one joins, and what is joined
+       there or "NOT CONNECTED")
+  {"do": "hover", "at": [x, y]}                point the mouse at something on the screen: you see
+       its info box (name, state, recipe with what goes in and what comes out, contents, fluid
+       and connection points, where an inserter takes from and drops into). The
+       mouse rests on it for a tick; every info box you hover in a turn is shown, in order.
+  {"do": "close"}                              close the open window, and the mod's windows (radio,
+       map) as their "x" would
+  {"do": "research", "tech": "automation"}     choose research (labs with science packs do it)
+  {"do": "click", "button": "NAME"}            click a button on the screen, by the name shown
+       as (button: NAME) in the observation. Add "right": true for a right click.
+  {"do": "map"}                                look at the map (M): named places, ore fields,
+       pins. "radius": 400 by default (tiles around you).
+  {"do": "wait", "seconds": 60}                let time pass
+  {"do": "look"}                               do nothing, just look
+
+On the screen, a building with a fluid connection that nothing is joined to says so (with the
+tile something has to be on), and a pipe that is joined on one side or none is a loose pipe end.
+
+Things you will want: names are the game's internal ones (iron-plate, stone-furnace, coal...),
+shown next to every item and building in the observation and in the crafting menu ("recipes").
+Hand mining, crafting, smelting and walking take the same time as for a person at the keyboard.
+
+Example turn:
+  [{"do": "mine", "at": [-890, -300], "count": 10},
+   {"do": "craft", "recipe": "stone-furnace", "count": 1, "wait": true},
+   {"do": "build", "item": "stone-furnace", "at": [-886, -300]},
+   {"do": "insert", "item": "coal", "count": 5, "into": [-886, -300]}]
+"""
+
+# ---------------------------------------------------------------------------
+# Locale: LocalisedStrings into English, from the game's and the mods' .cfg files
+# ---------------------------------------------------------------------------
+_LOCALE = None
+
+
+def _game_data():
+    return binary().parents[1] / "data"
+
+
+def _load_cfg(path, table):
+    section = ""
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", ";")):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+            continue
+        if "=" in line:
+            k, v = line.split("=", 1)
+            table[f"{section}.{k}" if section else k] = v
+
+
+def locale():
+    global _LOCALE
+    if _LOCALE is None:
+        t = {}
+        gd = _game_data()
+        for sub in ["core", "base", "elevated-rails", "quality", "space-age", "recycler"]:
+            for f in sorted((gd / sub / "locale" / "en").glob("*.cfg")):
+                _load_cfg(f, t)
+        for f in sorted((MOD_DIR / "locale" / "en").glob("*.cfg")):
+            _load_cfg(f, t)
+        for f in sorted((TEST_MOD_DIR / "locale" / "en").glob("*.cfg")) if (TEST_MOD_DIR / "locale").exists() else []:
+            _load_cfg(f, t)
+        _LOCALE = t
+    return _LOCALE
+
+
+def _name_of(kind, name):
+    L = locale()
+    for k in ([f"{kind}-name.{name}"] + ([f"entity-name.{name}", f"equipment-name.{name}", f"fluid-name.{name}"] if kind == "item" else [])):
+        if k in L:
+            return resolve(L[k])
+    return name.replace("-", " ").capitalize()
+
+
+def _plural(text, params):
+    def rep(m):
+        n = m.group(1)
+        try:
+            v = int(float(params[int(n) - 1]))
+        except (ValueError, IndexError):
+            v = 0
+        for opt in m.group(2).split("|"):
+            cond, _, out = opt.partition("=")
+            conds = cond.split(",")
+            for c in conds:
+                c = c.strip()
+                if c == "rest" or (c.isdigit() and int(c) == v) or (c.startswith("ends in ") and str(v).endswith(c[8:])):
+                    return out
+        return ""
+    return re.sub(r"__plural_for_parameter__(\d+)__\{(.*?)\}__", rep, text)
+
+
+def _rich(text):
+    text = re.sub(r"\[(item|entity|technology|recipe|fluid|tile)=([^\],]+)[^\]]*\]",
+                  lambda m: _name_of(m.group(1), m.group(2)), text)
+    text = re.sub(r"\[/?(color|font)[^\]]*\]", "", text)
+    text = re.sub(r"\[(img|virtual-signal|special-item|gps)=[^\]]*\]", "", text)
+    return text
+
+
+def resolve(ls):
+    """A LocalisedString (as JSON from the game) into English."""
+    if ls is None:
+        return ""
+    if isinstance(ls, (int, float)):
+        return str(ls) if not float(ls).is_integer() else str(int(ls))
+    if isinstance(ls, str):
+        return _rich(_macros(ls))
+    if isinstance(ls, dict):  # an empty table comes back as {}
+        return ""
+    if not ls:
+        return ""
+    key, params = ls[0], ls[1:]
+    if key == "":
+        return "".join(resolve(p) for p in params)
+    if key == "?":
+        for p in params:
+            r = resolve(p)
+            if r and not r.startswith("Unknown key"):
+                return r
+        return ""
+    L = locale()
+    if key not in L:
+        return f"Unknown key: \"{key}\""
+    vals = [resolve(p) for p in params]
+    text = _plural(L[key], vals)
+    for i, v in enumerate(vals, 1):
+        text = text.replace(f"__{i}__", v)
+    return _rich(_macros(text)).replace("\\n", "\n")
+
+
+def _macros(text):
+    text = re.sub(r"__(ENTITY|ITEM|TILE|FLUID|TECHNOLOGY|RECIPE)__([a-z0-9_-]+)__",
+                  lambda m: _name_of(m.group(1).lower(), m.group(2)), text)
+    text = re.sub(r"__(ALT_)?CONTROL(_MOVE)?__([a-z0-9_-]+)__", lambda m: f"[{m.group(3)}]", text)
+    text = re.sub(r"__CONTROL_STYLE_(BEGIN|END)__", "", text)
+    return text
+
+
+# ---------------------------------------------------------------------------
+# Rendering the observation
+# ---------------------------------------------------------------------------
+def _clock(tick):
+    s = tick // 60
+    return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}"
+
+
+def _p(pos):
+    x, y = pos
+    f = lambda v: str(int(v)) if float(v).is_integer() else f"{v:.1f}"
+    return f"[{f(x)}, {f(y)}]"
+
+
+def render(o):
+    names = o.get("names") or {}
+
+    def nm(kind, name):
+        ls = names.get(f"{kind}:{name}")
+        r = resolve(ls) if ls is not None else _name_of(kind, name)
+        if r.startswith("Unknown key"):
+            r = _name_of(kind, name)
+        return f"{r} ({name})"
+
+    out = []
+    w = out.append
+    w(f"=== Turn {o['turn'] - 1} · game time {_clock(o['tick'])} ===")
+    if o.get("kit"):
+        w(f"(harness check: this game started with the kit \"{o['kit']}\"; it is not an honest game)")
+    if o["turn"] > 1:
+        w("")
+        w("What happened:")
+        for r in o.get("results") or []:
+            w(("  note  " if r.get("warn") else "  ok    " if r["ok"] else "  FAIL  ") + r["text"])
+        if not o.get("results"):
+            w("  (nothing)")
+        if o.get("stopped"):
+            w(f"  The turn stopped: {o['stopped']}.")
+    pl = o["player"]
+    w("")
+    w(f"You are at {_p(pl['pos'])}" + (f", standing on {nm('tile', o['view']['tile'])}" if o.get("view", {}).get("tile") else "")
+      + f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g}).")
+    heard = o.get("heard") or []
+    ev = o.get("events") or []
+    if heard or ev:
+        w("")
+        w("New in the chat:")
+        for h in sorted(heard + ev, key=lambda h: h["tick"]):
+            w(f"  [{_clock(h['tick'])}] " + resolve(h["msg"]).replace("\n", "\n      "))
+    # screen GUI
+    w("")
+    w("On the screen:")
+    any_gui = False
+    for root in o.get("gui") or []:
+        for el in root["children"]:
+            any_gui = True
+            w(f"  ({el.get('name') or el['type']}, {root['root']})")
+            _gui(el, 2, w)
+    if not any_gui:
+        w("  (no windows)")
+    if o.get("arrow"):
+        a = o["arrow"]
+        w(f"  An arrow next to your character points {a['compass']} ({a['degrees']}° clockwise from north).")
+    if o.get("opened"):
+        _opened(o["opened"], w, nm, "Open window")
+    hv = o.get("hovered") or []
+    if isinstance(hv, dict):
+        hv = [hv]
+    for h in hv:
+        _opened(h, w, nm, f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse")
+    # inventory
+    w("")
+    inv = o.get("inventory") or []
+    w("Inventory: " + (", ".join(f"{i['count']} {nm('item', i['name'])}" for i in inv) if inv else "empty"))
+    if o.get("cursor"):
+        w(f"In your hand: {o['cursor']['count']} {nm('item', o['cursor']['name'])}")
+    cq = o.get("crafting") or {}
+    if cq.get("queue"):
+        w("Crafting: " + ", ".join(f"{c['count']} {nm('recipe', c['recipe'])}" for c in cq["queue"])
+          + f" (current {cq.get('progress', 0)}%)")
+    new = o.get("new_recipes") or []
+    if new:
+        w("")
+        w("New recipes you know now: " + ", ".join(nm("recipe", r["name"]) + ("" if r.get("hand") else " [machine only]")
+                                                  for r in new))
+    if o.get("recipes") is not None:
+        _recipes(o["recipes"], w, nm)
+    # research
+    R = o.get("research") or {}
+    w("")
+    if R.get("current"):
+        w(f"Research: {nm('technology', R['current']['name'])}, {R['current']['progress']}% done"
+          + (f"; queued after it: {', '.join(R['queue'][1:])}" if len(R.get("queue", [])) > 1 else ""))
+    else:
+        w("Research: none chosen.")
+    av = R.get("available") or []
+    if av:
+        w("  You can research now:")
+        for t in av:
+            if t.get("trigger"):
+                what = t.get("trigger_item") or t.get("trigger_entity") or ""
+                cnt = f"{t['trigger_count']} " if t.get("trigger_count") else ""
+                k = "item" if t.get("trigger_item") else "entity"
+                verb = {"craft-item": "make", "mine-entity": "mine", "build-entity": "build", "craft-fluid": "make",
+                    "capture-spawner": "capture", "send-item-to-orbit": "launch", "create-space-platform": "create a space platform",
+                    "scripted": "do what the story asks"}.get(t["trigger"], t["trigger"].replace("-", " "))
+                w(f"    {nm('technology', t['name'])}: done by itself when you {verb}"
+                  + (f" {cnt}{nm(k, what)}" if what else ""))
+            else:
+                ing = " + ".join(f"{i['amount']} {nm('item', i['name'])}" for i in t.get("ingredients", []))
+                w(f"    {nm('technology', t['name'])}: {t['units']} × ({ing}), {t['seconds']:g} s each")
+    if R.get("locked"):
+        w("  Locked (shown greyed out): " + ", ".join(nm("technology", n) for n in sorted(R["locked"])))
+    # pins and alerts
+    tags = o.get("tags") or []
+    if tags:
+        w("")
+        w("Pins on your map:")
+        for t in tags:
+            icon = f" icon {t['icon']}" if t.get("icon") else ""
+            text = f" \"{t['text']}\"" if t.get("text") else ""
+            w(f"  at {_p(t['pos'])}{text}{icon}: {t['distance']} tiles {t['compass']} of you")
+    if o.get("alerts"):
+        w("")
+        w("Alerts:")
+        for a in o["alerts"]:
+            w(f"  {a['type']}" + (f": {nm('entity', a['entity'])} at {_p(a['pos'])}" if a.get("entity") else "")
+              + (f" — {resolve(a['message'])}" if a.get("message") else ""))
+    _view(o.get("view") or {}, w, nm)
+    if o.get("map"):
+        _map(o["map"], w, nm)
+    return "\n".join(out)
+
+
+def _recipes(lst, w, nm):
+    w("")
+    w("Crafting menu (E): what you can make by hand, by group as the menu shows it"
+      " (\"craft\" takes the name in brackets; * = you lack ingredients for even one):")
+    group = None
+    for r in lst:
+        if r["group"] != group:
+            group = r["group"]
+            w(f"  {nm('item-group', group)}:")
+        ins = " + ".join(f"{i['amount']:g} {nm(i['type'], i['name'])}" for i in r["ingredients"]) or "nothing"
+        outs = r.get("products") or []
+        out = ""
+        if not (len(outs) == 1 and outs[0]["name"] == r["name"] and outs[0]["amount"] == 1):
+            out = " → " + " + ".join(f"{i['amount']:g} {nm(i['type'], i['name'])}" for i in outs)
+        mark = "*" if not r.get("can") else " "
+        can = f"; you can make {r['can']}" if r.get("can") else ("; lacking " + ", ".join(r["lacking"]) if r.get("lacking") else "")
+        w(f"   {mark}{nm('recipe', r['name'])}: {ins}{out}, {r['seconds']:g} s{can}")
+    if not lst:
+        w("  (nothing)")
+
+
+def _gui(el, depth, w):
+    pad = "  " * depth
+    t = el["type"]
+    bits = []
+    cap = resolve(el.get("caption")) if el.get("caption") is not None else ""
+    if t in ("frame",) and cap:
+        bits.append(f"window \"{cap}\"")
+    elif t in ("button", "sprite-button"):
+        label = cap or (el.get("sprite") or "").split("/")[-1]
+        bits.append(f"[{label}] (button: {el.get('name') or '?'})")
+    elif t == "label" and cap:
+        bits.append(cap)
+    elif t == "sprite" and el.get("sprite"):
+        bits.append(f"picture {el['sprite']}" + _picture_hint(el["sprite"]))
+    elif t in ("textfield", "text-box"):
+        bits.append(f"text box \"{el.get('text', '')}\"")
+    elif t == "progressbar":
+        bits.append(f"progress {int((el.get('value') or 0) * 100)}%")
+    elif t in ("checkbox", "radiobutton"):
+        bits.append(f"[{'x' if el.get('state') else ' '}] {cap}")
+    elif cap:
+        bits.append(cap)
+    if el.get("tooltip") and t in ("button", "sprite-button"):
+        bits.append(f"— tooltip: {resolve(el['tooltip'])}")
+    if el.get("disabled"):
+        bits.append("(greyed out)")
+    if bits:
+        w(pad + " ".join(bits).replace("\n", "\n" + pad + "    "))
+        depth += 1
+    for c in el.get("children") or []:
+        _gui(c, depth, w)
+
+
+def _picture_hint(sprite):
+    if sprite.startswith("toc-valley-map"):
+        lang = sprite.rsplit("-", 1)[-1]
+        f = MOD_DIR / "graphics" / "gui" / f"valley-map-{lang}.png"
+        if f.exists():
+            return f" — the picture is the file {f} (open it to look at it)"
+    return ""
+
+
+def _opened(d, w, nm, title):
+    w("")
+    if d.get("kind") != "entity":
+        w(f"{title}: {d.get('kind')}")
+        return
+    w(f"{title}: {nm('entity', d['name'])} at {_p(d['pos'])}" + (f", facing {d['dir']}" if d.get("dir") else "") + _status(d))
+    desc = resolve(d.get("description")) if d.get("description") else ""
+    if desc and not desc.startswith("Unknown key"):
+        w("  " + desc.replace("\n", "\n  "))
+    if d.get("recipe"):
+        w(f"  recipe: {nm('recipe', d['recipe'])}" + (f", {int(d['progress'] * 100)}% through the current one" if d.get("progress") else ""))
+        if d.get("ingredients") is not None:
+            ins = " + ".join(f"{i['amount']:g} {nm(i['type'], i['name'])}" for i in d["ingredients"]) or "nothing"
+            outs = " + ".join(f"{i['amount']:g} {nm(i['type'], i['name'])}" for i in d.get("products") or []) or "nothing"
+            w(f"    in: {ins}  →  out: {outs}" + (f"  ({d['recipe_seconds']:g} s)" if d.get("recipe_seconds") else ""))
+    if d.get("mining"):
+        w(f"  mining: {nm('entity', d['mining'])}")
+    if d.get("burner"):
+        w(f"  burning: {nm('item', d['burning'])}" if d.get("burning") else "  burning: nothing")
+    for iv in d.get("inventories") or []:
+        items = ", ".join(f"{i['count']} {nm('item', i['name'])}" for i in iv["items"]) or "empty"
+        w(f"  {iv['name'].replace('_', ' ')} ({iv['slots']} slots): {items}")
+    for b in d.get("fluid_boxes") or []:
+        what = f"{b['amount']:g} {nm('fluid', b['fluid'])}" + (f" at {b['temp']}°C" if b.get("temp") and b["fluid"] == "steam" else "") if b.get("fluid") else "empty"
+        cap = f" of {b['capacity']:g}" if b.get("capacity") else ""
+        takes = f" (takes {nm('fluid', b['filter'])})" if b.get("filter") and b.get("filter") != b.get("fluid") else ""
+        w(f"  fluid box {b['index']}: {what}{cap}{takes}")
+        for c in b.get("conns") or []:
+            kind = "underground " if c.get("kind") == "underground" else ""
+            joined = f"joined to the {nm('entity', c['joined'])} at {_p(c['joined_at'])}" if c.get("joined") else "NOT CONNECTED: nothing joined there"
+            w(f"    {kind}connection ({c['flow']}) at {_p(c['at'])} towards {_p(c['to'])}: {joined}")
+    if d.get("hand"):
+        w("  " + _hand(d["hand"], nm))
+    if d.get("can_make") is not None:
+        lst = d["can_make"]
+        w("  no recipe chosen; it can make (\"set-recipe\"): " + (", ".join(nm("recipe", r) for r in lst) if lst else "nothing you know yet"))
+    if d.get("power") is not None:
+        w(f"  power buffer: {d['power']}%")
+
+
+def _hand(h, nm):
+    def side(pos, what):
+        return _p(pos) + (f" (the {nm('entity', what)})" if what else " (nothing there)")
+    return f"takes from {side(h.get('from'), h.get('from_what'))}, drops into {side(h.get('to'), h.get('to_what'))}"
+
+
+def _open_ends(b):
+    ends = b.get("open_fluid") or []
+    if not ends:
+        return ""
+    if b.get("type") == "pipe" or b.get("pipe_joined") is not None:
+        j = b.get("pipe_joined") or 0
+        return ", a loose pipe end (" + ("joined to nothing" if j == 0 else "joined on one side only") + ")"
+    return ", fluid connection not connected towards " + ", ".join(_p(t) for t in ends)
+
+
+def _status(b):
+    bits = []
+    if b.get("custom_status"):
+        bits.append(resolve(b["custom_status"]))
+    elif b.get("status"):
+        bits.append(b["status"].replace("_", " "))
+    if b.get("force"):
+        bits.append(b["force"])
+    return (" — " + ", ".join(bits)) if bits else ""
+
+
+def _view(V, w, nm):
+    if not V:
+        return
+    a, b = V["area"]
+    w("")
+    w(f"Around you (the screen: x {a[0]:g} to {b[0]:g}, y {a[1]:g} to {b[1]:g}):")
+    for r in V.get("resources") or []:
+        w(f"  {nm('entity', r['name'])}: {r['tiles']} tiles, {r['amount']} in all, from {_p(r['from'])} to {_p(r['to'])}; "
+          f"nearest {_p(r['nearest'])}")
+    if V.get("trees"):
+        t = V["trees"]
+        w(f"  Trees: {t['n']}; nearest at " + ", ".join(_p(p) for p in t["nearest"]))
+    if V.get("rocks"):
+        w("  Rocks and the like: " + ", ".join(f"{nm('entity', r['name'])} {_p(r['pos'])}" for r in V["rocks"]))
+    if V.get("water"):
+        x = V["water"]
+        w(f"  Water: {x['tiles']} tiles, from {_p(x['from'])} to {_p(x['to'])}; nearest {_p(x['nearest'])}")
+        sh = (x.get("shore") or V.get("shore") or {})
+        runs = sh.get("runs") or []
+        if runs:
+            w("  Shore (land tiles at the water's edge: where a pump fits first, then the nearest; the water is on their \"dir\" side, which is"
+              " the dir an offshore pump takes):")
+            for r in runs:
+                where = _p(r["from"]) if r["n"] == 1 else f"{_p(r['from'])} to {_p(r['to'])}"
+                pump = f"; an offshore pump fits at {_p(r['pump'])} dir {r['dir']}" if r.get("pump") else ""
+                w(f"    dir {r['dir']}: {where}{pump}")
+            if sh.get("total", 0) > len(runs):
+                w(f"    … and {sh['total'] - len(runs)} more stretches of shore")
+    if V.get("fish"):
+        w(f"  Fish in the water: {V['fish']}")
+    if V.get("items_on_ground"):
+        w(f"  Items lying on the ground: {V['items_on_ground']}")
+    for m in V.get("marks") or []:
+        if m["type"] == "rectangle":
+            w(f"  A marked rectangle on the ground from {_p(m['from'])} to {_p(m['to'])}")
+        elif m["type"] == "line":
+            w(f"  A line drawn on the ground from {_p(m['from'])} to {_p(m['to'])}")
+        elif m.get("pos"):
+            what = f"circle (radius {m['radius']:g})" if m["type"] == "circle" else (f"sign {m['sprite']}" if m.get("sprite") else m["type"])
+            w(f"  A {what} drawn at {_p(m['pos'])}")
+    for t in V.get("texts") or []:
+        w(f"  Written on the ground at {_p(t['pos'])}: \"{resolve(t['text'])}\"")
+    things = V.get("things") or []
+    groups = V.get("groups") or []
+    if things or groups:
+        w("  Buildings and objects (nearest first):")
+        for b in things[:60]:
+            d = f", facing {b['dir']}" if b.get("dir") else ""
+            lock = ", doesn't open" if b.get("locked") and b.get("type") not in ("wall", "simple-entity-with-owner") else ""
+            hand = f"; {_hand(b['hand'], nm)}" if b.get("hand") else ""
+            w(f"    {nm('entity', b['name'])} at {_p(b['pos'])}{d}{_status(b)}{lock}{_open_ends(b)}{hand}")
+        if len(things) > 60:
+            w(f"    … and {len(things) - 60} more")
+        for g in groups:
+            st = g.get("status") or {}
+            parts = []
+            for k, v in sorted(st.items(), key=lambda kv: -kv[1]):
+                label = resolve(g["custom_status"]) if k == "custom" and g.get("custom_status") else k.replace("_", " ")
+                if k != "-":
+                    parts.append(f"{v} {label}")
+            w(f"    {g['n']} × {nm('entity', g['name'])} from {_p(g['from'])} to {_p(g['to'])}"
+              + (f" ({', '.join(parts)})" if parts else ""))
+            op = g.get("open") or []
+            if op:
+                loose = [o for o in op if o.get("joined") is not None]
+                other = [o for o in op if o.get("joined") is None]
+                if loose:
+                    w(f"      loose pipe ends at: " + ", ".join(_p(o["at"]) for o in loose[:8]) + (f" … and {len(loose) - 8} more" if len(loose) > 8 else ""))
+                for o in other[:8]:
+                    w(f"      the one at {_p(o['at'])}: fluid connection not connected towards " + ", ".join(_p(t) for t in o["to"]))
+    if not (things or groups or V.get("resources") or V.get("trees")):
+        w("  nothing but ground")
+
+
+def _map(M, w, nm):
+    w("")
+    w(f"The map (charted ground within {M['radius']} tiles):")
+    for l in M.get("labels") or []:
+        w(f"  Place named \"{resolve(l['text'])}\" at {_p(l['pos'])}")
+    for r in M.get("ores") or []:
+        w(f"  Ore field: {nm('entity', r['name'])}, about {r['tiles']} tiles, around {_p(r['centre'])}")
+    if not (M.get("labels") or M.get("ores")):
+        w("  nothing named, no ore fields seen")
+
+
+# ---------------------------------------------------------------------------
+# A game: its folder, its turns
+# ---------------------------------------------------------------------------
+def game_dir(name):
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+        raise SystemExit("GAME must be letters, digits, - _ or .")
+    return data_dir() / "blind" / name
+
+
+def _prepare_game(g):
+    (g / "data").mkdir(parents=True, exist_ok=True)
+    (g / "turns").mkdir(exist_ok=True)
+    mods = g / "mods"
+    mods.mkdir(exist_ok=True)
+    for name, src in ((MOD_NAME, MOD_DIR), (TEST_MOD_NAME, TEST_MOD_DIR)):
+        link = mods / name
+        if link.is_symlink() and link.resolve() != src:
+            link.unlink()
+        if not link.exists():
+            link.symlink_to(src)
+    (mods / "mod-list.json").write_text(json.dumps({"mods": [{"name": m, "enabled": True} for m in MODS_ON]}, indent=1))
+    # One update thread: a turn's map is small, and waking the thread pool every tick cost more than
+    # it saved (an empty 30 min ran in 11 s with the default threads, 3 s with one). The game is
+    # deterministic whatever the thread count, so replays still match.
+    (g / "config.ini").write_text(f"[path]\nwrite-data={g / 'data'}\n[other]\nupdate-runner-threads-count=1\n")
+
+
+def _turn_files(g):
+    return sorted((g / "turns").glob("*.json"))
+
+
+def _load_turns(g):
+    return [json.loads(f.read_text()) for f in _turn_files(g)]
+
+
+def _run(g, turns):
+    """Run the game through every turn; returns the observation of the last one."""
+    payload = {"turns": [t["actions"] for t in turns], "cap_seconds": CAP_SECONDS}
+    if (g / "kit").exists():
+        payload["kit"] = (g / "kit").read_text().strip()
+    arg = base64.b64encode(zlib.compress(json.dumps(payload).encode(), 9)).decode()
+    out = g / "data" / "script-output" / "blind" / "obs.json"
+    if out.exists():
+        out.unlink()
+    env = dict(os.environ, SteamAppId="427520", SteamGameId="427520")
+    ticks = (len(turns) + 1) * CAP_SECONDS * 60 + 36000
+    t0 = time.time()
+    with open(g / "run.out", "w") as log:
+        r = subprocess.run([str(binary()), "--config", str(g / "config.ini"), "--mod-directory", str(g / "mods"),
+                            "--disable-audio", "--test-scenario", SCENARIO, "--test-arg", arg,
+                            "--test-ticks", str(ticks)],
+                           stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, timeout=3600)
+    secs = time.time() - t0
+    text = (g / "run.out").read_text(errors="replace")
+    errs = [l for l in text.splitlines() if re.search(r"(Error|error while running|__the-old-company[a-z-]*__/.*:\d+:)", l)
+            and "TOC-BLIND" not in l]
+    if not out.exists():
+        tail = "\n".join(text.splitlines()[-25:])
+        raise SystemExit(f"the game did not finish the turn (exit {r.returncode}); last lines:\n{tail}")
+    o = json.loads(out.read_text())
+    o["_wall_seconds"] = round(secs, 1)
+    o["_errors"] = errs[-5:]
+    return o
+
+
+def _check_replay(turns, o):
+    """Did every earlier turn end the same way as when it was first played?"""
+    for i, (t, fp) in enumerate(zip(turns, o.get("fps") or [])):
+        old = t.get("fp")
+        if old and old != fp:
+            return f"turn {i} ended differently on replay: then {old}, now {fp}"
+    return None
+
+
+def _journal(g, title, actions, text):
+    with open(g / "journal.md", "a") as j:
+        j.write(f"\n## {title}\n\n")
+        if actions is not None:
+            j.write("```json\n" + json.dumps(actions) + "\n```\n\n")
+        j.write("```\n" + text + "\n```\n")
+
+
+def _lock(g):
+    lock = g / "lock"
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        pid = lock.read_text().strip() if lock.exists() else "?"
+        try:
+            os.kill(int(pid), 0)
+            raise SystemExit(f"this game is already playing a turn (pid {pid})")
+        except (ValueError, OSError):
+            lock.unlink(missing_ok=True)
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    os.write(fd, str(os.getpid()).encode())
+    os.close(fd)
+    return lock
+
+
+def play_turn(name, actions, fresh=False, kit=None):
+    g = game_dir(name)
+    if fresh:
+        if g.exists() and _turn_files(g):
+            raise SystemExit(f"game {name} already exists ({g}); pick another name")
+        if kit:
+            g.mkdir(parents=True, exist_ok=True)
+            (g / "kit").write_text(kit)
+    elif not (g.exists() and _turn_files(g)):
+        raise SystemExit(f"no game called {name}: start it with  python3 -m tools.factorio.play new {name}")
+    _prepare_game(g)
+    lock = _lock(g)
+    try:
+        turns = _load_turns(g)
+        turns.append({"actions": actions})
+        o = _run(g, turns)
+        warn = _check_replay(turns[:-1], o)
+        fps = o.get("fps") or []
+        turns[-1]["fp"] = fps[-1] if fps else None
+        text = render(o)
+        foot = [f"(turn took {o['_wall_seconds']} s of real time)"]
+        if warn:
+            foot.append("WARNING: " + warn)
+        if o["_errors"]:
+            foot.append("Game errors:\n  " + "\n  ".join(o["_errors"]))
+        text += "\n\n" + "\n".join(foot)
+        n = len(turns) - 1
+        turns[-1]["text"] = text
+        turns[-1]["wall_seconds"] = o["_wall_seconds"]
+        (g / "turns" / f"{n:04d}.json").write_text(json.dumps(turns[-1]))
+        (g / "last.json").write_text(json.dumps(o))
+        _journal(g, f"Turn {n}" if n else "New game", actions if n else None, text)
+        return text
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def main(argv):
+    if not argv or argv[0] in ("help", "-h", "--help"):
+        print(HELP)
+        return 0
+    cmd = argv[0]
+    if cmd == "new" and len(argv) == 2:
+        print(play_turn(argv[1], FIRST_TURN, fresh=True))
+    elif cmd == "new" and len(argv) == 4 and argv[2] == "--kit":
+        # only to check the harness itself: the game starts with a kit (blind_play.lua, KITS)
+        print(play_turn(argv[1], FIRST_TURN, fresh=True, kit=argv[3]))
+    elif cmd == "act" and len(argv) == 3:
+        try:
+            actions = json.loads(argv[2])
+        except json.JSONDecodeError as e:
+            raise SystemExit(f"ACTIONS is not valid JSON: {e}")
+        if isinstance(actions, dict):
+            actions = [actions]
+        if not isinstance(actions, list) or not all(isinstance(a, dict) for a in actions):
+            raise SystemExit("ACTIONS must be a JSON list of {\"do\": ...} objects")
+        print(play_turn(argv[1], actions))
+    elif cmd == "look" and len(argv) == 2:
+        files = _turn_files(game_dir(argv[1]))
+        if not files:
+            raise SystemExit(f"no game called {argv[1]}")
+        print(json.loads(files[-1].read_text())["text"])
+    elif cmd == "undo" and len(argv) == 2:
+        g = game_dir(argv[1])
+        files = _turn_files(g)
+        if len(files) < 2:
+            raise SystemExit("nothing to undo")
+        files[-1].unlink()
+        prev = json.loads(files[-2].read_text())
+        _journal(g, f"Undo turn {len(files) - 1}", None, "(back to the screen after turn " + str(len(files) - 2) + ")")
+        print(f"Turn {len(files) - 1} undone. The screen as it was:\n")
+        print(prev["text"])
+    else:
+        print(HELP)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

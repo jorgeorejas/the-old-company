@@ -208,18 +208,63 @@ end
 ---------------------------------------------------------------------------
 -- Dormant / stirring / awake
 ---------------------------------------------------------------------------
+-- What a ruin piece says on hover while it sleeps or stirs (apuesta, 17 Dec 2026): its
+-- status line adds what goes in or comes out (toc-hover.<key>). Never the missing piece.
+local function note_of(e)
+  local ok, id = pcall(function() return e.unit_number end)
+  return ok and id and storage.hover_notes and storage.hover_notes[id]
+end
+
+local function status_label(e, base)
+  local key = note_of(e)
+  if key then return {"entity-status." .. base .. "-note", {"toc-hover." .. key}} end
+  return {"entity-status." .. base}
+end
+
 function lib.sleep(e)
   set(e, "disabled_by_script", true)
   set(e, "operable", false)
   set(e, "minable_flag", false)
   set(e, "destructible", false)
   set(e, "rotatable", false)
-  set(e, "custom_status", {diode = defines.entity_status_diode.red, label = {"entity-status.toc-dormant"}})
+  set(e, "custom_status", {diode = defines.entity_status_diode.red, label = status_label(e, "toc-dormant")})
 end
 
 function lib.stir(e)
   set(e, "disabled_by_script", false)
-  set(e, "custom_status", {diode = defines.entity_status_diode.yellow, label = {"entity-status.toc-stirring"}})
+  set(e, "custom_status", {diode = defines.entity_status_diode.yellow, label = status_label(e, "toc-stirring")})
+end
+
+-- Give a ruin piece its hover note; a piece already asleep or stirring shows it at once.
+function lib.hover_note(e, key)
+  if not (e and e.valid) then return end
+  local ok, id = pcall(function() return e.unit_number end)
+  if not (ok and id) then return end
+  storage.hover_notes = storage.hover_notes or {}
+  storage.hover_notes[id] = key
+  pcall(function()
+    local cs = e.custom_status
+    if not cs then return end
+    local base = cs.diode == defines.entity_status_diode.yellow and "toc-stirring" or "toc-dormant"
+    e.custom_status = {diode = cs.diode, label = status_label(e, base)}
+  end)
+end
+
+-- The same, for whatever stands at pos (name: optional filter).
+function lib.hover_note_at(surface, pos, key, name)
+  local ok, found = pcall(surface.find_entities_filtered, {position = pos, name = name})
+  if not ok then return end
+  for _, e in pairs(found) do lib.hover_note(e, key) end
+end
+
+-- The marked gap of a ruin, as something to hover (name: "Missing piece, 3 × 3"). It
+-- collides with nothing, so the missing piece is built right over it; gone when the ruin wakes.
+function lib.gap_marker(surface, R, name, pos)
+  if R.gap_entity and R.gap_entity.valid then return R.gap_entity end
+  local e = lib.make(surface, name, pos)
+  if e then lib.lock(e) end
+  R.gap_entity = e
+  return e
 end
 
 function lib.wake(e)
@@ -283,6 +328,13 @@ function lib.siren()
   for _, player in pairs(game.connected_players) do
     lib.sound(player, {"utility/research_completed", "utility/game_won"})
   end
+end
+
+-- Every chat line the mod prints goes through here. on_print is set only in the
+-- "blind-play" test scenario (control.lua), to tell its blind player what the chat says.
+function lib.print(player, msg)
+  player.print(msg)
+  if lib.on_print then pcall(lib.on_print, player, msg) end
 end
 
 local function add_el(parent, spec)
@@ -493,7 +545,7 @@ local function deliver(id)
     f.visible = true
     f.inner.body.caption = words
     if f.inner.hist.visible then lib.fill_history(player) end
-    player.print({"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
+    lib.print(player, {"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
   if msg.reveal then lib.reveal(msg.reveal) end
@@ -524,10 +576,13 @@ function lib.radio_pump()
   end
 end
 
--- Discovery and timed hints for a ruin: {id, centre, study_msg, hint20, hint40, after}
+-- Discovery and timed hints for a ruin: {id, centre, study_msg, hint1, hint2, after}
 -- The stuck clock starts when the player finds the ruin, or, for a ruin not found yet, once
 -- every ruin in `after` is awake: then the first hint names it (and its `reveal` charts it).
-function lib.watch(id, centre, study_msg, hint20, hint40, after)
+-- Hints at 10 and 20 min of being stuck (apuesta, 17 Dec 2026; were 20 and 40: both blind
+-- playtests gave up about 12 min after the start guide ended).
+lib.HINT1_MINUTES, lib.HINT2_MINUTES = 10, 20
+function lib.watch(id, centre, study_msg, hint1, hint2, after)
   local R = lib.ruin(id)
   if R.state == "awake" then return end
   for _, player in pairs(game.connected_players) do
@@ -550,8 +605,8 @@ function lib.watch(id, centre, study_msg, hint20, hint40, after)
   end
   if since then
     local t = game.tick - since
-    if hint20 and t >= 20 * 3600 then lib.enqueue(hint20) end
-    if hint40 and t >= 40 * 3600 then lib.enqueue(hint40) end
+    if hint1 and t >= lib.HINT1_MINUTES * 3600 then lib.enqueue(hint1) end
+    if hint2 and t >= lib.HINT2_MINUTES * 3600 then lib.enqueue(hint2) end
   end
 end
 
@@ -586,6 +641,8 @@ function lib.wake_all(R)
   end
   lib.destroy_render(R.overlay); R.overlay = nil
   lib.destroy_render(R.gap_mark); R.gap_mark = nil
+  if R.gap_entity and R.gap_entity.valid then R.gap_entity.destroy() end
+  R.gap_entity = nil
   R.state = "awake"
   R.awake_tick = game.tick
   lib.siren()
@@ -594,7 +651,7 @@ end
 -- text: a LocalisedString, usually {"toc-msg.<key>", ...}
 function lib.note(text)
   for _, player in pairs(game.connected_players) do
-    player.print({"", "[color=0.6,0.6,0.6][", {"mod-name.the-old-company"}, "] ", text, "[/color]"})
+    lib.print(player, {"", "[color=0.6,0.6,0.6][", {"mod-name.the-old-company"}, "] ", text, "[/color]"})
   end
 end
 

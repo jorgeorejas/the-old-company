@@ -1,0 +1,38 @@
+Blind-play text capture (python3 -m tools.factorio.play, game pr-hover, v0.9.6): what the hover box says on a dormant ruin.
+The client could not show hover boxes in a screenshot (the client's own cursor replaces any scripted selection).
+
+--- Ermita Coal Washery (turn 1, 0:00:33)
+Under your mouse at 0:00:33: Missing piece (3 × 3) (toc-gap-3x3) at [-709.5, -229.5], facing north
+  Something is missing here, 3 tiles by 3. The machines around it say what goes in and what comes out.
+
+Under your mouse at 0:00:33: Transport belt (transport-belt) at [-716.5, -229.5], facing east — Dormant. Coal from the pithead to the marked square.
+
+Under your mouse at 0:00:33: Company boiler (toc-company-boiler) at [-705.5, -229], facing north — Dormant. Burns washed coal only, from the marked square. Its steam drives the engine.
+  Burns washed coal only.
+  burning: nothing
+  fuel (1 slots): empty
+  fluid box 1: 200 Water (water) of 200
+    connection (in/out) at [-706.5, -228.5] towards [-707.5, -228.5]: NOT CONNECTED: nothing joined there
+    connection (in/out) at [-704.5, -228.5] towards [-703.5, -228.5]: joined to the Company water main (toc-water-main) at [-703.5, -228.5]
+  fluid box 2: empty of 200 (takes Steam (steam))
+    connection (out) at [-705.5, -229.5] towards [-705.5, -230.5]: joined to the Steam engine (steam-engine) at [-705.5, -232.5]
+
+--- Ermita Pumphouse (turn 2, 0:01:41)
+Under your mouse at 0:01:41: Missing piece (2 × 1) (toc-gap-2x1) at [-1204, -69.5], facing north
+  Something is missing here, 2 tiles by 1. The machines around it say what goes in and what comes out.
+
+Under your mouse at 0:01:41: Flooded shaft (toc-flooded-shaft) at [-1206.5, -69.5], facing north — Dormant. Flooded. Its water has to leave through the marked square.
+  Full of water.
+  fluid box 1: 25000 Water (water) of 25000
+    connection (in/out) at [-1206.5, -70.5] towards [-1206.5, -71.5]: NOT CONNECTED: nothing joined there
+    connection (in/out) at [-1205.5, -69.5] towards [-1204.5, -69.5]: NOT CONNECTED: nothing joined there
+    connection (in/out) at [-1206.5, -68.5] towards [-1206.5, -67.5]: NOT CONNECTED: nothing joined there
+    connection (in/out) at [-1207.5, -69.5] towards [-1208.5, -69.5]: NOT CONNECTED: nothing joined there
+
+Under your mouse at 0:01:41: Steam engine (steam-engine) at [-1199.5, -76.5], facing north — Dormant. Steam from the boiler in, power out to the marked square.
+  Consumes steam to create electric energy.
+  fluid box 1: empty of 200 (takes Steam (steam))
+    connection (in/out) at [-1199.5, -74.5] towards [-1199.5, -73.5]: joined to the Company boiler (toc-company-boiler) at [-1199.5, -73]
+    connection (in/out) at [-1199.5, -78.5] towards [-1199.5, -79.5]: NOT CONNECTED: nothing joined there
+  power buffer: 0%
+

@@ -24,6 +24,8 @@
 | Mensajes 1–10 | Aprobados tal como están en el boceto |
 | Primer pueblo | Grindle Row (Cwm Doran); Saint Orrin es el puerto del acto III |
 
+**Apuesta (17 dic 2026, Claude, tras dos partidas a ciegas de v0.9.5):** las pistas salen a los **10 y 20 min** de atasco, no a los 20 y 40 de la tabla: los dos jugadores lo dejaron unos 12 min después de que acabara la guía de inicio, sin haber oído ninguna. Cambia en todas las ruinas (`lib.watch` en `scripts/lib.lua`, `lib.HINT1_MINUTES` y `lib.HINT2_MINUTES`). En [radio-guion.md](radio-guion.md) los momentos siguen escritos como «20 min» y «40 min»: léase 10 y 20.
+
 Nombres inventados del lore: relé 7, Tomos (el del lavadero), Saint Orrin.
 
 ## Descartado
