@@ -77,6 +77,7 @@ Jorge delegó en Claude el diseño de los actos III y IV, los récords y el epí
 | Decisión | Dónde | Página |
 | --- | --- | --- |
 | Documentar en el repo el proceso de creación, el arte y el marketing (`docs/proceso/`, `marketing/`, README del repo) | Hilo | [proceso/README.md](proceso/README.md) |
+| **Apuesta (Claude, delegada por Jorge):** cambios tras la prueba de riesgos del epílogo: E3 con `on_rocket_launch_ordered`, respaldo para subir al cohete, recetas «Company grade» con `quality_min = quality_max` (sin plan B), `records.rate` con `count = false`, quitar la caja de la cápsula en el reparto | Hilo `epilogue-spike` | [epilogo-spike.md](epilogo-spike.md) |
 
 ## Sin confirmar que conviene llevar a Jorge
 

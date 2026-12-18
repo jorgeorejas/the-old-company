@@ -61,6 +61,16 @@ Factorio puede cargar un escenario sin ventana **con un jugador** y correrlo has
 
 En Jugar > Escenarios solo aparecen la partida (`the-old-company`) y el escenario de pruebas con órdenes (`act-1-debug`, que también tiene el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`). Los escenarios que solo usan las pruebas automáticas (`player-test`, `playthrough`, `blind-play`, `signal-ruins` y `valley-bake`, el de la herramienta del mapa) viven en un mod aparte, `test-mod/the-old-company-tests/`, que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio. El mod de pruebas tiene además su propio `control.lua`, que solo hace algo en `blind-play` (el conductor de la partida a ciegas).
 
+El escenario `epilogue-spike` necesita además prototipos de prueba (el planeta del Valle sin ocultar, la ruta a Nauvis, una copia del silo, recetas de calidad fija): están en un tercer mod, `test-mod/the-old-company-spike/`, que solo carga `e2e_epilogue_spike` en su propia carpeta (`.factorio-test/epilogue-spike/mods`), para que las demás pruebas no lo vean.
+
+## Prueba de riesgos del epílogo
+
+```sh
+python3 -m tools.factorio.e2e_epilogue_spike
+```
+
+`--test-scenario the-old-company-tests/epilogue-spike` con Space Age, un jugador, sin ventana y sin sonido; unos 22 s. Comprueba una a una las API de las que depende el diseño del epílogo (letras A–H) y escribe PASS/FAIL con la prueba de cada una en `.factorio-test/epilogue-spike/data/script-output/toc-test/epilogue-spike.json`. Resultados y cambios de diseño: [docs/epilogo-spike.md](../../docs/epilogo-spike.md).
+
 ## MCP
 
 `.mcp.json` en la raíz registra el servidor `factorio` para Claude Code en este repo, con las herramientas `factorio_start`, `factorio_stop`, `factorio_lua`, `factorio_run_ticks`, `factorio_status`, `factorio_save`, `factorio_log`, `factorio_e2e_act1` y `factorio_screenshots`.

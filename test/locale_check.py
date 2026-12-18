@@ -16,7 +16,8 @@ def load(folder):
     return keys
 bad = 0
 roots = ([f'{MOD}/locale'] + glob.glob(f'{MOD}/scenarios/*/locale')
-         + glob.glob('tools/factorio/test-mod/*/scenarios/*/locale'))
+         + glob.glob('tools/factorio/test-mod/*/scenarios/*/locale')
+         + glob.glob('tools/factorio/test-mod/*/locale'))
 for root in roots:
     langs = {os.path.basename(d): load(d) for d in glob.glob(f'{root}/*') if os.path.isdir(d)}
     en = langs.get('en', set())

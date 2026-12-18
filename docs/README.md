@@ -34,6 +34,7 @@ Marcas que se usan en todas las páginas:
 | [acto4.md](acto4.md) | Acto IV, Number One Works: horno alto, decisión, vieja plataforma de lanzamiento | Apuesta 17 dic |
 | [records-impl.md](records-impl.md) | Cómo se construyen los récords; Tallyman's Crossing y la placa de Emsbach (restos del acto II) | Apuesta 17 dic |
 | [epilogo-impl.md](epilogo-impl.md) | Cómo se construyen el epílogo, Upcast Station, los dos finales y la victoria | Apuesta 17 dic |
+| [epilogo-spike.md](epilogo-spike.md) | Prueba en el juego de las API del epílogo (planeta, Upcast, cohete, cápsulas, victoria, calidad, cables) | Prueba 17 dic; cambios = apuestas |
 | [arbol.md](arbol.md) | Árbol tecnológico: llaves, patentes | Cerrada 16 dic |
 | [mods.md](mods.md) | Mods externos que entran en el pack | Decidido 16 dic |
 | [mods-prueba.md](mods-prueba.md) | Abandoned Ruins y Cargo Ships probados en la partida, con capturas | Prueba 16 dic |
