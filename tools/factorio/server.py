@@ -53,7 +53,8 @@ def _free_port(kind):
 
 def _prepare(d):
     """Write config, mod list and server settings into the private folder."""
-    (d / "data").mkdir(parents=True, exist_ok=True)
+    # saves/ too: /server-save fails on a fresh folder without it
+    (d / "data" / "saves").mkdir(parents=True, exist_ok=True)
     mods = d / "mods"
     mods.mkdir(exist_ok=True)
     for name, src in ((MOD_NAME, MOD_DIR), (TEST_MOD_NAME, TEST_MOD_DIR)):

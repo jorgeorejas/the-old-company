@@ -18,7 +18,7 @@ return {
   {id = "elevated-rail", vanilla = {"elevated-rail"}, ruin = "hollow-cross"},
   {id = "circuit-network", vanilla = {"circuit-network"}, ruin = "maestro"},
   {id = "fluid-wagon", vanilla = {"fluid-wagon"}, ruin = "orrin-quay"},   -- Saint Orrin quay (act III, v0.11.1)
-  {id = "production-science-pack", vanilla = {"production-science-pack"}}, -- ore loader (act III end)
+  {id = "production-science-pack", vanilla = {"production-science-pack"}, ruin = "staithe"}, -- the ore staithe (act III close, v0.11.2)
   {id = "quality-module", vanilla = {"quality-module"}},                   -- blast furnace (act IV)
   {id = "rocket-silo", vanilla = {"rocket-silo"}},                         -- old launch pad (act IV end)
   {id = "planets", vanilla = {"planet-discovery-vulcanus", "planet-discovery-fulgora", "planet-discovery-gleba"}}, -- arrival at Nauvis

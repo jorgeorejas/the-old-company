@@ -87,14 +87,24 @@ V.ID = L.village.id
 -- A village's own view of a stage (slice 9, v0.11.1; apuesta, 18 Dec 2026, Claude): a village
 -- with `fuel` (Ebbwater) wants that instead of coal at every stage, `fuel_rate` a minute (three
 -- times as much from stage 3, like coal) and grows to stage 2 after `fuel_grow` of it.
+-- Thornfell (slice 10, v0.11.2): `coal_rate` is its coal a minute where the stage sets none
+-- (stages 1 and 2).
 local OWN = {}
 local function stage_of(id, n)
   local d = BY_ID[id]
   local st = STAGES[n]
-  if not (st and d and d.fuel) then return st end
+  if not (st and d and (d.fuel or d.coal_rate)) then return st end
   local key = id .. ":" .. n
   if OWN[key] then return OWN[key] end
   local o = {goods = {}, rates = {}}
+  if d.coal_rate then
+    for _, g in ipairs(st.goods) do o.goods[#o.goods + 1] = g end
+    for g, r in pairs(st.rates or {}) do o.rates[g] = r end
+    o.rates.coal = o.rates.coal or d.coal_rate
+    if st.grow then o.grow = {good = st.grow.good, used = st.grow.used, coast = st.grow.coast} end
+    OWN[key] = o
+    return o
+  end
   for _, g in ipairs(st.goods) do o.goods[#o.goods + 1] = (g == "coal") and d.fuel or g end
   for g, r in pairs(st.rates or {}) do if g ~= "coal" then o.rates[g] = r end end
   o.rates[d.fuel] = (d.fuel_rate or GOODS[d.fuel].rate) * (n >= 3 and 3 or 1)
@@ -121,10 +131,17 @@ local function is_item(g)
 end
 
 local PLACE = {grindle = "toc-place.grindle", lowkessick = "toc-place.lowkessick", marrow = "toc-place.marrow",
-  orrin = "toc-place.orrin", ebbwater = "toc-place.ebbwater"}
+  orrin = "toc-place.orrin", ebbwater = "toc-place.ebbwater", thornfell = "toc-place.thornfell"}
 V.PLACE = PLACE
+-- A village with a `work` (Thornfell) is empty until the villages rebuild that work (works.lua).
+local function work_done(id)
+  local w = storage.act2 and storage.act2.works and storage.act2.works[id]
+  return w ~= nil and w.state == "done"
+end
+V.work_done = work_done
+local function empty(d) return d.work ~= nil and not work_done(d.work) end
 -- A coast village before act III opens: built, but its board waits for the line.
-local function asleep(d) return d.act == 3 and not V.coast_open() end
+local function asleep(d) return d.act == 3 and (not V.coast_open() or empty(d)) end
 V.asleep = function(id) return asleep(BY_ID[id or V.ID]) end
 
 -- The compass word for "b as seen from a" (north, north-east, ...), as the reminders say it.
@@ -225,6 +242,8 @@ function V.build(surface, id)
       nil, d.id ~= V.ID) -- Grindle Row keeps its old yard
   end
   build_row(surface, d, v, 1)
+  -- Thornfell: every row stands from the start, empty and dark
+  if d.all_rows then for r = 2, #d.rows do build_row(surface, d, v, r) end end
 
   v.depot = lib.make(surface, "toc-village-depot", {d.depot.x, d.depot.y})
   if v.depot then
@@ -261,6 +280,15 @@ end
 local ROW_GOOD = {[1] = {"coal", 75}, [2] = {"stone-brick", 100}, [3] = {"toc-bread", 40}, [4] = {"iron-gear-wheel", 60}}
 local function update_lights(d, v)
   local n, want = {}, {}
+  if d.all_rows then
+    -- Thornfell: one row lit for each stage, from the first family back
+    for r = 1, #d.rows do want[r] = (v.first_delivery and v.stage >= r) and #d.rows[r].x or 0 end
+    for _, h in ipairs(v.houses) do
+      n[h.row] = (n[h.row] or 0) + 1
+      if n[h.row] <= (want[h.row] or 0) then light_house(h) end
+    end
+    return
+  end
   for r, rg in pairs(ROW_GOOD) do
     local good, per = rg[1], rg[2]
     if r == 1 and d.fuel then good, per = d.fuel, 25 end
@@ -325,7 +353,8 @@ function V.refresh_status(id)
   if v.status_text then
     local d = BY_ID[v.id]
     if d and asleep(d) then
-      pcall(function() v.status_text.text = {"toc-village.waiting-line"} end)
+      local key = (V.coast_open() and empty(d)) and "toc-village.empty" or "toc-village.waiting-line"
+      pcall(function() v.status_text.text = {key} end)
     else
       pcall(function() v.status_text.text = {"toc-msg.village-label", v.stage, V.trust()} end)
     end
@@ -372,12 +401,20 @@ end
 -- How far the village is from its next stage: {good, used, need, next stage} or nil at the last.
 function V.growth(id)
   local v = S(id)
+  local d = BY_ID[v.id]
+  if d and d.keep_min then return nil end -- Thornfell grows on its kept reserve, not on goods used
   local gr = stage_of(v.id, v.stage).grow
   if not can_grow(gr) then return nil end
   return {good = gr.good, used = math.min(v.used[gr.good] or 0, gr.used), need = gr.used, next = v.stage + 1}
 end
 
 function V.grow_text(id)
+  local d = BY_ID[id or V.ID]
+  if d and d.keep_min then
+    local v = S(d.id)
+    if v.stage >= #STAGES then return {"toc-village.grow-last"} end
+    return {"toc-village.grow-keep", v.stage + 1, d.keep_min}
+  end
   local g = V.growth(id)
   if not g then return {"toc-village.grow-last"} end
   return {"toc-village.grow-next", g.next, g.need, V.item_name(g.good), g.used}
@@ -411,7 +448,10 @@ end
 function V.shed_status(id)
   local v = S(id)
   local d = BY_ID[v.id]
-  if d and asleep(d) then return {"toc-village.shed-asleep", {PLACE[d.id]}} end
+  if d and asleep(d) then
+    if V.coast_open() and empty(d) then return {"toc-village.shed-empty", {PLACE[d.id]}} end
+    return {"toc-village.shed-asleep", {PLACE[d.id]}}
+  end
   return {"toc-village.shed-status", v.stage, V.trust(), V.wants_text(id), V.grow_text(id), V.later_text(id),
     V.quirk_text(id)}
 end
@@ -518,6 +558,7 @@ end
 -- Take n of good g from the shed. Perishable goods are taken freshest last (the oldest
 -- first, as a shopkeeper would); returns how many were taken and the Trust they pay.
 local take_plain
+local keep_tick
 local function take(d, i, g, n, v)
   local got, trust = take_plain(d, i, g, n)
   -- the first goods used are the ones the villagers unloaded off a train: they pay more
@@ -972,7 +1013,16 @@ function V.quirk_signal(v)
   if f then return {name = "signal-F", count = f.in_port and 0 or f.minutes} end
   local b = V.books(v.id)
   if b then return {name = "signal-B", count = b.book} end
+  local d = BY_ID[v.id]
+  if d and d.keep_min then return {name = "signal-K", count = math.floor((v.kept or 0) / 60)} end
 end
+
+-- Thornfell's kept reserve, as mm:ss.
+local function mmss(sec)
+  sec = math.floor(sec or 0)
+  return string.format("%d:%02d", math.floor(sec / 60), sec % 60)
+end
+V.mmss = mmss
 
 -- What the habit says on hover (and in the act goals): "" for a village without one.
 function V.quirk_text(id)
@@ -984,6 +1034,11 @@ function V.quirk_text(id)
   local b = V.books(id)
   if b then return {"toc-village.books", b.book, b.minutes, b.bonus} end
   local d = BY_ID[id]
+  if d and d.keep_min then
+    local v = S(id)
+    if v.stage >= #STAGES then return {"toc-village.keep-last"} end
+    return {"toc-village.keep", mmss(v.kept), d.keep_min}
+  end
   if d and d.fuel then
     -- what it burns, and (until the player can make it) the research that makes it
     local t = game.forces["player"].technologies["oil-processing"]
@@ -1041,13 +1096,40 @@ local function quirk_tick(d, v)
   end
 end
 
+-- Thornfell remembers the winter (apuesta, 17 Dec 2026, Claude, docs/acto3.md): it grows only
+-- after `keep_min` minutes in a row with something of everything its stage wants still in the
+-- shed after it has taken its share. The clock starts with the first family back (the first
+-- delivery), goes back to zero the second one good runs out (said once each time), and again
+-- after each stage.
+function keep_tick(d, v, i, gr)
+  if not v.first_delivery then return end
+  local short
+  for _, g in ipairs(stage_of(v.id, v.stage).goods) do
+    if is_item(g) and have(i, g) <= 0 then short = short or g end
+  end
+  if short then
+    if (v.kept or 0) > 0 then
+      lib.note({"toc-msg.keep-reset", {PLACE[d.id]}, V.item_name(short), mmss(v.kept), d.keep_min})
+    end
+    v.kept = 0
+    return
+  end
+  v.kept = (v.kept or 0) + 1
+  if can_grow(gr) and v.kept >= d.keep_min * 60 then
+    v.kept = 0
+    grow(d, v)
+  end
+end
+
 local function tick_one(d)
   local v = S(d.id)
   if not v.built then return end
   -- a coast village before act III: its board waits for the line, and it uses nothing
   if asleep(d) then
-    if not v.asleep_shown then
-      v.asleep_shown = true
+    -- said again when the reason changes (Thornfell: waiting for the line, then empty)
+    local why = V.coast_open() and "empty" or "line"
+    if v.asleep_shown ~= why then
+      v.asleep_shown = why
       update_hover(v)
       V.refresh_status(d.id)
     end
@@ -1100,7 +1182,11 @@ local function tick_one(d)
     end
   end
   local gr = stage_of(v.id, v.stage).grow
-  if can_grow(gr) and (v.used[gr.good] or 0) >= gr.used then grow(d, v) end
+  if d.keep_min then
+    keep_tick(d, v, i, gr)
+  elseif can_grow(gr) and (v.used[gr.good] or 0) >= gr.used then
+    grow(d, v)
+  end
   update_lights(d, v)
   update_signal(v)
   update_hover(v)

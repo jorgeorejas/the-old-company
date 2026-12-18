@@ -58,6 +58,10 @@ Comprobado en el terreno: todo lo que va dentro de la tapia queda en tierra; la 
 - **Sitios reservados**, todos en tierra seca y sin árboles, rocas ni acantilados: el recinto entero dentro de la tapia (x 2331–2490, y 291–550), las oficinas, la ruina del horno, el muro de placas, la plataforma de lanzamiento (centro (2420,5; 330,5), caja x 2400–2445, y 315–345), el vertedero de escoria, el tablón de la calzada en el islote (2172, 560) y el postigo. La tapia entera, también su esquina sureste, cae en tierra.
 - Se llega andando desde Saint Orrin, por la barra y la calzada, hasta dentro del recinto. Lo comprueba `e2e_act3` (sección del terreno).
 
+### La tapia, antes del acto (v0.11.2)
+
+**Apuesta (18 dic 2026, Claude, tramo 10 de [prototipo.md](prototipo.md)).** La tapia, el postigo y la puerta se construyen con el cierre del acto III, para que Number One Works se vea desde el final del cargadero (`scripts/act4/wall.lua`; ver [acto3.md](acto3.md#el-cierre-en-el-juego-v0112)): 831 piezas de muro de piedra bloqueadas en el anillo x 2330–2490, y 290–550, el postigo abierto en (2330, 510) y la puerta como 8 piezas de 1 × 1 (`toc-works-gate`, «Worked from the ore staithe.»), no 4 de 1 × 2. El cargadero, al despertar, llama a `act4.open_gate()`: se quitan las piezas y queda `storage.act4.gate_open`. La vía que entra por y = 528, el horno, las oficinas y la plataforma llegan con el tramo 11. La ventana de metas pasa al acto IV un minuto después del final del acto III, con solo `a4-cross` («Go into Number One Works»), que se cumple al entrar en el recinto con la puerta abierta (`storage.act4.entered`) y deja dicho que hasta ahí llega esta versión. Partidas viejas: no se pone donde el jugador tenga algo suyo en la línea de la tapia.
+
 ## El recorrido
 
 **Apuesta (17 dic 2026, Claude, acto4.md).**

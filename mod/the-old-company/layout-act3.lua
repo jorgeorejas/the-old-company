@@ -146,6 +146,24 @@ return {
       },
       yard = {left_top = {x = 1785, y = 815}, right_bottom = {x = 1880, y = 842}},
       fuel = "solid-fuel", fuel_rate = 10, fuel_grow = 300},
+    -- Thornfell, the empty village on the islet (slice 10, v0.11.2; apuesta, 18 Dec 2026, Claude,
+    -- docs/acto3.md «El cierre en el juego»). Nobody lives there until the villages rebuild the
+    -- causeway (`work`). All four rows of houses stand from the start, dark (`all_rows`); each
+    -- stage lights one. Its habit: it remembers the winter. It grows only after `keep_min` minutes
+    -- in a row with something of everything it wants in the shed (`keep_min` replaces the 600
+    -- used); coal 20 a minute at stages 1 and 2 (`coal_rate`).
+    {id = "thornfell", act = 3, x = 2232, y = 1160,
+      halt = {x = 2214, y = 1153},
+      depot = {x = 2232, y = 1205},
+      signal = {x = 2238, y = 1205},
+      rows = {
+        {y = 1164, x = {2212, 2224, 2236, 2248}},
+        {y = 1174, x = {2212, 2224, 2236, 2248}},
+        {y = 1184, x = {2212, 2224, 2236, 2248}},
+        {y = 1194, x = {2212, 2224, 2236, 2248}},
+      },
+      yard = {left_top = {x = 2204, y = 1150}, right_bottom = {x = 2256, y = 1212}},
+      work = "thornfell-causeway", all_rows = true, keep_min = 30, coal_rate = 20},
   },
 
   -- Slice 9 (act III oil, v0.11.1; apuesta, 18 Dec 2026, Claude, docs/acto3.md) --------------
@@ -195,6 +213,35 @@ return {
       hull = {left_top = {x = 2177, y = 1012}, right_bottom = {x = 2186, y = 1040}}},
     wake_rate = 10.8,       -- refinery cycles a minute, over the last 60 s (90 % of 12)
     label = {x = 2128, y = 1028},
+  },
+
+  -- Slice 10 (act III close, v0.11.2; apuesta, 18 Dec 2026, Claude, docs/acto3.md) -----------
+  -- The Saltmouth ore staithe (ruin 4, the act's close). Iron ore goes into the two bunkers in the
+  -- yard; the tipple at the end of the pier tips it into the collier alongside whenever what it
+  -- reads on its wires (red and green summed) says T >= 60. The Company wired it to its clock (the
+  -- red wire along the telegraph poles of the pier); the tide gauge beside the tipple has the real
+  -- tide, and its wire was never run. A collier comes in on each high tide (T >= 60) and sails on
+  -- the ebb; tipped with no collier alongside, the ore goes into the sea.
+  staithe = {
+    id = "staithe",
+    centre = {x = 2084, y = 830},  -- found within 45 tiles of the yard
+    bunkers = {{x = 2062.5, y = 836.5}, {x = 2072.5, y = 836.5}},
+    sheds = {x = 2030, y = 821},   -- the ore loader sheds (a name on the ground; the plates stand by them)
+    clock = {x = 2101.5, y = 843.5},
+    poles = {x = 2104.5, y1 = 843.5, y2 = 683.5, every = 8}, -- the Company telegraph, the clock's wire
+    tipple = {x = 2107, y = 680},
+    gauge = {x = 2111.5, y = 676.5},
+    -- the pier deck over the bar, and its head round the tipple and the gauge
+    deck = {left_top = {x = 2103, y = 684}, right_bottom = {x = 2111, y = 847}},
+    head = {left_top = {x = 2103, y = 672}, right_bottom = {x = 2114, y = 688}},
+    hull = {left_top = {x = 2116, y = 656}, right_bottom = {x = 2132, y = 696}},
+    tide = {period = 300, clock_period = 240, high = 60},
+    tip = 8,          -- ore a second the tipple tips
+    hold = 1000,      -- a collier's hold
+    wake_ships = 3,   -- colliers in a row sailing full with nothing spilled
+    -- the reward: the Company's line along the bar, from the yard to works-gate (west of the pier)
+    bar_rail = {x = 2091, y1 = 647, y2 = 845},
+    label = {x = 2070, y = 812},
   },
 
   -- Where the epilogue's pods land for each village ("Give it to the villages").

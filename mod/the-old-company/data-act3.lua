@@ -152,4 +152,61 @@ extend[#extend + 1] = {
   order = "a-toc-e",
 }
 
+-- Slice 10 (act III close, v0.11.2; apuesta, 18 Dec 2026, Claude, docs/acto3.md) --------------
+-- The ore staithe: two bunkers that take iron ore only (their slots are filtered by the script),
+-- the tipple at the end of the pier (a 2 x 2 box with circuit connectors that only the script
+-- empties), the tide gauge and the Company clock (constant combinators the script writes T into).
+local steel = data.raw.container["steel-chest"]
+local iron = data.raw.container["iron-chest"]
+if steel then
+  local b = company(steel, "toc-staithe-bunker")
+  b.inventory_size = 20
+  b.inventory_type = "with_filters_and_bar"
+  b.collision_box = {{-1.4, -1.4}, {1.4, 1.4}}
+  b.selection_box = {{-1.5, -1.5}, {1.5, 1.5}}
+  b.circuit_wire_max_distance = 9
+  local layers = {}
+  for _, l in pairs(steel.picture and (steel.picture.layers or {steel.picture}) or {}) do
+    local c = deepcopy(l)
+    c.scale = (c.scale or 1) * 3
+    local sh = c.shift or {0, 0}
+    c.shift = {(sh[1] or sh.x or 0) * 3, (sh[2] or sh.y or 0) * 3}
+    layers[#layers + 1] = c
+  end
+  b.picture = {layers = layers}
+  extend[#extend + 1] = b
+end
+if iron then
+  local t = company(iron, "toc-staithe-tipple")
+  t.inventory_size = 1
+  t.collision_box = {{-0.9, -0.9}, {0.9, 0.9}}
+  t.selection_box = {{-1, -1}, {1, 1}}
+  t.circuit_wire_max_distance = 9
+  local layers = {}
+  for _, l in pairs(iron.picture and (iron.picture.layers or {iron.picture}) or {}) do
+    local c = deepcopy(l)
+    c.scale = (c.scale or 1) * 2
+    local sh = c.shift or {0, 0}
+    c.shift = {(sh[1] or sh.x or 0) * 2, (sh[2] or sh.y or 0) * 2}
+    layers[#layers + 1] = c
+  end
+  t.picture = {layers = layers}
+  extend[#extend + 1] = t
+end
+local cc = data.raw["constant-combinator"]["constant-combinator"]
+if cc then
+  for _, name in pairs({"toc-tide-gauge", "toc-staithe-clock"}) do
+    local g = company(cc, name)
+    g.circuit_wire_max_distance = 9
+    extend[#extend + 1] = g
+  end
+end
+
+-- Number One Works, seen from afar (act IV's wall comes with the act III close): the gate of the
+-- works, shut. A stone wall of the Company's that says what it is.
+local wall = data.raw.wall and data.raw.wall["stone-wall"]
+if wall then
+  extend[#extend + 1] = company(wall, "toc-works-gate")
+end
+
 data:extend(extend)

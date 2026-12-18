@@ -211,6 +211,10 @@ keys.finders = {
   ["orrin-quay"] = function()
     return lib.ruin("orrin-quay").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
   end,
+  -- the ore staithe (act III close, v0.11.2): the same, within 45 tiles of its yard
+  staithe = function()
+    return lib.ruin("staithe").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
+  end,
 }
 
 local function unlock_for_scenario()
@@ -549,8 +553,17 @@ if DEBUG then
     if what == "beat" then records.beat(id) else records.uncover(id) end
     if player then player.print(records.status()) end
   end)
+  -- /toc-tide <0-100> holds the staithe's tide there (testing); /toc-tide alone lets it run again
+  commands.add_command("toc-tide", {"toc-cmd.toc-tide"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local S = storage.ruins and storage.ruins.staithe
+    if not (S and S.built) then return end
+    local n = tonumber(cmd.parameter or "")
+    S.debug_tide = n and math.max(0, math.min(100, math.floor(n))) or nil
+    if player then player.print({"toc-msg.tide-now", S.debug_tide and tostring(S.debug_tide) or "-"}) end
+  end)
   local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro,
-    wells = act3.wells, quay = act3.quay}
+    wells = act3.wells, quay = act3.quay, staithe = act3.staithe}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""
@@ -562,6 +575,13 @@ if DEBUG then
       if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
       act3.open()
       sig.force_wake("halfway-loop")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif what == "causeway" or what == "thornfell" then
+      -- the Thornfell causeway rebuilt without asking (act III must be open for anyone to live there)
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      act2.works.force("thornfell-causeway")
       if player then player.print({"toc-msg.woken", what}) end
       return
     elseif BY_NAME[what] then

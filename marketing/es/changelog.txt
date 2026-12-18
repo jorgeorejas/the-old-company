@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.2
+Date: 2026-12-18
+  Features:
+    - El cargadero de mineral de Saltmouth cierra el acto III: la Compañía gobernaba su volcadora con un reloj, y el
+      mar tiene su propio horario. Haz zarpar tres carboneros llenos sin tirar nada al mar y el cargadero es tuyo:
+      la llave Production science pack, las placas del motor y del cobre, la línea de la Compañía por la barra, y
+      se abre la puerta de Number One Works.
+    - Thornfell, el pueblo vacío del islote: los pueblos pueden rehacer su calzada por 1.000 de Confianza. Quiere
+      carbón, y se acuerda del invierno: solo crece tras 30 minutos seguidos sin quedarse sin nada.
+    - Number One Works, tapiada, al otro lado del estrecho, se ve desde el final del cargadero. Lo de dentro llega
+      con el acto IV.
+    - El acto III acaba en la ventana de metas, que pasa entonces al acto IV. Cinco mensajes nuevos de Morwen.
+  Changes:
+    - Las partidas de antes reciben el cargadero, Thornfell y la tapia, salvo donde hayas construido en su sitio.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.1
 Date: 2026-12-18
   Features:

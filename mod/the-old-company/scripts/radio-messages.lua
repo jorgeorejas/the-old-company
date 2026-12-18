@@ -80,8 +80,15 @@ return {
   m30a = {n = 30},
   m30b = {n = 30},
   m30c = {n = 30},
+  -- Thornfell, seen from the coast (slice 10, v0.11.2): it charts the islet and the causeway
+  m31 = {n = 31, reveal = {"thornfell", "thornfell-causeway"}},
   -- the oil plate (record plastic-1, uncovered when the Ebbwater Wells wake; scripts/records.lua)
   m32 = {n = 32},
+  -- the ore staithe (slice 10): its stuck hints at 10 and 20 min (scripts/act3/staithe.lua), the
+  -- first one charts it; m35 when it wakes, charting the end of the bar and act IV's way in
+  m33 = {n = 33, reveal = {"staithe"}, drop_if_awake = "staithe"},
+  m34 = {n = 34, reveal = {"staithe"}, drop_if_awake = "staithe"},
+  m35 = {n = 35, urgent = true, reveal = {"works-gate", "nocauseway", "gate"}},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},
@@ -122,4 +129,6 @@ return {
   xQ1 = {n = "new", reveal = {"orrin-quay"}, drop_if_awake = "orrin-quay"},
   xQ2 = {n = "new", drop_if_awake = "orrin-quay"},
   xQ = {n = "new"},
+  -- Thornfell's first family back (slice 10, v0.11.2; scripts/act3/init.lua)
+  xTh = {n = "new"},
 }

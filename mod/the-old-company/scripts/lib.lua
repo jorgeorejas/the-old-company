@@ -3,6 +3,7 @@ local layout = require("layout")
 local MESSAGES = require("scripts.radio-messages")
 local L2 = require("layout-act2")
 local L3 = require("layout-act3")
+local L4 = require("layout-act4")
 -- the shared mod button row (Informatron and other mods), where the radio's button sits
 local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
 if not ok_mod_gui then mod_gui = nil end
@@ -549,6 +550,21 @@ local function place_area(id)
     local v = L3.viaduct
     return {{v.from.x - 40, v.from.y - 40}, {v.to.x + 40, v.to.y + 40}}
   end
+  -- act III's close (slice 10): the Thornfell causeway, the end of the bar, and act IV's
+  -- causeway and gate as m35 charts them (docs/acto4.md «Sitios nuevos»)
+  if id == "thornfell-causeway" and L3.thornfell_causeway then
+    local c = L3.thornfell_causeway
+    return {{c.from.x - 24, c.from.y - 24}, {c.to.x + 24, c.to.y + 24}}
+  end
+  if id == "works-gate" then return around(2100, 645, 32) end
+  if L4 and id == "nocauseway" then
+    local x1, y1, x2, y2 = 1e9, 1e9, -1e9, -1e9
+    for _, p in ipairs(L4.causeway.line) do
+      x1, y1, x2, y2 = math.min(x1, p[1]), math.min(y1, p[2]), math.max(x2, p[1]), math.max(y2, p[2])
+    end
+    return {{x1 - 64, y1 - 64}, {x2 + 64, y2 + 64}}
+  end
+  if L4 and id == "gate" then return around(L4.gate.x, (L4.gate.y1 + L4.gate.y2) / 2, 32) end
   if L3.halfway and id == L3.halfway.id then
     local o = L3.halfway.origin
     return {{o.x - 210, o.y - 40}, {o.x + 210, o.y + 40}}

@@ -1,4 +1,4 @@
--- Playthrough of acts I and II, and the way into act III, with a real player, for `factorio --test-scenario
+-- Playthrough of acts I and II, the way into act III, its oil and its ore staithe, with a real player, for `factorio --test-scenario
 -- the-old-company-tests/playthrough` (headless; tools/factorio/e2e_playthrough.py runs it).
 -- Only loaded in that scenario, which runs the real game: no debug kit, 10-minute radio gaps.
 --
@@ -17,6 +17,7 @@ local G = require("scripts.guide")
 local LAYOUT_RUIN = require("scripts.lib").find_ruin
 local lib = require("scripts.lib")
 local L3 = require("layout-act3")
+local L4 = require("layout-act4")
 
 local api
 local results = {}
@@ -1333,6 +1334,119 @@ local OIL = {
   end,
 }
 
+-- 0.11.2, ACT III · the close (slice 10): the ore staithe. Found on foot (its key shows), the
+-- tide gauge wired to the tipple with a green wire and the last pole of the Company's telegraph
+-- taken down (the clock's wire goes with it); then iron ore carried into the bunkers by hand
+-- (mined by hand, counted) until three colliers sail full with nothing spilled. Then Thornfell,
+-- seen from the coast (m31).
+local CLOSE = {
+  function()
+    local S = R("staithe")
+    local L = L3.staithe
+    go(L.centre.x, L.centre.y)
+    rec("the ore staithe stands asleep in Saltmouth, its tipple on the Company clock", S.built and S.state == "dormant"
+      and S.tipple and S.tipple.valid and S.clock and S.clock.valid, tostring(S.state))
+    return S.built and true or "stop"
+  end,
+  until_("the Production science pack key shows once the staithe is found", function()
+    return storage.keys and storage.keys.shown and storage.keys.shown["production-science-pack"] ~= nil
+  end, 30, function() return tostring(R("staithe").discovered_tick) end),
+  -- a green wire in hand, dragged from the gauge (this tick) to the tipple (the next): the
+  -- player's own input action, so the game itself says whether a player can wire the Company's
+  -- locked pieces
+  function()
+    local S, p = R("staithe"), player()
+    go(S.gauge.position.x, S.gauge.position.y + 3)
+    p.clear_cursor()
+    p.cursor_stack.set_stack{name = "green-wire", count = 1}
+    p.update_selected_entity(S.gauge.position)
+    data.drag1 = p.drag_wire{position = S.gauge.position}
+    return true
+  end,
+  function()
+    local S, p = R("staithe"), player()
+    local green = defines.wire_connector_id.circuit_green
+    p.update_selected_entity(S.tipple.position)
+    local d2 = p.drag_wire{position = S.tipple.position}
+    p.clear_cursor()
+    local ok = false
+    for _, w in pairs(S.tipple.get_wire_connector(green, true).connections) do
+      if w.target.owner == S.gauge then ok = true end
+    end
+    if not ok then log(("[toc playthrough] drag_wire gauge %s, tipple %s: not joined; cursor %s, drag target %s"):format(tostring(data.drag1), tostring(d2),
+      tostring(p.cursor_stack.valid_for_read and p.cursor_stack.name), tostring(p.drag_target and p.drag_target.target_entity and p.drag_target.target_entity.name))) end
+    local last = S.poles[#S.poles]
+    go(last.position.x + 2, last.position.y)
+    local mined = last.valid and last.minable and player().mine_entity(last, false)
+    local red = S.tipple.get_circuit_network(defines.wire_connector_id.circuit_red)
+    rec("a green wire from the tide gauge to the tipple, the last Company pole taken down", ok and mined and red == nil,
+      string.format("wire %s, pole mined %s, clock still on the red wire %s", tostring(ok), tostring(mined), tostring(red ~= nil)))
+    data.staithe_t0 = game.tick
+    return (ok and mined) and true or "stop"
+  end,
+  until_("three colliers sail full with nothing spilled: the ore staithe wakes", function()
+    local S = R("staithe")
+    if game.tick % 1800 == 0 then
+      -- top the bunkers up by hand: ore mined by hand (counted), carried into each bunker
+      for _, b in pairs(S.bunkers or {}) do
+        if b.valid then
+          local room = 1000 - b.get_inventory(defines.inventory.chest).get_item_count("iron-ore")
+          if room > 0 then
+            mine("iron-ore", room - have("iron-ore") > 0 and room - have("iron-ore") or 0)
+            go(b.position.x, b.position.y + 3)
+            hand(b, "iron-ore", room)
+          end
+        end
+      end
+    end
+    return S.state == "awake"
+  end, 30 * 60, function()
+    local S = R("staithe")
+    return string.format("%s, %d full in a row, %d colliers, %d spilled, %d min", tostring(S.state), S.streak or 0, S.ships or 0,
+      math.floor(S.spilled_total or 0), (game.tick - (data.staithe_t0 or game.tick)) / 3600)
+  end),
+  function()
+    local f, S = player().force, R("staithe")
+    local B = L3.staithe.bar_rail
+    local rails = surface().count_entities_filtered{type = "straight-rail", area = {{B.x - 1, B.y1 - 1}, {B.x + 1, B.y2 + 1}}}
+    local heard = storage.radio.queued.m35 or storage.radio.sent.m35
+    rec("staithe awake: the Production science pack back, m35, the Company's line along the bar laid",
+      f.technologies["production-science-pack"].researched and heard and rails > 50,
+      string.format("production science pack %s, m35 %s, %d rails on the bar, %d min on the tide",
+        tostring(f.technologies["production-science-pack"].researched), tostring(heard), rails,
+        (game.tick - (data.staithe_t0 or game.tick)) / 3600))
+    go(2150, 1110)
+    return true
+  end,
+  until_("Thornfell seen from the coast: m31", function()
+    return storage.radio.queued.m31 or storage.radio.sent.m31
+  end, 10, function() return tostring(storage.act3.thornfell_seen) end),
+  -- the gate m35 says is open: its line through the wall is clear, and walking in through it
+  -- ticks off the act IV goal of this version
+  function()
+    local G = L4.gate
+    local y = (G.y1 + G.y2) / 2 + 0.5
+    local blocking = surface().count_entities_filtered{area = {{G.x - 6, G.y1}, {G.x + 6, G.y2 + 1}},
+      type = {"wall", "gate", "tree", "simple-entity", "cliff"}}
+    local wet = 0
+    for x = G.x - 6, G.x + 6 do
+      if surface().get_tile(x, y).collides_with("player") then wet = wet + 1 end
+    end
+    data.gate_clear = blocking == 0 and wet == 0
+    rec("Number One's gate open: nothing in its way and dry ground through it", data.gate_clear,
+      string.format("%d walls or trees in the gateway, %d tiles a player can't walk", blocking, wet))
+    go(G.x - 4, y)
+    return true
+  end,
+  until_("walking in through the gate ticks off \"Go into Number One Works\"", function()
+    local G = L4.gate
+    if game.tick % 60 == 0 then go(G.x + 4, (G.y1 + G.y2) / 2 + 0.5) end
+    return storage.act4 and storage.act4.entered ~= nil
+  end, 10, function() return serpent.line({open = storage.act4 and storage.act4.gate_open, at = player().position}) end),
+  -- back across the viaduct, where the summary reads the act II goals
+  function() go(1500, 880) return true end,
+}
+
 -- 0.11.1: the oil steps run after the act III entry, before the summary (the last step)
 local SUMMARY = table.remove(steps)
 OIL = (function()
@@ -1344,6 +1458,8 @@ OIL = (function()
   return out
 end)()
 for _, f in ipairs(OIL) do steps[#steps + 1] = f end
+-- 0.11.2: the close after the oil
+for _, f in ipairs(CLOSE) do steps[#steps + 1] = f end
 steps[#steps + 1] = SUMMARY
 
 function M.start(a)

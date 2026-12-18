@@ -199,5 +199,41 @@ function T.restore_viaduct(surface)
   return #tiles
 end
 
+-- The Thornfell causeway rebuilt by the villages' Trust (scripts/act2/works.lua, slice 10,
+-- v0.11.2): the shoal along the line becomes an embankment with a stone trackbed under the track
+-- (works.lua lays it on y = 1131, a few tiles past each end), and trees and rocks on it go.
+-- Returns how many tiles changed.
+function T.restore_causeway(surface)
+  local y0 = math.floor(TC.from.y / 2) * 2 - 1
+  local x1, x2 = math.floor(TC.from.x / 2) * 2 - 8, math.ceil(TC.to.x / 2) * 2 + 8
+  local tiles = {}
+  for x = x1, x2 do
+    for y = y0 - 5, y0 + 5 do
+      local t = surface.get_tile(x, y)
+      local bed = y >= y0 - 1 and y <= y0
+      if t.name == mapgen.SHOAL or mapgen.is_water(t.name) then
+        tiles[#tiles + 1] = {name = bed and "stone-path" or "dirt-4", position = {x, y}}
+      elseif bed and t.name ~= "stone-path" then
+        tiles[#tiles + 1] = {name = "stone-path", position = {x, y}}
+      end
+    end
+  end
+  if #tiles > 0 then surface.set_tiles(tiles, true, false, true) end
+  for _, e in pairs(surface.find_entities_filtered{area = {{x1, y0 - 2}, {x2 + 1, y0 + 2}}, type = {"tree", "simple-entity", "cliff"}}) do
+    if e.valid then e.destroy() end
+  end
+  -- the wood on the islet between the causeway's end and Thornfell's yard goes too, so the
+  -- player's curve down to the halt is not a tree-felling job (apuesta, 18 Dec 2026, Claude)
+  for _, d in ipairs(L.villages) do
+    if d.id == "thornfell" then
+      local area = {{TC.to.x - 6, y0 - 14}, {d.yard.right_bottom.x, d.yard.left_top.y + 2}}
+      for _, e in pairs(surface.find_entities_filtered{area = area, type = {"tree", "simple-entity", "cliff"}}) do
+        if e.valid then e.destroy() end
+      end
+    end
+  end
+  return #tiles
+end
+
 T.BOX = BOX
 return T

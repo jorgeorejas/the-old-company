@@ -311,6 +311,34 @@ No jugué el petróleo a ciegas con `tools.factorio.play`: llegar al acto III tu
 
 Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 40/40, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 146/146, `e2e_gui` 24/24, `e2e_soak` 6/6 (8.928 UPS en el escenario real, 3.815 con todo despierto, también los pozos y el muelle). Tres capturas con cliente en [`art/screens/act3-0.11.1/`](../../art/screens/act3-0.11.1/): los pozos dormidos, el muelle con el petrolero y los pozos despiertos junto a Ebbwater.
 
+## 18 dic: el cierre del acto III (v0.11.2)
+
+Tramo 10: el cargadero de mineral de Saltmouth con su mareógrafo, la llave Production science pack, Thornfell y su calzada, m31–m35 y xTh, el final del acto III y, adelantada del tramo 11, la tapia de Number One Works con su puerta ([acto3.md](../acto3.md#el-cierre-en-el-juego-v0112)).
+
+El acertijo es el de la página: la volcadora lee el reloj de la Compañía, cuya ventana es más corta que lo que tarda en llenarse un barco, y el mareógrafo de al lado no tiene cable. Al montarlo salió un desfase de un segundo: lo que lee la volcadora es lo que se escribió en los cables el segundo anterior, y si el barco seguía la marea de este segundo, una volcadora bien cableada tiraba ocho de mineral al mar en cada marea y no despertaba nunca. Ahora el barco sigue el mismo valor que ven los cables. La otra decisión fue que el barco lleno no zarpe: espera a que baje la marea y la volcadora no tira nada mientras está atracado, para que tener reserva de sobra no castigue.
+
+El cable del reloj va por los postes del muelle. Si todos estuvieran bloqueados no habría forma clara de cortarlo, así que el último, junto a la volcadora, se puede quitar. Ningún texto dice qué cable cambiar; m34 dice que se mire a qué está cableado el mareógrafo.
+
+m35 dice «The gate's open». En vez de dejar la puerta cerrada y la radio diciendo lo contrario, la tapia, el postigo y la puerta se construyen ya y el cargadero la abre. Dentro no hay nada todavía, y la meta del acto IV lo dice al entrar.
+
+Thornfell se construye con sus cuatro filas a oscuras desde el principio y su calzada es una obra más del tablón, como el puente de Emsbach; para eso cada obra lleva ahora su propia función de terreno. Su manía cuenta segundos con algo de todo en el almacén y vuelve a cero, con aviso, al quedarse sin algo.
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act3 --close` 15/15 y `e2e_act3` entero 54/54; `e2e_playthrough` 152/152 (el cargadero despierta a los 15 min de cablear el mareógrafo, con el mineral llevado a mano).
+
+No lo jugué a ciegas: el cargadero llega tras horas de partida. La partida completa sí lo resuelve como un jugador: cablea, quita el poste y lleva el mineral a mano.
+
+Revisión (otro agente, mismo día). Lo que se arregló:
+
+- **Una partida vieja con algo del jugador en el cargadero no abría nunca la puerta de Number One:** el cargadero contaba como despierto y daba la llave, pero la puerta solo se abría al despertar de verdad, así que «Go into Number One Works» no se podía cumplir. Ahora el cargadero que no se construyó también abre la puerta. Probado con dos partidas guardadas con la versión anterior (`git archive` del commit de 0.11.1, la partida de `e2e_act3` con el acto III abierto, cargada en una copia): limpia, se construyen el cargadero (21 postes, 2 tolvas), la tapia (831 piezas, 8 de puerta) y la calzada rota, sin errores; con un cofre del jugador en el cargadero y otro en la línea de la tapia, ninguno de los dos se construye, el cargadero cuenta como despierto y da Production science pack, y no hay errores.
+- **Nadie había comprobado que un jugador pueda cablear las piezas bloqueadas de la Compañía:** `e2e_playthrough` unía el mareógrafo y la volcadora con `connect_to` desde el script. Ahora arrastra el cable verde con `drag_wire`, la acción del jugador (en dos ticks y con `update_selected_entity`; sin eso falla también entre combinadores del jugador), y el juego lo deja.
+- **La vía de la calzada de Thornfell acababa metida en el bosque del islote**, a 20 casillas del apeadero (se vio en la captura). Al rehacerla se talan los árboles entre su final y el recinto.
+- **La línea roja del cable cortado seguía dibujada** junto al mareógrafo después de cablearlo; ahora se quita en cuanto tiene un cable.
+- `e2e_playthrough` entra por la puerta abierta y comprueba que se cumple la meta del acto IV y que no hay muro, árbol ni agua en el paso; `e2e_soak` despierta también el cargadero y la calzada (3.219 UPS con todo despierto). `server.py` crea la carpeta `saves` (en una carpeta de pruebas nueva, guardar fallaba).
+
+Pruebas tras la revisión: `locale_check` sin problemas (696 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6 (9.121 UPS en el escenario real, 3.808 con todo despierto, también el cargadero y la calzada). Tres capturas con cliente en [`art/screens/act3-0.11.2/`](../../art/screens/act3-0.11.2/): la cabeza del muelle con la volcadora, el mareógrafo y el carbonero; la puerta de Number One abierta; la calzada de Thornfell rehecha hasta el islote despejado.
+
+No lo jugué a ciegas con `tools.factorio.play` por lo mismo que arriba. Leído como jugador: la meta manda pasar el ratón por la volcadora, el mareógrafo y el reloj; la volcadora dice que suma rojo y verde y que vuelca con T ≥ 60; el mareógrafo, que no tiene cable (como pedía el diseño, «Wire: cut»); el reloj, que su cable va por los postes; el último poste es el único que se puede quitar. Ningún texto nombra qué cable cambiar.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |

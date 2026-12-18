@@ -16,8 +16,14 @@
 -- Ebbwater Wells (scripts/act3/wells.lua), Saint Orrin quay (scripts/act3/quay.lua) and the
 -- village Ebbwater, asleep with the rest; on an older save each only where nothing of the
 -- player's stands.
+--
+-- Slice 10 (act III close, v0.11.2; apuesta, 18 Dec 2026, Claude): setup version 3 builds the ore
+-- staithe (scripts/act3/staithe.lua), Thornfell on its islet with the causeway's works board, and
+-- the wall of Number One Works with its gate shut (scripts/act4/wall.lua), seen from afar; m31 on
+-- seeing Thornfell from the coast, xTh when its first family is back.
 local lib = require("scripts.lib")
 local L = require("layout-act3")
+local L4 = require("layout-act4")
 local terrain = require("scripts.act3.terrain")
 local village = require("scripts.act2.village")
 local ask = require("scripts.act2.ask")
@@ -26,10 +32,13 @@ local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 local wells = require("scripts.act3.wells")
 local quay = require("scripts.act3.quay")
+local staithe = require("scripts.act3.staithe")
+local works = require("scripts.act2.works")
+local wall = require("scripts.act4.wall")
 
 local M = {}
 M.terrain = terrain
-M.wells, M.quay = wells, quay
+M.wells, M.quay, M.staithe, M.wall = wells, quay, staithe, wall
 M.HL = L.halfway
 M.SPEC = sig_ruins.halfway_loop_valley
 M.VILLAGES = {}
@@ -117,6 +126,43 @@ local function build_oil(surface, s, fresh)
   end
 end
 
+-- Slice 10: the staithe, Thornfell and its causeway board, and Number One's wall, each only where
+-- the player has built nothing (all counted before anything is built).
+local function build_close(surface, s, fresh)
+  local T = M.VILLAGES.thornfell
+  local sb = site("staithe").land
+  local pier = L.staithe.deck
+  local todo = {
+    {id = staithe.ID, boxes = {sb, pier, L.staithe.head}, build = function() staithe.build(surface) end},
+    {id = "thornfell", boxes = {T.yard}, build = function() village.build(surface, T.id) end},
+  }
+  for _, at in ipairs({sb.left_top, {x = 2107, y = 700}, {x = T.x, y = T.y}}) do surface.request_to_generate_chunks(at, 2) end
+  surface.force_generate_chunk_requests()
+  for _, t in ipairs(todo) do
+    t.mine = 0
+    if not fresh then for _, b in ipairs(t.boxes) do t.mine = t.mine + players_in(surface, b) end end
+  end
+  local wall_mine = fresh and 0 or wall.players_on(surface)
+  for _, t in ipairs(todo) do
+    if t.mine > 0 then
+      log(("[toc] %s not built: %d of your entities stand on its site"):format(t.id, t.mine))
+      s.skipped = s.skipped or {}
+      s.skipped[t.id] = t.mine
+    else
+      t.build()
+    end
+  end
+  -- the causeway's board (act II's works.build builds every work's board it has not built yet)
+  works.build(surface)
+  if wall_mine > 0 then
+    log(("[toc] Number One's wall not built: %d of your entities stand on its line"):format(wall_mine))
+    s.skipped = s.skipped or {}
+    s.skipped.wall = wall_mine
+  else
+    wall.build(surface)
+  end
+end
+
 function M.setup(surface)
   local s = st()
   local fresh = (s.version or 0) < 1
@@ -137,6 +183,10 @@ function M.setup(surface)
   if s.version < 2 then
     build_oil(surface, s, fresh)
     s.version = 2
+  end
+  if s.version < 3 then
+    build_close(surface, s, fresh)
+    s.version = 3
   end
 end
 
@@ -203,6 +253,20 @@ end
 ---------------------------------------------------------------------------
 -- Radio
 ---------------------------------------------------------------------------
+local THORNFELL_SEEN = 200
+M.THORNFELL_SEEN = THORNFELL_SEEN
+
+-- m31: Thornfell, seen from the coast (from Saint Orrin's quay it is in sight). Called with
+-- each player's position in Saltmouth.
+function M.seen(pos)
+  local TH = M.VILLAGES.thornfell
+  if not (TH and storage.act3 and storage.act3.opened) then return false end
+  if lib.dist(pos, TH) >= THORNFELL_SEEN then return false end
+  storage.act3.thornfell_seen = storage.act3.thornfell_seen or game.tick
+  lib.enqueue("m31")
+  return true
+end
+
 local function in_saltmouth(p)
   return p.x > L.entry_x and lib.in_box(p.x, p.y, L.box)
 end
@@ -244,24 +308,33 @@ function M.tick()
   if (s.version or 0) < 1 then return end
   wells.tick()
   quay.tick()
+  staithe.tick()
+  wall.tick()
   if not s.opened and lib.is_awake("maestro") then M.open() end
   if not s.opened then return end
   -- an older save where the player had built on the wells' or the quay's site: that ruin never
   -- comes, so once the act is open it counts as woken and gives what it would have given (the
   -- Fluid wagon key would otherwise stay locked for good, and the plates that wait on it covered)
+  local REWARD = {[wells.ID] = "toc-patent-marsh-wells", [quay.ID] = "fluid-wagon", [staithe.ID] = "production-science-pack"}
   for id, n in pairs(s.skipped or {}) do
-    local R = (id ~= "ebbwater") and lib.ruin(id)
+    local R = REWARD[id] and lib.ruin(id)
     if R and n and not R.built and R.state ~= "awake" then
       R.state, R.awake_tick = "awake", game.tick
-      lib.grant_tech(id == wells.ID and "toc-patent-marsh-wells" or "fluid-wagon")
+      lib.grant_tech(REWARD[id])
+      -- the staithe is what opens Number One's gate: without it the act IV goal could never be done
+      if id == staithe.ID then wall.open_gate() end
     end
   end
+  local TH = M.VILLAGES.thornfell
   for _, player in pairs(game.connected_players) do
     if player.surface.name == lib.SURFACE and in_saltmouth(player.position) then
       if not s.entered then s.entered = game.tick end
       lib.enqueue("m27")
+      M.seen(player.position)
     end
   end
+  -- xTh: the first family back in Thornfell (its first delivery)
+  if TH and village.state(TH.id).first_delivery then lib.enqueue("xTh") end
   local o = village.state(ORRIN.id)
   -- the fallback: Saint Orrin reaches stage 2 before any train of the player's stops there
   if o.stage >= 2 then m28() end
@@ -293,7 +366,9 @@ function M.status()
   return {"toc-act3.status", tostring(s.opened ~= nil), R and {"toc-state." .. (R.state == "awake" and "awake" or "dormant")}
     or {"toc-act3.not-placed"}, tostring(storage.radio and storage.radio.live == true),
     ruin_word(storage.ruins and storage.ruins[wells.ID], sk[wells.ID]),
-    ruin_word(storage.ruins and storage.ruins[quay.ID], sk[quay.ID])}
+    ruin_word(storage.ruins and storage.ruins[quay.ID], sk[quay.ID]),
+    ruin_word(storage.ruins and storage.ruins[staithe.ID], sk[staithe.ID]),
+    {"toc-works.state-" .. works.state(L.thornfell_causeway.id).state}, wall.status()}
 end
 
 function M.goto_target(where)
@@ -308,6 +383,15 @@ function M.goto_target(where)
   elseif where == "quay" or where == quay.ID then
     local g = quay.LAYOUT.gap
     return {x = g.x - 6, y = g.y - 4}
+  elseif where == "staithe" or where == "tipple" then
+    local t = where == "tipple" and staithe.LAYOUT.tipple or staithe.LAYOUT.centre
+    return {x = t.x - 4, y = t.y + 2}
+  elseif where == "causeway" or where == L.thornfell_causeway.id then
+    local b = L.thornfell_causeway.board
+    return {x = b.x - 2, y = b.y + 3}
+  elseif where == "number-one" or where == "gate" then
+    local g = L4.gate
+    return {x = g.x - 6, y = (g.y1 + g.y2) / 2}
   elseif M.VILLAGES[where] then
     local d = M.VILLAGES[where]
     return {x = d.halt.x, y = d.halt.y + 4}

@@ -18,6 +18,7 @@ local works = require("scripts.act2.works")
 local sig = require("scripts.signals.engine")
 local maestro = require("scripts.act2.maestro")
 local L3 = require("layout-act3")
+local L4 = require("layout-act4")
 
 local GO = {}
 
@@ -287,9 +288,10 @@ end
 -- come up when no other is open. After 8 minutes near Halfway Loop's signal box with the loop
 -- still asleep, the goal points at the box and says to hover it (never which signal).
 ---------------------------------------------------------------------------
-local ORRIN, MARROW, EBB
+local ORRIN, MARROW, EBB, THORN
 for _, d in ipairs(L3.villages) do
-  if d.id == "orrin" then ORRIN = d elseif d.id == "marrow" then MARROW = d elseif d.id == "ebbwater" then EBB = d end
+  if d.id == "orrin" then ORRIN = d elseif d.id == "marrow" then MARROW = d elseif d.id == "ebbwater" then EBB = d
+  elseif d.id == "thornfell" then THORN = d end
 end
 -- Slice 9 (act III oil, v0.11.1; apuesta, 18 Dec 2026, Claude): the wells, the quay and Ebbwater.
 -- A goal whose ruin needs a research is grey until it is researched ("Needs research: X").
@@ -346,6 +348,25 @@ local function orrin_pins()
   return out
 end
 
+-- Slice 10 (act III close, v0.11.2; apuesta, 18 Dec 2026, Claude): the ore staithe and Thornfell.
+local SL = L3.staithe
+local TC = L3.thornfell_causeway
+local function staithe() return storage.ruins and storage.ruins[SL.id] or {} end
+local function quay_done() return ruin_awake(L3.quay.id) or not ruin_built(L3.quay.id) end
+local function heard(id)
+  local R = storage.radio
+  return R ~= nil and ((R.sent and R.sent[id]) or (R.queued and R.queued[id])) and true or false
+end
+local function causeway_done() return village.work_done(TC.id) end
+local function staithe_pins()
+  local out = {}
+  for _, b in ipairs(SL.bunkers) do out[#out + 1] = {x = b.x, y = b.y, icon = {type = "item", name = "iron-ore"}} end
+  for _, r in ipairs(L.resources) do
+    if r.name == "iron-ore" then out[#out + 1] = {x = r.x, y = r.y, icon = {type = "item", name = "iron-ore"}} end
+  end
+  return out
+end
+
 GO.ACT3 = {
   {id = "a3-cross", reveal = {"viaduct"},
    target = function() local v = L3.viaduct return {x = v.to.x + 6, y = v.to.y, r = 10} end,
@@ -377,6 +398,23 @@ GO.ACT3 = {
    techs = {"advanced-oil-processing"},
    target = gap_target(L3.quay),
    done = function() return ruin_awake(L3.quay.id) or not ruin_built(L3.quay.id) end},
+  -- the act's close: three colliers loaded full at the ore staithe (the tide, not the clock)
+  {id = "a3-staithe", reveal = {"staithe"}, nudge = "toc-goals.a3-nudge-staithe",
+   params = function() return {SL.wake_ships, SL.hold} end,
+   blocked = function()
+     if not (quay_done() and halfway_done()) then return {"toc-goals.a3-blocked-quay"} end
+   end,
+   target = function() return {x = SL.tipple.x, y = SL.tipple.y, r = 12} end,
+   pins = staithe_pins,
+   lines = function()
+     local S = staithe()
+     local ore = 0
+     for _, b in ipairs(S.bunkers or {}) do
+       if b.valid then ore = ore + b.get_inventory(defines.inventory.chest).get_item_count("iron-ore") end
+     end
+     return {{"toc-goals.staithe-line", S.streak or 0, SL.wake_ships, ore, 2 * SL.hold, math.floor(S.spilled_total or 0)}}
+   end,
+   done = function() return ruin_awake(SL.id) or not ruin_built(SL.id) end},
   {id = "a3-marrow", optional = true, reveal = {"marrow"},
    params = function() return {MARROW.books.every_min, math.floor(MARROW.books.bonus * 100 + 0.5)} end,
    target = function() return shed(MARROW) end,
@@ -388,6 +426,19 @@ GO.ACT3 = {
    target = function() return shed(EBB) end,
    lines = function() return a3_village_lines(EBB) end,
    done = function() return vstate(EBB.id).stage >= 2 or not vstate(EBB.id).built end},
+  -- Thornfell (optional): the causeway, then a reserve kept 30 minutes at a time, to stage 4
+  {id = "a3-thornfell", optional = true, reveal = {"thornfell", "thornfell-causeway"},
+   params = function() return {TC.cost, THORN.keep_min} end,
+   blocked = function() if not heard("m31") then return {"toc-goals.a3-blocked-m31"} end end,
+   target = function()
+     if causeway_done() then return shed(THORN) end
+     return {x = TC.board.x + 0.5, y = TC.board.y + 0.5, r = 6}
+   end,
+   lines = function()
+     if not causeway_done() then return {{"toc-goals.causeway-line", TC.cost, village.trust()}} end
+     return a3_village_lines(THORN)
+   end,
+   done = function() return vstate(THORN.id).stage >= 4 or not vstate(THORN.id).built end},
   {id = "a3-parts", optional = true, params = function() return {grow_need(3)} end,
    blocked = function() if not any_stage(3) then return {"toc-goals.a3-blocked-stage3"} end end,
    done = function() return any_stage(4) end},
@@ -450,6 +501,67 @@ local function a3_count()
 end
 GO.a3_count = a3_count
 
+-- Act III is done when every goal that is not optional is (slice 10, v0.11.2).
+local function a3_required_done()
+  for _, g in ipairs(GO.ACT3) do
+    if not g.optional and not a3_done(g) then return false end
+  end
+  return true
+end
+GO.a3_required_done = a3_required_done
+
+local function a3_optional_open()
+  local n = 0
+  for _, g in ipairs(GO.ACT3) do if g.optional and not a3_done(g) then n = n + 1 end end
+  return n
+end
+
+---------------------------------------------------------------------------
+-- Act IV, seen from afar (slice 10, v0.11.2; apuesta, 18 Dec 2026, Claude, docs/acto3.md «El
+-- cierre en el juego»): a minute after act III's end note the window turns to act IV. Its one goal
+-- (a4-cross of docs/acto4.md) points at Number One's gate, opened by the ore staithe, across the
+-- strait from the end of the bar; done on going in. What is inside comes with act IV: the window
+-- then says so.
+---------------------------------------------------------------------------
+GO.ACT4 = {
+  {id = "a4-cross", reveal = {"works-gate", "nocauseway", "gate"},
+   target = function() return {x = L4.gate.x - 4, y = (L4.gate.y1 + L4.gate.y2) / 2, r = 10} end,
+   pins = function()
+     return {{x = 2100, y = 645, icon = RAIL}, {x = L4.postern.x - 1, y = L4.postern.y}}
+   end,
+   done = function() return storage.act4 ~= nil and storage.act4.entered ~= nil end},
+}
+
+local function show4(player, P)
+  local f = frame(player)
+  f.inner.news.visible = false
+  local goal = GO.ACT4[1]
+  local done = goal.done()
+  f.head.count.caption = {"toc-goals.count-a4", done and 1 or 0, #GO.ACT4}
+  f.inner.list.visible = true
+  f.inner.list.caption = {"", {done and "toc-goals.a3-item-done" or "toc-goals.a3-item-now", {"toc-goals.a4-cross-name"}}}
+  f.inner.body.caption = {done and "toc-goals.a4-end" or "toc-goals.a4-cross"}
+  local lines = {}
+  local n = a3_optional_open()
+  if n > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-open", n} end
+  f.inner.lines.visible = #lines > 0
+  if #lines > 0 then f.inner.lines.caption = nl(lines) end
+  if done then
+    G.clear_marks(P)
+    f.inner.where.caption = ""
+    return
+  end
+  local target = goal.target(player)
+  local d, here = G.point(player, P, goal, target)
+  if here then
+    f.inner.where.caption = {"toc-guide.here"}
+  elseif d then
+    f.inner.where.caption = {"toc-guide.distance", math.floor(d)}
+  else
+    f.inner.where.caption = ""
+  end
+end
+
 local function show3(player, P, act2_open)
   local f = frame(player)
   f.inner.news.visible = false
@@ -457,8 +569,8 @@ local function show3(player, P, act2_open)
   f.head.count.caption = {"toc-goals.count-a3", a3_count(), #GO.ACT3}
   f.inner.list.visible = true
   f.inner.list.caption = a3_list(idx)
-  if not goal then
-    f.inner.body.caption = {a3_count() == #GO.ACT3 and "toc-goals.a3-end" or "toc-goals.a3-wait"}
+  if not goal or a3_required_done() then
+    f.inner.body.caption = {a3_required_done() and "toc-goals.a3-end" or "toc-goals.a3-wait"}
     f.inner.lines.visible = act2_open > 0
     if act2_open > 0 then f.inner.lines.caption = {"toc-goals.a3-act2-open", act2_open} end
     f.inner.where.caption = ""
@@ -640,19 +752,31 @@ function GO.tick()
         end
       end
     end
+    -- act III ends once, here, when every goal that is not optional is done
+    if not S.a3_ended and a3_required_done() then
+      S.a3_ended = game.tick
+      lib.note({"toc-msg.act3-end"})
+    end
   end
+  local act4 = coast and S.a3_ended ~= nil and game.tick - S.a3_ended > END_SECONDS * 60
   for _, player in pairs(game.players) do
     local P = S.players[player.index] or {}
     S.players[player.index] = P
     if not player.connected or not wanted(player) then
       hide(player, P)
+    elseif act4 and (over or player.position.x >= COAST_X) then
+      if P.chapter ~= 4 then
+        G.clear_marks(P); P.chapter = 4
+        if not S.revealed["a4-cross"] then S.revealed["a4-cross"] = true; lib.reveal(GO.ACT4[1].reveal) end
+      end
+      show4(player, P)
     elseif coast and (over or player.position.x >= COAST_X) then
       if P.chapter ~= 3 then G.clear_marks(P); P.chapter = 3 end
       show3(player, P, act2_open)
     elseif over then
       hide(player, P)
     else
-      if P.chapter == 3 then G.clear_marks(P); P.chapter = 2 end
+      if P.chapter == 3 or P.chapter == 4 then G.clear_marks(P); P.chapter = 2 end
       show(player, P, idx)
     end
   end

@@ -50,11 +50,28 @@ Oil section (slice 9, v0.11.1): the Ebbwater Wells, Ebbwater, Saint Orrin quay, 
     cracking on the footing wakes it: the key is given back, xQ;
   * /toc-goto wells, quay and ebbwater land by the right place.
 
+Close section (slice 10, v0.11.2): the ore staithe, Thornfell, Number One Works from afar.
+
+  * built asleep with the coast (setup version 3): the tipple on the Company clock's red wire
+    (along the pier's telegraph, every pole locked but the last), the tide gauge unwired, the
+    bunkers iron ore only; Thornfell dark and empty, its causeway broken; Number One's wall and
+    its gate, shut; the staithe's goal waits for the quay, Thornfell's for m31;
+  * on the clock, with the bunkers kept full, it spills and never sails three full colliers;
+  * the stuck hints m33 and m34 at 10 and 20 min, the Production science pack key shows;
+  * the gauge wired to the tipple and the last pole taken down: three colliers sail full with
+    nothing spilled and the staithe wakes (15 min at least): the key back, m35, the bar line
+    laid, the engine and copper plates, Number One's gate open;
+  * m31 near Thornfell; its causeway costs 1,000 Trust and is rebuilt in a minute; then coal,
+    xTh, the kept clock (board signal K), back to zero when the shed runs out, 30 min grows it;
+  * act III ends when its required goals are done, and a minute later the goals turn to act IV;
+  * /toc-goto staithe, tipple, thornfell, causeway and number-one.
+
 Later slices add their sections here (docs/acto3.md, «Pruebas»).
 
     python -m tools.factorio.e2e_act3            # starts and stops its own server
     python -m tools.factorio.e2e_act3 --keep     # leave the server running afterwards
     python -m tools.factorio.e2e_act3 --oil      # the oil section only
+    python -m tools.factorio.e2e_act3 --close    # the act III close only
 """
 import json
 import shutil
@@ -661,7 +678,7 @@ def entry(f, row):
     f.lua("storage.sig.always_run = true", mod=True)
     f.run_ticks(120 * 60)
     out = f.lua(ASLEEP_AFTER, mod=True)
-    row("entry: before the Maestro, act III sleeps", "act3 v2" in out and "opened=nil" in out and "held=true" in out
+    row("entry: before the Maestro, act III sleeps", "act3 v3" in out and "opened=nil" in out and "held=true" in out
         and "runs=0" in out and "orrin used=0" in out and "orrin shed=toc-village.shed-asleep" in out
         and "board=toc-village.waiting-line" in out and "marrow shed=toc-village.shed-asleep" in out
         and "grindle stage=3" in out and "oil=false" in out and "box=toc-sig.hover-held" in out, out)
@@ -893,7 +910,7 @@ def oil(f, row):
     f.run_ticks(90 * 60)
     out = f.lua(OIL_ASLEEP, mod=True)
     row("oil: built with the coast, asleep: the still at 82 %, the quay's refinery 'Output full', Ebbwater waiting",
-        "act3 v2" in out and "wells=dormant" in out and "still=toc-act3.still-status" in out
+        "act3 v3" in out and "wells=dormant" in out and "still=toc-act3.still-status" in out
         and any(f"pct={n}" in out for n in (81, 82, 83)) and "gap=toc-gap-well" in out and "decor=3" in out
         and "dead=3" in out and "holder=true" in out and "quay=dormant" in out
         and "refinery=toc-act3.refinery-stopped" in out and "full=true" in out and "light=2" in out
@@ -968,6 +985,258 @@ def oil(f, row):
         and "ebbwater=" in out and "ebbwater=nil" not in out, out)
 
 
+CLOSE_MOD = OIL_MOD + """
+local ST = storage.ruins['staithe']
+local SL = L3.staithe
+local TH = V.state('thornfell')
+local A4 = storage.act4 or {}
+local SM = package.loaded[P .. 'scripts/act3/staithe.lua']
+local WK = package.loaded[P .. 'scripts/act2/works.lua']
+local function ore()
+  local n = 0
+  for _, b in pairs(ST.bunkers) do n = n + b.get_inventory(defines.inventory.chest).get_item_count('iron-ore') end
+  return n
+end
+local function topup()
+  for _, b in pairs(ST.bunkers) do b.insert{name = 'iron-ore', count = 1000} end
+end
+local function net(e, w)
+  local n = e.get_circuit_network(w)
+  return n and n.network_id or 0
+end
+local function lit_houses()
+  local n = 0
+  for _, h in pairs(TH.houses) do if h.light then n = n + 1 end end
+  return n
+end
+"""
+
+# Built asleep with the coast (setup version 3)
+CLOSE_ASLEEP = CLOSE_MOD + """
+local locked, free = 0, 0
+for _, p in pairs(ST.poles) do if p.minable_flag then free = free + 1 else locked = locked + 1 end end
+local shut = 0
+for _, g in pairs(A4.gate or {}) do if g.valid and not g.minable_flag then shut = shut + 1 end end
+local b = ST.bunkers[1]
+b.insert{name = 'coal', count = 1}
+local coal = b.get_inventory(defines.inventory.chest).get_item_count('coal')
+rcon.print('act3 v' .. storage.act3.version .. ' staithe=' .. ST.state .. ' bunkers=' .. #ST.bunkers .. ' oreonly=' .. tostring(coal == 0)
+  .. ' poles=' .. locked .. '+' .. free .. ' tipple_red=' .. tostring(net(ST.tipple, defines.wire_connector_id.circuit_red) ~= 0)
+  .. ' same=' .. tostring(net(ST.tipple, defines.wire_connector_id.circuit_red) == net(ST.clock, defines.wire_connector_id.circuit_red))
+  .. ' gauge_wired=' .. tostring(net(ST.gauge, defines.wire_connector_id.circuit_red) ~= 0 or net(ST.gauge, defines.wire_connector_id.circuit_green) ~= 0)
+  .. ' reads=' .. SM.reads(ST) .. ' clock=' .. ST.next.clock .. ' tipple=' .. label_key(ST.tipple)
+  .. ' th=' .. tostring(TH.built) .. ' houses=' .. #TH.houses .. ' lit=' .. lit_houses() .. ' thshed=' .. label_key(TH.depot)
+  .. ' thboard=' .. tostring(TH.status_text and TH.status_text.text and TH.status_text.text[1])
+  .. ' works=' .. WK.state('thornfell-causeway').state .. ' walls=' .. tostring(A4.walls) .. ' gate=' .. shut
+  .. ' quay=' .. Q.state .. ' g_staithe=' .. key3('a3-staithe') .. ' g_th=' .. key3('a3-thornfell') .. ' psp=' .. tostring(tech('production-science-pack')))
+"""
+
+CLOSE_FILL = CLOSE_MOD + "topup() rcon.print(ore())"
+CLOSE_STATE = CLOSE_MOD + """
+rcon.print('state=' .. ST.state .. ' streak=' .. (ST.streak or 0) .. ' ships=' .. (ST.ships or 0) .. ' spilled=' .. math.floor(ST.spilled_total or 0)
+  .. ' loaded=' .. math.floor(ST.loaded or 0) .. ' last=' .. tostring(ST.last and ST.last.hold) .. '/' .. tostring(ST.last and ST.last.spilled) .. ' ore=' .. ore())
+"""
+
+# the player's fix: a green wire from the gauge to the tipple, and the last pole of the
+# Company's telegraph taken down (the clock's wire goes with it)
+CLOSE_REWIRE = CLOSE_MOD + """
+local ok1 = ST.gauge.get_wire_connector(defines.wire_connector_id.circuit_green, true).connect_to(
+  ST.tipple.get_wire_connector(defines.wire_connector_id.circuit_green, true), false, defines.wire_origin.player)
+local last = ST.poles[#ST.poles]
+local p = game.connected_players[1]
+local mined = last.valid and last.minable_flag and last.mine{inventory = p and p.get_main_inventory(), force = true, raise_destroyed = true}
+local cut = net(ST.tipple, defines.wire_connector_id.circuit_red) == 0
+rcon.print('wired=' .. tostring(ok1) .. ' mined=' .. tostring(mined) .. ' clock_cut=' .. tostring(cut)
+  .. ' green_same=' .. tostring(net(ST.tipple, defines.wire_connector_id.circuit_green) == net(ST.gauge, defines.wire_connector_id.circuit_green)))
+"""
+
+# the stuck hints: found 21 min ago, Saint Orrin quay and Halfway Loop awake
+CLOSE_HINTS_SET = CLOSE_MOD + """
+-- the circuit network (the Maestro Pit's key, given when it is found: here it was woken by hand)
+f.technologies['circuit-network'].researched = true
+ST.discovered_tick = game.tick - 21 * 3600
+rcon.print('ok')
+"""
+CLOSE_HINTS = CLOSE_MOD + """
+rcon.print('m33=' .. tostring(has('m33')) .. ' m34=' .. tostring(has('m34')) .. ' key=' .. tostring(storage.keys.shown['production-science-pack'])
+  .. ' (hl=' .. tostring(HL and HL.state) .. ' circuit=' .. tostring(tech('circuit-network')) .. ' solvable=' .. tostring(ST.solvable_tick) .. ')')
+"""
+
+CLOSE_AWAKE = CLOSE_MOD + """
+local B = SL.bar_rail
+local rails = s.count_entities_filtered{type = 'straight-rail', area = {{B.x - 1, B.y1 - 1}, {B.x + 1, B.y2 + 1}}}
+local pl = storage.records and storage.records.plates or {}
+local function plate(id) return pl[id] and pl[id].state or 'nil' end
+rcon.print('staithe=' .. ST.state .. ' key=' .. tostring(storage.keys.granted['production-science-pack']) .. ' psp=' .. tostring(tech('production-science-pack'))
+  .. ' m35=' .. tostring(has('m35')) .. ' rails=' .. rails .. '/' .. tostring(ST.bar_rails) .. ' gate_open=' .. tostring(A4.gate_open ~= nil and A4.gate_open ~= false)
+  .. ' gate_left=' .. #(A4.gate or {}) .. ' tipple_locked=' .. tostring(not ST.tipple.minable_flag)
+  .. ' bunker_operable=' .. tostring(ST.bunkers[1].operable) .. ' engine1=' .. plate('engine-1') .. ' copper2=' .. plate('copper-2')
+  .. ' g_staithe=' .. key3('a3-staithe') .. ' ended=' .. tostring(storage.goals.a3_ended ~= nil))
+"""
+
+# Thornfell, seen from the coast: m31, its goal opens
+CLOSE_SEE_TH = CLOSE_MOD + """
+-- the headless server has no player: the check every player in Saltmouth gets, by hand
+local far = A3.seen({x = 1900, y = 760})
+local near = A3.seen({x = 2150, y = 1110})
+rcon.print('far=' .. tostring(far) .. ' near=' .. tostring(near))
+"""
+CLOSE_SEEN = CLOSE_MOD + "rcon.print('m31=' .. tostring(has('m31')) .. ' seen=' .. tostring(storage.act3.thornfell_seen ~= nil) .. ' g_th=' .. key3('a3-thornfell'))"
+
+CLOSE_ASK = CLOSE_MOD + """
+storage.act2.trust = 999
+local short = WK.ask('thornfell-causeway')
+storage.act2.trust = 1200
+local ok = WK.ask('thornfell-causeway')
+rcon.print('short=' .. tostring(short) .. ' ok=' .. tostring(ok) .. ' trust=' .. V.trust() .. ' state=' .. WK.state('thornfell-causeway').state)
+"""
+CLOSE_BUILT = CLOSE_MOD + """
+local c = L3.thornfell_causeway
+local y = math.floor(c.from.y / 2) * 2 - 1
+local rails = s.count_entities_filtered{type = 'straight-rail', area = {{c.from.x, y - 1}, {c.to.x, y + 1}}}
+local shoal = s.count_tiles_filtered{area = {{c.from.x, y - 1}, {c.to.x, y + 1}}, name = 'toc-shoal'}
+rcon.print('state=' .. WK.state('thornfell-causeway').state .. ' rails=' .. rails .. ' shoal=' .. shoal
+  .. ' thboard=' .. tostring(TH.status_text and TH.status_text.text and TH.status_text.text[1]) .. ' thshed=' .. label_key(TH.depot))
+"""
+CLOSE_TH_FEED = CLOSE_MOD + """
+TH.depot.get_inventory(defines.inventory.chest).insert{name = 'coal', count = 200}
+rcon.print('ok')
+"""
+CLOSE_TH_AFTER = CLOSE_MOD + """
+local q = V.quirk_signal(TH)
+rcon.print('used=' .. (TH.used.coal or 0) .. ' kept=' .. (TH.kept or 0) .. ' K=' .. tostring(q and q.name) .. ' lit=' .. lit_houses()
+  .. ' xTh=' .. tostring(has('xTh')) .. ' stage=' .. TH.stage .. ' grow=' .. tostring(V.grow_text('thornfell')[1]))
+"""
+CLOSE_TH_EMPTY = CLOSE_MOD + """
+TH.depot.get_inventory(defines.inventory.chest).clear()
+rcon.print('ok')
+"""
+CLOSE_TH_NEAR = CLOSE_MOD + """
+TH.depot.get_inventory(defines.inventory.chest).insert{name = 'coal', count = 200}
+TH.kept = 30 * 60 - 5
+rcon.print('ok')
+"""
+CLOSE_TH_STAGE = CLOSE_MOD + "rcon.print('stage=' .. TH.stage .. ' kept=' .. (TH.kept or 0) .. ' lit=' .. lit_houses())"
+
+# Act III's end: the rest of its required goals done
+CLOSE_FINISH = CLOSE_MOD + """
+local A = package.loaded[P .. 'scripts/act3/wells.lua']
+local QQ = package.loaded[P .. 'scripts/act3/quay.lua']
+if W.state ~= 'awake' then A.force_wake() end
+if Q.state ~= 'awake' then QQ.force_wake() end
+storage.act3.entered = storage.act3.entered or game.tick
+storage.act3.first_orrin_train = storage.act3.first_orrin_train or game.tick
+rcon.print('ok')
+"""
+CLOSE_END = CLOSE_MOD + """
+local G = storage.goals
+local g = GO.ACT4[1]
+rcon.print('ended=' .. tostring(G.a3_ended ~= nil) .. ' required=' .. tostring(GO.a3_required_done())
+  .. ' act4=' .. tostring(G.a3_ended ~= nil and game.tick - G.a3_ended > 60 * 60) .. ' a4goals=' .. #GO.ACT4
+  .. ' a4=' .. g.id .. ' a4done=' .. tostring(g.done()) .. ' a4target=' .. math.floor(g.target().x) .. ',' .. math.floor(g.target().y))
+"""
+CLOSE_GOTO = CLOSE_MOD + """
+local out = {}
+for _, w in ipairs({'staithe', 'tipple', 'thornfell', 'causeway', 'number-one'}) do
+  local t = A3.goto_target(w)
+  out[#out + 1] = w .. '=' .. (t and math.floor(t.x) .. ',' .. math.floor(t.y) or 'nil')
+end
+rcon.print(table.concat(out, ' '))
+"""
+
+
+def close(f, row):
+    """Slice 10: the act III close (docs/acto3.md, checks 11-14, 19, «El cierre en el juego»)."""
+    f.lua(MOD + "if not storage.act3.opened then M2.force_wake() end E.force_wake('halfway-loop') rcon.print('ok')", mod=True)
+    f.run_ticks(60 * 60)
+    out = f.lua(CLOSE_ASLEEP, mod=True)
+    f.lua(CLOSE_FINISH, mod=True)
+    f.run_ticks(120)
+    opened = f.lua(CLOSE_MOD + "rcon.print('g_staithe=' .. key3('a3-staithe') .. ' ended=' .. tostring(storage.goals.a3_ended ~= nil))", mod=True)
+    row("close: built asleep with the coast: the staithe's tipple on the Company clock's red wire, the gauge unwired",
+        "act3 v3" in out and "staithe=dormant" in out and "bunkers=2" in out and "oreonly=true" in out
+        and "+1 " in out and "tipple_red=true" in out and "same=true" in out and "gauge_wired=false" in out
+        and "tipple=toc-act3.tipple-status" in out, out)
+    row("close: Thornfell built dark and empty (all four rows), its causeway broken; Number One's wall and shut gate",
+        "th=true" in out and "houses=16" in out and "lit=0" in out and "thboard=toc-village.empty" in out
+        and "works=broken" in out and "walls=nil" not in out and "gate=8" in out, out)
+    row("close: goals: the staithe waits for the quay (if asleep), Thornfell for m31; no Production science pack",
+        ("g_staithe=open/false" in out if "quay=awake" in out else "g_staithe=toc-goals.a3-blocked-quay/false" in out)
+        and "g_th=toc-goals.a3-blocked-m31/false" in out
+        and "psp=false" in out and "g_staithe=open/false" in opened and "ended=false" in opened, f"{out}; quay awake: {opened}")
+
+    # the Company's way: 8 minutes on the clock with full bunkers, never a full ship, ore in the sea
+    f.lua(CLOSE_FILL, mod=True)
+    for _ in range(8):
+        f.run_ticks(60 * 60)
+        f.lua(CLOSE_FILL, mod=True)
+    out = f.lua(CLOSE_STATE, mod=True)
+    row("close: on the clock it spills and never sails three full colliers",
+        "state=dormant" in out and "streak=0" in out and "spilled=0 " not in out and "ships=0" not in out, out)
+
+    f.lua(CLOSE_HINTS_SET, mod=True)
+    f.run_ticks(120)
+    f.lua(CLOSE_MOD + "ST.solvable_tick = game.tick - 21 * 3600 rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    hints = f.lua(CLOSE_HINTS, mod=True)
+    row("close: the stuck hints m33 and m34 at 10 and 20 min; the Production science pack key shows",
+        "m33=true m34=true key=true" in hints, hints)
+
+    out = f.lua(CLOSE_REWIRE, mod=True)
+    row("close: the gauge wired to the tipple, the last Company pole taken down: the clock is cut",
+        "wired=true" in out and "mined=true" in out and "clock_cut=true" in out and "green_same=true" in out, out)
+    st, used = f.lua(CLOSE_STATE, mod=True), 0
+    while "state=awake" not in st and used < 25 * MINUTE:
+        f.run_ticks(60 * 60)
+        used += 60 * 60
+        f.lua(CLOSE_FILL, mod=True)
+        st = f.lua(CLOSE_STATE, mod=True)
+    f.run_ticks(660)
+    awake = f.lua(CLOSE_AWAKE, mod=True)
+    row("close: on the tide three colliers sail full with nothing spilled: the staithe wakes (15 min at least)",
+        "state=awake" in st and 14 * MINUTE <= used <= 22 * MINUTE, f"{used // 3600} min; {st}")
+    row("close: awake: the Production science pack key, m35, the bar line laid, the plates, Number One's gate open",
+        "key=true" in awake and "psp=true" in awake and "m35=true" in awake and "rails=0/" not in awake
+        and "gate_open=true" in awake and "gate_left=0" in awake and "tipple_locked=true" in awake
+        and "bunker_operable=true" in awake and "engine1=nil" not in awake and "copper2=nil" not in awake
+        and "g_staithe=open/true" in awake and "ended=true" in awake, awake)
+
+    seen = f.lua(CLOSE_SEE_TH, mod=True)
+    f.run_ticks(120)
+    out = f.lua(CLOSE_SEEN, mod=True)
+    row("close: Thornfell seen from the coast (within 200 tiles): m31, its goal opens", "far=false near=true" in seen
+        and "m31=true" in out and "seen=true" in out and "g_th=open/false" in out, f"{seen}; {out}")
+    out = f.lua(CLOSE_ASK, mod=True)
+    f.run_ticks(62 * 60)
+    built = f.lua(CLOSE_BUILT, mod=True)
+    row("close: the causeway costs 1,000 Trust and is rebuilt in a minute, track across",
+        "short=false" in out and "ok=true" in out and "trust=200" in out and "state=done" in built
+        and "rails=0" not in built and "shoal=0" in built and "thboard=toc-village.empty" not in built, f"{out}; {built}")
+    f.lua(CLOSE_TH_FEED, mod=True)
+    f.run_ticks(65 * 60)
+    out = f.lua(CLOSE_TH_AFTER, mod=True)
+    row("close: Thornfell takes coal (20 a minute), its first row lit, xTh, its kept clock on board signal K",
+        any(f"used={n} " in out for n in (20, 21, 22, 23)) and "K=signal-K" in out and "lit=4" in out and "xTh=true" in out and "stage=1" in out
+        and "grow=toc-village.grow-keep" in out and "kept=0" not in out, out)
+    f.lua(CLOSE_TH_EMPTY, mod=True)
+    f.run_ticks(120)
+    reset = f.lua(CLOSE_TH_AFTER, mod=True)
+    f.lua(CLOSE_TH_NEAR, mod=True)
+    f.run_ticks(10 * 60)
+    grown = f.lua(CLOSE_TH_STAGE, mod=True)
+    row("close: Thornfell's clock goes back to zero when its shed runs out; 30 min kept grows it",
+        "kept=0" in reset and "stage=2" in grown, f"{reset}; {grown}")
+
+    mid = f.lua(CLOSE_END, mod=True)
+    f.run_ticks(62 * 60)
+    out = f.lua(CLOSE_END, mod=True)
+    row("close: act III ends with the staithe (its required goals done); a minute later the goals turn to act IV",
+        "ended=true" in mid and "required=true" in mid and "act4=true" in out
+        and "a4goals=1" in out and "a4=a4-cross" in out and "a4done=false" in out and "a4target=2326,527" in out, f"{mid}; {out}")
+    out = f.lua(CLOSE_GOTO, mod=True)
+    row("close: /toc-goto staithe, tipple, thornfell, causeway and number-one", "nil" not in out, out)
+
+
 def main(argv):
     keep = "--keep" in argv
     rows = []
@@ -979,10 +1248,12 @@ def main(argv):
     f = Factorio.start("debug")
     try:
         f.run_ticks(60)
-        if "--entry" not in argv and "--oil" not in argv:
+        if "--entry" not in argv and "--oil" not in argv and "--close" not in argv:
             terrain(f, row)
         errs_before = ""
-        if "--oil" in argv:
+        if "--close" in argv:
+            close(f, row)
+        elif "--oil" in argv:
             oil(f, row)
         elif "--terrain" not in argv:
             entry(f, row)
@@ -999,6 +1270,7 @@ def main(argv):
             row("entry: still LIVE after a save and a load", "live=true" in out and "title=toc-ui.radio-title-live" in out
                 and "opened=true" in out and "halfway=awake" in out, out)
             oil(f, row)
+            close(f, row)
         # the signal ruins' own failed-run lines (the yard's ruins run in the debug scenario)
         errs = "\n".join(l for l in (errs_before + "\n" + f.errors()).splitlines() if "[toc signals]" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")

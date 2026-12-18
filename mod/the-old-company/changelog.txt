@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.2
+Date: 2026-12-18
+  Features:
+    - The Saltmouth ore staithe closes act III: the Company ran its tipple by a clock, and the sea keeps its own
+      hours. Get three colliers away full with nothing tipped into the sea and the staithe is yours: the
+      Production science pack key, the engine and copper plates, the Company's line along the bar, and Number One
+      Works' gate opens.
+    - Thornfell, the empty village on the islet: the villages can rebuild its causeway for 1,000 Trust. It wants
+      coal, and it remembers the winter: it only grows after 30 minutes in a row without running out of anything.
+    - Number One Works stands across the strait, walled in, seen from the end of the staithe. What is inside comes
+      with act IV.
+    - Act III ends in the goals window, which then turns to act IV. Five new messages from Morwen.
+  Changes:
+    - Older saves get the staithe, Thornfell and the wall, except where you have built on their site.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.1
 Date: 2026-12-18
   Features:

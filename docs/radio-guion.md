@@ -141,6 +141,17 @@ Aquí llega el primer giro: el canal pasa de RECORDING a LIVE. Cierra con el car
 | 34 | Pista: 40 min en el cargadero de mineral | Nothing loads at the staithe until the water says so. Watch what the tide gauge is wired to. The Company tried to fight the sea with a clock and lost every time. |
 | 35 | Se despierta el cargadero de mineral | Ore going out over the water again. You can see Number One Works from the end of the staithe. The gate's open. I'd go carefully; the Company kept its best secrets behind that wall. |
 
+En el juego desde v0.11.2 (m31, m33–m35; m32 desde v0.11.1). **Apuesta (18 dic 2026, Claude, v0.11.2):** m33 y m34 salen a los 10 y 20 min, como las demás pistas, no a los 20 y 40. Español en `locale/es-ES/act3-close.cfg`:
+
+| # | Español |
+| --- | --- |
+| 31 | Thornfell, allá arriba en la loma. Vacío desde el invierno en que la Compañía cortó los trenes de carbón para dar ejemplo. Si alguna vez te apetece demostrar que la Compañía se equivocaba, yo empezaría por ahí. |
+| 33 | El cargadero de mineral volcaba directamente en las bodegas de los barcos. El horario lo ponía la marea, no la Compañía, y eso los volvía locos. |
+| 34 | En el cargadero no se carga nada hasta que lo dice el agua. Fíjate en qué tiene cableado el mareógrafo. La Compañía intentó pelearse con el mar a golpe de reloj y perdió todas las veces. |
+| 35 | Mineral saliendo otra vez por encima del agua. Desde el final del cargadero se ve Number One Works. La puerta está abierta. Yo iría con cuidado; la Compañía guardaba sus mejores secretos detrás de esa tapia. |
+
+Fuera del guion: xTh, con la primera familia de vuelta en Thornfell ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)): «Smoke from a Thornfell chimney. I've had a glass on that hill for twelve years, and that's the first. Keep it lit. They're counting the days.» / «Humo en una chimenea de Thornfell. Llevo doce años con un catalejo apuntando a esa loma, y es el primero. Que no se apague. Están contando los días.»
+
 ### Pistas de Halfway Loop (apuesta, 18 dic 2026, Claude, v0.11.0)
 
 Fuera del guion aprobado ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)). Salen a los 10 y 20 min junto a Halfway Loop dormida, solo con Automated rail transportation investigada; ninguna tras despertar.

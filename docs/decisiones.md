@@ -102,6 +102,23 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 18 dic 2026 (apuestas delegadas, v0.11.2)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 10 del orden de construcción de [prototipo.md](prototipo.md), el cierre del acto III.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** el cargadero sin cinta ni cargadores: el script pasa el mineral de las tolvas (2 × 1.000, solo hierro) al carbonero o al mar, 8 por segundo | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** el carbonero atraca y zarpa con lo que leen los cables el segundo anterior, no zarpa al llenarse, y no se tira nada mientras está atracado | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** el cable del reloj va por 21 postes bloqueados menos el último: se arregla quitando ese poste y cableando el mareógrafo a la volcadora | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** m33 y m34 a los 10 y 20 min (no 20 y 40), contando desde encontrar el cargadero o desde el muelle de Saint Orrin despierto, con circuitos investigados y Halfway Loop despierta | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** la vía de la Compañía por la barra en x = 2091, de y 647 a 845, sobre terraplén; el jugador la une a Halfway Loop | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** la tapia, el postigo y la puerta del acto IV se construyen ya con el cierre del acto III; la puerta son 8 piezas de 1 × 1 y el cargadero la abre al despertar (m35 «The gate's open») | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** Thornfell con sus cuatro filas construidas y oscuras desde el principio, vacío hasta la calzada; carbón 20/min; crece tras 30 min seguidos con algo de todo en el almacén; una fila encendida por etapa | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** la calzada de Thornfell es una obra de `works.lua` que no se puede pedir hasta abrir la costa; las obras llevan su propia función de terreno | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** el acto III acaba con sus metas no opcionales; un minuto después la ventana pasa al acto IV con una sola meta, «Go into Number One Works», que dice que ahí acaba esta versión | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** `setup` versión 3 para partidas viejas: no se construye donde hay algo del jugador, y un cargadero no construido cuenta como despierto y da la llave | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+
 ## 18 dic 2026 (apuestas delegadas, v0.11.1)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 9 del orden de construcción de [prototipo.md](prototipo.md), el petróleo del acto III.
@@ -158,6 +175,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 7 del 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).
+- Cierre del acto III en el juego (18 dic, v0.11.2, Claude): el cargadero sin cinta, el cable del reloj por postes con el último quitable, la puerta de Number One abierta ya con el acto IV sin construir, la manía de Thornfell, el paso al acto IV en la ventana de metas, el español de m31, m33–m35 y xTh ([acto3.md](acto3.md#el-cierre-en-el-juego-v0112)).
 - Petróleo del acto III en el juego (18 dic, v0.11.1, Claude): recetas propias de la Compañía, el anillo de tubo, el gas que quema Ebbwater, el muelle recolocado, xW2 sin nombrar la pieza, el combustible sólido de Ebbwater ([acto3.md](acto3.md#el-petróleo-en-el-juego-v0111)).
 - Mensajes nuevos de radio de las páginas del 17 dic: xW1, xW2, xW, xH1, xH2, xQ1, xQ2, xQ, xTh ([acto3.md](acto3.md)), xT1, xT2 ([records-impl.md](records-impl.md)), xN1 ([acto4.md](acto4.md)), xE2, xU1, xU2 ([epilogo-impl.md](epilogo-impl.md)); y el texto en español de m12, m23, m32 y m39.
 - Guía de inicio (16 dic, a petición de Jorge tras jugar v0.9.4): los 8 pasos, sus textos, la flecha y la marca en el mapa, que vaya en ventana aparte de la radio y que se pueda quitar en ajustes ([prototipo.md](prototipo.md)).
