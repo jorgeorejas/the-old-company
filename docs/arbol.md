@@ -14,6 +14,7 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 - **El mapa manda antes que el candado:** el crudo solo está en la marisma de Ebbwater (acto III), así que el petróleo y la ciencia azul llegan por el disparador normal, sin candado.
 - **Plano inclinado → Railway:** no hay trenes hasta cerrar el acto I; la ciencia verde sigue libre.
 - **Visibilidad:** cada llave está oculta hasta que encuentras su ruina; entonces aparece con «Wake <ruina>».
+- **Excepción, Railway (apuesta, 17 dic 2026, Claude, v0.9.9):** la llave de Railway se ve desde el principio, bloqueada con «Wake the Ermita Incline». Un veterano de la quinta ronda de partidas a ciegas buscó trenes al minuto 55, la encontró cerrada y nada decía qué ruina la devolvía. Revisa, solo para esta llave, el descarte «llaves visibles desde el principio» (abajo): es la llave que el jugador busca antes, y su texto lleva a la ruina. Las demás siguen ocultas hasta encontrar su ruina. Código: `shown = true` en `key-list.lua`.
 - **Calidad:** los módulos de calidad llegan con el horno alto (acto IV). Durante el arco, la calidad solo viene de los récords («Company grade», [records.md](records.md)).
 - **Ruinas menores:** ocho mejoras del ingeniero: +10 huecos de inventario, +15 % al andar, +25 % fabricación a mano, +4 casillas de alcance, +5 % productividad minera, +1 objeto por brazo, +10 % frenada de trenes y el plano de la zona siguiente.
 - **Pueblos:** Grindle Row en la etapa 2 abre «Company bakery» (rojo + verde, 100 unidades); Low Kessick abre «Company cannery».
@@ -64,7 +65,7 @@ Precedente oficial: en Fulgora, Recycling se abre al minar una vault ruin.
 
 ## Estado
 
-- Patentes Coal washing y Company brickwork: en el mod.
+- Patentes Coal washing y Company brickwork: en el mod. Desde v0.9.9 (apuesta, 17 dic 2026, Claude) no se ven en el árbol hasta que su ruina las da: en gris confundieron en las rondas 1, 2 y 5 de partidas a ciegas («Coal washing» bloqueada parecía «aún no puedo hacer el lavadero», aunque la receta se sabe desde el principio). Las llaves vainilla no cambian.
 - Llaves (v0.9.1): Railway vuelve con el plano inclinado, Elevated rail con Hollow Cross y Circuit network al encontrar el pozo Maestro. Fluid wagon, Production science pack, Quality module, Rocket silo y los tres planetas están cerradas hasta que existan sus ruinas.
 - Patente Drained seams, mejoras de las ruinas menores e investigaciones de los pueblos: sin hacer.
 

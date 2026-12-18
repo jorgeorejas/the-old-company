@@ -198,9 +198,12 @@ local function unlock_for_scenario()
       local rec = force.recipes and force.recipes[r]
       if rec then rec.enabled = true end
     end
+    -- the ruins' reward technologies stay out of the tree until the ruin gives them (since
+    -- 0.9.9: "Coal washing" shown Locked confused players in rounds 1, 2 and 5, though the
+    -- washery's recipe is known from the start); lib.grant_tech shows them
     for _, t in pairs({"toc-coal-washing", "toc-company-brickwork"}) do
       local tech = force.technologies and force.technologies[t]
-      if tech then pcall(function() tech.visible_when_disabled = true end) end
+      if tech then pcall(function() tech.visible_when_disabled = tech.researched end) end
     end
   end
   lib.lock_landfill(not lib.is_awake("incline"))
@@ -295,6 +298,7 @@ local function on_built(event)
   if not (e and e.valid) then return end
   if e.type == "rail-signal" or e.type == "rail-chain-signal" then sig.on_built(event) return end
   if e.type == "locomotive" then lib.enqueue("m7") return end
+  if e.type == "train-stop" then act2.village.on_built_stop(e) return end
   washery.on_built(e)
   pumphouse.on_built(e)
   limekilns.on_built(e)
@@ -303,6 +307,7 @@ end
 local build_filters = {
   {filter = "name", name = "toc-coal-washery"},
   {filter = "type", type = "locomotive"},
+  {filter = "type", type = "train-stop"},
   {filter = "type", type = "pump"},
   {filter = "type", type = "mining-drill"},
   {filter = "type", type = "rail-signal"},

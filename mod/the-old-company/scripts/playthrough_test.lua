@@ -525,6 +525,20 @@ steps = {
     return true
   end,
 
+  -- 0.9.9: a ruin's reward technology stays out of the tree until the ruin gives it ("Coal
+  -- washing" shown Locked confused rounds 1, 2 and 5); the railway key shows from the start,
+  -- its lock text naming the incline
+  function()
+    local t = game.forces.player.technologies
+    local cw, key = t["toc-coal-washing"], t["toc-key-railway"]
+    rec("reward technologies hidden until given; the railway key shows which ruin gives it back",
+      not cw.enabled and not cw.visible_when_disabled and not t["toc-company-brickwork"].visible_when_disabled
+      and key.enabled and key.visible_when_disabled and not key.researched,
+      string.format("coal washing enabled=%s visible=%s; railway key enabled=%s visible=%s", tostring(cw.enabled),
+        tostring(cw.visible_when_disabled), tostring(key.enabled), tostring(key.visible_when_disabled)))
+    return true
+  end,
+
   -- ACT I · the washery
   function()
     go(-709.5, -224)
@@ -556,6 +570,10 @@ steps = {
   -- Steel processing is researched and the pumphouse is on the map: Morwen's line for it waits its turn
   until_("radio has the Steel processing line ready (xPs)", function()
     return storage.radio.queued.xPs or storage.radio.sent.xPs
+  end, 5, function() return "" end),
+  -- 0.9.9: and the Engine one (the research stretch had one beat only)
+  until_("radio has the Engine line ready (xPe)", function()
+    return storage.radio.queued.xPe or storage.radio.sent.xPe
   end, 5, function() return "" end),
   -- the research the pumphouse step names and lists, by the game's own names ("Automation 2"
   -- has no technology-name.automation-2 key: a playtest screenshot showed "Unknown key")
@@ -854,6 +872,34 @@ steps = {
   end,
   until_("finding the Maestro gives the circuit network", function()
     return game.forces.player.technologies["circuit-network"].researched end, 30, function() return "" end),
+  -- 0.9.9, round 5's false positive: the shift board wired to the winder, the cage loaded but
+  -- on no wire: the winder must not pull
+  function()
+    local S = storage.ruins.maestro
+    local green = defines.wire_connector_id.circuit_green
+    if have("coal") < 50 then mine("coal", 50) end
+    hand(S.cage, "coal", 50)
+    local ok = false
+    pcall(function()
+      ok = S.board.get_wire_connector(green, true).connect_to(S.winder.get_wire_connector(green, true), false,
+        defines.wire_origin.player)
+    end)
+    data.fp_tick = game.tick
+    rec("Maestro: green wire from the shift board to the winder", ok, "")
+    return ok and true or "stop"
+  end,
+  function()
+    if game.tick - data.fp_tick < 5 * 60 then return end
+    local S = storage.ruins.maestro
+    local l
+    pcall(function() l = S.winder.custom_status.label end)
+    rec("Maestro: the board alone on the winder does not pull (the cage is on no wire)", S.shift == 1 and S.run_end == nil
+      and type(l) == "table" and type(l[3]) == "table" and l[3][1] == "entity-status.toc-winder-no-cage",
+      "shift " .. S.shift .. " running " .. tostring(S.run_end ~= nil) .. " hover " .. serpent.line(l))
+    -- take the coal back: the shift loop below loads the cage once it is wired
+    take(S.cage, "coal", 50, defines.inventory.chest)
+    return true
+  end,
   function()
     local S = storage.ruins.maestro
     local red = defines.wire_connector_id.circuit_red
@@ -868,7 +914,16 @@ steps = {
   end,
   function()
     local S = storage.ruins.maestro
-    if S.state == "awake" then rec("Maestro wakes after three shifts", true, "shift " .. S.shift) return true end
+    if S.state == "awake" then
+      local l
+      pcall(function() l = S.winder.custom_status.label[1] end)
+      rec("Maestro wakes after three shifts (cage on red, board on green), the winder says it is awake",
+        l == "entity-status.toc-winder-awake", "shift " .. S.shift .. " hover " .. tostring(l))
+      -- 0.9.9: act II ends from the act goals, not from the Maestro
+      rec("the Maestro does not end act II while act goals are open", not storage.goals.ended
+        and storage.goals.cur ~= "end", tostring(storage.goals.cur))
+      return true
+    end
     if t_step == 0 then t_step = game.tick end
     if game.tick - t_step > 10 * 3600 then rec("Maestro wakes after three shifts", false, "shift " .. S.shift .. " " .. S.state) return "stop" end
     if S.shift ~= data.shift then
@@ -973,6 +1028,9 @@ steps = {
     local gf = player().gui.screen.toc_goals
     rec("act goals went grindle, coal, bricks, Low Kessick in order and stay up",
       table.concat(gseen, ",") == "grindle,coal,bricks,lowkessick" and gf and gf.valid, table.concat(gseen, ","))
+    -- 0.9.9: nine goals (the rail goal after bread and tins), counted as asked
+    local c = gf and gf.valid and gf.head.count.caption
+    rec("act goals count 4 of 9", type(c) == "table" and tonumber(c[2]) == 4 and tonumber(c[3]) == 9, serpent.line(c))
     return true
   end,
 }

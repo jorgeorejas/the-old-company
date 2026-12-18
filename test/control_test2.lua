@@ -219,10 +219,33 @@ local MS = storage.ruins.maestro
 print("maestro built:", MS.built, "cage:", MS.cage ~= nil, "winder:", MS.winder ~= nil, "board:", MS.board ~= nil, "shift", MS.shift, "state", MS.state)
 player.position = {x = 180, y = 310}; advance(2)
 print("discovered:", MS.discovered_tick ~= nil, "circuit tech:", techs["circuit-network"].researched)
-local function net(signals) MS.winder._nets = {[1] = {signals = signals}} end
+-- since 0.9.9 the winder reads the cage's own network (id 7 here) and the cage itself
+local function cage_holds(signals)
+  local i = MS.cage.get_inventory(); i.clear()
+  for _, x in ipairs(signals) do i.insert{name = x.signal.name, count = x.count} end
+end
+local function net(signals, other)
+  MS.winder._nets = {[1] = {network_id = 7, signals = signals}, [2] = other}
+  MS.cage._nets = {[1] = {network_id = 7, signals = signals}}
+  cage_holds(signals)
+end
+local coal50 = {{signal = {type = "item", name = "coal"}, count = 50}}
+-- round 5: only the shift board wired to the winder (its coal = 50), the cage on no wire
+MS.cage._nets = nil; cage_holds(coal50)
+MS.winder._nets = {[2] = {network_id = 9, signals = coal50}}
+advance(2); print("board only, cage unwired ->", MS.run_end ~= nil)
+-- the cage on a wire that reaches the winder carrying nothing (a dead combinator between)
+MS.cage._nets = {[1] = {network_id = 8, signals = coal50}}
+MS.winder._nets = {[1] = {network_id = 7, signals = {}}, [2] = {network_id = 9, signals = coal50}}
+advance(2); print("empty red + board green ->", MS.run_end ~= nil)
+-- the board on the cage's own wire with the cage empty: the board's coal stands in for the load
+MS.cage._nets = {[1] = {network_id = 7, signals = coal50}}; cage_holds({})
+MS.winder._nets = {[1] = {network_id = 7, signals = coal50}}
+advance(2); print("board on the cage's wire, cage empty ->", MS.run_end ~= nil, "hover", MS.winder.custom_status and MS.winder.custom_status.label[3][1])
 net({{signal = {type = "item", name = "coal"}, count = 40}}); advance(2); print("coal 40 ->", MS.run_end ~= nil)
 net({{signal = {type = "item", name = "coal"}, count = 50}, {signal = {type = "item", name = "stone"}, count = 3}}); advance(2); print("coal 50 + stone ->", MS.run_end ~= nil)
-net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(2); print("coal 50 ->", MS.run_end ~= nil)
+net(coal50, {network_id = 9, signals = coal50}); advance(2); print("cage 50 on red + board 50 on green ->", MS.run_end ~= nil)
 advance(9); print("after run: shift", MS.shift, "state", MS.state, "cage coal", MS.cage.get_inventory().get_item_count("coal"))
 net({{signal = {type = "item", name = "small-lamp"}, count = 5}}); advance(11); print("lamps: shift", MS.shift)
-net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(11); print("coal again: shift", MS.shift, "state", MS.state, "m26", storage.radio.sent.m26 or storage.radio.queued.m26)
+net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(11); print("coal again: shift", MS.shift, "state", MS.state, "m26", storage.radio.sent.m26 or storage.radio.queued.m26,
+  "winder hover", MS.winder.custom_status and MS.winder.custom_status.label[1])

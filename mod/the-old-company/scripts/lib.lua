@@ -636,6 +636,7 @@ function lib.grant_tech(name)
   pcall(function()
     local t = game.forces["player"].technologies[name]
     t.enabled = true
+    t.visible_when_disabled = true
     t.researched = true
   end)
 end

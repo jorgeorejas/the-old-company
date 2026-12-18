@@ -3,7 +3,9 @@
 -- (since 0.9.8; it waited for the start guide's end note before), a window of its own, in the
 -- guide's place, leads through act II one goal at a time, with the guide's arrow and
 -- map pin and a live progress line (stage, what the goods shed is short of, Trust). A goal
--- already done is skipped; the window closes a minute after the last one. It never names the
+-- already done is skipped, and the count says so ("goals 7, 8 done earlier", since 0.9.9); the
+-- window closes a minute after the last one. Act II ends here, once, when every goal is done
+-- (since 0.9.9; the Maestro Pit said so before, with goals still open). It never names the
 -- piece a ruin is missing. Words: locale/*/goals.cfg, section [toc-goals]. Off with the
 -- per-player setting toc-goals, apart from toc-guide: turning the tutorial off still leaves
 -- the goals.
@@ -91,6 +93,21 @@ local function doran_pins(names)
   end
 end
 
+-- Low Kessick's bricks: once it wants them (its stage 2), the stone nearest it is pinned too
+-- (apuesta, 17 Dec 2026, Claude: a round-5 playtest found no stone near Low Kessick).
+local function with_kessick_stone(pins)
+  return function(player)
+    local out = pins and pins(player) or {}
+    local st = KESSICK.stone
+    if st and vstate(KESSICK.id).stage == 2 then
+      out[#out + 1] = {x = st.x, y = st.y, icon = {type = "item", name = "stone"}}
+    end
+    return out
+  end
+end
+
+local function halt(d) return {x = d.halt.x, y = d.halt.y, r = village.HALT_R} end
+
 -- Each goal: id (locale key), text parameters, where it points, research it lists and ticks
 -- off, live progress lines and when it is done.
 GO.GOALS = {
@@ -111,6 +128,7 @@ GO.GOALS = {
    lines = function() return village_lines(KESSICK) end,
    done = function() return vstate(KESSICK.id).stage >= 2 end},
   {id = "bread", target = function() return shed(GRINDLE) end,
+   pins = with_kessick_stone(),
    techs = {"toc-company-bakery", "toc-company-cannery"},
    lines = function()
      local l = village_lines(GRINDLE)
@@ -118,7 +136,21 @@ GO.GOALS = {
      return l
    end,
    done = function() return used("toc-bread") > 0 and used("toc-tins") > 0 end},
-  {id = "hollowcross", reveal = {"hollowcross"},
+  -- trains matter in act II (apuesta, 17 Dec 2026, Claude, after the round-5 blind playtests):
+  -- stage 3 uses nearly a full backpack of coal and bricks every half hour, and the Halts
+  -- unload trains into the sheds
+  {id = "rail", params = function()
+     return {village.rate(3, "coal"), village.rate(3, "stone-brick"), village.RAIL_GOAL}
+   end,
+   target = function() return halt(GRINDLE) end,
+   pins = with_kessick_stone(doran_pins({"coal", "stone"})),
+   lines = function()
+     local l = village_lines(GRINDLE)
+     table.insert(l, 1, {"toc-goals.rail-line", village.rail_total(), village.RAIL_GOAL})
+     return l
+   end,
+   done = function() return village.rail_total() >= village.RAIL_GOAL end},
+  {id = "hollowcross", reveal = {"hollowcross"}, pins = with_kessick_stone(),
    target = function()
      local R = hollow_cross()
      if R and R.box and R.box.valid then return {x = R.box.position.x, y = R.box.position.y, r = 30} end
@@ -126,11 +158,11 @@ GO.GOALS = {
      return {x = o.x + 70, y = o.y, r = 30}
    end,
    done = function() local R = hollow_cross() return R ~= nil and R.state == "awake" end},
-  {id = "bridge", reveal = {"bridge"}, params = function() return {L.south.bridge.cost} end,
+  {id = "bridge", reveal = {"bridge"}, pins = with_kessick_stone(), params = function() return {L.south.bridge.cost} end,
    target = function() local b = L.south.bridge.board return {x = b.x + 0.5, y = b.y + 0.5, r = 8} end,
    lines = function() return {{"toc-goals.trust-of", village.trust(), L.south.bridge.cost}} end,
    done = function() return works.state(L.south.bridge.id).state ~= "broken" end},
-  {id = "maestro", reveal = {"maestro"}, target = function() return ruin_at("maestro") end,
+  {id = "maestro", reveal = {"maestro"}, pins = with_kessick_stone(), target = function() return ruin_at("maestro") end,
    lines = function()
      local R = storage.ruins and storage.ruins.maestro or {}
      local n = #maestro.SHIFTS
@@ -141,6 +173,7 @@ GO.GOALS = {
 
 local function state()
   storage.goals = storage.goals or {players = {}, history = {}, revealed = {}}
+  storage.goals.early = storage.goals.early or {}
   return storage.goals
 end
 
@@ -209,25 +242,34 @@ local function hide(player, P)
   G.clear_marks(P)
 end
 
+-- "Act II · 9 of 9", or "Act II · 9 of 9 · goals 7, 8 done earlier" (as the start guide
+-- does: round 5 saw the count jump from 6 of 8 to the end and nothing said why)
+local function count_caption(S, idx)
+  local early = S.early or {}
+  if #early == 0 then return {"toc-goals.count", idx, #GO.GOALS} end
+  return {"toc-goals.count-early", idx, #GO.GOALS, table.concat(early, ", "), #early}
+end
+
 local function show(player, P, idx)
   local f = frame(player)
   local news = G.news and G.news()
   f.inner.news.visible = news ~= nil
   if news then f.inner.news.caption = news end
   local goal = GO.GOALS[idx]
+  local S = state()
   if not goal then
     f.inner.body.caption = {"toc-goals.end"}
     f.inner.lines.visible = false
     f.inner.list.visible = false
     f.inner.where.caption = ""
-    f.head.count.caption = ""
+    f.head.count.caption = {"toc-goals.count-all", #GO.GOALS}
     G.clear_marks(P)
     return
   end
   local body = {"toc-goals." .. goal.id}
   for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
   f.inner.body.caption = body
-  f.head.count.caption = {"toc-goals.count", idx, #GO.GOALS}
+  f.head.count.caption = count_caption(S, idx)
   local lines = goal.lines and goal.lines()
   f.inner.lines.visible = lines ~= nil
   if lines then f.inner.lines.caption = nl(lines) end
@@ -268,6 +310,22 @@ function GO.tick()
     idx, goal = GO.current()
     local id = goal and goal.id or "end"
     if S.cur ~= id then
+      local n = idx or (#GO.GOALS + 1)
+      -- an older save: where the goals stood, by id
+      if S.cur and not S.idx then
+        for i, g in ipairs(GO.GOALS) do if g.id == S.cur then S.idx = i end end
+      end
+      -- the goals between the old one and this one were done earlier, unseen: say so
+      if S.cur and S.idx and n > S.idx + 1 then
+        for k = S.idx + 1, n - 1 do S.early[#S.early + 1] = k end
+      end
+      S.idx = n
+      -- act II ends once, here, when every goal is done (since 0.9.9; the Maestro Pit said
+      -- "end of Act II" before, while the goals showed 4 of 8)
+      if id == "end" and S.cur and not S.ended then
+        S.ended = true
+        lib.note({"toc-msg.act2-end"})
+      end
       -- the goals between the old one and this one are done (in order, as they were seen)
       if S.cur then
         S.history[#S.history + 1] = {id = S.cur, tick = game.tick}

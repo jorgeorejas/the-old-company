@@ -202,6 +202,8 @@ function P.tick()
   if R.state ~= "awake" and storage.revealed and storage.revealed[P.ID] then
     local t = game.forces["player"].technologies["steel-processing"]
     if t and t.researched then lib.enqueue("xPs") end
+    local e = game.forces["player"].technologies["engine"]
+    if e and e.researched then lib.enqueue("xPe") end
   end
   if R.state ~= "stirring" then return end
   if not (R.pump and R.pump.valid) then P.on_destroyed(); return end
