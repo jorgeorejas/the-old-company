@@ -106,6 +106,7 @@ function M.tick()
   village.tick()
   works.tick()
   maestro.tick()
+  ask.tick()
   local v = village.state()
   local R = storage.radio
   -- The reaction to a question comes at the next milestone after it was asked,

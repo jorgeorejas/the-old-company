@@ -36,6 +36,25 @@ sig.fast_replaceable_group = nil
 
 data:extend({depot, sig})
 
+-- The village drawing office (apuesta, 18 Dec 2026, Claude, after blind round 8: the veteran's
+-- labs were 2,000 tiles from Low Kessick when it found the cannery patent). From stage 2 each
+-- village lends the player the Company's old drawing office by its goods shed: a lab that needs
+-- no power, so its patent can be researched there. One per village, not minable.
+local base_lab = data.raw.lab and data.raw.lab["lab"]
+if base_lab then
+  local office = deepcopy(base_lab)
+  office.name = "toc-drawing-office"
+  office.minable = nil
+  office.energy_source = {type = "void"}
+  office.next_upgrade = nil
+  office.fast_replaceable_group = nil
+  office.module_slots = 0
+  office.allowed_effects = {}
+  office.flags = {"placeable-neutral", "player-creation", "not-blueprintable", "not-deconstructable", "not-upgradable"}
+  office.placeable_by = nil
+  data:extend({office})
+end
+
 -- Maestro Pit (closing ruin of Act II) -------------------------------------------
 local iron = data.raw.container["iron-chest"]
 local cage = deepcopy(iron)
@@ -150,14 +169,16 @@ extend[#extend + 1] = farm_recipe
 
 -- Company patents the villages open (tree decisions, 16 Dec 2026): Grindle Row's stage 2
 -- shows the bakery, Low Kessick's the cannery. Researched in the lab like any technology,
--- but hidden until the village asks (scripts/act2/village.lua turns them on).
+-- but hidden until the village asks (scripts/act2/village.lua turns them on). 50 units of 15 s
+-- since 0.10.1 (100 of 30 s before; apuesta, 18 Dec 2026, Claude): with the village's drawing
+-- office alone that is 12.5 minutes.
 local packs = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}}
 extend[#extend + 1] = {
   type = "technology", name = "toc-company-bakery",
   icons = {{icon = G .. "icons/icon-bread.png", icon_size = 64}},
   effects = {{type = "unlock-recipe", recipe = "toc-farm"}, {type = "unlock-recipe", recipe = "toc-grow-grain"},
     {type = "unlock-recipe", recipe = "toc-bake-bread"}},
-  unit = {count = 100, ingredients = packs, time = 30},
+  unit = {count = 50, ingredients = packs, time = 15},
   enabled = false, visible_when_disabled = false, order = "a-toc-c",
 }
 extend[#extend + 1] = {
@@ -165,7 +186,7 @@ extend[#extend + 1] = {
   icons = {{icon = G .. "icons/icon-tins.png", icon_size = 64}},
   prerequisites = {"toc-company-bakery"},
   effects = {{type = "unlock-recipe", recipe = "toc-pack-tins"}},
-  unit = {count = 100, ingredients = packs, time = 30},
+  unit = {count = 50, ingredients = packs, time = 15},
   enabled = false, visible_when_disabled = false, order = "a-toc-d",
 }
 data:extend(extend)

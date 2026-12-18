@@ -118,6 +118,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 10 del
 | **Apuesta:** la calzada de Thornfell es una obra de `works.lua` que no se puede pedir hasta abrir la costa; las obras llevan su propia función de terreno | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
 | **Apuesta:** el acto III acaba con sus metas no opcionales; un minuto después la ventana pasa al acto IV con una sola meta, «Go into Number One Works», que dice que ahí acaba esta versión | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
 | **Apuesta:** `setup` versión 3 para partidas viejas: no se construye donde hay algo del jugador, y un cargadero no construido cuenta como despierto y da la llave | Rama `act3` | [acto3.md](acto3.md#el-cierre-en-el-juego-v0112) |
+| **Apuesta:** al juntar `polish8` con `act3`, la etapa 4 sigue las cifras de la octava ronda: 60 de carbón y 40 ladrillos por minuto (no 90 y 60) y la Confianza de la etapa 3 por carbón, ladrillo, pan y conservas (la mitad); engranajes y motores pagan lo suyo. Los precios de las obras del acto III (calzada de Thornfell, 1.000) siguen por revisar | Rama `act3` | [pueblos.md](pueblos.md#etapa-4-y-los-pueblos-de-la-costa-apuesta-18-dic-2026-claude-v0110) |
 
 ## 18 dic 2026 (apuestas delegadas, v0.11.1)
 
@@ -169,6 +170,21 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 7 del 
 | **Apuesta:** cambios de sitio al medir las casillas: apeadero de Marrow Bank en (1638, 866), crudo de la orilla en (1962, 836) y (1996, 834), recinto de Thornfell x 2204–2256, y 1150–1212 | Rama `act3` | [acto3.md](acto3.md#terreno-en-el-juego-v0102) |
 | **Apuesta:** el plano del Valle llega a la costa sin nombres nuevos; los nombres llegan con cada acto | Rama `act3` | [mapa.md](mapa.md#barrera-plano-del-valle-y-revelado-pr-30-v090) |
 | **Apuesta:** las partidas viejas reciben la costa al actualizar, solo en los chunks donde el jugador no ha construido | Rama `act3` | [mapa.md](mapa.md#la-costa-de-los-actos-iii-y-iv-v0102) |
+
+## 18 dic 2026 (apuestas delegadas, v0.10.1)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octava ronda de partidas a ciegas (un veterano en v0.10.0). Rama `polish8`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** aviso de corriente en «Reminders»: calderas sin combustible o agua, máquinas de vapor sin vapor, 3 o más máquinas cortas de corriente; una vez por caída, con dónde | Rama `polish8` | [prototipo.md](prototipo.md) |
+| **Apuesta:** una pregunta de Morwen abre la radio delante, lo dice en el chat y deja pulsado el botón de la radio; con la radio cerrada un minuto, se abre otra vez una vez; decidida por silencio, una nota lo dice | Rama `polish8` | [radio-guion.md](radio-guion.md) |
+| **Apuesta:** las líneas «mientras tanto» de las metas de carbón y ladrillos dicen solo lo que falta | Rama `polish8` | [prototipo.md](prototipo.md) |
+| **Apuesta:** etapa 3 a 60 de carbón y 40 ladrillos por minuto (eran 90 y 60), y el almacén dice lo que gastará la etapa siguiente antes de llegar | Rama `polish8` | [pueblos.md](pueblos.md) |
+| **Apuesta:** la etapa 3 paga media Confianza por unidad; el puente de Emsbach cuesta 4.000; revisar los precios de las obras de los actos III y IV | Rama `polish8` | [pueblos.md](pueblos.md) |
+| **Apuesta:** oficina de dibujo de cada pueblo (laboratorio sin corriente junto al almacén) desde la etapa 2; patentes a 50 unidades de 15 s. Descartado: packs a cambio de Confianza | Rama `polish8` | [pueblos.md](pueblos.md), [arbol.md](arbol.md) |
+| **Apuesta:** los sitios que nombra la radio (Hollow Cross, Tallyman's, el pozo Maestro, la costa) llevan marca en el mapa la primera vez | Rama `polish8` | [radio.md](radio.md) |
+| Arnés: `craft` con `"front": true`, libro de cuentas en texto, quién encierra al jugador, otro combustible en la ranura, inicio por capítulos (`play new NOMBRE --chapter act3`) | Rama `polish8` | [herramientas.md](herramientas.md) |
 
 ## Sin confirmar que conviene llevar a Jorge
 

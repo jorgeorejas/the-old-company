@@ -226,6 +226,8 @@ class Factorio:
         self.lua("game.tick_paused = false; game.speed = 1")
 
     def save(self, name):
+        # the server fails (and quits) if its saves folder does not exist yet
+        (data_dir() / "data" / "saves").mkdir(parents=True, exist_ok=True)
         out = self.command(f"/server-save {name}")
         return str(data_dir() / "data" / "saves" / f"{name}.zip"), out
 

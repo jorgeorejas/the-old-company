@@ -14,6 +14,7 @@
 -- Log lines are for the test runner: plain English, not locale.
 local M = {}
 local G = require("scripts.guide")
+local LA2 = require("layout-act2")
 local LAYOUT_RUIN = require("scripts.lib").find_ruin
 local lib = require("scripts.lib")
 local L3 = require("layout-act3")
@@ -1034,9 +1035,26 @@ steps = {
     return storage.sig.ruins["hollow-cross"].run == nil
   end, 5, function() return "" end),
   -- 0.9.8: once the villages have the Trust, the notice board is pinned on the map
+  -- 0.10.1: the bridge costs 4,000 and stage 3 pays half a unit: keep Grindle Row stocked by hand
+  -- until the villages have the Trust (what a player on foot does)
+  function()
+    local cost = LA2.south.bridge.cost
+    if (storage.act2.trust or 0) >= cost then return true end
+    if t_step == 0 then t_step = game.tick end
+    if game.tick - t_step > 90 * 3600 then rec("the villages earn the bridge's Trust", false, "trust " .. math.floor(storage.act2.trust or 0)) return "stop" end
+    if game.tick < (data.next_top or 0) then return end
+    data.next_top = game.tick + 5 * 3600
+    local v = storage.act2.village
+    local back = player().position
+    go(v.depot.position.x, v.depot.position.y + 3)
+    local need = 400 - v.depot.get_inventory(defines.inventory.chest).get_item_count("coal")
+    if need > 0 then mine("coal", need) hand(v.depot, "coal", need) end
+    if have("stone-brick") > 0 then hand(v.depot, "stone-brick", have("stone-brick")) end
+    go(back.x, back.y)
+  end,
   until_("the notice board is pinned once the villages have the Trust for the bridge", function()
     local st = storage.act2.works["emsbach-bridge"]
-    return (storage.act2.trust or 0) >= 1500 and st.pin and st.pin.valid
+    return (storage.act2.trust or 0) >= LA2.south.bridge.cost and st.pin and st.pin.valid
   end, 5, function() return "trust " .. math.floor(storage.act2.trust or 0) end),
   function()
     local p = player()

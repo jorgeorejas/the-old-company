@@ -2,17 +2,30 @@
 Version: 0.11.2
 Date: 2026-12-18
   Features:
-    - The Saltmouth ore staithe closes act III: the Company ran its tipple by a clock, and the sea keeps its own
-      hours. Get three colliers away full with nothing tipped into the sea and the staithe is yours: the
-      Production science pack key, the engine and copper plates, the Company's line along the bar, and Number One
-      Works' gate opens.
-    - Thornfell, the empty village on the islet: the villages can rebuild its causeway for 1,000 Trust. It wants
-      coal, and it remembers the winter: it only grows after 30 minutes in a row without running out of anything.
-    - Number One Works stands across the strait, walled in, seen from the end of the staithe. What is inside comes
-      with act IV.
+    - The Saltmouth ore staithe closes act III: the Company ran its tipple by a clock, and the sea keeps its own hours.
+      Get three colliers away full with nothing tipped into the sea and the staithe is yours: the Production science
+      pack key, the engine and copper plates, the Company's line along the bar, and Number One Works' gate opens.
+    - Thornfell, the empty village on the islet: the villages can rebuild its causeway for 1,000 Trust. It wants coal,
+      and it remembers the winter: it only grows after 30 minutes in a row without running out of anything.
+    - Number One Works stands across the strait, walled in, seen from the end of the staithe. What is inside comes with
+      act IV.
     - Act III ends in the goals window, which then turns to act IV. Five new messages from Morwen.
+    - Each village lends you its old drawing office from stage 2, beside its goods shed: a lab that needs no power, to
+      research the patent it found right there. The bakery and cannery patents now cost 50 units of 15 s.
+    - Power reminder: a note and an alert when your boilers run out of fuel or water, your steam engines run out of
+      steam, or several of your machines are short of power, saying where.
+    - Places Morwen names on the radio (Hollow Cross, Tallyman's Crossing, the Maestro Pit, the coast) get a pin on the
+      map the first time she names them.
   Changes:
     - Older saves get the staithe, Thornfell and the wall, except where you have built on their site.
+    - Village stages 3 and 4 use 60 coal and 40 bricks a minute (was 90 and 60). The goods shed says what the next stage
+      will use before it begins.
+    - Stages 3 and 4 pay half the Trust per unit of coal, bricks, bread and tins, and the Emsbach bridge costs 4,000
+      Trust (was 1,500).
+    - When Morwen asks a question, the radio comes to the front and a chat line says where to answer; the radio button
+      stays pressed while it is open, and the radio opens again once if it stays closed. A question left unanswered says
+      so when it is decided.
+    - The act goals' "Meanwhile" lines only list what is still to do.
 ---------------------------------------------------------------------------------------------------
 Version: 0.11.1
 Date: 2026-12-18

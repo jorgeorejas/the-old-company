@@ -2,17 +2,32 @@
 Version: 0.11.2
 Date: 2026-12-18
   Features:
-    - El cargadero de mineral de Saltmouth cierra el acto III: la Compañía gobernaba su volcadora con un reloj, y el
-      mar tiene su propio horario. Haz zarpar tres carboneros llenos sin tirar nada al mar y el cargadero es tuyo:
-      la llave Production science pack, las placas del motor y del cobre, la línea de la Compañía por la barra, y
-      se abre la puerta de Number One Works.
+    - El cargadero de mineral de Saltmouth cierra el acto III: la Compañía gobernaba su volcadora con un reloj, y el mar
+      tiene su propio horario. Haz zarpar tres carboneros llenos sin tirar nada al mar y el cargadero es tuyo: la llave
+      Production science pack, las placas del motor y del cobre, la línea de la Compañía por la barra, y se abre la
+      puerta de Number One Works.
     - Thornfell, el pueblo vacío del islote: los pueblos pueden rehacer su calzada por 1.000 de Confianza. Quiere
       carbón, y se acuerda del invierno: solo crece tras 30 minutos seguidos sin quedarse sin nada.
-    - Number One Works, tapiada, al otro lado del estrecho, se ve desde el final del cargadero. Lo de dentro llega
-      con el acto IV.
+    - Number One Works, tapiada, al otro lado del estrecho, se ve desde el final del cargadero. Lo de dentro llega con
+      el acto IV.
     - El acto III acaba en la ventana de metas, que pasa entonces al acto IV. Cinco mensajes nuevos de Morwen.
+    - Cada pueblo te presta su vieja oficina de dibujo desde la etapa 2, junto a su almacén: un laboratorio que no
+      necesita corriente, para investigar allí mismo la patente que ha encontrado. Las patentes de la panadería y la
+      conservera cuestan ahora 50 unidades de 15 s.
+    - Aviso de corriente: una nota y una alerta cuando tus calderas se quedan sin combustible o sin agua, tus máquinas
+      de vapor sin vapor o varias de tus máquinas van cortas de corriente, diciendo dónde.
+    - Los sitios que Morwen nombra por radio (Hollow Cross, Tallyman's Crossing, el pozo Maestro, la costa) se marcan en
+      el mapa la primera vez que los nombra.
   Changes:
     - Las partidas de antes reciben el cargadero, Thornfell y la tapia, salvo donde hayas construido en su sitio.
+    - Las etapas 3 y 4 de un pueblo gastan 60 de carbón y 40 ladrillos por minuto (eran 90 y 60). El almacén dice lo que
+      gastará la etapa siguiente antes de que empiece.
+    - Las etapas 3 y 4 dan la mitad de Confianza por unidad de carbón, ladrillo, pan y conservas, y el puente de Emsbach
+      cuesta 4.000 de Confianza (eran 1.500).
+    - Cuando Morwen pregunta, la radio sale delante y una línea en el chat dice dónde contestar; el botón de la radio
+      queda pulsado mientras la pregunta está abierta y, si la radio sigue cerrada, se abre otra vez. Una pregunta sin
+      contestar lo dice al decidirse.
+    - Las líneas «Mientras tanto» de las metas del acto dicen solo lo que falta.
 ---------------------------------------------------------------------------------------------------
 Version: 0.11.1
 Date: 2026-12-18

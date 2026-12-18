@@ -247,6 +247,18 @@ Lo único que cambió al juntarlas: `records` daba la placa de Emsbach y `rail-1
 
 Pruebas tras juntar: `locale_check` sin problemas, `control_test2`, `data_test` y `keys_test` bien, `e2e_records` 9/9, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_gui` 23/23, `e2e_playthrough` 123/123 (las metas cuentan «4 de 10»), `e2e_soak` 6/6.
 
+## 18 dic: la octava ronda y el inicio por capítulos (v0.10.1)
+
+Un veterano jugó v0.10.0 a ciegas de punta a punta: acto I en 1:13, meta 5 de 10 del acto II a las 3:34 ([pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-8-un-veterano-de-punta-a-punta-v0100)). Lo que salió, en la rama `polish8` (todas apuestas de Claude, en [decisiones.md](../decisiones.md)): aviso de corriente; las preguntas de Morwen abren la radio y lo dicen; las líneas «mientras tanto» al día; etapa 3 a 60 de carbón y 40 ladrillos, anunciada antes; media Confianza en la etapa 3 y puente a 4.000; oficina de dibujo en cada pueblo para las patentes; marcas en el mapa de lo que nombra la radio.
+
+Para la Confianza se miraron las cifras antes de decidir: dos pueblos surtidos llegan a la etapa 3 con unos 5.400 (las etapas 1 y 2 no cambian), así que bajar solo la etapa 3 no basta para que el puente cueste algo; por eso también sube a 4.000. Lo que sobre queda para las obras de los actos III y IV, que hay que repreciar. Para los viajes a investigar se descartó pagar packs con Confianza (Jorge decidió que no se cambia por objetos) y se eligió algo de la historia: la oficina donde la Compañía dibujaba sus patentes.
+
+El arnés aprendió a empezar en un capítulo: `play new PARTIDA --chapter act3` empieza en el acto III con los actos I y II hechos por un guion que actúa como un jugador (`tools/factorio/chapter.py`). Factorio no guarda durante una prueba, así que el capítulo se construye en un servidor sin ventana y se guarda; cada turno lo carga con `--test-save`. Dos cosas que hubo que averiguar: un servidor sin la carpeta `saves` se cae al guardar, y una partida guardada tras `run_ticks` queda en pausa (`tick_paused`), así que al cargarla con `--test-save` los ticks no corrían y el conductor nunca empezaba. Construir el capítulo tarda unos 2,5 min; cada turno desde él, unos 2 s.
+
+Pruebas: `locale_check` sin problemas (544 claves), `control_test2`, `data_test` y `keys_test` bien, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 23/23, `e2e_soak` 6/6, `e2e_playthrough` 123/123. Partida de v0.10.0 (Grindle Row y Low Kessick en la etapa 2, 1.500 de Confianza) cargada con v0.10.1: las dos oficinas aparecen, el puente pide 4.000, la patente 50 unidades, sin errores.
+
+![La oficina de dibujo junto al almacén de Grindle Row](../../art/screens/polish8/drawing-office.png) ![Morwen pregunta; la radio sale delante con sus dos respuestas](../../art/screens/polish8/morwen-asks.png)
+
 ## 18 dic: el terreno de la costa (v0.10.2)
 
 Tramo 7 del orden de construcción, en la rama `act3`: el suelo de los actos III y IV y un solo horneado del mapa, antes de ninguna ruina. Las páginas de los actos III y IV se habían medido el 17 dic con la elevación de Nauvis; al leer las casillas que genera el juego salieron diferencias que la elevación no ve. La barra de Saltmouth es agua normal, no un bajío que se pise. La orilla oeste del promontorio está 50 casillas más al este de lo apuntado. El apeadero de Marrow Bank, dos pozos de crudo y parte del cargadero y del muelle caían en el agua. Y en un rincón del atraque del cargadero asomaba un banco de arena. Las tres primeras se arreglaron moviendo el sitio, la del cargadero y el muelle con terreno ganado al mar, y la del atraque dragándolo ([acto3.md](../acto3.md#terreno-en-el-juego-v0102)).
@@ -362,4 +374,10 @@ No lo jugué a ciegas con `tools.factorio.play` por lo mismo que arriba. Leído 
 - Del primer commit a v0.9.5: dos días (15 y 16 dic). Versiones del mod de la 0.3 a la 0.9.5 ([prototipo.md](../prototipo.md)). Hasta v0.9.10, cuatro días (15 al 18 dic).
 - 96 commits en `main` a 18 dic, y 106 en `integration`. 44 PR: 35 mergeados, 2 cerrados (16 y 24) y 7 abiertos (38 a 44).
 - Pruebas con el juego real en v0.9.5 (PR 37): partida completa 80/80, acto I 14/14, acto II 20/20, señales 18/18, interfaz 17/17, progreso 39/39. En v0.9.9 (PR 43): partida completa 117/117 y acto II 24/24.
-- Siete rondas de partidas a ciegas en dos días (17 y 18 dic), 13 partidas. Ver [pruebas-a-ciegas.md](pruebas-a-ciegas.md).
+- Ocho rondas de partidas a ciegas en dos días (17 y 18 dic), 14 partidas. Ver [pruebas-a-ciegas.md](pruebas-a-ciegas.md).
+
+## 18 dic: `polish8` en `act3` (v0.11.2)
+
+Se juntó la rama `polish8` (v0.10.1, la octava ronda) con `act3`, que queda en v0.11.2 con un solo apunte en los changelogs. Lo único que había que decidir: la etapa 4 de `act3` copiaba las cifras viejas de la etapa 3 (90 de carbón y 60 ladrillos, Confianza entera); ahora sigue las nuevas (60 y 40, media Confianza por carbón, ladrillo, pan y conservas; engranajes y motores pagan lo suyo). El inicio por capítulos sirve ya para el acto III de verdad: `play new PARTIDA --chapter act3` empieza con el viaducto rehecho y la meta «Cross to Saltmouth», y al cruzarlo a pie pasa a «Clear Halfway Loop».
+
+Pruebas: `locale_check` sin problemas (714 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6.

@@ -38,7 +38,7 @@ Grindle Row está construido en Cwm Doran (centro en (690, 8) tras el traslado a
 
 ### Gasto de la Confianza
 
-**Decidido (16 dic 2026, Jorge en tarjeta):** tablón de obras con botón. Junto a cada obra grande rota de la Compañía hay un tablón; al acercarte, una ventana dice la obra, su precio en Confianza y cuánta tienen los pueblos. «Ask the villages» la gasta y una cuadrilla la rehace en un minuto. La primera obra es el puente de Emsbach (1.500, apuesta). Descartado: obra automática al llegar al precio, y Confianza como peaje para despertar ruinas.
+**Decidido (16 dic 2026, Jorge en tarjeta):** tablón de obras con botón. Junto a cada obra grande rota de la Compañía hay un tablón; al acercarte, una ventana dice la obra, su precio en Confianza y cuánta tienen los pueblos. «Ask the villages» la gasta y una cuadrilla la rehace en un minuto. La primera obra es el puente de Emsbach (1.500, apuesta; 4.000 desde v0.10.1, ver «Tras la octava ronda»). Descartado: obra automática al llegar al precio, y Confianza como peaje para despertar ruinas.
 
 ### Low Kessick y la etapa 3 (apuestas)
 
@@ -88,9 +88,22 @@ Los dos jugadores a ciegas abastecieron todo a pie, y el veterano, que quería t
 
 Código: `scripts/act2/village.lua` (`STAGES[3].rates`, `HALT_R`, `UNLOAD_S`, `RAIL_BONUS`, `RAIL_GOAL`, `HALT_ZONE`, `watch_trains`); pruebas en `e2e_act2` (tablón de la etapa 3; el lazo de la séptima ronda junto a Grindle Row, con «Doran pickup» y «Grindle Row Halt» en (681, −49): el tren dejado a mano en el apeadero no se descarga y dice por qué, las paradas dicen si cuentan, el círculo sale, y el tren con horario que carga en «Doran pickup» se descarga entero; Confianza ×1,5). Cifras para ajustar al jugar.
 
+### Tras la octava ronda: etapa 3 más suave, Confianza más cara, oficina de dibujo (apuesta, 18 dic 2026, Claude, v0.10.1)
+
+Un veterano acabó los actos I y II en 3:33 con 14.000 de Confianza; el puente de 1.500 le pareció regalado, el salto de 30 a 90 de carbón de la etapa 3 le pilló sin línea suficiente, y para investigar las patentes de los pueblos hizo viajes de 2.000 casillas a sus laboratorios.
+
+- **Etapa 3: 60 de carbón y 40 ladrillos por minuto** (eran 90 y 60; pan 20 y conservas 10 igual). Reserva del tablón: 1.800, 1.200, 600 y 300. A pie, 66 de los 80 huecos cada media hora: el tren sigue siendo lo cómodo. Sustituye la fila de la etapa 3 de la tabla de arriba.
+- **Lo que gastará la etapa siguiente se dice antes:** el almacén y el tablón, al pasar el ratón, añaden a «Stage 3 after 600 Stone brick used» lo que la etapa 3 gasta por minuto, mercancía a mercancía.
+- **La etapa 3 paga la mitad por unidad:** 0,5 de Confianza por carbón, 1 por ladrillo, 2 por pan y 3 por lata (Low Kessick, 6 por lata). Las fracciones se guardan de un segundo a otro (`trust_frac`; también las del tren). Un pueblo surtido en la etapa 3 da unos 140 por minuto a pie (210 en tren), unas dos veces lo de la etapa 2, no siete. Las etapas 1 y 2 pagan igual que antes (1 y 2), así que dos pueblos bien surtidos llegan a la etapa 3 con unos 5.400.
+- **El puente de Emsbach cuesta 4.000** (era 1.500): con dos pueblos en la etapa 3 está al alcance; con uno solo, unos diez minutos más de etapa 3. Lo que sobra queda para las obras de los actos III y IV (calzada de Thornfell, calzada de Number One a 2.500; [acto3.md](acto3.md), [acto4.md](acto4.md)), cuyos precios hay que revisar con estas cifras. La Confianza sigue sin cambiarse por objetos (decisión de Jorge). Una partida vieja que aún no había pedido el puente necesita ahora 4.000.
+- **Oficina de dibujo:** al llegar a la etapa 2, cada pueblo presta su vieja oficina de dibujo, junto al almacén: un laboratorio que no necesita corriente (no se puede desmontar). Sirve para investigar allí la patente que ha encontrado el pueblo con los packs que lleve el jugador, sin volver a la base. Las patentes (panadería y conservera) bajan a 50 unidades de 15 s: con la oficina sola, 12,5 minutos. Una nota lo dice al llegar a la etapa 2, y las metas de ladrillos y de Low Kessick lo nombran. Una partida que ya estaba en la etapa 2 la recibe al cargar. Encaja en la historia: la Compañía dibujaba sus patentes en cada pueblo; los vecinos guardaron la oficina. Descartado: dar los packs a cambio de Confianza (la Confianza no se cambia por objetos).
+
+Código: `scripts/act2/village.lua` (`STAGES[3].rates`, `STAGES[3].trust`, `V.place_office`, `V.rates_text`), `layout-act2.lua` (`south.bridge.cost`), `data-act2.lua` (`toc-drawing-office`, coste de las patentes).
+
 ### Etapa 4 y los pueblos de la costa (apuesta, 18 dic 2026, Claude, v0.11.0)
 
 - **Etapa 4 (piezas):** cuando se abre la costa (acto III), un pueblo en la etapa 3 crece tras usar 600 panes y pide, además de lo de la etapa 3, engranajes 20/min (1 de Confianza) y motores 2/min (10). Antes, su almacén dice que la etapa 3 es la última hasta que llegue la línea. Los pueblos del acto II no tienen cuarta fila de casas.
+- **Etapa 4 con las cifras de la octava ronda (apuesta, 18 dic 2026, Claude, al juntar `polish8` con `act3`):** la etapa 4 gasta lo mismo que la etapa 3 de carbón y ladrillo (60 y 40, no 90 y 60) y paga por ellos, el pan y las conservas la Confianza de la etapa 3 (la mitad); engranajes y motores pagan lo suyo (1 y 10).
 - **Marrow Bank** (1585, 832), junto al viaducto del lado de Emsbach: lleva las cuentas. La Confianza que gana se apunta y la paga cada 20 min con un 10 % más (señal `B` del tablón: lo apuntado).
 - **Saint Orrin** (2050, 1075), el puerto: la flota entra cada 40 min (la primera, 30 min después de abrirse el acto) y en sus 10 min en puerto el pueblo gasta el triple de todo (señal `F`: minutos hasta que entre; 0 en puerto).
 - Antes de abrirse la costa los dos están construidos y dormidos: el tablón dice «Waiting for the line» y no gastan nada. Detalle en [acto3.md](acto3.md#la-entrada-en-el-juego-v0110).
