@@ -67,6 +67,8 @@ Vía única con apartadero. La Compañía partió la vía única con señales en
 
 ## Pendiente
 
+- **Apuesta (17 dic 2026, Claude, integración):** Tallyman's Crossing va en Emsbach, origen (1520, 900), con pasillos `dry` en el motor y pistas xT1/xT2 ([records-impl.md](records-impl.md#tallymans-crossing-en-emsbach)); Halfway Loop es la vía única de la costa de Saltmouth, acortada, origen (1894, 852) ([acto3.md](acto3.md#ruina-3-halfway-loop-ruina-de-señales-4)); Longwall Crossing sale del arco y pasa a la reserva de cruces sin señalizar.
+
 - Nombres definitivos (todos provisionales).
 - Que Jorge confirme las ruinas 3 y 4, y dónde van en el mapa.
 - 2 cruces sin señalizar como misión secundaria (acto II).

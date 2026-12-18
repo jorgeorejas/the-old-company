@@ -6,7 +6,7 @@ Esta carpeta es la referencia: si algo del juego o del diseño cambia, se cambia
 
 ## Cómo se diseña
 
-Cada área se abre con un boceto jugable (una página web con un simulador y preguntas dentro), Jorge contesta o acepta las apuestas en el chat, y el área se cierra con un resumen de decisiones. Jorge es el director: todas las decisiones de estos documentos son suyas salvo las marcadas como **apuesta**, que propuso Claude y nadie ha confirmado todavía.
+Cada área se abre con un boceto jugable (una página web con un simulador y preguntas dentro), Jorge contesta o acepta las apuestas en el chat, y el área se cierra con un resumen de decisiones. Jorge es el director: todas las decisiones de estos documentos son suyas salvo las marcadas como **apuesta**, que propuso Claude y nadie ha confirmado todavía. El 17 dic 2026 Jorge delegó en Claude el diseño de los actos III y IV, los récords y el epílogo («I trust your design decisions»): esas cuatro páginas son apuestas enteras, marcadas una a una.
 
 Marcas que se usan en todas las páginas:
 
@@ -30,6 +30,10 @@ Marcas que se usan en todas las páginas:
 | [islas.md](islas.md) | Etapa «Valle por islas» (sustituida por el terreno de Nauvis) | Histórico |
 | [ruinas-senales.md](ruinas-senales.md) | Las cuatro ruinas de señales | 1–2 cerradas, 3–4 apuestas |
 | [epilogo.md](epilogo.md) | Epílogo orbital y los dos finales | Cerrada 15 dic |
+| [acto3.md](acto3.md) | Acto III, la costa de Saltmouth: sitios, cuatro ruinas, pueblos, radio 27–35, guía | Apuesta 17 dic |
+| [acto4.md](acto4.md) | Acto IV, Number One Works: horno alto, decisión, vieja plataforma de lanzamiento | Apuesta 17 dic |
+| [records-impl.md](records-impl.md) | Cómo se construyen los récords; Tallyman's Crossing y la placa de Emsbach (restos del acto II) | Apuesta 17 dic |
+| [epilogo-impl.md](epilogo-impl.md) | Cómo se construyen el epílogo, Upcast Station, los dos finales y la victoria | Apuesta 17 dic |
 | [arbol.md](arbol.md) | Árbol tecnológico: llaves, patentes | Cerrada 16 dic |
 | [mods.md](mods.md) | Mods externos que entran en el pack | Decidido 16 dic |
 | [mods-prueba.md](mods-prueba.md) | Abandoned Ruins y Cargo Ships probados en la partida, con capturas | Prueba 16 dic |

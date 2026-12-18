@@ -53,6 +53,8 @@ Los pasos 2, 3, 4 y 6 son iguales en los dos finales. Mensajes: E1–E9 y postal
 
 ## Pendiente
 
+- **Apuesta (17 dic 2026, Claude, integración):** cómo se construye, plano de Upcast, hueco del oxidante y finales: [epilogo-impl.md](epilogo-impl.md); la vieja plataforma de lanzamiento: [acto4.md](acto4.md#última-ruina-la-vieja-plataforma-de-lanzamiento).
+
 - Plano de Upcast: núcleo, alas, proa y dónde va el hueco.
 - La plataforma de lanzamiento como ruina del acto IV.
 - API 2.x: crear la plataforma por script con entidades averiadas, asteroides de la ruta, `set_game_state` con `can_continue`.

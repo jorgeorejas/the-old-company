@@ -131,8 +131,28 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 ## Pendiente
 
 - Terreno como barrera, pantalla de inicio con mapa, mapa guardado en el escenario — hilo en curso.
-- Acto II: sprite propio del huerto y del tablón de obras; Tallyman's Crossing (ruina de señales 2) y la placa de récord de Emsbach (m23) sin colocar en Emsbach.
-- Récords, actos III y IV, epílogo: sin empezar.
+- Acto II: sprite propio del huerto y del tablón de obras; Tallyman's Crossing (ruina de señales 2) y la placa de récord de Emsbach (m23) sin colocar en Emsbach. Plan, encargo de sprites y pruebas en [records-impl.md](records-impl.md#10-restos-del-acto-ii). Falta un capítulo de metas para el acto II (las partidas de prueba se perdieron al acabar la guía de inicio).
+- Récords: sin empezar; plan en [records-impl.md](records-impl.md).
+- Acto III: sin empezar; diseño en [acto3.md](acto3.md).
+- Acto IV: sin empezar; diseño en [acto4.md](acto4.md).
+- Epílogo: sin empezar; plan en [epilogo-impl.md](epilogo-impl.md).
+- Piezas comunes que piden esas cuatro páginas y no existen: la placa de hueco `toc-gap-<an>x<al>` (también para los huecos del acto I), los capítulos de metas con el ajuste «Act goals», `lib.watch` con condición de investigación, el campo `dry` del motor de señales, la prohibición de planos dentro de las ruinas y el indicador LIVE de la radio.
+- **Orden de construcción propuesto (apuesta, 17 dic 2026, Claude, integración).** Un PR por línea; cada uno con sus pruebas y capturas:
+  1. Placa de hueco `toc-gap-<an>x<al>`, también en el lavadero y la casa de bombas; el hover de la casa de bombas y las caleras dice qué falta y qué investigación pide (Fluid handling para la bomba).
+  2. Capítulos de metas con el ajuste «Act goals», `lib.watch` con condición de investigación y empujón a los 8 min; primer capítulo: el resto del acto I y el acto II (lo que falló en las partidas de prueba).
+  3. Prueba de riesgo del epílogo, sin contenido: el Valle sin ocultar, una plataforma en su órbita, ruta a Nauvis, subir en un cohete con `toc-upcast-boarding` y `cargo_pod_destination` exacto ([epilogo-impl.md](epilogo-impl.md#riesgos-abiertos), riesgos 1–3). Si falla, cambia el final antes de construir los actos III y IV.
+  4. Motor de señales con `dry` y Tallyman's Crossing en Emsbach (acto II versión 5), xT1/xT2.
+  5. Récords, base: comprobaciones A–E, `record-list.lua`, placas de los actos I y II, muro de Ermita Halt, The Company Ledger, m12 y m23, calibración.
+  6. Récords, recompensas: `toc-record-*` y `toc-grade-*` (o el banco del plan B).
+  7. Terreno de los actos III y IV y un solo horneado del mapa; `nauvis_seeds` con las dos cajas; plano del Valle redibujado.
+  8. Acto III, entrada: `act3.setup/open`, viaducto, Halfway Loop acortada, Marrow Bank y Saint Orrin, m27–m30 con el giro LIVE, etapa 4 de todos los pueblos.
+  9. Acto III, petróleo: pozos de Ebbwater, Ebbwater, muelle de Saint Orrin, llave Fluid wagon.
+  10. Acto III, cierre: cargadero y mareógrafo, llave Production science pack, m31–m35; Thornfell aparte si el PR crece.
+  11. Acto IV, recinto y horno: tapia, puerta, postigo, calzada, libro y pregunta 4, cuatro estaciones y tablero, hueco de la escoria, m36–m41.
+  12. Acto IV, decisión: mando, pregunta 5, ventana y efectos de los dos finales, llave Quality module.
+  13. Vieja plataforma de lanzamiento y paso a Upcast (`epilogue.start`, el hueco del oxidante, preguntas 6, E1–E6).
+  14. Los dos finales en órbita, vuelo, victoria y postales.
+  15. `e2e_playthrough` y `e2e_soak` del arco entero.
 - Tubos ocultos de las ruinas. `test/control_test.lua` (viejo) falla de antes; usar `control_test2.lua` (al día desde 0.9.2: anda hasta Grindle Row en su sitio de Nauvis).
 
 ## Historial de versiones
