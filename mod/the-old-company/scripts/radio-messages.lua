@@ -80,6 +80,8 @@ return {
   m30a = {n = 30},
   m30b = {n = 30},
   m30c = {n = 30},
+  -- the oil plate (record plastic-1, uncovered when the Ebbwater Wells wake; scripts/records.lua)
+  m32 = {n = 32},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},
@@ -112,4 +114,12 @@ return {
   xT = {n = "new", reveal = {"bridge"}},
   -- the first train unloaded at a village's Halt (scripts/act2/village.lua)
   xR1 = {n = "new", urgent = true},
+  -- Act III oil (slice 9, v0.11.1; docs/acto3.md): stuck hints at 10 and 20 min once each ruin
+  -- is found with its research done (scripts/act3/wells.lua, quay.lua), and their waking
+  xW1 = {n = "new", reveal = {"ebbwater-wells"}, drop_if_awake = "ebbwater-wells"},
+  xW2 = {n = "new", drop_if_awake = "ebbwater-wells"},
+  xW = {n = "new"},
+  xQ1 = {n = "new", reveal = {"orrin-quay"}, drop_if_awake = "orrin-quay"},
+  xQ2 = {n = "new", drop_if_awake = "orrin-quay"},
+  xQ = {n = "new"},
 }

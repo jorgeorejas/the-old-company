@@ -1,0 +1,202 @@
+-- Act III, ruin 2: Saint Orrin quay (docs/acto3.md; slice 9 of docs/prototipo.md, v0.11.1;
+-- apuesta, 18 Dec 2026, Claude).
+--
+-- The coast refinery runs advanced oil processing (100 crude and 50 water every 5 s into 25 heavy,
+-- 45 light and 55 gas). It has stood still since the Company left: its light oil tank is full and
+-- a refinery stops when any one of its outputs has nowhere to go. The heavy oil goes to the heavy
+-- tank, and the Company tanker takes up to 2,000 of it every 4 minutes; the gas goes along the
+-- quay's gas main to Saint Orrin, which burns 1,200 a minute. The light oil tank's outlet ends at
+-- an empty footing, with a water main beside it and the gas main past it: whatever uses up 540
+-- light oil a minute there (light oil cracking into the gas main, as the Company meant, or solid
+-- fuel from light oil) lets the refinery turn. Cracking and solid fuel from light oil come with
+-- Advanced oil processing (blue science); the footing and the goal say so.
+--
+-- Wakes when the refinery has run at 90 % or more (10.8 cycles a minute) over the last 60 s; the
+-- crude tank holds 20,000, enough for about 16 minutes. Gives the Fluid wagon key back (scripts/
+-- keys.lua), the refinery and the tanks; the tanker keeps coming. xQ1 and xQ2 at 10 and 20 min,
+-- counted from when the quay is found with Advanced oil processing researched and the act open.
+local lib = require("scripts.lib")
+local L = require("layout-act3")
+
+local M = {}
+local Q = L.quay
+M.ID = Q.id
+M.LAYOUT = Q
+local WINDOW = 60
+
+local function R() return lib.ruin(M.ID) end
+M.state = R
+
+local function opened() return storage.act3 ~= nil and storage.act3.opened ~= nil end
+
+---------------------------------------------------------------------------
+-- Building, asleep
+---------------------------------------------------------------------------
+local function tank(surface, at, fluid, amount, all)
+  local e = lib.make(surface, "toc-quay-tank", at)
+  if e then
+    all[#all + 1] = e
+    if fluid then pcall(e.set_fluid, 1, {name = fluid, amount = amount}) end
+  end
+  return e
+end
+
+local function words(surface, key, at, dy)
+  return lib.draw("draw_text", {text = {key}, surface = surface, target = {at.x, at.y + (dy or -2.2)},
+    color = {0.85, 0.8, 0.7, 0.9}, scale = 1.1, alignment = "center", vertical_alignment = "middle"})
+end
+
+function M.build(surface)
+  local S = R()
+  if S.built then return S end
+  S.built = true
+  local all = {}
+  surface.request_to_generate_chunks({x = Q.centre.x, y = Q.centre.y}, 3)
+  surface.force_generate_chunk_requests()
+  S.refinery = lib.make(surface, "toc-coast-refinery", Q.refinery, defines.direction.north)
+  if S.refinery then
+    all[#all + 1] = S.refinery
+    pcall(S.refinery.set_recipe, "toc-company-advanced-oil")
+  end
+  S.crude = tank(surface, Q.crude, "crude-oil", Q.crude.amount, all)
+  S.heavy = tank(surface, Q.heavy, nil, nil, all)
+  S.light = tank(surface, Q.light, "light-oil", 25000, all)
+  S.main = lib.make(surface, "toc-gas-main", Q.main)
+  if S.main then all[#all + 1] = S.main end
+  local pipes = {}
+  lib.pipe_line(surface, Q.heavy_pipe, pipes)
+  lib.pipe_line(surface, Q.light_pipe, pipes)
+  lib.pipe_line(surface, {{Q.stub.x, Q.stub.y}}, pipes)
+  lib.pipe_line(surface, Q.gas_pipe, pipes)
+  for _, p in ipairs(pipes) do all[#all + 1] = p end
+  -- the Company's water: one main on the refinery's water inlet, one by the empty footing
+  lib.water_main(surface, {Q.water.x, Q.water.y})
+  lib.water_main(surface, {Q.gap_water.x, Q.gap_water.y})
+  for _, e in pairs(all) do lib.lock(e) end
+  -- what each tank holds, on the ground
+  S.texts = {
+    words(surface, "toc-act3.tank-crude", Q.crude),
+    words(surface, "toc-act3.tank-heavy", Q.heavy),
+    words(surface, "toc-act3.tank-light", Q.light, 2.3),
+    words(surface, "toc-act3.gas-main", Q.main),
+  }
+  lib.gap_marker(surface, S, "toc-gap-quay", Q.gap)
+  S.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
+    left_top = {Q.gap.x - 1.5, Q.gap.y - 1.5}, right_bottom = {Q.gap.x + 1.5, Q.gap.y + 1.5}, draw_on_ground = true})
+  lib.label(surface, {"toc-place.orrin-quay"}, {Q.label.x, Q.label.y}, 2.5)
+  S.entities, S.state = all, "dormant"
+  S.hist = {}
+  S.tanker_t0 = game.tick
+  M.show_status()
+  return S
+end
+
+---------------------------------------------------------------------------
+-- The refinery's rate, what it says on hover
+---------------------------------------------------------------------------
+local function count(e)
+  local ok, n = pcall(function() return e.products_finished + e.crafting_progress end)
+  return ok and n or 0
+end
+
+function M.rate()
+  local h = R().hist or {}
+  if #h <= WINDOW then return nil end
+  return (h[#h] - h[#h - WINDOW]) * 60 / WINDOW
+end
+
+local function status_of(e)
+  local ok, st = pcall(function() return e.status end)
+  return ok and st or nil
+end
+
+function M.show_status()
+  local S = R()
+  local e = S.refinery
+  if S.state == "awake" or not (e and e.valid) then return end
+  local st = status_of(e)
+  local r = M.rate()
+  local label, diode = nil, defines.entity_status_diode.yellow
+  if st == defines.entity_status.full_output then
+    label, diode = {"toc-act3.refinery-stopped"}, defines.entity_status_diode.red
+  elseif st == defines.entity_status.no_ingredients or st == defines.entity_status.no_input_fluid then
+    label, diode = {"toc-act3.refinery-no-crude"}, defines.entity_status_diode.red
+  elseif r then
+    label = {"toc-act3.refinery-running", math.floor(r / 12 * 100 + 0.5)}
+  else
+    label = {"toc-act3.refinery-starting"}
+  end
+  lib.set(e, "custom_status", {diode = diode, label = label})
+end
+
+---------------------------------------------------------------------------
+-- The Company tanker: in for a minute every 4, it takes up to 2,000 heavy oil
+---------------------------------------------------------------------------
+local function tanker(S)
+  local T = Q.tanker
+  local phase = (game.tick - (S.tanker_t0 or 0)) % (T.every_s * 60)
+  local in_port = phase < T.stay_s * 60
+  if in_port and not S.tanker_in then
+    S.tanker_in = true
+    local took = 0
+    if S.heavy and S.heavy.valid then
+      local ok, f = pcall(S.heavy.remove_fluid, 1, T.takes)
+      if ok and type(f) == "table" then took = f.amount or 0 elseif ok and type(f) == "number" then took = f end
+    end
+    S.tanker_took = (S.tanker_took or 0) + took
+    local surface = lib.surface()
+    local b = T.hull
+    S.hull = {
+      lib.draw("draw_rectangle", {surface = surface, filled = true, color = {0.25, 0.27, 0.3, 0.55},
+        left_top = b.left_top, right_bottom = b.right_bottom}),
+      lib.draw("draw_text", {text = {"toc-act3.tanker"}, surface = surface,
+        target = {(b.left_top.x + b.right_bottom.x) / 2, b.left_top.y - 1.5}, color = {0.8, 0.8, 0.85, 0.85},
+        scale = 1.2, alignment = "center", vertical_alignment = "middle"}),
+    }
+  elseif not in_port and S.tanker_in then
+    S.tanker_in = false
+    for _, o in pairs(S.hull or {}) do lib.destroy_render(o) end
+    S.hull = nil
+  end
+end
+
+---------------------------------------------------------------------------
+-- Waking
+---------------------------------------------------------------------------
+local function wake()
+  local S = R()
+  if S.state == "awake" then return end
+  lib.wake_all(S)
+  if S.refinery and S.refinery.valid then lib.set(S.refinery, "custom_status", nil) end
+  lib.grant_tech("fluid-wagon")
+  lib.note({"toc-msg.quay-awake"})
+  lib.enqueue("xQ")
+end
+M.force_wake = wake
+
+---------------------------------------------------------------------------
+-- Every second
+---------------------------------------------------------------------------
+function M.tick()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not (S and S.built) then return end
+  -- Saint Orrin burns the gas main's gas; the tanker comes for the heavy oil, asleep or awake
+  if S.main and S.main.valid then pcall(S.main.remove_fluid, 1, Q.main_burn) end
+  tanker(S)
+  if S.state == "awake" then return end
+  local e = S.refinery
+  S.hist = S.hist or {}
+  S.hist[#S.hist + 1] = (e and e.valid) and count(e) or 0
+  if #S.hist > WINDOW + 1 then table.remove(S.hist, 1) end
+  lib.watch(M.ID, Q.centre, nil, "xQ1", "xQ2", nil, {needs = "advanced-oil-processing", held = function() return not opened() end})
+  M.show_status()
+  local r = M.rate()
+  if r and r >= Q.wake_rate and opened() then wake() end
+end
+
+function M.status()
+  local S = R()
+  return S.state, M.rate()
+end
+
+return M

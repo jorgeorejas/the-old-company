@@ -469,6 +469,7 @@ for _, lang in pairs({"en", "es"}) do
   }})
 end
 require("data-act2")
+require("data-act3")
 
 -- Signal ruins: ghost trains and the signal box
 require("prototypes.signals")

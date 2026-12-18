@@ -66,7 +66,7 @@ local function wait_lines(d, meanwhile)
   local l = village_lines(d)
   local g = village.growth(d.id)
   if g then
-    local per = village.rate(vstate(d.id).stage, g.good)
+    local per = village.vrate(vstate(d.id), g.good)
     local left = math.max(0, g.need - g.used)
     l[#l + 1] = {"toc-goals.wait-line", math.ceil(left / per), g.next, per, village.item_name(g.good)}
   end
@@ -287,10 +287,22 @@ end
 -- come up when no other is open. After 8 minutes near Halfway Loop's signal box with the loop
 -- still asleep, the goal points at the box and says to hover it (never which signal).
 ---------------------------------------------------------------------------
-local ORRIN, MARROW
+local ORRIN, MARROW, EBB
 for _, d in ipairs(L3.villages) do
-  if d.id == "orrin" then ORRIN = d elseif d.id == "marrow" then MARROW = d end
+  if d.id == "orrin" then ORRIN = d elseif d.id == "marrow" then MARROW = d elseif d.id == "ebbwater" then EBB = d end
 end
+-- Slice 9 (act III oil, v0.11.1; apuesta, 18 Dec 2026, Claude): the wells, the quay and Ebbwater.
+-- A goal whose ruin needs a research is grey until it is researched ("Needs research: X").
+local function researched(name)
+  local t = game.forces["player"].technologies[name]
+  return t ~= nil and t.researched
+end
+local function needs(name)
+  if not researched(name) then return {"toc-goals.a3-blocked-tech", name} end
+end
+local function ruin_awake(id) return storage.ruins and storage.ruins[id] and storage.ruins[id].state == "awake" end
+local function ruin_built(id) return storage.ruins and storage.ruins[id] and storage.ruins[id].built end
+local function gap_target(lay) return function() return {x = lay.gap.x, y = lay.gap.y, r = 10} end end
 local HL = L3.halfway
 local NUDGE_S, NUDGE_R = 8 * 60, 60
 local COAST_X = L3.viaduct.from.x - 20 -- the viaduct's west end, and a little before it
@@ -354,11 +366,28 @@ GO.ACT3 = {
    pins = orrin_pins,
    lines = function() return a3_village_lines(ORRIN) end,
    done = function() return heard_m28() or (a3().first_orrin_train ~= nil) end},
+  -- the wells and the quay: done when awake, or never built (an older save had built there)
+  {id = "a3-wells", reveal = {"ebbwater-wells"}, nudge = "toc-goals.a3-nudge-gap",
+   blocked = function() return needs("oil-gathering") end,
+   techs = {"oil-gathering"},
+   target = gap_target(L3.wells),
+   done = function() return ruin_awake(L3.wells.id) or not ruin_built(L3.wells.id) end},
+  {id = "a3-quay", reveal = {"orrin-quay"}, nudge = "toc-goals.a3-nudge-gap",
+   blocked = function() return needs("advanced-oil-processing") end,
+   techs = {"advanced-oil-processing"},
+   target = gap_target(L3.quay),
+   done = function() return ruin_awake(L3.quay.id) or not ruin_built(L3.quay.id) end},
   {id = "a3-marrow", optional = true, reveal = {"marrow"},
    params = function() return {MARROW.books.every_min, math.floor(MARROW.books.bonus * 100 + 0.5)} end,
    target = function() return shed(MARROW) end,
    lines = function() return a3_village_lines(MARROW) end,
    done = function() return vstate(MARROW.id).stage >= 2 end},
+  {id = "a3-ebbwater", optional = true, reveal = {"ebbwater"},
+   params = function() return {EBB.fuel_rate, EBB.fuel_grow} end,
+   blocked = function() return needs("oil-processing") end,
+   target = function() return shed(EBB) end,
+   lines = function() return a3_village_lines(EBB) end,
+   done = function() return vstate(EBB.id).stage >= 2 or not vstate(EBB.id).built end},
   {id = "a3-parts", optional = true, params = function() return {grow_need(3)} end,
    blocked = function() if not any_stage(3) then return {"toc-goals.a3-blocked-stage3"} end end,
    done = function() return any_stage(4) end},
@@ -445,8 +474,11 @@ local function show3(player, P, act2_open)
   -- the 8-minute nudge: near the dormant ruin and nothing woke
   if goal.nudge and target then
     if lib.dist(player.position, target) <= NUDGE_R then
+      if P.near_goal ~= goal.id then P.near_since, P.near_goal = nil, goal.id end
       P.near_since = P.near_since or game.tick
-      if game.tick - P.near_since >= NUDGE_S * 60 then lines[#lines + 1] = {"toc-goals.a3-nudge-box"} end
+      if game.tick - P.near_since >= NUDGE_S * 60 then
+        lines[#lines + 1] = {type(goal.nudge) == "string" and goal.nudge or "toc-goals.a3-nudge-box"}
+      end
     else
       P.near_since = nil
     end

@@ -131,6 +131,70 @@ return {
       },
       yard = {left_top = {x = 1990, y = 1040}, right_bottom = {x = 2095, y = 1100}},
       fleet = {every_min = 40, stay_min = 10, factor = 3}},
+    -- Ebbwater, on the marsh by the wells (slice 9, v0.11.1). Its habit: it won't burn Company
+    -- coal, not since the marsh fire. `fuel` takes the place of coal at every stage: solid fuel,
+    -- 10 a minute (30 from stage 3), 3 Trust each; it grows to stage 2 after `fuel_grow` of it.
+    {id = "ebbwater", act = 3, x = 1830, y = 830,
+      halt = {x = 1830, y = 858},
+      depot = {x = 1864, y = 839},
+      signal = {x = 1870, y = 839},
+      rows = {
+        {y = 820, x = {1798, 1810, 1822, 1834, 1846}},
+        {y = 829, x = {1798, 1810, 1822, 1834, 1846}},
+        {y = 838, x = {1798, 1810, 1822, 1834, 1846}},
+        {y = 829, x = {1858, 1870}},
+      },
+      yard = {left_top = {x = 1785, y = 815}, right_bottom = {x = 1880, y = 842}},
+      fuel = "solid-fuel", fuel_rate = 10, fuel_grow = 300},
+  },
+
+  -- Slice 9 (act III oil, v0.11.1; apuesta, 18 Dec 2026, Claude, docs/acto3.md) --------------
+  -- The Ebbwater Wells (ruin 1): three Company wells (scenery; the script pumps their crude into
+  -- the still), the fourth footing empty with a ring of Company pipe round it, a trunk pipe down
+  -- to the still's crude inlet, the still (facing south: crude in on the north side, gas out on
+  -- the south) and the gas holder straight on its gas outlet. Ebbwater burns the holder's gas;
+  -- its street has the gas lamps.
+  wells = {
+    id = "ebbwater-wells",
+    centre = {x = 1752, y = 760},
+    decor = {{x = 1735.5, y = 705.5}, {x = 1765.5, y = 715.5}, {x = 1740.5, y = 745.5}},
+    gap = {x = 1772.5, y = 752.5},
+    -- the ring round the empty footing (any way a machine there faces, its outlet meets it)
+    ring = {x1 = 1770.5, y1 = 750.5, x2 = 1774.5, y2 = 754.5},
+    trunk = {{1770.5, 755.5}, {1770.5, 797.5}, {1751.5, 797.5}, {1751.5, 799.5}},
+    still = {x = 1752.5, y = 802.5},
+    holder = {x = 1751.5, y = 806.5},
+    lamps = {{x = 1804.5, y = 824.5}, {x = 1828.5, y = 824.5}, {x = 1852.5, y = 824.5}},
+    feed = 16.5,   -- crude a second from the three Company wells (5.5 each)
+    burn = 10,     -- gas a second Ebbwater burns from the holder
+    wake_rate = 11.4, -- still cycles a minute, over the last 60 s (95 % of 12)
+    label = {x = 1752, y = 690},
+  },
+  -- Saint Orrin quay (ruin 2): the coast refinery (advanced oil processing) stopped because its
+  -- light oil tank is full. Crude tank on its crude inlet, a water main on its water inlet, heavy
+  -- oil by pipe to the heavy tank (the Company tanker takes it), light oil to the light tank and
+  -- on to the empty footing north of it (a second water main beside it), gas up to the gas main
+  -- that runs along the quay to Saint Orrin's town main, which burns it.
+  quay = {
+    id = "orrin-quay",
+    centre = {x = 2128, y = 1040},
+    refinery = {x = 2130.5, y = 1046.5},
+    crude = {x = 2132.5, y = 1050.5, amount = 20000},
+    water = {x = 2129.5, y = 1049.5},
+    heavy = {x = 2124.5, y = 1042.5},
+    heavy_pipe = {{2128.5, 1043.5}, {2126.5, 1043.5}},
+    light = {x = 2129.5, y = 1041.5},
+    light_pipe = {{2130.5, 1043.5}},
+    stub = {x = 2128.5, y = 1039.5},
+    gap = {x = 2129.5, y = 1037.5},
+    gap_water = {x = 2130.5, y = 1039.5},
+    gas_pipe = {{2132.5, 1043.5}, {2132.5, 1035.5}, {2103.5, 1035.5}},
+    main = {x = 2101.5, y = 1034.5},
+    main_burn = 20,         -- gas a second Saint Orrin burns (1,200 a minute)
+    tanker = {every_s = 240, stay_s = 60, takes = 2000,
+      hull = {left_top = {x = 2177, y = 1012}, right_bottom = {x = 2186, y = 1040}}},
+    wake_rate = 10.8,       -- refinery cycles a minute, over the last 60 s (90 % of 12)
+    label = {x = 2128, y = 1028},
   },
 
   -- Where the epilogue's pods land for each village ("Give it to the villages").

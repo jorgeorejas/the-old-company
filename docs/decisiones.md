@@ -102,6 +102,26 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 18 dic 2026 (apuestas delegadas, v0.11.1)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 9 del orden de construcción de [prototipo.md](prototipo.md), el petróleo del acto III.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** el alambique de Ebbwater y la refinería del muelle hacen copias ocultas de las recetas de petróleo, en una categoría solo suya: en 2.1 una máquina no hace una receta sin investigar | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** un anillo de tubo de la Compañía rodea el pozo vacío, para que la bomba del jugador conecte mire hacia donde mire; el alambique mira al sur y el gasómetro va pegado a su salida de gas | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** Ebbwater quema 10 de gas por segundo del gasómetro, dormido o despierto, para que el alambique nunca se pare por gasómetro lleno | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** los pozos despiertan con la ventana móvil de 60 s tal cual, aunque eso sean unos 50 s desde que se pone la bomba | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** el muelle con otras posiciones (refinería en (2130,5, 1046,5), hueco al norte del tanque de aceite ligero con agua al lado y la conducción de gas encima), y el petrolero como un rectángulo con nombre en el atraque | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** huecos propios `toc-gap-well` y `toc-gap-quay`, con su descripción (qué entra y qué sale), en vez de `toc-gap-3x3` | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** xW2 ya no nombra la pieza («Put a fourth head back…» pasa a «The fourth footing in the reeds is still empty…») | Rama `act3` | [radio-guion.md](radio-guion.md#pistas-y-avisos-del-petróleo-apuesta-18-dic-2026-claude-v0111) |
+| **Apuesta:** pistas de los pozos y del muelle con `lib.watch` y una investigación (`needs`): el reloj cuenta desde lo último de encontrar la ruina, tener la investigación y abrir el acto | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** Ebbwater pide combustible sólido en lugar de carbón en todas sus etapas (10/min, 30 desde la 3, 3 de Confianza), crece tras 300, y avisa una vez si se le deja carbón | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** tres metas nuevas del acto III (pozos, muelle y Ebbwater opcional), grises con «Needs research» y su icono; el empujón de los 8 min dice que lo que falta es el sitio marcado | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta:** `setup` versión 2 pone los pozos, el muelle y Ebbwater en partidas de v0.11.0, salvo donde el jugador ya haya construido | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta (revisión):** una ruina del petróleo que no se construyó en una partida vieja cuenta como despierta al abrirse el acto III y da lo suyo (patente o llave Fluid wagon), para que la llave no quede cerrada para siempre | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+| **Apuesta (revisión):** antes de abrirse el acto III los pozos y el muelle no despiertan ni enseñan la llave, aunque se resuelvan; cuentan al abrirse | Rama `act3` | [acto3.md](acto3.md#el-petróleo-en-el-juego-v0111) |
+
 ## 18 dic 2026 (apuestas delegadas, v0.11.0)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 8 del orden de construcción de [prototipo.md](prototipo.md), la entrada del acto III.
@@ -138,6 +158,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 7 del 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).
+- Petróleo del acto III en el juego (18 dic, v0.11.1, Claude): recetas propias de la Compañía, el anillo de tubo, el gas que quema Ebbwater, el muelle recolocado, xW2 sin nombrar la pieza, el combustible sólido de Ebbwater ([acto3.md](acto3.md#el-petróleo-en-el-juego-v0111)).
 - Mensajes nuevos de radio de las páginas del 17 dic: xW1, xW2, xW, xH1, xH2, xQ1, xQ2, xQ, xTh ([acto3.md](acto3.md)), xT1, xT2 ([records-impl.md](records-impl.md)), xN1 ([acto4.md](acto4.md)), xE2, xU1, xU2 ([epilogo-impl.md](epilogo-impl.md)); y el texto en español de m12, m23, m32 y m39.
 - Guía de inicio (16 dic, a petición de Jorge tras jugar v0.9.4): los 8 pasos, sus textos, la flecha y la marca en el mapa, que vaya en ventana aparte de la radio y que se pueda quitar en ajustes ([prototipo.md](prototipo.md)).
 - Tras dos partidas a ciegas de v0.9.5 (17 dic, Claude): la guía de inicio sigue por todo el acto I hasta el plano inclinado (11 pasos) y pide 50 placas de hierro; las máquinas dormidas dicen qué entra y qué sale al pasar el ratón y el recuadro marcado dice que falta algo y su tamaño ([ruinas.md](ruinas.md), [prototipo.md](prototipo.md)); pistas de atasco a los 10 y 20 min en vez de 20 y 40, que cambia una decisión del 15 dic ([radio.md](radio.md)); las patentes en gris dicen que vuelven solas y no bloquean nada ([prototipo.md](prototipo.md)).

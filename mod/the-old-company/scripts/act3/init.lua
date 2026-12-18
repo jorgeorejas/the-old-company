@@ -11,6 +11,11 @@
 --     Saint Orrin (or at its stage 2, if that comes first), m29 (question 3) at its stage 2, m30
 --     when it has used 300 more bricks;
 --   * Halfway Loop wakes: its track is the player's line, and the missing 6 tiles are laid.
+--
+-- Slice 9 (act III oil, v0.11.1; apuesta, 18 Dec 2026, Claude): setup version 2 builds the
+-- Ebbwater Wells (scripts/act3/wells.lua), Saint Orrin quay (scripts/act3/quay.lua) and the
+-- village Ebbwater, asleep with the rest; on an older save each only where nothing of the
+-- player's stands.
 local lib = require("scripts.lib")
 local L = require("layout-act3")
 local terrain = require("scripts.act3.terrain")
@@ -19,9 +24,12 @@ local ask = require("scripts.act2.ask")
 -- required here, not inside setup: require only works while control.lua loads
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
+local wells = require("scripts.act3.wells")
+local quay = require("scripts.act3.quay")
 
 local M = {}
 M.terrain = terrain
+M.wells, M.quay = wells, quay
 M.HL = L.halfway
 M.SPEC = sig_ruins.halfway_loop_valley
 M.VILLAGES = {}
@@ -73,20 +81,62 @@ local function label(surface, key, at, scale)
   lib.label(surface, {key}, {at.x, at.y}, scale or 2)
 end
 
+-- Anything of the player's (not a character) in a box: an older save is not built over.
+local function players_in(surface, b)
+  local n = 0
+  for _, e in pairs(surface.find_entities_filtered{area = b, force = "player"}) do
+    if e.valid and e.type ~= "character" then n = n + 1 end
+  end
+  return n
+end
+local function site(id)
+  for _, x in ipairs(L.sites) do if x.id == id then return x end end
+end
+
+-- Slice 9: the wells, the quay and Ebbwater, each only where the player has built nothing.
+-- Every site is counted before anything is built: the wells' lamps stand in Ebbwater's yard.
+local function build_oil(surface, s, fresh)
+  local E = M.VILLAGES.ebbwater
+  local todo = {}
+  for _, w in ipairs({{wells, "ebbwater-wells"}, {quay, "orrin-quay"}}) do
+    local b = site(w[2]).land
+    surface.request_to_generate_chunks({x = (b.left_top.x + b.right_bottom.x) / 2, y = (b.left_top.y + b.right_bottom.y) / 2}, 3)
+    todo[#todo + 1] = {id = w[2], box = b, build = function() w[1].build(surface) end}
+  end
+  todo[#todo + 1] = {id = "ebbwater", box = E.yard, build = function() village.build(surface, E.id) end}
+  surface.force_generate_chunk_requests()
+  for _, t in ipairs(todo) do t.mine = fresh and 0 or players_in(surface, t.box) end
+  for _, t in ipairs(todo) do
+    if t.mine > 0 then
+      log(("[toc] %s not built: %d of your entities stand on its site"):format(t.id, t.mine))
+      s.skipped = s.skipped or {}
+      s.skipped[t.id] = t.mine
+    else
+      t.build()
+    end
+  end
+end
+
 function M.setup(surface)
   local s = st()
+  local fresh = (s.version or 0) < 1
   if (s.version or 0) < 1 then
     M.place_halfway(surface)
     for _, d in ipairs(L.villages) do
       surface.request_to_generate_chunks({x = d.x, y = d.y}, 2)
     end
     surface.force_generate_chunk_requests()
-    for _, d in ipairs(L.villages) do village.build(surface, d.id) end
+    -- Ebbwater comes with the wells (version 2), in the same order on a new world
+    for _, d in ipairs(L.villages) do if d.id ~= "ebbwater" then village.build(surface, d.id) end end
     s.viaduct_text = lib.draw("draw_text", {text = {"toc-act3.viaduct-broken"}, surface = surface,
       target = {L.viaduct.label.x, L.viaduct.label.y}, color = {0.85, 0.75, 0.6, 0.9}, scale = 2,
       alignment = "center", vertical_alignment = "middle"})
     label(surface, "toc-place.saltmouth", {x = 1800, y = 900}, 3)
     s.version = 1
+  end
+  if s.version < 2 then
+    build_oil(surface, s, fresh)
+    s.version = 2
   end
 end
 
@@ -192,8 +242,20 @@ end
 function M.tick()
   local s = st()
   if (s.version or 0) < 1 then return end
+  wells.tick()
+  quay.tick()
   if not s.opened and lib.is_awake("maestro") then M.open() end
   if not s.opened then return end
+  -- an older save where the player had built on the wells' or the quay's site: that ruin never
+  -- comes, so once the act is open it counts as woken and gives what it would have given (the
+  -- Fluid wagon key would otherwise stay locked for good, and the plates that wait on it covered)
+  for id, n in pairs(s.skipped or {}) do
+    local R = (id ~= "ebbwater") and lib.ruin(id)
+    if R and n and not R.built and R.state ~= "awake" then
+      R.state, R.awake_tick = "awake", game.tick
+      lib.grant_tech(id == wells.ID and "toc-patent-marsh-wells" or "fluid-wagon")
+    end
+  end
   for _, player in pairs(game.connected_players) do
     if player.surface.name == lib.SURFACE and in_saltmouth(player.position) then
       if not s.entered then s.entered = game.tick end
@@ -218,11 +280,20 @@ end
 ---------------------------------------------------------------------------
 -- Status and debug
 ---------------------------------------------------------------------------
+local function ruin_word(R, skipped)
+  if skipped then return {"toc-act3.not-placed"} end
+  if not (R and R.built) then return {"toc-act3.not-built"} end
+  return {"toc-state." .. (R.state == "awake" and "awake" or "dormant")}
+end
+
 function M.status()
   local s = st()
   local R = storage.sig and storage.sig.ruins and storage.sig.ruins[M.HL.id]
+  local sk = s.skipped or {}
   return {"toc-act3.status", tostring(s.opened ~= nil), R and {"toc-state." .. (R.state == "awake" and "awake" or "dormant")}
-    or {"toc-act3.not-placed"}, tostring(storage.radio and storage.radio.live == true)}
+    or {"toc-act3.not-placed"}, tostring(storage.radio and storage.radio.live == true),
+    ruin_word(storage.ruins and storage.ruins[wells.ID], sk[wells.ID]),
+    ruin_word(storage.ruins and storage.ruins[quay.ID], sk[quay.ID])}
 end
 
 function M.goto_target(where)
@@ -231,6 +302,12 @@ function M.goto_target(where)
   elseif where == "halfway" or where == M.HL.id then
     local o, b = M.HL.origin, M.SPEC.box
     return {x = o.x + b.x, y = o.y + b.y + 4}
+  elseif where == "wells" or where == wells.ID then
+    local g = wells.LAYOUT.gap
+    return {x = g.x + 4, y = g.y + 5}
+  elseif where == "quay" or where == quay.ID then
+    local g = quay.LAYOUT.gap
+    return {x = g.x - 6, y = g.y - 4}
   elseif M.VILLAGES[where] then
     local d = M.VILLAGES[where]
     return {x = d.halt.x, y = d.halt.y + 4}

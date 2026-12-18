@@ -207,6 +207,10 @@ keys.finders = {
     end
     return false
   end,
+  -- Saint Orrin quay (act III, v0.11.1): found within 45 tiles of it once the act is open
+  ["orrin-quay"] = function()
+    return lib.ruin("orrin-quay").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
+  end,
 }
 
 local function unlock_for_scenario()
@@ -545,7 +549,8 @@ if DEBUG then
     if what == "beat" then records.beat(id) else records.uncover(id) end
     if player then player.print(records.status()) end
   end)
-  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro}
+  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro,
+    wells = act3.wells, quay = act3.quay}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""

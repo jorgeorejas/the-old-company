@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.1
+Date: 2026-12-18
+  Features:
+    - The Ebbwater Wells, on the marsh: the Company's still has never run full on the three wells that are left.
+      Put your own machine on the empty footing, with your own power, and the still breathes again: the patent
+      Marsh wells, Ebbwater's gas lamps and the oil plate.
+    - Ebbwater, the marsh village: it burns solid fuel, never Company coal.
+    - Saint Orrin quay: the Company's refinery has stood still since its light oil tank filled up. Use the light oil
+      up and the quay turns again, and gives back the Fluid wagon key. The Company tanker still calls for the heavy
+      oil.
+    - Three new act III goals, grey with the research they need until you have it, and new words from Morwen.
+  Changes:
+    - Older saves get the wells, the quay and Ebbwater, except where you have built on their site; a ruin left out
+      that way counts as woken once act III opens and gives what it would have given (the Fluid wagon key too).
+---------------------------------------------------------------------------------------------------
 Version: 0.11.0
 Date: 2026-12-18
   Features:

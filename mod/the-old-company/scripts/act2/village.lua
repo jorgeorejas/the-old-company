@@ -25,6 +25,8 @@ local GOODS = {
   -- stage 4, parts (docs/acto3.md): gears 20 a minute for 1 Trust each, engines 2 for 10
   ["iron-gear-wheel"] = {rate = 20, trust = 1},
   ["engine-unit"] = {rate = 2, trust = 10},
+  -- Ebbwater burns solid fuel where the others burn coal (slice 9, v0.11.1, docs/acto3.md)
+  ["solid-fuel"] = {rate = 10, trust = 3},
 }
 -- Use grows with the stage (apuesta, 17 Dec 2026, Claude, after the round-5 blind playtests:
 -- both players met every demand on foot and a veteran who wanted trains never needed one).
@@ -82,6 +84,35 @@ local BY_ID = {}
 for _, d in ipairs(DEFS) do BY_ID[d.id] = d end
 V.ID = L.village.id
 
+-- A village's own view of a stage (slice 9, v0.11.1; apuesta, 18 Dec 2026, Claude): a village
+-- with `fuel` (Ebbwater) wants that instead of coal at every stage, `fuel_rate` a minute (three
+-- times as much from stage 3, like coal) and grows to stage 2 after `fuel_grow` of it.
+local OWN = {}
+local function stage_of(id, n)
+  local d = BY_ID[id]
+  local st = STAGES[n]
+  if not (st and d and d.fuel) then return st end
+  local key = id .. ":" .. n
+  if OWN[key] then return OWN[key] end
+  local o = {goods = {}, rates = {}}
+  for _, g in ipairs(st.goods) do o.goods[#o.goods + 1] = (g == "coal") and d.fuel or g end
+  for g, r in pairs(st.rates or {}) do if g ~= "coal" then o.rates[g] = r end end
+  o.rates[d.fuel] = (d.fuel_rate or GOODS[d.fuel].rate) * (n >= 3 and 3 or 1)
+  if st.grow then
+    o.grow = {good = st.grow.good, used = st.grow.used, coast = st.grow.coast}
+    if st.grow.good == "coal" then o.grow.good, o.grow.used = d.fuel, d.fuel_grow or st.grow.used end
+  end
+  OWN[key] = o
+  return o
+end
+V.stage_of = stage_of
+-- What village v uses of good g a minute at its stage.
+local function vrate(v, g)
+  local st = stage_of(v.id, v.stage)
+  return (st and st.rates and st.rates[g]) or GOODS[g].rate
+end
+V.vrate = vrate
+
 -- Goods whose item exists (bread and tins come with this mod; the test mocks have no prototypes).
 local function is_item(g)
   local ok, r = pcall(function() return prototypes.item[g] end)
@@ -90,7 +121,7 @@ local function is_item(g)
 end
 
 local PLACE = {grindle = "toc-place.grindle", lowkessick = "toc-place.lowkessick", marrow = "toc-place.marrow",
-  orrin = "toc-place.orrin"}
+  orrin = "toc-place.orrin", ebbwater = "toc-place.ebbwater"}
 V.PLACE = PLACE
 -- A coast village before act III opens: built, but its board waits for the line.
 local function asleep(d) return d.act == 3 and not V.coast_open() end
@@ -231,8 +262,10 @@ local ROW_GOOD = {[1] = {"coal", 75}, [2] = {"stone-brick", 100}, [3] = {"toc-br
 local function update_lights(d, v)
   local n, want = {}, {}
   for r, rg in pairs(ROW_GOOD) do
-    local u = v.used[rg[1]] or 0
-    want[r] = (u > 0 and d.rows[r]) and math.min(#d.rows[r].x, 1 + math.floor(u / rg[2])) or 0
+    local good, per = rg[1], rg[2]
+    if r == 1 and d.fuel then good, per = d.fuel, 25 end
+    local u = v.used[good] or 0
+    want[r] = (u > 0 and d.rows[r]) and math.min(#d.rows[r].x, 1 + math.floor(u / per)) or 0
     n[r] = 0
   end
   for _, h in ipairs(v.houses) do
@@ -258,8 +291,8 @@ function V.missing(id)
   local v = S(id)
   local out = {}
   local i = inv(v)
-  for _, g in ipairs(STAGES[v.stage].goods) do
-    out[g] = math.max(0, rate(v.stage, g) * RESERVE_MIN - have(i, g))
+  for _, g in ipairs(stage_of(v.id, v.stage).goods) do
+    out[g] = math.max(0, vrate(v, g) * RESERVE_MIN - have(i, g))
   end
   return out
 end
@@ -271,7 +304,7 @@ local function update_signal(v)
     local cb = v.signal.get_or_create_control_behavior()
     local sec = cb.get_section(1) or cb.add_section()
     local slot = 1
-    for _, g in ipairs(STAGES[v.stage].goods) do
+    for _, g in ipairs(stage_of(v.id, v.stage).goods) do
       if is_item(g) then
         sec.set_slot(slot, {value = {type = "item", name = g, quality = "normal"}, min = miss[g]})
         slot = slot + 1
@@ -324,7 +357,7 @@ function V.wants_text(id)
   local v = S(id)
   local miss = V.missing(id)
   local parts = {}
-  for _, g in ipairs(STAGES[v.stage].goods) do
+  for _, g in ipairs(stage_of(v.id, v.stage).goods) do
     if is_item(g) then
       if (miss[g] or 0) > 0 then
         parts[#parts + 1] = {"toc-village.want-short", g, V.item_name(g), miss[g]}
@@ -339,7 +372,7 @@ end
 -- How far the village is from its next stage: {good, used, need, next stage} or nil at the last.
 function V.growth(id)
   local v = S(id)
-  local gr = STAGES[v.stage].grow
+  local gr = stage_of(v.id, v.stage).grow
   if not can_grow(gr) then return nil end
   return {good = gr.good, used = math.min(v.used[gr.good] or 0, gr.used), need = gr.used, next = v.stage + 1}
 end
@@ -354,11 +387,11 @@ end
 function V.later(id)
   local v = S(id)
   local now, out = {}, {}
-  for _, g in ipairs(STAGES[v.stage].goods) do now[g] = true end
+  for _, g in ipairs(stage_of(v.id, v.stage).goods) do now[g] = true end
   for st = v.stage + 1, #STAGES do
     -- a stage that waits for the coast is not named before it opens
     if not can_grow(STAGES[st - 1].grow) then break end
-    for _, g in ipairs(STAGES[st].goods) do
+    for _, g in ipairs(stage_of(v.id, st).goods) do
       if not now[g] and is_item(g) then
         now[g] = true
         out[#out + 1] = {good = g, stage = st}
@@ -389,7 +422,7 @@ local function update_hover(v)
   for g, n in pairs(miss) do
     if is_item(g) then
       if n > 0 then short = true end
-      if n < rate(v.stage, g) * RESERVE_MIN then all_empty = false end
+      if n < vrate(v, g) * RESERVE_MIN then all_empty = false end
     end
   end
   local diode = defines.entity_status_diode
@@ -471,7 +504,11 @@ local function grow(d, v)
     end
     unlock(d.unlocks)
   elseif v.stage == 3 then
-    lib.note({"toc-msg.village-stage3", place, rate(3, "coal"), rate(3, "stone-brick")})
+    if d.fuel then
+      lib.note({"toc-msg.village-stage3-fuel", place, vrate(v, d.fuel), V.item_name(d.fuel), vrate(v, "stone-brick")})
+    else
+      lib.note({"toc-msg.village-stage3", place, rate(3, "coal"), rate(3, "stone-brick")})
+    end
   elseif v.stage == 4 then
     lib.note({"toc-msg.village-stage4", place, rate(4, "iron-gear-wheel"), rate(4, "engine-unit")})
   end
@@ -797,7 +834,7 @@ local function unload(d, v, i)
   local stops = halt_stops(d)
   if #stops == 0 then return end
   local wanted = {}
-  for _, g in ipairs(STAGES[v.stage].goods) do if is_item(g) then wanted[#wanted + 1] = g end end
+  for _, g in ipairs(stage_of(v.id, v.stage).goods) do if is_item(g) then wanted[#wanted + 1] = g end end
   local moved, seen = 0, {}
   for _, stop in ipairs(stops) do
     for _, e in ipairs(trains_at(stop)) do
@@ -946,18 +983,33 @@ function V.quirk_text(id)
   end
   local b = V.books(id)
   if b then return {"toc-village.books", b.book, b.minutes, b.bonus} end
+  local d = BY_ID[id]
+  if d and d.fuel then
+    -- what it burns, and (until the player can make it) the research that makes it
+    local t = game.forces["player"].technologies["oil-processing"]
+    if t and not t.researched then return {"toc-village.fuel-needs", d.fuel, V.item_name(d.fuel)} end
+    return {"toc-village.fuel", d.fuel, V.item_name(d.fuel)}
+  end
   return ""
 end
 
 -- What village d uses of good g this minute: Saint Orrin uses more while the fleet is in.
 local function use_rate(d, v, g)
-  local r = rate(v.stage, g)
+  local r = vrate(v, g)
   local f = d.fleet and V.fleet(d.id)
   if f and f.in_port then r = r * f.factor end
   return r
 end
 
 local function quirk_tick(d, v)
+  -- Ebbwater won't burn Company coal: said once, the first time some is left in its shed
+  if d.fuel and not v.coal_said then
+    local i = inv(v)
+    if i and have(i, "coal") > 0 then
+      v.coal_said = game.tick
+      lib.note({"toc-msg.village-no-coal", {PLACE[d.id]}, V.item_name(d.fuel)})
+    end
+  end
   if not (d.fleet or d.books) then return end
   v.quirk_t0 = v.quirk_t0 or game.tick
   local place = {PLACE[d.id]}
@@ -1019,7 +1071,7 @@ local function tick_one(d)
       end
     end
   end
-  for _, g in ipairs(STAGES[v.stage].goods) do
+  for _, g in ipairs(stage_of(v.id, v.stage).goods) do
     if is_item(g) then
       v.acc[g] = (v.acc[g] or 0) + use_rate(d, v, g) / 60
       local want = math.floor(v.acc[g])
@@ -1047,7 +1099,7 @@ local function tick_one(d)
       end
     end
   end
-  local gr = STAGES[v.stage].grow
+  local gr = stage_of(v.id, v.stage).grow
   if can_grow(gr) and (v.used[gr.good] or 0) >= gr.used then grow(d, v) end
   update_lights(d, v)
   update_signal(v)
@@ -1083,7 +1135,7 @@ function V.debug_feed(n)
     local v = S(d.id)
     local i = inv(v)
     if i then
-      for _, g in ipairs(STAGES[v.stage].goods) do
+      for _, g in ipairs(stage_of(v.id, v.stage).goods) do
         if is_item(g) then pcall(i.insert, {name = g, count = n or 200}) end
       end
     end

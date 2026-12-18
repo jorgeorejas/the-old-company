@@ -165,7 +165,7 @@ local function check_villages(s)
     local v = village.state(d.id)
     if v.built and v.depot and v.depot.valid then
       local inv = v.depot.get_inventory(defines.inventory.chest)
-      for _, g in ipairs(village.STAGES[v.stage].goods) do
+      for _, g in ipairs(village.stage_of(d.id, v.stage).goods) do
         local k = d.id .. "/" .. g
         local ok, n = pcall(function() return inv.get_item_count(g) end)
         n = ok and n or 0

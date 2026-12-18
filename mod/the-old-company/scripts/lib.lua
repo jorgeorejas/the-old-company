@@ -116,6 +116,24 @@ function lib.connect_poles(a, b)
   end)
 end
 
+-- Company pipes along an axis-aligned polyline of tile centres ({{x, y}, ...}), locked; returns them.
+function lib.pipe_line(surface, pts, out)
+  out = out or {}
+  local function put(x, y)
+    local e = lib.make(surface, "pipe", {x, y})
+    if e then lib.lock(e); out[#out + 1] = e end
+  end
+  if #pts == 1 then put(pts[1][1], pts[1][2]) return out end
+  for i = 1, #pts - 1 do
+    local a, b = pts[i], pts[i + 1]
+    local dx = b[1] > a[1] and 1 or (b[1] < a[1] and -1 or 0)
+    local dy = b[2] > a[2] and 1 or (b[2] < a[2] and -1 or 0)
+    local n = math.max(math.abs(b[1] - a[1]), math.abs(b[2] - a[2]))
+    for k = (i == 1 and 0 or 1), n do put(a[1] + dx * k, a[2] + dy * k) end
+  end
+  return out
+end
+
 function lib.lock(e)
   set(e, "operable", false); set(e, "minable_flag", false); set(e, "destructible", false)
 end
@@ -648,7 +666,12 @@ end
 -- Hints at 10 and 20 min of being stuck (apuesta, 17 Dec 2026; were 20 and 40: both blind
 -- playtests gave up about 12 min after the start guide ended).
 lib.HINT1_MINUTES, lib.HINT2_MINUTES = 10, 20
-function lib.watch(id, centre, study_msg, hint1, hint2, after)
+-- opts (act III, since 0.11.1; docs/acto3.md «La pista no llega antes de tiempo»):
+--   opts.needs  a technology: the clock only runs once it is researched (investigating is not
+--               being stuck), counting from when it was;
+--   opts.held   a function: while it returns true the clock does not run (a coast ruin before
+--               the act opens).
+function lib.watch(id, centre, study_msg, hint1, hint2, after, opts)
   local R = lib.ruin(id)
   if R.state == "awake" then return end
   for _, player in pairs(game.connected_players) do
@@ -668,6 +691,19 @@ function lib.watch(id, centre, study_msg, hint1, hint2, after)
       if not (P and P.state == "awake") then since = nil break end
       since = math.max(since or 0, P.awake_tick or 0)
     end
+  end
+  if opts then
+    local ok = not (opts.held and opts.held())
+    if ok and opts.needs then
+      local t = game.forces["player"].technologies[opts.needs]
+      ok = t ~= nil and t.researched
+    end
+    if not ok then
+      R.solvable_tick = nil
+      return
+    end
+    R.solvable_tick = R.solvable_tick or game.tick
+    if since then since = math.max(since, R.solvable_tick) end
   end
   if since then
     local t = game.tick - since

@@ -152,6 +152,22 @@ Fuera del guion aprobado ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)).
 
 m27–m30 y la respuesta a la pregunta 3 están en el juego desde v0.11.0, con su español en `locale/es-ES/act3.cfg`.
 
+### Pistas y avisos del petróleo (apuesta, 18 dic 2026, Claude, v0.11.1)
+
+Fuera del guion aprobado ([acto3.md](acto3.md#el-petróleo-en-el-juego-v0111)). xW1/xW2 a los 10 y 20 min junto a los pozos de Ebbwater dormidos, solo con Oil gathering investigada; xQ1/xQ2 igual en el muelle, con Advanced oil processing; ninguna tras despertar. xW y xQ al despertar. m32 sale con la placa del plástico (desde v0.11.1 la placa se destapa al despertar los pozos).
+
+xW2 cambia respecto a [acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion): decía «Put a fourth head back on the empty footing», que nombra la pieza que falta (la regla de las partidas a ciegas: nunca nombrar la pieza). Ahora dice que la cuarta base está vacía y que lo que vaya encima necesita su corriente.
+
+| Id | Inglés | Español |
+| --- | --- | --- |
+| xW1 | My grandfather kept the Ebbwater wells. Four heads on the marsh, he said, and the still drank from all four or it sulked. The fourth went into the reeds the year of the fire, and nobody dug it out. | Mi abuelo llevaba los pozos de Ebbwater. Cuatro cabezas en la marisma, decía, y el alambique bebía de las cuatro o se enfurruñaba. La cuarta se la tragaron los juncos el año del incendio, y nadie la sacó. |
+| xW2 | The still never ran on three wells. The fourth footing in the reeds is still empty, and whatever stands on it needs its own power; the Company's poles out there have been dead for years. | El alambique nunca anduvo con tres pozos. La cuarta base entre los juncos sigue vacía, y lo que se ponga encima necesita su propia corriente; los postes de la Compañía por allí llevan años muertos. |
+| xW | That's the still breathing again. Ebbwater used to say you could read by its flare at midnight. Don't let them read by it. Just let them cook. | Eso es el alambique respirando otra vez. En Ebbwater decían que a medianoche se podía leer a la luz de su llama. Que no lean con ella. Que cocinen, y ya está. |
+| xQ1 | Saint Orrin's refinery made three things out of every barrel and sold one of them. The harbourmaster said the other two were the Company's problem, until the day they weren't. | La refinería de Saint Orrin sacaba tres cosas de cada barril y vendía una. El capitán del puerto decía que las otras dos eran problema de la Compañía, hasta el día en que dejaron de serlo. |
+| xQ2 | The light oil tank on the quay has been full since the Company left, and the refinery won't turn while one of its tanks has nowhere to go. The empty footing beside it is where the Company meant to use it up. | El tanque de aceite ligero del muelle está lleno desde que se fue la Compañía, y la refinería no gira mientras uno de sus tanques no tenga adónde ir. La base vacía de al lado es donde la Compañía pensaba gastarlo. |
+| xQ | Tankers at Saint Orrin again, or near enough. The quay men called the tank wagons "the black train". You've just given it back to them. | Petroleros en Saint Orrin otra vez, o casi. Los del muelle llamaban a los vagones cisterna «el tren negro». Se lo acabas de devolver. |
+| 32 | The oil plate. They hit that number the month before the marsh caught fire. Nobody put up a plate for that. | La placa del petróleo. Llegaron a esa cifra el mes antes de que ardiera la marisma. Para eso nadie puso placa. |
+
 ## Acto IV: Number One Works
 
 Cierra con la decisión del horno alto. Morwen nunca dice qué elegir.

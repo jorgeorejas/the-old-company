@@ -289,6 +289,28 @@ También se añadieron pruebas: las variantes a y b de m28 y m30, que la radio s
 
 Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 29/29, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 127/127, `e2e_gui` 24/24 y `e2e_soak` 6/6, a unos 3.600 UPS con todo despierto.
 
+## 18 dic: el petróleo de la costa (v0.11.1)
+
+Tramo 9: los pozos de Ebbwater, el pueblo Ebbwater, el muelle de Saint Orrin y la llave Fluid wagon ([acto3.md](../acto3.md#el-petróleo-en-el-juego-v0111)).
+
+Lo primero que salió al probar en el servidor: el alambique y la refinería no arrancaban, con el estado «Recipe not researched». En 2.1 una máquina no hace una receta que su fuerza no ha investigado, y las ruinas son de la fuerza del jugador. Ahora hacen copias ocultas de las recetas, solo para ellas. La otra sorpresa fue buena: el alambique y su gasómetro se conectan pegados, sin tubo, y la planta química del muelle echa su gas directamente en la conducción del pueblo.
+
+Las posiciones de los tubos se midieron en el juego antes de escribir el sitio: dónde caen la entrada y las salidas de una refinería mirando al sur y al norte, y adónde da la salida de una bomba de crudo en cada dirección. Por eso el pozo vacío lleva un anillo de tubo: la bomba conecta mire hacia donde mire.
+
+xW2 decía «Put a fourth head back on the empty footing», que nombra la pieza. Ahora dice que la cuarta base está vacía y que lo que vaya encima necesita su propia corriente.
+
+La partida completa sigue ahora hasta los pozos: investiga Oil gathering, funde acero, fabrica la bomba, monta una central de vapor en una charca de la marisma a 30 casillas, tiende postes hasta el pozo vacío y pone la bomba. Los pozos despiertan y Oil processing se investiga sola con el primer crudo, como en cualquier partida.
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act3 --oil` 12/12; `e2e_act3 --entry` (la entrada, la recarga y el petróleo) 27/27; `e2e_act3` entero 39/40, con el primer tren de Saint Orrin sin descargar en 90 s una vez (pasó en las otras dos tandas: la prueba depende del horario del tren); `e2e_playthrough` 146/146; `e2e_act2` 33/33. Capturas sin interfaz en [`art/screens/act3-oil/`](../../art/screens/act3-oil/).
+
+Revisión del mismo día, antes del commit. Con una partida real de v0.11.0 (el acto III abierto y un cofre en el muelle) cargada con el mod nuevo salieron dos fallos. Ebbwater no se construía nunca: el código contaba lo del jugador en su patio justo después de construir los pozos, y las farolas de gas de los pozos están en ese patio. Ahora cuenta los tres sitios antes de construir nada. Y un muelle que no se construye dejaba la llave Fluid wagon cerrada para siempre: ahora una ruina que no se construyó cuenta como despierta al abrirse el acto y da lo suyo. Además, los pozos y el muelle ya no despiertan antes de abrirse el acto (la patente y xW llegaban antes que la historia), y la llave no se enseña por pasar por el muelle antes de tiempo. En xW, «la luz de su antorcha» pasa a «la luz de su llama».
+
+Las dos filas que fallaban a veces en `e2e_act3` eran de la prueba, no del juego: la placa del plástico se mira cada 10 s (`records.tick`) y la prueba la buscaba en el mismo segundo en que despertaban los pozos; ahora espera una vuelta. El tren de Saint Orrin tiene ahora 3 min, no 90 s. `e2e_soak` despierta también los pozos y el muelle.
+
+No jugué el petróleo a ciegas con `tools.factorio.play`: llegar al acto III turno a turno son horas de partida. Lo que dice el juego lo leí como jugador: ningún texto nombra la bomba de crudo ni la planta química; el hueco dice qué entra y qué sale, y la meta gris dice qué investigación falta. Queda para la próxima ronda a ciegas.
+
+Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 40/40, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 146/146, `e2e_gui` 24/24, `e2e_soak` 6/6 (8.928 UPS en el escenario real, 3.815 con todo despierto, también los pozos y el muelle). Tres capturas con cliente en [`art/screens/act3-0.11.1/`](../../art/screens/act3-0.11.1/): los pozos dormidos, el muelle con el petrolero y los pozos despiertos junto a Ebbwater.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |

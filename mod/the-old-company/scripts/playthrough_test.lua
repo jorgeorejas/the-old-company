@@ -15,6 +15,8 @@
 local M = {}
 local G = require("scripts.guide")
 local LAYOUT_RUIN = require("scripts.lib").find_ruin
+local lib = require("scripts.lib")
+local L3 = require("layout-act3")
 
 local api
 local results = {}
@@ -310,6 +312,17 @@ local function research(tech)
   end
   list[#list + 1] = step_research(tech)
   return list
+end
+
+-- a step built when it starts (its numbers read the inventory then), rebuilt each time it runs
+local function lazy(make)
+  local f
+  return function()
+    f = f or make()
+    local r = f()
+    if r then f = nil end
+    return r
+  end
 end
 
 local BOOT = {}
@@ -1159,6 +1172,179 @@ steps = {
     return true
   end,
 }
+
+local OIL = {
+  -- 0.11.1, ACT III · the oil (slice 9): the Ebbwater Wells. Oil gathering in the labs, a
+  -- pumpjack handcrafted from smelted steel, then on the marsh a power plant of the player's own
+  -- (the Company's poles are dead) on the nearest pool, poles to the empty footing and the
+  -- pumpjack on it. The still runs full and the wells wake; the pumpjack's first crude researches
+  -- Oil processing by its own trigger.
+  function()
+    local W = R("ebbwater-wells")
+    local g = player().force.technologies["oil-gathering"]
+    rec("the Ebbwater Wells stand on the marsh, asleep, the still short of crude", W.built and W.state == "dormant"
+      and W.still and W.still.valid and W.still.custom_status ~= nil and not g.researched,
+      tostring(W.state) .. " " .. serpent.line(W.still and W.still.valid and W.still.custom_status and W.still.custom_status.label))
+    return W.built and true or "stop"
+  end,
+  lazy(function() return step_smelt("iron-ore", "iron-plate", have("iron-plate") + 120, "iron for the pumpjack and the marsh plant") end),
+  lazy(function() return step_smelt("copper-ore", "copper-plate", have("copper-plate") + 20, "copper for the pumpjack's circuits") end),
+  lazy(function() return step_smelt("iron-plate", "steel-plate", have("steel-plate") + 5, "steel for the pumpjack") end),
+  step_craft("pumpjack", 1),
+  step_craft("offshore-pump", 1), step_craft("boiler", 1), step_craft("steam-engine", 1),
+  function()
+    -- wood for the marsh poles: chop trees on the coast, near the wells
+    local gap, got = L3.wells.gap, 0
+    for _, tr in pairs(surface().find_entities_filtered{type = "tree", position = gap, radius = 150, limit = 40}) do
+      if have("wood") >= 10 then break end
+      player().teleport(surface().find_non_colliding_position("character", tr.position, 6, 0.5) or tr.position)
+      if player().mine_entity(tr, false) then got = got + 1 end
+    end
+    rec("chop trees on the coast for the marsh poles", have("wood") >= 8, have("wood") .. " wood from " .. got .. " trees")
+    return have("wood") >= 8 and true or "stop"
+  end,
+  step_craft("small-electric-pole", 8), -- 16 poles
+  function()
+    -- the marsh plant: the nearest pool to the footing that takes an offshore pump
+    local s, P = surface(), data.marsh or {}
+    data.marsh = P
+    local gap = L3.wells.gap
+    if have("coal") < 60 then mine("coal", 100) end
+    if P.pump and not P.pump.valid then P.pump = nil end
+    if not P.pump then
+      local water = s.find_tiles_filtered{position = gap, radius = 90, collision_mask = "water_tile", limit = 3000}
+      table.sort(water, function(a, b)
+        return (a.position.x - gap.x) ^ 2 + (a.position.y - gap.y) ^ 2 < (b.position.x - gap.x) ^ 2 + (b.position.y - gap.y) ^ 2 end)
+      for i = 1, math.min(#water, 600), 3 do
+        P.pump = place_near("offshore-pump", water[i].position.x, water[i].position.y, 2)
+        if P.pump then break end
+      end
+      if not P.pump then rec("marsh power plant", false, "no pool takes an offshore pump") return "stop" end
+      return
+    end
+    local function fluid(e, f) local ok, n = pcall(e.get_fluid_count, f) return ok and n or 0 end
+    local function first(name, around, r, test)
+      for d = 1, r do for dx = -d, d do for dy = -d, d do
+        if math.max(math.abs(dx), math.abs(dy)) == d then
+          for _, dir in ipairs(DIR4) do
+            local pos = {around.x + dx, around.y + dy}
+            local key = name .. "@" .. pos[1] .. "," .. pos[2] .. "," .. dir
+            P.bad = P.bad or {}
+            if not P.bad[key] and s.can_place_entity{name = name, position = pos, direction = dir, force = "player", build_check_type = defines.build_check_type.manual} then
+              P.bad[key] = true
+              player().teleport(s.find_non_colliding_position("character", {pos[1], pos[2] + 6}, 4, 0.5) or pos)
+              local e = build(name, pos[1], pos[2], dir)
+              if e and e.valid then
+                if name == "boiler" then hand(e, "coal", 50, defines.inventory.fuel) end
+                -- a fluid box fills on the next tick: look once the game has moved on
+                P.check = {e = e, test = test, at = game.tick + 60}
+                return e
+              end
+            end
+          end
+        end
+      end end end
+    end
+    if P.check then
+      if game.tick < P.check.at then return end
+      local c = P.check
+      P.check = nil
+      if not (c.e and c.e.valid) then
+        log("TOC-PLAY note marsh plant: the piece just built is gone")
+        return
+      end
+      if c.test(c.e) then
+        if c.e.name == "boiler" then P.boiler = c.e else P.engine = c.e end
+      else
+        P.tried = (P.tried or 0) + 1
+        player().mine_entity(c.e, true)
+        if P.tried > 200 then rec("marsh power plant", false, "no spot for the " .. c.e.name) return "stop" end
+      end
+      return
+    end
+    if not P.boiler then
+      if not first("boiler", P.pump.position, 4, function(e) return fluid(e, "water") > 0 end) then
+        rec("marsh power plant", false, "no boiler spot by the pump") return "stop"
+      end
+      return
+    end
+    if not P.engine then
+      if not first("steam-engine", P.boiler.position, 5, function(e) return fluid(e, "steam") > 0 end) then
+        rec("marsh power plant", false, "no engine spot by the boiler") return "stop"
+      end
+      return
+    end
+    rec("marsh power plant: offshore pump on a marsh pool, boiler, steam engine", true,
+      string.format("pump at %.0f,%.0f, %.0f tiles from the footing", P.pump.position.x, P.pump.position.y, lib.dist(P.pump.position, gap)))
+    return true
+  end,
+  function()
+    -- poles from the engine to the footing, then the pumpjack on it (any way round: the ring of
+    -- Company pipe round the footing meets its outlet)
+    local P, gap = data.marsh, L3.wells.gap
+    local net = P.engine.electric_network_id
+    -- the first pole on the engine (its supply area has to cover it), then one every 6 tiles
+    local last = place_near("small-electric-pole", P.engine.position.x, P.engine.position.y, 4,
+      function(e) return e.electric_network_id and e.electric_network_id == P.engine.electric_network_id end)
+    if not last then rec("poles to the footing", false, "no pole reaches the engine") return "stop" end
+    net = last.electric_network_id
+    for i = 1, 20 do
+      local d = lib.dist(last.position, gap)
+      if d < 5 then break end
+      local k = math.min(1, 6 / d)
+      local tx, ty = last.position.x + (gap.x - last.position.x) * k, last.position.y + (gap.y - last.position.y) * k
+      local pole = place_near("small-electric-pole", math.floor(tx) + 0.5, math.floor(ty) + 0.5, 3,
+        function(e) return e.electric_network_id == net and lib.dist(e.position, gap) >= 2.6 end)
+      if not pole then rec("poles to the footing", false, "stuck at " .. last.position.x .. "," .. last.position.y) return "stop" end
+      last = pole
+    end
+    go(gap.x, gap.y + 5)
+    local pj = build("pumpjack", gap.x, gap.y, defines.direction.east)
+    rec("a pumpjack on the empty footing, on the player's own power", pj ~= nil and pj.valid and pj.electric_network_id == net,
+      pj and pj.valid and ("network " .. tostring(pj.electric_network_id) .. " / " .. tostring(net)) or "not built")
+    data.pumpjack = pj
+    return pj and true or "stop"
+  end,
+  until_("the still runs full and the Ebbwater Wells wake", function()
+    if game.tick % 600 == 0 then
+      local b = data.marsh.boiler
+      if b and b.valid and b.get_fuel_inventory().get_item_count("coal") < 10 then
+        go(b.position.x, b.position.y + 3)
+        hand(b, "coal", 30, defines.inventory.fuel)
+      end
+    end
+    return R("ebbwater-wells").state == "awake"
+  end, 300, function()
+    local W = R("ebbwater-wells")
+    return tostring(W.state) .. " " .. serpent.line(W.still and W.still.valid and W.still.custom_status and W.still.custom_status.label)
+  end),
+  function()
+    local f = player().force
+    local W = R("ebbwater-wells")
+    local lit = 0
+    for _, l in pairs(W.lamps or {}) do if l.valid and l.name == "toc-gas-lamp" then lit = lit + 1 end end
+    local heard = storage.radio.queued.xW or storage.radio.sent.xW
+    rec("wells awake: patent Marsh wells, xW, Ebbwater's gas lamps, Oil processing by the pumpjack's crude",
+      f.technologies["toc-patent-marsh-wells"].researched and heard and lit == 3 and f.technologies["oil-processing"].researched,
+      string.format("patent %s, xW %s, lamps %d, oil processing %s", tostring(f.technologies["toc-patent-marsh-wells"].researched),
+        tostring(heard), lit, tostring(f.technologies["oil-processing"].researched)))
+    go(1500, 880)
+    return true
+  end,
+}
+
+-- 0.11.1: the oil steps run after the act III entry, before the summary (the last step)
+local SUMMARY = table.remove(steps)
+OIL = (function()
+  local out = {OIL[1]}
+  out[#out + 1] = lazy(function() return step_smelt("iron-ore", "iron-plate", have("iron-plate") + 1200, "iron for Oil gathering") end)
+  out[#out + 1] = lazy(function() return step_smelt("copper-ore", "copper-plate", have("copper-plate") + 300, "copper for Oil gathering") end)
+  for _, f in ipairs(research("oil-gathering")) do out[#out + 1] = f end
+  for i = 2, #OIL do out[#out + 1] = OIL[i] end
+  return out
+end)()
+for _, f in ipairs(OIL) do steps[#steps + 1] = f end
+steps[#steps + 1] = SUMMARY
 
 function M.start(a)
   api = a

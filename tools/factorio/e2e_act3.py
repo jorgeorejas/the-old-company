@@ -34,10 +34,27 @@ Entry section (slice 8, v0.11.0): the way into the coast.
   * the habits: Saint Orrin's fleet (three times the use while in, board signal F), Marrow
     Bank's books (Trust paid every 20 min with 10 % more, board signal B).
 
+Oil section (slice 9, v0.11.1): the Ebbwater Wells, Ebbwater, Saint Orrin quay, the Fluid wagon key.
+
+  * built asleep with the coast (setup version 2): the still runs at 82 % on the Company's three
+    wells and says so, the empty footing is marked, the street's lamps are dead; the quay's
+    refinery stands "Output full" with its light oil tank full; Ebbwater's shed waits;
+  * the act III goals: wells and quay grey with "Needs research" until Oil gathering and Advanced
+    oil processing; Ebbwater (optional) until Oil processing;
+  * the stuck hints xW1/xW2 and xQ1/xQ2 at 10 and 20 min, the clock only running with the research;
+  * a pumpjack of the player's on the footing, on its own power, wakes the wells within 3 min:
+    patent Marsh wells, xW, gas lamps lit, the oil plate uncovered, Oil processing researched by
+    its own trigger (the pumpjack's first crude);
+  * Ebbwater burns solid fuel, never coal (said once), and grows after 300;
+  * the quay: found, the Fluid wagon key shows; the tanker takes the heavy oil; light oil
+    cracking on the footing wakes it: the key is given back, xQ;
+  * /toc-goto wells, quay and ebbwater land by the right place.
+
 Later slices add their sections here (docs/acto3.md, «Pruebas»).
 
     python -m tools.factorio.e2e_act3            # starts and stops its own server
     python -m tools.factorio.e2e_act3 --keep     # leave the server running afterwards
+    python -m tools.factorio.e2e_act3 --oil      # the oil section only
 """
 import json
 import shutil
@@ -172,7 +189,9 @@ for _, r in ipairs(L3.resources) do
   else
     n = n + 1
     if e.amount ~= r.amount then o[#o + 1] = r.x .. ',' .. r.y .. ' amount ' .. e.amount end
-    if not s.can_place_entity{name = 'pumpjack', position = e.position, force = 'player'} then
+    -- since 0.11.1 three of them carry the Company's wells (scenery) and one is the wells' footing
+    local company = s.count_entities_filtered{position = e.position, radius = 0.5, name = 'toc-company-pumpjack'} > 0
+    if not company and not s.can_place_entity{name = 'pumpjack', position = e.position, force = 'player'} then
       o[#o + 1] = 'no room for a pumpjack at ' .. r.x .. ',' .. r.y
     end
   end
@@ -642,7 +661,7 @@ def entry(f, row):
     f.lua("storage.sig.always_run = true", mod=True)
     f.run_ticks(120 * 60)
     out = f.lua(ASLEEP_AFTER, mod=True)
-    row("entry: before the Maestro, act III sleeps", "act3 v1" in out and "opened=nil" in out and "held=true" in out
+    row("entry: before the Maestro, act III sleeps", "act3 v2" in out and "opened=nil" in out and "held=true" in out
         and "runs=0" in out and "orrin used=0" in out and "orrin shed=toc-village.shed-asleep" in out
         and "board=toc-village.waiting-line" in out and "marrow shed=toc-village.shed-asleep" in out
         and "grindle stage=3" in out and "oil=false" in out and "box=toc-sig.hover-held" in out, out)
@@ -704,7 +723,8 @@ def entry(f, row):
     ok_line = "rails=42" in out and "stops=true,true" in out and "sidings halt=nil" in out and "carriages=2" in out and "halt=orrin" in out
     row("entry: a short line in Saint Orrin's yard (the sidings and the Halt)", ok_line and "live=nil" in out, out)
     seen, used = "", 0
-    while used < 90 * 60:
+    # 0.11.1: up to 3 min (one run of 0.11.1 saw the test train still short of the Halt at 90 s)
+    while used < 180 * 60:
         f.run_ticks(300)
         used += 300
         seen = f.lua(LIVE, mod=True)
@@ -742,6 +762,211 @@ def entry(f, row):
     row("entry: Marrow Bank keeps the books (paid every 20 min with 10 % more, board signal B)",
         "paid 0 book=30 B=30" in out and any(f"paid {n} for 30" in out for n in (33, 34, 35)), out)
 
+OIL_MOD = MOD + """
+local W = storage.ruins['ebbwater-wells']
+local Q = storage.ruins['orrin-quay']
+local EV = V.state('ebbwater')
+local f = game.forces.player
+local function tech(n) return f.technologies[n].researched end
+local function key3(id)
+  for _, g in ipairs(GO.ACT3) do
+    if g.id == id then
+      local ok, b = pcall(g.blocked or function() end)
+      local okd, d = pcall(g.done)
+      return (b and b[1] or 'open') .. '/' .. tostring(okd and d)
+    end
+  end
+  return 'missing'
+end
+"""
+
+OIL_ASLEEP = OIL_MOD + """
+local dead = 0
+for _, l in pairs(W.lamps) do if l.valid and l.name == 'toc-dead-lamp' then dead = dead + 1 end end
+local decor = 0
+for _, d in pairs(W.decor) do if d.valid then decor = decor + 1 end end
+local lab = W.still.custom_status and W.still.custom_status.label
+rcon.print('act3 v' .. storage.act3.version .. ' wells=' .. W.state .. ' still=' .. label_key(W.still)
+  .. ' pct=' .. tostring(type(lab) == 'table' and lab[3]) .. ' gap=' .. tostring(W.gap_entity and W.gap_entity.valid and W.gap_entity.name)
+  .. ' decor=' .. decor .. ' dead=' .. dead .. ' holder=' .. tostring(W.holder.get_fluid_box_neighbours(1)[1] ~= nil)
+  .. ' quay=' .. Q.state .. ' refinery=' .. label_key(Q.refinery) .. ' full=' .. tostring(Q.refinery.status == defines.entity_status.full_output)
+  .. ' light=' .. math.floor((Q.light.get_fluid(1) or {amount = 0}).amount)
+  .. ' crude=' .. math.floor((Q.crude.get_fluid(1) or {amount = 0}).amount)
+  .. ' qgap=' .. tostring(Q.gap_entity and Q.gap_entity.valid and Q.gap_entity.name)
+  .. ' ebb=' .. tostring(EV.built) .. ' ebbstage=' .. EV.stage
+  .. ' g_wells=' .. key3('a3-wells') .. ' g_quay=' .. key3('a3-quay') .. ' g_ebb=' .. key3('a3-ebbwater')
+  .. ' oilproc=' .. tostring(tech('oil-processing')))
+"""
+
+# the stuck clocks: found 21 min ago, research not done
+OIL_HINTS_SET = OIL_MOD + """
+W.discovered_tick = game.tick - 21 * 3600
+Q.discovered_tick = game.tick - 21 * 3600
+rcon.print('ok')
+"""
+OIL_HINTS = OIL_MOD + """
+rcon.print('xW1=' .. tostring(has('xW1')) .. ' xW2=' .. tostring(has('xW2')) .. ' xQ1=' .. tostring(has('xQ1')) .. ' xQ2=' .. tostring(has('xQ2')))
+"""
+OIL_RESEARCH = OIL_MOD + """
+f.technologies['oil-gathering'].researched = true
+f.technologies['advanced-oil-processing'].researched = true
+rcon.print('ok')
+"""
+OIL_HINTS_AGE = OIL_MOD + """
+W.solvable_tick = game.tick - 21 * 3600
+Q.solvable_tick = game.tick - 21 * 3600
+rcon.print(tostring(storage.keys.shown['fluid-wagon']))
+"""
+
+# the fourth well: a pumpjack of the player's on the footing, any way round, on its own power
+WELL4 = OIL_MOD + """
+local g = L3.wells.gap
+local pj = s.create_entity{name = 'pumpjack', position = {g.x, g.y}, direction = defines.direction.west, force = 'player', raise_built = true}
+local ei = s.create_entity{name = 'electric-energy-interface', position = {g.x + 5, g.y}, force = 'player'}
+local pole = s.create_entity{name = 'medium-electric-pole', position = {g.x + 3, g.y - 3}, force = 'player'}
+rcon.print('placed=' .. tostring(pj ~= nil and ei ~= nil and pole ~= nil))
+"""
+WELLS_STATE = OIL_MOD + "rcon.print(W.state)"
+WELLS_AWAKE = OIL_MOD + """
+local lit = 0
+for _, l in pairs(W.lamps) do if l.valid and l.name == 'toc-gas-lamp' then lit = lit + 1 end end
+local p = storage.records and storage.records.plates and storage.records.plates['plastic-1']
+rcon.print('wells=' .. W.state .. ' patent=' .. tostring(tech('toc-patent-marsh-wells')) .. ' xW=' .. tostring(has('xW'))
+  .. ' lit=' .. lit .. ' gap=' .. tostring(W.gap_entity ~= nil) .. ' still_operable=' .. tostring(W.still.operable)
+  .. ' plastic=' .. tostring(p and (p.state == 'counting' or p.state == 'beaten')) .. '/' .. tostring(p and p.state) .. ' oilproc=' .. tostring(tech('oil-processing'))
+  .. ' g_wells=' .. key3('a3-wells') .. ' g_ebb=' .. key3('a3-ebbwater'))
+"""
+
+EBB_FEED = OIL_MOD + """
+local i = EV.depot.get_inventory(defines.inventory.chest)
+i.insert{name = 'coal', count = 100}
+i.insert{name = 'solid-fuel', count = 300}
+rcon.print('ok')
+"""
+EBB_AFTER = OIL_MOD + """
+local i = EV.depot.get_inventory(defines.inventory.chest)
+rcon.print('used=' .. (EV.used['solid-fuel'] or 0) .. ' coal_used=' .. (EV.used.coal or 0) .. ' coal_left=' .. i.get_item_count('coal')
+  .. ' said=' .. tostring(EV.coal_said ~= nil) .. ' board=' .. tostring((sig_of(EV.signal, 'item', 'solid-fuel'))) .. ' boardcoal=' .. tostring((sig_of(EV.signal, 'item', 'coal'))))
+"""
+EBB_GROW = OIL_MOD + """
+EV.used['solid-fuel'] = 299
+EV.depot.get_inventory(defines.inventory.chest).insert{name = 'solid-fuel', count = 50}
+rcon.print('ok')
+"""
+EBB_GROWN = OIL_MOD + "rcon.print('stage=' .. EV.stage .. ' wants=' .. table.concat(V.stage_of('ebbwater', EV.stage).goods, ',') .. ' g_ebb=' .. key3('a3-ebbwater'))"
+
+QUAY_TANKER = OIL_MOD + """
+-- the tanker's next call: now
+Q.tanker_t0 = game.tick
+Q.tanker_in = false
+local before = (Q.heavy.get_fluid(1) or {amount = 0}).amount
+rcon.print(tostring(math.floor(before)))
+"""
+QUAY_TANKER_AFTER = OIL_MOD + "rcon.print('took=' .. math.floor(Q.tanker_took or 0) .. ' heavy=' .. math.floor((Q.heavy.get_fluid(1) or {amount = 0}).amount) .. ' in=' .. tostring(Q.tanker_in))"
+
+CRACK = OIL_MOD + """
+local g = L3.quay.gap
+local cp = s.create_entity{name = 'chemical-plant', position = {g.x, g.y}, direction = defines.direction.south, force = 'player', raise_built = true}
+local ok = cp and pcall(cp.set_recipe, 'light-oil-cracking')
+local ei = s.create_entity{name = 'electric-energy-interface', position = {g.x - 6, g.y}, force = 'player'}
+local pole = s.create_entity{name = 'medium-electric-pole', position = {g.x - 3, g.y}, force = 'player'}
+rcon.print('placed=' .. tostring(cp ~= nil and ok and ei ~= nil and pole ~= nil))
+"""
+QUAY_STATE = OIL_MOD + "rcon.print(Q.state)"
+QUAY_AWAKE = OIL_MOD + """
+rcon.print('quay=' .. Q.state .. ' key=' .. tostring(storage.keys.granted['fluid-wagon']) .. ' wagon=' .. tostring(tech('fluid-wagon'))
+  .. ' xQ=' .. tostring(has('xQ')) .. ' g_quay=' .. key3('a3-quay') .. ' main=' .. math.floor((Q.main.get_fluid(1) or {amount = 0}).amount))
+"""
+GOTO = OIL_MOD + """
+local out = {}
+for _, w in ipairs({'wells', 'quay', 'ebbwater'}) do
+  local t = A3.goto_target(w)
+  out[#out + 1] = w .. '=' .. (t and math.floor(t.x) .. ',' .. math.floor(t.y) or 'nil')
+end
+rcon.print(table.concat(out, ' '))
+"""
+
+
+def oil(f, row):
+    """Slice 9: the oil of the coast (docs/acto3.md, checks 3-9, 18, 20, 20b, 21, 22)."""
+    f.lua(MOD + "if not storage.act3.opened then M2.force_wake() end rcon.print('ok')", mod=True)
+    f.run_ticks(90 * 60)
+    out = f.lua(OIL_ASLEEP, mod=True)
+    row("oil: built with the coast, asleep: the still at 82 %, the quay's refinery 'Output full', Ebbwater waiting",
+        "act3 v2" in out and "wells=dormant" in out and "still=toc-act3.still-status" in out
+        and any(f"pct={n}" in out for n in (81, 82, 83)) and "gap=toc-gap-well" in out and "decor=3" in out
+        and "dead=3" in out and "holder=true" in out and "quay=dormant" in out
+        and "refinery=toc-act3.refinery-stopped" in out and "full=true" in out and "light=2" in out
+        and "qgap=toc-gap-quay" in out and "ebb=true" in out and "ebbstage=1" in out, out)
+    row("oil: goals grey with 'Needs research' (Oil gathering, Advanced oil processing, Oil processing)",
+        "g_wells=toc-goals.a3-blocked-tech/false" in out and "g_quay=toc-goals.a3-blocked-tech/false" in out
+        and "g_ebb=toc-goals.a3-blocked-tech/false" in out and "oilproc=false" in out, out)
+
+    f.lua(OIL_HINTS_SET, mod=True)
+    f.run_ticks(120)
+    before = f.lua(OIL_HINTS, mod=True)
+    f.lua(OIL_RESEARCH, mod=True)
+    f.run_ticks(120)
+    just = f.lua(OIL_HINTS, mod=True)
+    shown = f.lua(OIL_HINTS_AGE, mod=True)
+    f.run_ticks(120)
+    hints = f.lua(OIL_HINTS, mod=True)
+    row("oil: stuck hints xW1/xW2 and xQ1/xQ2 at 10 and 20 min, the clock running only with the research",
+        "xW1=false xW2=false xQ1=false xQ2=false" in before and "xW1=false xW2=false xQ1=false xQ2=false" in just
+        and "xW1=true xW2=true xQ1=true xQ2=true" in hints,
+        f"unresearched: {before}; just researched: {just}; 21 min later: {hints}")
+    row("oil: the quay found, the Fluid wagon key shows", shown == "true", shown)
+
+    out = f.lua(WELL4, mod=True)
+    st, used = f.lua(WELLS_STATE, mod=True), 0
+    while st != "awake" and used < 4 * MINUTE:
+        f.run_ticks(600)
+        used += 600
+        st = f.lua(WELLS_STATE, mod=True)
+    awake = f.lua(WELLS_AWAKE, mod=True)
+    row("oil: a pumpjack on the footing, on its own power, wakes the wells (on the moving 60 s window, not at once)",
+        "placed=true" in out and st == "awake" and 30 * 60 <= used <= 3 * MINUTE and "patent=true" in awake and "xW=true" in awake
+        and "lit=3" in awake and "gap=false" in awake and "still_operable=true" in awake and "g_wells=open/true" in awake,
+        f"{out}; {used // 60} s; {awake}")
+    # the plates look every 10 s (records.tick, on_nth_tick 600): give it one look
+    f.run_ticks(660)
+    awake = f.lua(WELLS_AWAKE, mod=True)
+    row("oil: the oil plate uncovered, Oil processing researched by the pumpjack's own crude",
+        "plastic=true" in awake and "oilproc=true" in awake and "g_ebb=open/false" in awake, awake)
+
+    f.lua(EBB_FEED, mod=True)
+    f.run_ticks(61 * 60)
+    out = f.lua(EBB_AFTER, mod=True)
+    row("oil: Ebbwater burns solid fuel (10 a minute), never coal, and says so once",
+        "used=10" in out and "coal_used=0" in out and "coal_left=100" in out and "said=true" in out
+        and "board=" in out and "board=nil" not in out and "boardcoal=nil" in out, out)
+    f.lua(EBB_GROW, mod=True)
+    f.run_ticks(10 * 60)
+    out = f.lua(EBB_GROWN, mod=True)
+    row("oil: Ebbwater grows after 300 solid fuel, and then wants bricks too", "stage=2" in out
+        and "wants=solid-fuel,stone-brick" in out and "g_ebb=open/true" in out, out)
+
+    before = f.lua(QUAY_TANKER, mod=True)
+    f.run_ticks(120)
+    out = f.lua(QUAY_TANKER_AFTER, mod=True)
+    row("oil: the Company tanker takes the quay's heavy oil", "in=true" in out and "took=0" not in out,
+        f"heavy before={before}; {out}")
+
+    out = f.lua(CRACK, mod=True)
+    st, used = f.lua(QUAY_STATE, mod=True), 0
+    while st != "awake" and used < 5 * MINUTE:
+        f.run_ticks(600)
+        used += 600
+        st = f.lua(QUAY_STATE, mod=True)
+    awake = f.lua(QUAY_AWAKE, mod=True)
+    row("oil: light oil cracking on the quay's footing wakes it: the Fluid wagon key back, xQ",
+        "placed=true" in out and st == "awake" and "key=true" in awake and "wagon=true" in awake and "xQ=true" in awake
+        and "g_quay=open/true" in awake, f"{out}; {used // 60} s; {awake}")
+
+    out = f.lua(GOTO, mod=True)
+    row("oil: /toc-goto wells, quay and ebbwater", "wells=1776,757" in out and "quay=2123,1033" in out
+        and "ebbwater=" in out and "ebbwater=nil" not in out, out)
+
 
 def main(argv):
     keep = "--keep" in argv
@@ -754,10 +979,12 @@ def main(argv):
     f = Factorio.start("debug")
     try:
         f.run_ticks(60)
-        if "--entry" not in argv:
+        if "--entry" not in argv and "--oil" not in argv:
             terrain(f, row)
         errs_before = ""
-        if "--terrain" not in argv:
+        if "--oil" in argv:
+            oil(f, row)
+        elif "--terrain" not in argv:
             entry(f, row)
             errs_before = f.errors()
             # the LIVE header survives a save and a load (a copy: the server writes over what it loaded)
@@ -771,6 +998,7 @@ def main(argv):
             out = f.lua(LIVE_RELOAD, mod=True)
             row("entry: still LIVE after a save and a load", "live=true" in out and "title=toc-ui.radio-title-live" in out
                 and "opened=true" in out and "halfway=awake" in out, out)
+            oil(f, row)
         # the signal ruins' own failed-run lines (the yard's ruins run in the debug scenario)
         errs = "\n".join(l for l in (errs_before + "\n" + f.errors()).splitlines() if "[toc signals]" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")

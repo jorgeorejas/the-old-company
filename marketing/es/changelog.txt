@@ -1,4 +1,21 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.1
+Date: 2026-12-18
+  Features:
+    - Los pozos de Ebbwater, en la marisma: el alambique de la Compañía nunca ha ido a pleno con los tres pozos que
+      quedan. Pon tu propia máquina en la base vacía, con tu propia corriente, y el alambique vuelve a respirar: la
+      patente Pozos de la marisma, las farolas de gas de Ebbwater y la placa del petróleo.
+    - Ebbwater, el pueblo de la marisma: quema combustible sólido, nunca carbón de la Compañía.
+    - El muelle de Saint Orrin: la refinería de la Compañía está parada desde que se llenó su tanque de aceite
+      ligero. Gasta ese aceite y el muelle vuelve a girar, y devuelve la llave Fluid wagon. El petrolero de la
+      Compañía sigue viniendo a por el aceite pesado.
+    - Tres metas nuevas del acto III, en gris con la investigación que piden hasta que la tienes, y palabras nuevas
+      de Morwen.
+  Changes:
+    - Las partidas de antes reciben los pozos, el muelle y Ebbwater, salvo donde hayas construido en su sitio; una
+      ruina que se queda fuera así cuenta como despierta al abrirse el acto III y da lo suyo (también la llave Fluid
+      wagon).
+---------------------------------------------------------------------------------------------------
 Version: 0.11.0
 Date: 2026-12-18
   Features:
