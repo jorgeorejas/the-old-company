@@ -88,6 +88,11 @@ return {
 
   -- Big ruins of this slice, built in later phases (kept here so terrain clears them).
   hollowcross_origin = {x = 1070, y = 500},  -- even: rails sit on a 2-tile grid
+  -- signal ruin 2 (scripts/signals, since 0.9.10): Emsbach, by the old line's end. Not in
+  -- `ruins` below: terrain would dry its whole box; the engine dries only its corridors.
+  tallymans = {id = "tallymans-crossing", origin = {x = 1520, y = 900},
+    -- the ruin's box (absolute): through line x 1521, y 821-1019; weighbridge line y 901, x 1391-1621
+    box = {left_top = {x = 1385, y = 795}, right_bottom = {x = 1625, y = 1025}}},
   ruins = {
     {id = "maestro", name = "Maestro Pit", x = 860, y = 390, w = 40, h = 30},
     -- signal ruin 1 (scripts/signals): origin {x = 1070, y = 500}; track spans x origin -12..153, y origin -152..154

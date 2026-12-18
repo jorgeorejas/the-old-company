@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.9.10
+Date: 2026-12-18
+  Features:
+    - Tallyman's Crossing, the second signal ruin, now stands in Emsbach, by the end of the old line: a flat
+      crossing with a coal weighbridge, its signal box, Morwen's hints after 10 and 20 minutes stuck (once signals are researched), an act II goal, and
+      the stretch of track south to the shore when it wakes. Both its lines are yours once it is awake.
+    - Its signal box also says which signals it takes, and which research gives them if you can't make them yet.
+    - At Tallyman's Crossing only signals on the ruin's own track take a lever: your own signals beside it don't.
+---------------------------------------------------------------------------------------------------
 Version: 0.9.5
 Date: 2026-12-16
   Features:

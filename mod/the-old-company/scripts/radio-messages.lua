@@ -64,7 +64,8 @@ return {
   m25 = {n = 25, reveal = {"maestro"}, drop_if_awake = "maestro"},
   m26 = {n = 26, urgent = true},
   m17 = {n = 17},
-  m18 = {n = 18},
+  -- Emsbach: Tallyman's Crossing is 20 tiles from where m18 fires (charted since 0.9.10)
+  m18 = {n = 18, reveal = {"tallymans-crossing"}},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},
@@ -77,7 +78,7 @@ return {
     urgent = true,
   },
   -- the villages rebuild the Emsbach bridge with their Trust (scripts/act2/works.lua)
-  xB = {n = "new", urgent = true},
+  xB = {n = "new", urgent = true, reveal = {"tallymans-crossing"}},
   -- Hints for the two act I ruins the approved script left without any (20 and 40 min stuck).
   -- The first hint also names the ruin, so it charts it for a player who has not found it.
   xP1 = {n = "new", reveal = {"pumphouse"}, drop_if_awake = "pumphouse"},

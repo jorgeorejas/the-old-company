@@ -10,7 +10,9 @@ the south (Samar and Emsbach): the branch line, the shoal at the broken Emsbach 
 Low Kessick built whole, the bakery and cannery patents opening at stage 2, Grindle Row's stage 3
 with bread and tins (stale bread pays half Trust),
 the villages rebuilding the bridge with their Trust (track across, Trust spent),
-and that no Lua error was logged.
+Tallyman's Crossing in Emsbach (0.9.10: every rail on dry ground, clear of the bridge, the halts
+and Emsbach's ores, levers only in its corridors, stuck hints, fails as left, wakes with the
+solution and hands its line over), and that no Lua error was logged.
 
     python -m tools.factorio.e2e_act2            # starts and stops its own server
     python -m tools.factorio.e2e_act2 --keep     # leave the server running afterwards
@@ -80,6 +82,149 @@ rcon.print('house walls ' .. ok .. '/' .. walls .. ' depot=' .. tostring(v.depot
     tech = f.lua("local t = game.forces.player.technologies rcon.print(tostring(t['elevated-rail'].researched and t['toc-key-elevated-rail'].researched))")
     row("Hollow Cross wakes", placed == "true" and st[0] == "awake" and tech == "true",
         f"solution attached={placed}; state={st[0]} after {used // 60} s; elevated-rail researched={tech}")
+    f.lua("storage.sig.always_run = nil", mod=True)
+
+
+TM = "local R = storage.sig and storage.sig.ruins['tallymans-crossing'] "
+
+
+def tm_state(f):
+    return f.lua(TM + "rcon.print(R.state .. ' ' .. R.fails .. ' ' .. tostring(R.last_fail))", mod=True).split()
+
+
+def tallymans(f, row):
+    """Tallyman's Crossing in Emsbach (0.9.10): every rail of the spec on dry ground, nothing of
+    Emsbach, the bridge or the halts under it, only its corridors count for levers, the stuck
+    hints, fails as the Company left it, wakes with the solution, the stretch south."""
+    built = f.lua(TM + ENGINE + f"""
+if not R then rcon.print('no ruin; act2 v' .. tostring(storage.act2.version)) return end
+local s = game.surfaces[R.surface]
+-- the ruin's own rails (the rebuilt bridge's rails also fall in its box, off the corridors)
+local rails = {{}}
+for _, e in pairs(R.entities) do if e.valid and e.type == 'straight-rail' then rails[#rails + 1] = e end end
+local wet = 0
+for _, e in pairs(rails) do
+  local p = e.position
+  for dx = -1, 0 do for dy = -1, 0 do
+    if s.get_tile(p.x + dx, p.y + dy).prototype.collision_mask.layers.water_tile then wet = wet + 1 end
+  end end
+end
+local att = 0
+for _, e in pairs(R.company_signals) do if e.valid and #e.get_connected_rails() > 0 then att = att + 1 end end
+rcon.print('surface=' .. s.name .. ' origin=' .. R.ox .. ',' .. R.oy .. ' build_errors=' .. (R.build_errors or 0)
+  .. ' rails=' .. #rails .. ' wet=' .. wet .. ' signals_attached=' .. att .. '/' .. #R.company_signals
+  .. ' box=' .. tostring(R.box and R.box.valid) .. ' act2 v' .. storage.act2.version)""", mod=True)
+    # 91 rails on the through line (-79..101), 116 on the weighbridge line (-129..101)
+    row("Tallyman's built in Emsbach", "surface=toc-valley" in built and "origin=1520,900" in built
+        and "build_errors=0" in built and "rails=207" in built and "wet=0" in built
+        and "signals_attached=3/3" in built and "box=true" in built and "act2 v5" in built, built)
+
+    clear = f.lua(TM + W + S + """
+local L = package.loaded['__the-old-company__/layout-act2.lua']
+local function near(p, r)
+  local n = 0
+  for _, e in pairs(R.entities) do
+    if e.valid and math.abs(e.position.x - p.x) <= r and math.abs(e.position.y - p.y) <= r then n = n + 1 end
+  end
+  return n
+end
+local b = L.south.bridge
+local on_bridge = 0
+for _, e in pairs(R.entities) do
+  if e.valid then
+    local x, y = e.position.x, e.position.y
+    if x >= b.from.x - 8 and x <= b.to.x + 8 and y >= b.from.y - b.band - 4 and y <= b.from.y + b.band + 4 then on_bridge = on_bridge + 1 end
+  end
+end
+local st = W.state('emsbach-bridge')
+local coal = s.count_entities_filtered{name = 'coal', area = {{1462, 902}, {1558, 998}}}
+local path = s.get_tile(1500, 880).name
+local box = R.box.position
+local m18 = L.south.emsbach
+local dm = math.sqrt((box.x - m18.x) ^ 2 + (box.y - m18.y) ^ 2)
+rcon.print('on_bridge=' .. on_bridge .. ' board=' .. tostring(st.board and st.board.valid) .. ' bridge=' .. st.state
+  .. ' near_grindle_halt=' .. near(L.village.halt, 60) .. ' near_kessick_halt=' .. near(L.low_kessick.halt, 60)
+  .. ' near_emsbach_stone=' .. near({x = 1460, y = 792}, 24) .. ' emsbach_coal=' .. coal .. ' old_line_end=' .. path
+  .. ' box_from_m18=' .. math.floor(dm))""", mod=True)
+    row("Tallyman's clear of the bridge, the halts and Emsbach's ores", "on_bridge=0" in clear and "board=true" in clear
+        and "near_grindle_halt=0" in clear and "near_kessick_halt=0" in clear and "near_emsbach_stone=0" in clear
+        and "emsbach_coal=0" not in clear and int(clear.split("box_from_m18=")[1]) < 40, clear)
+
+    # Only signals inside the corridors take a lever: one the player puts in the ruin's box
+    # beside the track (a station of their own) does not, and is not handed back.
+    dry = f.lua(TM + ENGINE + """
+local s = game.surfaces[R.surface]
+local before = E.count_signals(R)
+local e = s.create_entity{name = 'rail-signal', position = {R.ox - 39.5, R.oy + 40.5}, force = 'player', raise_built = true}
+local after = E.count_signals(R)
+local kept = e and e.valid
+if kept then e.destroy() end
+rcon.print('levers before=' .. before .. ' after=' .. after .. ' kept=' .. tostring(kept))""", mod=True)
+    row("Tallyman's: a signal outside its corridors takes no lever", "before=3" in dry and "after=3" in dry
+        and "kept=true" in dry, dry)
+
+    # The stuck hints: 10 and 20 minutes after finding it (xT1 charts it), and the clock only
+    # runs once signals are researched (researching is not being stuck)
+    HAS = """
+local Q = storage.radio
+local function has(id) return Q.queued[id] or Q.sent[id] or false end
+rcon.print('xT1=' .. tostring(has('xT1')) .. ' xT2=' .. tostring(has('xT2')))"""
+    f.lua(TM + """
+storage.revealed = storage.revealed or {}
+storage.revealed['tallymans-crossing'] = nil
+game.forces.player.technologies['automated-rail-transportation'].researched = false
+R.solvable_tick = nil
+R.found = game.tick - 41 * 3600
+rcon.print('ok')""", mod=True)
+    f.run_ticks(120)
+    before = f.lua(HAS, mod=True)
+    f.lua(TM + "game.forces.player.technologies['automated-rail-transportation'].researched = true rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    f.lua(TM + "R.solvable_tick = game.tick - 21 * 3600 rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    hints = f.lua(HAS, mod=True)
+    row("Tallyman's stuck hints at 10 and 20 minutes, only with signals researched",
+        "xT1=false" in before and "xT2=false" in before and "xT1=true" in hints and "xT2=true" in hints,
+        f"unresearched: {before}; researched: {hints}")
+
+    f.lua("storage.sig.always_run = true", mod=True)
+    st, used = tm_state(f), 0
+    while st[1] == "0" and st[0] != "awake" and used < 3 * MINUTE:
+        f.run_ticks(300)
+        used += 300
+        st = tm_state(f)
+    hover = f.lua(TM + """
+local l = R.box.custom_status and R.box.custom_status.label
+local keys = {}
+local function walk(t) if type(t) ~= 'table' then return end
+  if type(t[1]) == 'string' and t[1] ~= '' then keys[#keys + 1] = t[1] end
+  for k = 2, #t do walk(t[k]) end end
+walk(l)
+rcon.print(table.concat(keys, ' '))""", mod=True)
+    row("Tallyman's fails as left, and the box says so", st[0] != "awake" and st[1] != "0"
+        and "toc-sig.report" in hover and "toc-sig.hover-admits" in hover,
+        f"state={st[0]} fails={st[1]} last={st[2]} after {used // 60} s; hover: {hover}")
+
+    placed = f.lua(TM + ENGINE + "local ok = E.apply_solution('tallymans-crossing') rcon.print(tostring(ok) .. ' levers=' .. E.count_signals(R) .. '/' .. R.levers)", mod=True)
+    used = 0
+    while st[0] != "awake" and used < 6 * MINUTE:
+        f.run_ticks(600)
+        used += 600
+        st = tm_state(f)
+    reward = f.lua(TM + f"""
+local s = game.surfaces[R.surface]
+local rails = {{}}
+for _, e in pairs(R.entities) do if e.valid and e.type == 'straight-rail' then rails[#rails + 1] = e end end
+local minable = 0
+for _, e in pairs(rails) do if e.minable then minable = minable + 1 end end
+local south = s.count_entities_filtered{{area = {{{{R.ox - 1, R.oy + 102}}, {{R.ox + 3, R.oy + 120}}}}, type = 'straight-rail'}}
+local R2 = storage.radio
+rcon.print('rails=' .. #rails .. ' south=' .. south .. ' minable=' .. minable .. ' xS2=' .. tostring(R2.queued.xS2 or R2.sent.xS2)
+  .. ' hints queued=' .. tostring(R2.queued.xT1 or R2.queued.xT2 or false))""", mod=True)
+    row("Tallyman's wakes: stretch south, the line handed over", placed.startswith("true levers=3/3") and st[0] == "awake"
+        and "rails=216" in reward and "south=9" in reward and "minable=216" in reward and "xS2=true" in reward
+        and "hints queued=false" in reward,
+        f"solution {placed}; state={st[0]} after {used // 60} s; {reward}")
     f.lua("storage.sig.always_run = nil", mod=True)
 
 
@@ -395,6 +540,7 @@ rcon.print('winder hover=' .. tostring(l and l[1]) .. ' act2-end said=' .. tostr
 
         hollow_cross(f, row)
         south(f, row)
+        tallymans(f, row)
 
         # the engine's own "[toc signals]" lines (a failed test run) are not Lua errors
         errs = "\n".join(l for l in f.errors().splitlines() if "[toc signals]" not in l)

@@ -1,6 +1,6 @@
 # Diario de creación de The Old Company
 
-Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (17 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (18 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
 
 Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
 
@@ -168,6 +168,33 @@ Para ver si alguien que no conoce el diseño sabe jugar, Claude lanzó partidas 
 
 Las lecciones se aplicaron también al diseño de los actos III y IV que Jorge delegó en Claude ese día (PR 38, abierto, todo como apuesta): cada ruina dice al pasar el ratón qué entra y qué sale, el hueco dice que falta algo y siempre hay una meta siguiente visible.
 
+## 18 dic: Tallyman's Crossing en Emsbach
+
+### La segunda ruina de señales, en su sitio (v0.9.10)
+
+Tallyman's Crossing, la ruina de señales 2 (decidida por Jorge el 15 dic, [ruinas-senales.md](../ruinas-senales.md)), vivía solo en el patio de pruebas. Ahora está en Emsbach, origen (1520, 900), donde acaba la vía vieja, como planeaba [records-impl.md](../records-impl.md#tallymans-crossing-en-emsbach). Jorge había delegado en Claude estas decisiones, así que todo lo nuevo va como apuesta.
+
+- **El mapa mandó.** El plan salió de una vista a 4 casillas por píxel. Medido en el juego, bajo la línea de paso la tierra empieza en y ≈ 846 y al norte de y ≈ 813 hay mar profundo, que no se rellena nunca. La línea de paso empieza 20 casillas más al sur que en el plan, con un terraplén corto sobre la ensenada, y los trenes de paso salen antes. La línea de la báscula va de canal a canal sin cerrar ninguno.
+- **Pasillos `dry`.** El motor de señales secaba y vaciaba todo el recuadro de una ruina; en Emsbach eso habría rellenado un trozo de mar y borrado lo que hubiera. Ahora solo toca los pasillos bajo la vía y el sitio de la caseta, y solo cuenta como palanca una señal dentro de ellos: las señales del jugador junto a la vía no gastan palancas, y Marrow Bank (acto III) cabe en el mismo recuadro.
+- **La caseta dice qué admite** («Admits: Rail signal, Rail chain signal») y, si aún no se pueden fabricar, qué investigación las da, además de la última prueba fallida (v0.9.8). Pistas de Morwen a los 10 y 20 min de atasco (xT1, xT2), con el reloj parado hasta que las señales están investigadas; el plan decía 20 y 40, de antes de que las partidas a ciegas adelantaran todas las pistas, y m18 la marca en el mapa al entrar en Emsbach. Es una meta del acto II entre el puente y el pozo Maestro.
+- **Al despertar**, el tramo al sur hasta la orilla con un tope y las dos líneas pasan a ser del jugador.
+
+Pruebas: `e2e_signals` (la misma especificación en el patio), `e2e_act2` (en Emsbach: los 207 raíles en seco, nada sobre el puente, los apeaderos ni las menas, pistas, falla, despierta) y la partida completa automática, que ya la encuentra al llegar a Emsbach.
+
+![Tallyman's Crossing en Emsbach](../../art/screens/tallymans/tallymans-crossing.png)
+
+*Tallyman's Crossing dormida en Emsbach: la línea de paso, la de la báscula y la caseta (v0.9.10).*
+
+![Prueba fallida en Tallyman's Crossing](../../art/screens/tallymans/tallymans-dormant-test.png)
+
+*Una prueba de la Compañía en marcha: los dos trenes de carbón en la línea de la báscula y la caseta arriba a la izquierda (cliente, v0.9.10).*
+
+![El tramo al sur, despierta](../../art/screens/tallymans/tallymans-awake-south.png) ![La línea de la báscula hasta la costa](../../art/screens/tallymans/tallymans-awake-coast.png)
+
+*Despierta: el tramo al sur con su tope de muro y «Track restored», y el extremo este de la báscula con «To the coast» (cliente, v0.9.10).*
+
+En la revisión se cambiaron tres cosas: las pistas xT1 y xT2 a los 10 y 20 min (el plan decía 20 y 40, de antes de que las partidas a ciegas adelantaran todas las pistas) y con el reloj parado hasta investigar las señales; la comprobación de partidas viejas mira también el sitio de la caseta, y el tope de muro pasa al jugador con la vía. Se cargó una partida real de v0.9.9 con el mod nuevo: con Emsbach libre aparece la ruina, dormida y sin errores; con una vía del jugador sobre la línea de paso no se pone y la meta se da por hecha.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |
@@ -181,6 +208,7 @@ Las lecciones se aplicaron también al diseño de los actos III y IV que Jorge d
 | Cartografiar la costa al empezar (PR 24) | 16 dic | Cerrado al pasar a Nauvis | PR 24 |
 | Capturas con cliente con ventana | 16 dic | Sin ventana ni sonido; el cliente solo para la interfaz | [herramientas.md](../herramientas.md) |
 | Guía de 8 pasos que acababa en «ve a ver dos ruinas» | 17 dic | Los dos jugadores a ciegas se perdieron justo después | [prototipo.md](../prototipo.md) |
+| Línea de paso de Tallyman's desde y = 801 | 18 dic | En el juego, ahí hay mar profundo; empieza en y = 821 | [ruinas-senales.md](../ruinas-senales.md) |
 
 ## Cifras
 

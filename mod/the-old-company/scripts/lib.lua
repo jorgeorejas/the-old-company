@@ -498,6 +498,10 @@ local function place_area(id)
     local b = L2.south.bridge
     return {{b.from.x - 48, b.from.y - 48}, {b.to.x + 48, b.to.y + 48}}
   end
+  if L2.tallymans and id == L2.tallymans.id then
+    local b = L2.tallymans.box
+    return {{b.left_top.x - 16, b.left_top.y - 16}, {b.right_bottom.x + 16, b.right_bottom.y + 16}}
+  end
   for _, rs in pairs({layout.ruins, L2.ruins}) do
     for _, r in pairs(rs) do
       if r.id == id then

@@ -2,7 +2,8 @@
 
 It starts the "signal-ruins" scenario of the test-only mod (tools/factorio/test-mod) and checks, for every ruin:
 
-1. it was built with no errors (rails, Company signals);
+1. it was built with no errors (rails, Company signals); for Tallyman's Crossing (the Valley
+   spec, with `dry` corridors), a signal outside its corridors takes no lever;
 2. with the Company's signals, a test run FAILS (and says why: collision, a
    train kept waiting too long, or a jam);
 3. after the solution (remote.call("toc_signals", "solve", id): what a player
@@ -65,6 +66,20 @@ def main(argv):
             row(f"{rid}: built", r["build_errors"] == 0 and r["signals"] <= r["levers"],
                 f"build errors: {r['build_errors']}, Company signals {r['signals']} on {r['levers']} levers")
 
+        # -- 0.9.10: with `dry` corridors (Tallyman's, the Valley spec), only signals inside
+        # them take a lever: one the player puts in the ruin's box beside the track does not
+        if "tallymans-crossing" in ids:
+            got = f.lua(
+                "local E = package.loaded['__the-old-company__/scripts/signals/engine.lua'] "
+                "local R = storage.sig.ruins['tallymans-crossing'] local s = game.surfaces[R.surface] "
+                "local before = E.count_signals(R) "
+                "local e = s.create_entity{name = 'rail-signal', position = {R.ox - 39.5, R.oy + 40.5}, force = 'player', raise_built = true} "
+                "local after = E.count_signals(R) local kept = e and e.valid if kept then e.destroy() end "
+                "rcon.print('corridors=' .. #(R.dry or {}) .. ' levers before=' .. before .. ' after=' .. after .. ' kept=' .. tostring(kept))",
+                mod=True)
+            row("tallymans-crossing: a signal outside the corridors takes no lever",
+                "corridors=2" in got and "before=3" in got and "after=3" in got and "kept=true" in got, got)
+
         # -- the Company's signals: every ruin must fail ------------------
         used, pending = 0, set(ids)
         first_fail = {}
@@ -106,7 +121,9 @@ def main(argv):
             keys = got.split()
             ok = ("toc-sig.report" in keys and "toc-sig.hover-levers" in keys
                   and any(k.startswith("toc-sig-place.") for k in keys)
-                  and ("toc-sig.train" in keys or "toc-sig.a-train" in keys))
+                  and ("toc-sig.train" in keys or "toc-sig.a-train" in keys)
+                  # 0.9.10: Tallyman's box also says which signals it admits
+                  and (rid != "tallymans-crossing" or "toc-sig.hover-admits" in keys))
             row(f"{rid}: signal box says what went wrong", ok, " ".join(k for k in keys if k.startswith("toc-sig")))
 
         # -- the solution: every ruin must wake ---------------------------

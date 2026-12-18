@@ -33,11 +33,11 @@ local function ruin_at(id)
   end
 end
 
-local function hollow_cross()
+local function sig_ruin(id)
   local ok, rs = pcall(sig.ruins)
-  local R = ok and rs and rs["hollow-cross"]
-  return R
+  return ok and rs and rs[id] or nil
 end
+local function hollow_cross() return sig_ruin("hollow-cross") end
 
 local function nl(lines)
   local out = {""}
@@ -162,6 +162,16 @@ GO.GOALS = {
    target = function() local b = L.south.bridge.board return {x = b.x + 0.5, y = b.y + 0.5, r = 8} end,
    lines = function() return {{"toc-goals.trust-of", village.trust(), L.south.bridge.cost}} end,
    done = function() return works.state(L.south.bridge.id).state ~= "broken" end},
+  -- Tallyman's Crossing in Emsbach, past the bridge (since 0.9.10, apuesta, 18 Dec 2026, Claude).
+  -- A save that could not place it (its track was built over) has nothing to wake: done.
+  {id = "tallymans", reveal = {L.tallymans.id}, pins = with_kessick_stone(),
+   target = function()
+     local R = sig_ruin(L.tallymans.id)
+     if R and R.box and R.box.valid then return {x = R.box.position.x, y = R.box.position.y, r = 30} end
+     local o = L.tallymans.origin
+     return {x = o.x - 20, y = o.y - 22, r = 30}
+   end,
+   done = function() local R = sig_ruin(L.tallymans.id) return R == nil or R.state == "awake" end},
   {id = "maestro", reveal = {"maestro"}, pins = with_kessick_stone(), target = function() return ruin_at("maestro") end,
    lines = function()
      local R = storage.ruins and storage.ruins.maestro or {}

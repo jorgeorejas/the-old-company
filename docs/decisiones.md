@@ -79,6 +79,15 @@ Jorge delegó en Claude el diseño de los actos III y IV, los récords y el epí
 | Documentar en el repo el proceso de creación, el arte y el marketing (`docs/proceso/`, `marketing/`, README del repo) | Hilo | [proceso/README.md](proceso/README.md) |
 | **Apuesta (Claude, delegada por Jorge):** cambios tras la prueba de riesgos del epílogo: E3 con `on_rocket_launch_ordered`, respaldo para subir al cohete, recetas «Company grade» con `quality_min = quality_max` (sin plan B), `records.rate` con `count = false`, quitar la caja de la cápsula en el reparto | Hilo `epilogue-spike` | [epilogo-spike.md](epilogo-spike.md) |
 
+## 18 dic 2026 (apuestas delegadas)
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (Claude, delegada por Jorge; v0.9.10):** Tallyman's Crossing construida en Emsbach, origen (1520, 900). La línea de paso empieza en y = 821 (−79), no en 801: en el juego la tierra de Emsbach empieza en y ≈ 846 bajo la línea y más al norte está el mar profundo, que no se rellena; los 25 primeros tramos van en terraplén sobre la ensenada poco profunda. Los trenes de paso salen en −55 | Rama `tallymans` | [ruinas-senales.md](ruinas-senales.md), [records-impl.md](records-impl.md#tallymans-crossing-en-emsbach) |
+| **Apuesta (Claude, v0.9.10):** el motor de señales con pasillos `dry`: solo seca, despeja y cuenta señales dentro de ellos (y despeja el sitio de la caseta); una señal del jugador fuera de los pasillos no gasta palanca | Rama `tallymans` | [ruinas-senales.md](ruinas-senales.md) |
+| **Apuesta (Claude, v0.9.10):** al despertar, el tramo al sur hasta y = 1019 con un tope de muro de piedra, el rótulo «To the coast» en el extremo este, y las dos líneas pasan a ser del jugador (se pueden desmontar); la caseta dice qué señales admite y, si aún no se pueden fabricar, qué investigación las da; pistas xT1 (10 min, la marca) y xT2 (20 min) desde que se encuentra o desde que despierta Hollow Cross, con el reloj parado hasta investigar las señales (el plan decía 20 y 40; se alinea con las pistas de v0.9.6 y la regla del reloj de atasco de acto3.md); m18 y xB la marcan en el mapa | Rama `tallymans` | [ruinas-senales.md](ruinas-senales.md), [radio-guion.md](radio-guion.md) |
+| **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
+
 ## Sin confirmar que conviene llevar a Jorge
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).

@@ -13,7 +13,7 @@ if level.level_name == "signal-ruins" then
   return
 end
 -- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap,
--- /toc-wake to skip any ruin and the signal yard (/toc-goto tallymans…).
+-- /toc-wake to skip any ruin and the signal yard (/toc-goto longwall…).
 -- "player-test" (test-only mod) is act-1-debug driven by scripts/player_test.lua under factorio --test-scenario
 -- (headless, with a player): tools/factorio/e2e_gui.py.
 local DEBUG = level.level_name == "act-1-debug" or level.level_name == "player-test"
@@ -38,14 +38,17 @@ local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 sig.register(sig_ruins.hollow_cross_valley)
+sig.register(sig_ruins.tallymans_valley)
 -- failed test runs are written to the log only in the debug scenarios (never in a real game)
 sig.debug = DEBUG
 -- Debug: the signal ruins that are not in the Valley yet, on their own yard.
 local yard = DEBUG and require("scripts.signals.yard_world")
 if yard then
+  -- Hollow Cross (act II) and Tallyman's Crossing (Emsbach, since 0.9.10) are in the Valley
+  local valley = {[sig_ruins.hollow_cross_valley.id] = true, [sig_ruins.tallymans_valley.id] = true}
   local rest = {}
   for _, spec in ipairs(sig_ruins.list) do
-    if spec.id ~= sig_ruins.hollow_cross_valley.id then rest[#rest + 1] = spec end
+    if not valley[spec.id] then rest[#rest + 1] = spec end
   end
   yard.register(rest)
 end
