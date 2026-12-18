@@ -111,6 +111,72 @@ Fallos del arnés de esta ronda, ya arreglados: no había forma de elegir la rec
 
 Los cambios de las dos rondas van en v0.9.6 como apuestas, en la misma rama que el arnés; cuando se fusione quedarán apuntados en [decisiones.md](../decisiones.md) y [prototipo.md](../prototipo.md).
 
+## Ronda 3: guía de 11 pasos completa (v0.9.6)
+
+Con `set-recipe` y las conexiones de fluidos en el arnés. Los dos acabaron el acto I (veterano 1:08, novato 1:34:53) y se perdieron en el acto II, donde no había guía. El veterano lo dejó a las 2:29 tras 20 min «sin pista»; el novato, a las 3:45, con Grindle Row en la etapa 2.
+
+| Hallazgo | Quién | Qué cambió |
+| --- | --- | --- |
+| La primera pregunta de Morwen salió sin botones y caducó sola («Fine. Keep your secrets.»). | Los dos | El pueblo usa carbón cada segundo y eso contaba como respuesta en silencio; arreglado (v0.9.7). |
+| El tablón de pedidos no decía qué quería el pueblo; nada decía cuándo crecería ni para qué servía la Confianza. | Los dos | El almacén y el tablón dicen qué quiere, cuánto falta y la etapa siguiente; ventana de metas del acto II (v0.9.7). |
+| El pan horneado en la etapa 2 no lo quería nadie y se pudría en el almacén. | Novato | El almacén dice qué quiere el pueblo en su etapa; Morwen avisa de que el pan no se pide hasta la calle nueva (xBk) (v0.9.7). |
+| Las perforadoras del borde de la mena se agotaron sin aviso; los cofres llevaban 20 min vacíos. | Novato | Avisos de menas agotadas (v0.9.8). |
+| «[machine only]» en la receta del pan sin decir qué máquina. | Novato | El arnés dice en qué máquinas se hace. |
+
+## Ronda 4: metas del acto II (v0.9.7)
+
+El veterano acabó el acto I a la 1:20:55 y las metas 1 a 7 del acto II; se paró en el pozo Maestro porque el arnés no sabía unir cables. El novato llegó a la meta 4 de 8 a las 4:07 y apuntó que llevar a pie lo de tres pueblos no se sostenía.
+
+| Hallazgo | Quién | Qué cambió |
+| --- | --- | --- |
+| Unos 20 min sin nada en pantalla entre el plano inclinado y la ventana de metas. | Los dos | Las metas se abren al despertar el plano inclinado (v0.9.8). |
+| Los fallos de prueba de Hollow Cross salían en el registro como errores; la caseta solo decía «cada señal toma una palanca». | Veterano | La caseta dice qué trenes se encontraron y dónde; sin errores (v0.9.8). |
+| La Confianza «se gasta en los tablones de la Compañía», pero nadie había visto uno. | Novato | El tablón de obras se marca en el mapa (v0.9.8). |
+| Recuadro del almacén de 2 × 2 al pasar el ratón. | Veterano | Visto otra vez en la ronda 7: era el arnés (v0.9.10). |
+| Sin acciones de cable, tren ni horario en el arnés. | Los dos | `wire`, `set-condition`, combinadores, `rail`, `schedule`, `drive` (v0.9.8). |
+
+## Ronda 5: el acto II se lee (v0.9.8)
+
+El veterano **acabó los actos I y II** en 3:56 de juego, unos 333 turnos, sin poner una vía. El novato se quedó en el paso 5 de la guía por un fallo del arnés a las 0:05:27 (una marca del mapa con icono de objeto), arreglado en el mismo PR.
+
+| Hallazgo | Quién | Qué cambió |
+| --- | --- | --- |
+| El pozo Maestro despertó con solo la pizarra cableada; la máquina sumaba sus dos cables. | Veterano | Lee aparte la red de la jaula (v0.9.9). |
+| Dos finales del acto: el Maestro decía «fin del acto II» y la ventana saltó de 6 de 8 al final sin enseñar la 7 ni la 8. | Veterano | El acto acaba una vez, desde las metas (v0.9.9). |
+| Nada del acto II pedía un tren: andar era más rápido en turnos que tender 1.700 casillas. | Veterano | Etapa 3 más golosa, apeaderos que descargan solos, Confianza ×1,5 y meta del tren (v0.9.9). |
+| «A mining drill has run out of ore near .», con el sitio vacío. | Veterano | Dice la mena y dónde desde el jugador (v0.9.9). |
+| El lavadero con «salida llena» antes de despertar parecía una avería. | Novato | Cuenta como trabajo seguido y lo dice (v0.9.9). |
+
+## Ronda 6: el tren cuenta (v0.9.9)
+
+Los dos acabaron el acto I (veterano 1:23:33, novato 1:56:01) y **los dos descargaron un tren en Grindle Row** (2:20:32 y 2:54); el veterano lo apuntó como «SURPRISE/DELIGHT moment». Pararon hacia las 2:40 y las 3:26 porque el arnés, con dos partidas a la vez en la misma máquina, tardaba de 15 a 21 min por turno.
+
+| Hallazgo | Quién | Qué cambió (v0.9.10) |
+| --- | --- | --- |
+| La parada de tren pide Automated rail transportation, y la meta no lo decía: el veterano volvió a pie 1.600 casillas a sus laboratorios. | Veterano | La meta lo nombra y lo pone en su lista de investigaciones. |
+| «Villagers unloaded 200 goods» y el vagón volvió vacío: ¿dónde fueron los 800 de carbón? | Veterano | Entraron en el almacén; la nota solo contaba el primer segundo. Ahora dice el total al acabar. |
+| «Grindle Row's building a new street with your bricks» antes de entregar un ladrillo. | Novato | m21 con los primeros ladrillos usados. |
+| «Run out of Coal» en una perforadora de combustión sobre carbón parecía falta de combustible. | Novato | El aviso dice que es la mena; aviso nuevo de falta de combustible. |
+| Las esperas de 600 de carbón y 600 ladrillos a 30 y 20 por minuto, sin saber cuánto faltaba. | Los dos | La meta dice los minutos que faltan y qué hacer mientras. |
+| Los dos intentaron fabricar packs de ciencia de automatización antes de tener laboratorio. | Los dos | El paso del laboratorio dice que el primer laboratorio los enseña. |
+| No supo si el nombre de la parada importaba. | Novato | El ratón sobre una parada dice si es el apeadero. |
+
+## Ronda 7: un veterano al que le gustan los trenes (v0.9.9)
+
+Una sola partida, para no compartir la máquina. Acabó el acto I a la 1:29:48 y llegó a la meta 6 de 9 del acto II, la del tren, a las 3:31. Tendió un lazo de unas 170 vías junto a Grindle Row, con una parada de carga «Doran pickup» y otra junto al cartel, «Grindle Row Halt», en (681, −49). El tren llegó con 1.200 ladrillos y 30 conservas y **no se descargó nada**, sin aviso: la regla de v0.9.9 pedía haber visto el tren a 100 casillas del cartel. Se paró ahí, hacia el turno 392 (3:44).
+
+| Hallazgo | Qué cambió (v0.9.10) |
+| --- | --- |
+| Un lazo local nunca contaba como tren que viene de lejos. | Cuenta si ha parado en otra parada desde su última visita al apeadero; `e2e_act2` reproduce el lazo. |
+| Ningún aviso de por qué no se descargaba. | Las paradas dicen si son el apeadero; el tren que no se descarga dice por qué; círculo del apeadero en el suelo. |
+| «The nearest is at  (pinned)» en la nota de la piedra de Low Kessick. | Distancia, dirección y coordenadas. |
+| `research "Company bakery"` fallaba; tuvo que adivinar `toc-company-bakery`. | El arnés acepta el nombre del juego; `research-list`. |
+| «It completes by itself when you scripted» en una llave de la Compañía. | Dice que la da la historia. |
+| El almacén parecía de 2 × 2 al pasar el ratón; una cinta junto a él no cabía. | Era el arnés (buscaba cerca del centro); arreglado, y la descripción dice 6 × 2. |
+| El huerto no se podía poner y solo decía «the game won't let you place it there». | La descripción dice 3 × 3, electricidad, agua y dónde no cabe. |
+| ¿Se han perdido las 730 placas de cobre de las vagonetas? | El texto de las vagonetas dice que guardan lo que llevan y que el peso es el número de objetos. |
+| Una línea cambiada de la ventana de metas salió resumida como «igual que antes». | El arnés nunca resume la guía ni las metas. |
+
 ## Una observación de verdad
 
 El mismo horno de las caleras, pasando el ratón, en las dos rondas. Así lo vio el veterano en la ronda 1 (turno 105, la guía ya había acabado):

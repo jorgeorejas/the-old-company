@@ -202,13 +202,13 @@ inv.insert{name = "coal", count = 900}
 advance(2)
 print("after 2 s: used coal", V.used.coal, "trust", storage.act2.trust, "queue", table.concat(storage.radio.queue, ","))
 advance(20 * 60)
-print("after 20 min: stage", V.stage, "houses", #V.houses, "trust", storage.act2.trust, "m21 queued", storage.radio.queued.m21 or storage.radio.sent.m21)
+print("after 20 min: stage", V.stage, "houses", #V.houses, "trust", storage.act2.trust, "m21 before any brick (0.9.10: nil)", storage.radio.queued.m21 or storage.radio.sent.m21)
 local gf = player.gui.screen.toc_goals
 print("act goals:", storage.goals and storage.goals.cur, "window", gf ~= nil and gf.valid ~= false,
   "depot hover", V.depot.custom_status and V.depot.custom_status.label[1])
 inv.insert{name = "coal", count = 900}; inv.insert{name = "stone-brick", count = 700}
 for _ = 1, 1300 do advance(1); if storage.radio.sent.m21 then break end end
-print("m21 sent:", storage.radio.sent.m21 == true, "ask 2 open:", storage.asks_open[2])
+print("m21 sent once bricks are used:", storage.radio.sent.m21 == true, "bricks used", V.used["stone-brick"], "ask 2 open:", storage.asks_open[2])
 handlers.gc({element = {valid = true, name = "toc_ask_2_b"}, player_index = 1})
 inv.insert{name = "stone-brick", count = 400}
 advance(20 * 60)

@@ -839,10 +839,30 @@ steps = {
   end, 30, function() return serpent.line(storage.answers) end),
   until_("Grindle Row grows to stage 2", function() return storage.act2.village.stage >= 2 end, 30 * 60,
     function() return "stage " .. storage.act2.village.stage .. " trust " .. math.floor(storage.act2.trust or 0) end),
+  -- 0.9.10: Morwen's "a new street with your bricks" waits for the first bricks used (round 6
+  -- heard it at stage 2 with no brick delivered), and the goal says how long the wait is
+  function()
+    local R = storage.radio
+    local said = R.queued.m21 or R.sent.m21
+    rec("the new-street line waits for bricks", not said or (storage.act2.village.used["stone-brick"] or 0) > 0,
+      "m21 " .. tostring(said) .. ", bricks used " .. tostring(storage.act2.village.used["stone-brick"]))
+    return true
+  end,
   until_("act goals move on to bricks and list the bakery patent", function()
     local f = player().gui.screen.toc_goals
     return storage.goals.cur == "bricks" and f and f.valid and f.inner.list.visible
   end, 10, function() return tostring(storage.goals.cur) end),
+  function()
+    local f = player().gui.screen.toc_goals
+    local found = {}
+    local function walk(t) if type(t) ~= "table" then return end
+      if type(t[1]) == "string" then found[t[1]] = true end
+      for k = 2, #t do walk(t[k]) end end
+    walk(f and f.valid and f.inner.lines.caption)
+    rec("the bricks goal says how long stage 3 takes and what to do meanwhile", found["toc-goals.wait-line"]
+      and found["toc-goals.meanwhile-bricks"], serpent.line(f and f.valid and f.inner.lines.caption))
+    return true
+  end,
   function()
     local v = storage.act2.village
     local a = hand(v.depot, "stone-brick", 700)
@@ -862,6 +882,8 @@ steps = {
   end, 10, function() return tostring(storage.goals.cur) end),
   until_("radio beat once Grindle Row uses bricks (xG2)", function()
     return storage.radio.queued.xG2 or storage.radio.sent.xG2 end, 5, function() return "" end),
+  until_("the new-street question once Grindle Row uses bricks (m21)", function()
+    return storage.radio.queued.m21 or storage.radio.sent.m21 end, 5, function() return "" end),
 
   -- ACT II · the Maestro Pit: finding it gives circuits; wire the cage, three shifts by hand
   function()

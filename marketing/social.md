@@ -19,7 +19,7 @@ Antes de publicar:
 >
 > You land in a valley a mining company abandoned thirty years ago. Every ruin is a dead production line in grey with something missing. You hover, figure out the gap, build it, keep it running 60 s and it wakes up. No help text, no blueprints inside the ruin
 >
-> - Morwen Hale talks to you on the radio from relay seven. She talks about the people, never about mechanics. If you're stuck 20 min she remembers something, at 40 something clearer
+> - Morwen Hale talks to you on the radio from relay seven. She talks about the people, never about mechanics. If you're stuck 10 min she remembers something, at 20 something clearer
 > - Villages (Grindle Row, Low Kessick) want coal, bricks, bread and tins. Feed them and you get Trust, and Trust rebuilds the Company's broken stuff, like the Emsbach bridge
 > - Railway, elevated rail and circuit network are locked: their ruins give them back. No trains until the incline wakes
 > - Peaceful, fixed map, English and Spanish. Space Age optional (with it the bread spoils)

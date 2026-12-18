@@ -194,82 +194,137 @@ rcon.print('state=' .. st.state .. ' rails=' .. rails .. ' shoal_left=' .. shoal
         f"with 100 Trust: {early}; with 1600: {asked}; after 62 s: {done}")
 
 
-def halt(f, row):
-    """0.9.9: a train standing at Grindle Row's Halt is unloaded into the goods shed, its goods
-    pay half as much Trust again, and the first one is a radio beat."""
-    built = f.lua(V + S + """
-local L = package.loaded['__the-old-company__/layout-act2.lua']
-local h = L.village.halt
-local y = 2 * math.floor(h.y / 2) + 1
-for _, e in pairs(s.find_entities_filtered{area = {{h.x - 30, y - 6}, {h.x + 30, y + 6}}, type = {'tree', 'simple-entity', 'cliff'}}) do e.destroy() end
-local rails = 0
-for x = h.x - 25, h.x + 25, 2 do
-  local xx = 2 * math.floor(x / 2) + 1
-  if s.create_entity{name = 'straight-rail', position = {xx, y}, direction = defines.direction.east, force = 'player'} then rails = rails + 1 end
+# Blind round 7's layout (0.9.10): a veteran's loop of track by Grindle Row, a loading stop
+# "Doran pickup" on its north side, and a stop renamed "Grindle Row Halt" by the halt sign
+# (681, -49): the train arrived with 1200 bricks and 30 tins and nothing was unloaded, because
+# the 0.9.9 rule wanted the train seen 100 tiles from the sign. Clockwise: west along y = -47,
+# north, east along y = -75, south. Turns from docs/rail-geometry-2.1.md (right turns).
+LOOP = V + S + """
+local D = defines.direction
+for _, e in pairs(s.find_entities_filtered{area = {{610, -95}, {745, -38}}, type = {'tree', 'simple-entity', 'cliff', 'fish'}}) do e.destroy() end
+local made, failed = 0, 0
+local function rail(name, x, y, d)
+  local e = s.create_entity{name = name, position = {x, y}, direction = d, force = 'player'}
+  if e then made = made + 1 else failed = failed + 1 end
+  return e
 end
-local stop
-for _, c in ipairs({{0, 2, defines.direction.east}, {0, -2, defines.direction.west}, {0, 2, defines.direction.west}, {0, -2, defines.direction.east}}) do
-  local pos = {2 * math.floor(h.x / 2) + c[1], y + c[2]}
-  for _, dx in ipairs({0, 1, -1}) do
-    pos[1] = 2 * math.floor(h.x / 2) + dx
-    if not stop and s.can_place_entity{name = 'train-stop', position = pos, direction = c[3], force = 'player'} then
-      local e = s.create_entity{name = 'train-stop', position = pos, direction = c[3], force = 'player'}
-      if e and e.connected_rail then stop = e elseif e then e.destroy() end
-    end
-  end
+local W, E, B, T = 633, 717, -47, -75
+for x = W, E, 2 do rail('straight-rail', x, B, D.east) rail('straight-rail', x, T, D.east) end
+-- W -> N at the west end of the bottom line
+rail('curved-rail-a', W - 3, B, 14) rail('curved-rail-b', W - 8, B - 2, 14) rail('curved-rail-b', W - 12, B - 6, 8)
+rail('curved-rail-a', W - 14, B - 11, 8) rail('straight-rail', W - 14, B - 14, D.north)
+-- N -> E onto the top line
+local x0, y0 = W - 14, B - 14
+rail('curved-rail-a', x0, y0 - 3, 2) rail('curved-rail-b', x0 + 2, y0 - 8, 2) rail('curved-rail-b', x0 + 6, y0 - 12, 12)
+rail('curved-rail-a', x0 + 11, y0 - 14, 12)
+-- E -> S at the east end of the top line
+rail('curved-rail-a', E + 3, T, 6) rail('curved-rail-b', E + 8, T + 2, 6) rail('curved-rail-b', E + 12, T + 6, 0)
+rail('curved-rail-a', E + 14, T + 11, 0) rail('straight-rail', E + 14, T + 14, D.north)
+-- S -> W onto the bottom line
+x0, y0 = E + 14, T + 14
+rail('curved-rail-a', x0, y0 + 3, 10) rail('curved-rail-b', x0 - 2, y0 + 8, 10) rail('curved-rail-b', x0 - 6, y0 + 12, 4)
+rail('curved-rail-a', x0 - 11, y0 + 14, 4)
+local function stop(name, x, y, d)
+  local e = s.create_entity{name = 'train-stop', position = {x, y}, direction = d, force = 'player', raise_built = true}
+  if e then e.backer_name = name end
+  return e
 end
-local loco = s.create_entity{name = 'locomotive', position = {h.x + 6, y}, direction = defines.direction.east, force = 'player'}
-local wagon = s.create_entity{name = 'cargo-wagon', position = {h.x - 1, y}, direction = defines.direction.east, force = 'player'}
-local locos = wagon and wagon.train and wagon.train.locomotives
-local n = locos and (#locos.front_movers + #locos.back_movers) or 0
+local pick = stop('Doran pickup', 661, T + 2, D.east)
+local halt = stop('Grindle Row Halt', 681, B - 2, D.west)
+-- the train stands at the Halt as left by hand: a locomotive and a wagon of bricks and tins
+local loco = s.create_entity{name = 'locomotive', position = {682, B}, direction = D.west, force = 'player'}
+local wagon = s.create_entity{name = 'cargo-wagon', position = {689, B}, direction = D.west, force = 'player'}
+if loco then loco.get_fuel_inventory().insert{name = 'coal', count = 50} end
+local cargo = wagon and wagon.get_inventory(defines.inventory.cargo_wagon)
+if cargo then cargo.insert{name = 'stone-brick', count = 1200} cargo.insert{name = 'toc-tins', count = 30} end
 storage.toc_test_wagon = wagon
 local v = V.state()
 v.depot.get_inventory(defines.inventory.chest).clear()
 v.acc = {}
 v.rail_frac = 0
-wagon.get_inventory(defines.inventory.cargo_wagon).insert{name = 'coal', count = 90}
-rcon.print('rails=' .. rails .. ' stop=' .. tostring(stop and stop.valid) .. ' locos on the wagon train=' .. n
-  .. ' trust=' .. math.floor(storage.act2.trust))""", mod=True)
-    t0 = int(built.split("trust=")[1]) if "trust=" in built else 0
-    # create_entity raises no build event: the village finds its Halt at its next look (10 s).
-    # A train that never set out from afar is a wagon parked and filled by hand: not unloaded.
-    f.run_ticks(11 * 60)
+local connected = 0
+for _, st in pairs({pick, halt}) do if st and st.connected_rail then connected = connected + 1 end end
+local train = wagon and wagon.train
+rcon.print('rails=' .. made .. ' failed=' .. failed .. ' stops on the track=' .. connected .. '/2 carriages='
+  .. (train and #train.carriages or 0) .. ' stage=' .. v.stage .. ' trust=' .. math.floor(storage.act2.trust))"""
+
+
+def halt(f, row):
+    """0.9.10: a train that has loaded at another stop since its last visit is unloaded at a
+    village's Halt (any short line counts); a wagon parked there by hand is not, and says why.
+    Goods that come by rail pay half as much Trust again; the first train is a radio beat."""
+    built = f.lua(LOOP, mod=True)
+    row("round 7's loop by Grindle Row built", "failed=0" in built and "stops on the track=2/2" in built
+        and "carriages=2" in built and "stage=3" in built, built)
+    f.run_ticks(5 * 60)
     parked = f.lua(V + """
-local w = storage.toc_test_wagon
-rcon.print('parked wagon coal=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('coal') .. ' rail_total=' .. tostring(V.rail_total()))""", mod=True)
-    # nudged along the Halt's own track: it sets out from by the Halt, still not unloaded
-    f.lua("local t = storage.toc_test_wagon.train t.manual_mode = true t.speed = 0.15 rcon.print('ok')", mod=True)
-    f.run_ticks(4 * 60)
-    nudged = f.lua(V + """
 local w = storage.toc_test_wagon
 local t = w.train
 local r = storage.toc_trains and storage.toc_trains[t.id]
-rcon.print('nudged speed=' .. t.speed .. ' watched=' .. tostring(r ~= nil) .. ' far=' .. tostring(r and r.far[V.ID]) .. ' wagon coal=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('coal'))""", mod=True)
-    row("a wagon parked at the Halt (or nudged along it) is not unloaded", "parked wagon coal=90" in parked
-        and "rail_total=0" in parked and "watched=true" in nudged and "far=true" not in nudged and "wagon coal=90" in nudged,
-        parked + " | " + nudged)
-    # as if it had come down a line from Cwm Doran's coal (seen 100 tiles or more away): unloaded
-    f.lua(V + """
+local v = V.state()
+local zone = v.zone and v.zone[1] and v.zone[1].valid
+local hs, ps = {}, {}
+for _, st in pairs(game.surfaces['toc-valley'].find_entities_filtered{type = 'train-stop', area = {{600, -100}, {760, -40}}}) do
+  local l = st.custom_status and st.custom_status.label
+  hs[#hs + 1] = st.backer_name .. '=' .. tostring(l and l[1])
+end
+rcon.print('parked bricks=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('stone-brick')
+  .. ' rail_total=' .. tostring(V.rail_total()) .. ' told=' .. tostring(r and r.told[V.ID]) .. ' zone=' .. tostring(zone)
+  .. ' stops: ' .. table.concat(hs, ', '))""", mod=True)
+    row("a train left at the Halt by hand is not unloaded, and says why", "parked bricks=1200" in parked
+        and "rail_total=0" in parked and "told=true" in parked, parked)
+    row("the Halt zone shows on the ground; stops say on hover whether they count", "zone=true" in parked
+        and "Grindle Row Halt=toc-village.stop-halt" in parked and "Doran pickup=toc-village.stop-too-far" in parked, parked)
+
+    # its schedule: load at Doran pickup, then the Halt, round the loop
+    sched = f.lua("""
 local t = storage.toc_test_wagon.train
-storage.toc_trains[t.id].far[V.ID] = true
-rcon.print('ok')""", mod=True)
-    f.run_ticks(2 * 60)
+local ok, err = pcall(function()
+  t.schedule = {current = 1, records = {
+    {station = 'Doran pickup', wait_conditions = {{type = 'time', compare_type = 'or', ticks = 120}}},
+    {station = 'Grindle Row Halt', wait_conditions = {{type = 'time', compare_type = 'or', ticks = 20 * 60}}}}}
+  t.manual_mode = false
+end)
+rcon.print('schedule=' .. tostring(ok) .. ' ' .. tostring(err) .. ' state=' .. tostring(t.state))""", mod=True)
+    seen, used = [], 0
+    while used < 150 * 60:
+        f.run_ticks(5 * 60)
+        used += 5 * 60
+        st = f.lua(V + """
+local w = storage.toc_test_wagon
+local t = w.train
+local r = storage.toc_trains and storage.toc_trains[t.id]
+rcon.print(math.floor(t.front_stock.position.x) .. ',' .. math.floor(t.front_stock.position.y) .. ' state=' .. t.state
+  .. ' from=' .. tostring(r and r.from[V.ID]) .. ' bricks=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('stone-brick')
+  .. ' rail_total=' .. V.rail_total())""", mod=True)
+        seen.append(f"{used // 60}s {st}")
+        if "rail_total=0" not in st and "bricks=" in st and int(st.split("bricks=")[1].split()[0]) < 1200:
+            # unloading started: let it finish (5 s for 1200 bricks at 200 a second)
+            f.run_ticks(8 * 60)
+            break
     first = f.lua(V + """
 local v = V.state()
 local w = storage.toc_test_wagon
-rcon.print('wagon coal=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('coal')
-  .. ' rail_total=' .. tostring(V.rail_total()) .. ' xR1=' .. tostring(storage.radio.queued.xR1 or storage.radio.sent.xR1))""", mod=True)
-    row("a train at Grindle Row Halt is unloaded into the shed (radio beat)", "stop=true" in built
-        and "train=0" not in built and "wagon coal=0" in first and "rail_total=90" in first and "xR1=true" in first,
-        built + " | " + first)
-    # a minute at stage 3 (90 coal a minute): the 90 rail coal pays 90 Trust, plus half as much again
-    f.run_ticks(60 * 60)
-    paid = f.lua(V + """
+local c = w.get_inventory(defines.inventory.cargo_wagon)
+rcon.print('wagon bricks=' .. c.get_item_count('stone-brick') .. ' tins=' .. c.get_item_count('toc-tins')
+  .. ' rail_total=' .. tostring(V.rail_total()) .. ' first train said=' .. tostring(v.first_train_n)
+  .. ' xR1=' .. tostring(storage.radio.queued.xR1 or storage.radio.sent.xR1))""", mod=True)
+    row("the train round the loop, loaded at Doran pickup, is unloaded at Grindle Row Halt (radio beat)",
+        "schedule=true" in sched and "wagon bricks=0" in first and "tins=0" in first and "rail_total=1230" in first
+        and "first train said=1230" in first and "xR1=true" in first, sched + " | " + " ; ".join(seen[-4:]) + " | " + first)
+    # what came by rail pays half as much again: a minute at stage 3 uses 60 bricks (2 Trust each)
+    # and 10 tins (6 each), all rail goods, besides the coal and bread the shed does not have
+    snap = """
 local v = V.state()
-rcon.print('rail used=' .. tostring(v.rail_used) .. ' trust=' .. math.floor(storage.act2.trust))""", mod=True)
-    t1 = int(paid.split("trust=")[1]) if "trust=" in paid else 0
-    row("rail goods earn half as much Trust again", "rail used=90" in paid and 133 <= t1 - t0 <= 136,
-        f"{paid}; +{t1 - t0} Trust for 90 coal (135 expected)")
+rcon.print(math.floor(storage.act2.trust) .. ' ' .. (v.used['stone-brick'] or 0) .. ' ' .. (v.used['toc-tins'] or 0)
+  .. ' ' .. (v.rail_used or 0))"""
+    a = [int(x) for x in f.lua(V + snap, mod=True).split()]
+    f.run_ticks(60 * 60)
+    b = [int(x) for x in f.lua(V + snap, mod=True).split()]
+    base = (b[1] - a[1]) * 2 + (b[2] - a[2]) * 6
+    got = b[0] - a[0]
+    row("rail goods earn half as much Trust again", base > 0 and b[3] > a[3] and abs(got - base * 1.5) <= 2,
+        f"a minute: {b[1] - a[1]} bricks and {b[2] - a[2]} tins used ({base} Trust on foot), +{got} Trust by rail")
     f.lua("""
 local w = storage.toc_test_wagon
 if w and w.valid and w.train then for _, c in pairs(w.train.carriages) do c.destroy() end end
@@ -342,8 +397,14 @@ local v = storage.act2.village
 rcon.print('stage=' .. v.stage .. ' houses=' .. #v.houses .. ' trust=' .. tostring(storage.act2.trust)
   .. ' m21=' .. tostring(storage.radio.queued.m21 or storage.radio.sent.m21))""", mod=True)
         row("stage 2", "stage=2" in grown and "houses=14" in grown, grown)
-
+        # 0.9.10: Morwen's "a new street with your bricks" (m21) waits for the first bricks used
+        before = f.lua("rcon.print(tostring(storage.radio.queued.m21 or storage.radio.sent.m21))", mod=True)
+        f.lua("""
+local v = storage.act2.village
+v.depot.get_inventory(defines.inventory.chest).insert{name = 'stone-brick', count = 50}
+rcon.print('ok')""", mod=True)
         f.run_ticks(3 * MINUTE)
+        row("the new street line waits for bricks", before == "nil", f"m21 at stage 2 with no brick used: {before}")
         radio = f.lua("""
 local R = storage.radio
 local ids = {}

@@ -47,11 +47,12 @@ V.HALT_R = 30
 V.UNLOAD_S = 200
 V.RAIL_BONUS = 0.5
 V.RAIL_GOAL = 500 -- goods unloaded at a Halt for the act goal "rail" (scripts/goals.lua)
--- Only a train that has come from at least HALT_FROM tiles away since it last left the Halt's
--- zone is unloaded (apuesta, 17 Dec 2026, Claude, in the 0.9.9 review): a wagon parked at the
--- Halt and filled by hand would otherwise pay the rail Trust for walked goods and meet the
--- rail goal with no line at all.
-V.HALT_FROM = 100
+-- Only a train that has stood at another train stop since it last stood at the Halt is
+-- unloaded (apuesta, 18 Dec 2026, Claude, after blind round 7; watch_trains below): a wagon
+-- parked at the Halt and filled by hand would otherwise pay the rail Trust for walked goods and
+-- meet the rail goal with no line at all. In 0.9.9 a train had to be seen 100 tiles away
+-- from the sign instead, and a veteran's short loop by the village never counted.
+-- A stop within HALT_ZONE tiles of a sign but not HALT_R says it is too far to be the Halt.
 V.HALT_ZONE = 60
 V.STAGES, V.GOODS = STAGES, GOODS
 
@@ -71,6 +72,14 @@ local function is_item(g)
 end
 
 local PLACE = {grindle = "toc-place.grindle", lowkessick = "toc-place.lowkessick"}
+
+-- The compass word for "b as seen from a" (north, north-east, ...), as the reminders say it.
+local COMPASS = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"}
+local atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
+function V.compass(a, b)
+  local dx, dy = b.x - a.x, b.y - a.y
+  return COMPASS[math.floor(((atan2(dx, -dy) / (2 * math.pi)) % 1) * 8 + 0.5) % 8 + 1]
+end
 
 local function S(id)
   id = id or V.ID
@@ -352,6 +361,10 @@ end
 -- 2026, Claude: both round-4 playtests saw "900 short" right after filling the shed). From
 -- control.lua when a player fills or empties the shed, closes it, or points at it.
 function V.refresh_entity(e)
+  if e and e.valid and e.type == "train-stop" then
+    V.mark_stop(e)
+    return true
+  end
   if not (e and e.valid and e.name == "toc-village-depot") then return false end
   for _, d in ipairs(DEFS) do
     local v = S(d.id)
@@ -403,14 +416,15 @@ local function grow(d, v)
   v.stage_tick = v.stage_tick or {}
   v.stage_tick[v.stage] = game.tick
   if v.stage == 2 then
-    if d.id == V.ID then lib.enqueue("m21") end
     -- what it wants now and when bread comes (the playtests baked bread an hour too early)
     local g = V.growth(d.id)
     lib.note({"toc-msg.village-stage2", place, g and g.need or 600})
     -- where its bricks' stone is (apuesta, 17 Dec 2026, Claude: a round-5 playtest found no
     -- stone near Low Kessick when it asked for 600 bricks); the act goals pin it too
+    -- in words too (since 0.9.10: the map link alone showed as an empty place in round 7)
     if d.stone then
-      lib.note({"toc-msg.village-stone", place, ("[gps=%d,%d,%s]"):format(d.stone.x, d.stone.y, lib.SURFACE)})
+      lib.note({"toc-msg.village-stone", place, math.floor(lib.dist(d.stone, d) + 0.5), {"toc-remind.dir-" .. V.compass(d, d.stone)},
+        d.stone.x, d.stone.y, ("[gps=%d,%d,%s]"):format(d.stone.x, d.stone.y, lib.SURFACE)})
     end
     unlock(d.unlocks)
   elseif v.stage == 3 then
@@ -474,29 +488,152 @@ end
 ---------------------------------------------------------------------------
 -- The Halts: trains unloaded into the goods shed
 ---------------------------------------------------------------------------
+-- Every player train stop within HALT_R tiles of a village's halt sign is one of its Halts.
+local function halt_stops(d)
+  local ok, list = pcall(lib.surface().find_entities_filtered,
+    {type = "train-stop", position = {d.halt.x, d.halt.y}, radius = V.HALT_R, force = "player"})
+  return ok and list or {}
+end
 local function halt_stop(d, v)
   if v.halt_stop and v.halt_stop.valid then return v.halt_stop end
   v.halt_stop = nil
   -- look again every 10 s only (a search of a small circle)
   if v.halt_look and game.tick - v.halt_look < 600 then return end
   v.halt_look = game.tick
-  local ok, list = pcall(lib.surface().find_entities_filtered,
-    {type = "train-stop", position = {d.halt.x, d.halt.y}, radius = V.HALT_R, force = "player"})
-  if ok and list and list[1] then v.halt_stop = list[1] end
+  v.halt_stop = halt_stops(d)[1]
   return v.halt_stop
 end
--- A train stop built anywhere: the villages look for their Halt at once, not in 10 s.
+V.halt_stop = function(id) local d = BY_ID[id or V.ID] return halt_stop(d, S(d.id)) end
+
+-- Which village's Halt a train stop is, if any; and the nearest village sign it is too far from
+-- (within HALT_ZONE but not HALT_R), with the distance.
+local function stop_village(stop)
+  local near, nd
+  for _, d in ipairs(DEFS) do
+    if d.halt then
+      local dd = lib.dist(stop.position, d.halt)
+      if dd <= V.HALT_R then return d, nil, dd end
+      if dd <= V.HALT_ZONE and (not nd or dd < nd) then near, nd = d, dd end
+    end
+  end
+  return nil, near, nd
+end
+V.stop_village = stop_village
+
+-- What a train stop says on hover, and over it on the ground (apuesta, 18 Dec 2026, Claude,
+-- after blind round 7: a veteran's train stood at a stop by the sign and nothing said whether it
+-- counted). A Halt says so and what makes a train count; a stop just too far from a sign says
+-- how far, and how near it has to be.
+local function stop_text(stop)
+  local d, near, dd = stop_village(stop)
+  if d then return {"toc-village.stop-halt", {PLACE[d.id]}}, true end
+  if near then return {"toc-village.stop-too-far", {PLACE[near.id]}, math.floor(dd + 0.5), V.HALT_R}, false end
+end
+
+local function mark_stop(stop)
+  if not (stop and stop.valid) then return end
+  storage.toc_stops = storage.toc_stops or {}
+  local k = stop.unit_number
+  local old = storage.toc_stops[k]
+  if old then lib.destroy_render(old.text) end
+  local text, ok = stop_text(stop)
+  if not text then
+    storage.toc_stops[k] = nil
+    pcall(function() stop.custom_status = nil end)
+    return
+  end
+  local diode = defines.entity_status_diode
+  lib.set(stop, "custom_status", {diode = ok and diode.green or diode.red, label = text})
+  storage.toc_stops[k] = {stop = stop, text = lib.draw("draw_text", {text = text, surface = stop.surface,
+    target = {entity = stop, offset = {0, -3}}, color = ok and {0.6, 0.95, 0.5, 0.95} or {1, 0.6, 0.45, 0.95},
+    scale = 1.1, alignment = "center", vertical_alignment = "middle"})}
+  -- a stop built near a sign rings the Halt zone on the ground, as the rail goal does (after
+  -- the stop is stored: the ring marks the stops it finds that are not, and would mark this
+  -- one twice)
+  V.show_halt_zones()
+end
+V.mark_stop = mark_stop
+
+-- A train stop built anywhere: the villages look for their Halt at once, not in 10 s, and the
+-- stop says on hover whether it is a village's Halt.
 function V.on_built_stop(e)
   for _, d in ipairs(DEFS) do
     local v = S(d.id)
     if not (v.halt_stop and v.halt_stop.valid) then v.halt_look = nil end
   end
+  mark_stop(e)
 end
-V.halt_stop = function(id) local d = BY_ID[id or V.ID] return halt_stop(d, S(d.id)) end
 
--- Which trains in the Valley have been far from each village's Halt (by train id): a train
--- counts as come from afar once seen HALT_FROM tiles or more from the halt sign, and stops
--- counting when it leaves the Halt's zone (HALT_ZONE tiles) again. Looked at once a second.
+-- The Halt zone on the ground: a ring of HALT_R tiles round each built village's halt sign,
+-- drawn once the rail goal is open (scripts/goals.lua), so a player sees where a stop counts.
+function V.show_halt_zones()
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    local gone = v.zone and v.zone[1] and not v.zone[1].valid
+    if v.built and d.halt and (not v.zone or gone) then
+      local surface = lib.surface()
+      v.zone = {
+        lib.draw("draw_circle", {surface = surface, target = {d.halt.x, d.halt.y}, radius = V.HALT_R, width = 6,
+          color = {0.55, 0.85, 0.45, 0.55}, filled = false, draw_on_ground = true}),
+        lib.draw("draw_circle", {surface = surface, target = {d.halt.x, d.halt.y}, radius = V.HALT_R,
+          color = {0.12, 0.2, 0.08, 0.12}, filled = true, draw_on_ground = true}),
+        lib.draw("draw_circle", {surface = surface, target = {d.halt.x, d.halt.y}, radius = V.HALT_R, width = 4,
+          color = {0.55, 0.85, 0.45, 0.8}, filled = false, render_mode = "chart"}),
+      }
+      -- stops built before (a save from 0.9.9) say on hover whether they count
+      local ok, list = pcall(surface.find_entities_filtered,
+        {type = "train-stop", position = {d.halt.x, d.halt.y}, radius = V.HALT_ZONE, force = "player"})
+      for _, st in pairs(ok and list or {}) do
+        if not (storage.toc_stops and storage.toc_stops[st.unit_number]) then V.mark_stop(st) end
+      end
+    end
+  end
+end
+
+-- Say something once to the players near a spot: a flying text there and a line in the chat.
+local function tell(pos, text)
+  for _, player in pairs(game.connected_players) do
+    if player.surface.name == lib.SURFACE then
+      pcall(player.create_local_flying_text, {text = text, position = pos, time_to_live = 300})
+    end
+  end
+  lib.note(text)
+end
+
+-- Which train stop a standing train is at: the one its schedule stopped it at, or (driven by
+-- hand) a stop within 12 tiles of either end.
+local function standing_at(t)
+  local st
+  pcall(function() st = t.station end)
+  if st and st.valid then return st end
+  -- a train on its schedule stands at a stop only when the stop holds it: one waiting at a
+  -- signal by the Halt has not been there, and keeps its due
+  local manual = true
+  pcall(function() manual = t.manual_mode end)
+  if not manual then return nil end
+  local best, bd
+  for _, end_ in pairs({t.front_stock, t.back_stock}) do
+    if end_ and end_.valid then
+      local ok, list = pcall(end_.surface.find_entities_filtered, {type = "train-stop", position = end_.position, radius = 12})
+      for _, s in pairs(ok and list or {}) do
+        local dd = lib.dist(s.position, end_.position)
+        if not bd or dd < bd then best, bd = s, dd end
+      end
+    end
+  end
+  return best
+end
+
+-- The trains of the Valley, by train id (apuesta, 18 Dec 2026, Claude, after blind round 7; it
+-- replaces the 0.9.9 rule of 100 tiles from the sign, which no short local line ever met): a
+-- train is unloaded at a village's Halt once it has stood at another train stop (not one of that
+-- village's Halts) since it last stood at the Halt. A wagon parked at the Halt and filled by hand
+-- never qualifies; an honest line of any length does. Looked at once a second.
+--   r.from[id]   stood at another stop since its last Halt visit
+--   r.halt[id]   standing at (or just left) that village's Halt
+--   r.at         the stop it stands at now (nil while it moves)
+--   r.told[id]   said why it is not unloaded, this visit
+--   r.got[id]    goods unloaded this visit
 local function watch_trains()
   local tm = game.train_manager
   if not tm then return end
@@ -507,15 +644,38 @@ local function watch_trains()
   for _, t in pairs(list or {}) do
     local fs = t.valid and t.front_stock
     if fs and fs.valid then
-      local r = old[t.id] or {far = {}, inside = {}}
+      local r = old[t.id] or {}
+      -- a record from 0.9.9 (far/inside): a train that had come from afar keeps its due
+      if not r.from then r = {from = r.far or {}} end
+      r.halt, r.told, r.got = r.halt or {}, r.told or {}, r.got or {}
       T[t.id] = r
+      if t.speed ~= 0 then
+        r.still, r.at = false, nil
+      elseif not r.still then
+        r.still = true
+        r.at = standing_at(t)
+      end
+      if r.at and not r.at.valid then r.at = nil end
+      local hd = r.at and stop_village(r.at)
       for _, d in ipairs(DEFS) do
         if d.halt then
-          local dd = lib.dist(fs.position, d.halt)
-          local inside = dd <= V.HALT_ZONE
-          if r.inside[d.id] and not inside then r.far[d.id] = false end
-          r.inside[d.id] = inside
-          if dd >= V.HALT_FROM then r.far[d.id] = true end
+          local id = d.id
+          if r.at and hd == d then
+            r.halt[id] = true
+          elseif r.at then
+            r.from[id] = true -- stood at a stop that is not this village's Halt
+          end
+          -- moving off the Halt: what it unloaded is said, and it needs another stop again
+          if r.halt[id] and not (r.at and hd == d) then
+            r.halt[id] = nil
+            r.from[id] = false
+            r.told[id] = nil
+            if (r.got[id] or 0) > 0 then
+              local v = S(id)
+              if v.unload_now and v.unload_now.train == t.id then V.finish_unload(d, v) end
+            end
+            r.got[id] = nil
+          end
         end
       end
     end
@@ -524,64 +684,154 @@ local function watch_trains()
 end
 V.watch_trains = watch_trains
 
--- Did this train come from far enough away to be unloaded at village d's Halt?
-local function came_far(t, d)
-  local r = storage.toc_trains and storage.toc_trains[t.id]
-  return r ~= nil and r.far[d.id] == true
+local function train_rec(t)
+  return storage.toc_trains and storage.toc_trains[t.id]
 end
 
--- Cargo wagons of trains standing at the Halt (a train with a locomotive, not moving, that
--- set out from at least HALT_FROM tiles away).
-local function wagons_at(stop, d)
-  local out, seen = {}, {}
+-- Did this train come from another stop since it last stood at village d's Halt?
+local function came_from_other(t, d)
+  local r = train_rec(t)
+  return r ~= nil and r.from[d.id] == true
+end
+
+-- Trains standing at the Halt with a locomotive, each with its cargo wagons.
+local function trains_at(stop)
+  local out, by = {}, {}
   local ok, list = pcall(stop.surface.find_entities_filtered, {type = "cargo-wagon", position = stop.position, radius = 24})
   for _, w in pairs(ok and list or {}) do
     local t = w.train
     local still = false
     pcall(function()
       local locos = t.locomotives
-      still = t.speed == 0 and ((#locos.front_movers + #locos.back_movers) > 0) and came_far(t, d)
+      still = t.speed == 0 and ((#locos.front_movers + #locos.back_movers) > 0)
     end)
-    if still and not seen[w.unit_number] then
-      seen[w.unit_number] = true
-      out[#out + 1] = w
+    if still then
+      local e = by[t.id]
+      if not e then
+        e = {train = t, wagons = {}}
+        by[t.id] = e
+        out[#out + 1] = e
+      end
+      e.wagons[#e.wagons + 1] = w
     end
   end
   return out
 end
 
+-- The first train at a village's Halt, or any train after it: what the villagers unloaded in
+-- all (round 6 heard "200 goods", the first second's worth, of a 1000-coal train) and what
+-- stayed in the wagons.
+function V.finish_unload(d, v)
+  local u = v.unload_now
+  v.unload_now = nil
+  if not (u and u.n > 0) then return end
+  if not v.first_train then
+    v.first_train = game.tick
+    v.first_train_n = u.n
+    if u.left > 0 then
+      lib.note({"toc-msg.halt-first-left", {PLACE[d.id]}, u.n, u.left})
+    else
+      lib.note({"toc-msg.halt-first", {PLACE[d.id]}, u.n})
+    end
+    lib.enqueue("xR1")
+  end
+end
+
+local function cargo_left(e, wanted)
+  local n = 0
+  for _, w in ipairs(e.wagons) do
+    local c = w.get_inventory(defines.inventory.cargo_wagon)
+    if c then
+      for _, g in ipairs(wanted) do n = n + c.get_item_count(g) end
+    end
+  end
+  return n
+end
+
 local function unload(d, v, i)
-  local stop = halt_stop(d, v)
-  if not stop then return end
-  local moved = 0
-  for _, w in ipairs(wagons_at(stop, d)) do
-    local cargo = w.get_inventory(defines.inventory.cargo_wagon)
-    if cargo then
-      for _, g in ipairs(STAGES[v.stage].goods) do
-        if is_item(g) then
-          local n = math.min(V.UNLOAD_S, cargo.get_item_count(g))
-          if n > 0 then
-            -- perishable goods keep their freshness: stack by stack
-            local left = n
-            for k = 1, #cargo do
-              if left <= 0 then break end
-              local st = cargo[k]
-              if st.valid_for_read and st.name == g then
-                local c = math.min(left, st.count)
-                local put = 0
-                pcall(function()
-                  local spoil = st.spoil_percent
-                  put = i.insert{name = g, count = c, spoil_percent = spoil}
-                end)
-                if put == 0 then pcall(function() put = i.insert{name = g, count = c} end) end
-                if put > 0 then
-                  if put >= st.count then st.clear() else st.count = st.count - put end
-                  left = left - put
-                  moved = moved + put
-                  v.rail = v.rail or {}
-                  v.rail[g] = (v.rail[g] or 0) + put
+  local stops = halt_stops(d)
+  if #stops == 0 then return end
+  local wanted = {}
+  for _, g in ipairs(STAGES[v.stage].goods) do if is_item(g) then wanted[#wanted + 1] = g end end
+  local moved, seen = 0, {}
+  for _, stop in ipairs(stops) do
+    for _, e in ipairs(trains_at(stop)) do
+      local r = train_rec(e.train)
+      if seen[e.train.id] then
+        -- standing by two Halts of the same village: unloaded once
+      elseif not came_from_other(e.train, d) then
+        seen[e.train.id] = true
+        -- why it is not unloaded, once a visit
+        if r and not r.told[d.id] then
+          r.told[d.id] = true
+          tell(stop.position, {"toc-msg.halt-not-from-other", {PLACE[d.id]}})
+        end
+      else
+        seen[e.train.id] = true
+        local here, full = 0, false
+        for _, w in ipairs(e.wagons) do
+          local cargo = w.get_inventory(defines.inventory.cargo_wagon)
+          if cargo then
+            for _, g in ipairs(wanted) do
+              local n = math.min(V.UNLOAD_S, cargo.get_item_count(g))
+              if n > 0 then
+                -- perishable goods keep their freshness: stack by stack
+                local left = n
+                for k = 1, #cargo do
+                  if left <= 0 then break end
+                  local st = cargo[k]
+                  if st.valid_for_read and st.name == g then
+                    local c = math.min(left, st.count)
+                    local put = 0
+                    pcall(function()
+                      local spoil = st.spoil_percent
+                      put = i.insert{name = g, count = c, spoil_percent = spoil}
+                    end)
+                    if put == 0 then pcall(function() put = i.insert{name = g, count = c} end) end
+                    if put > 0 then
+                      if put >= st.count then st.clear() else st.count = st.count - put end
+                      left = left - put
+                      here = here + put
+                      v.rail = v.rail or {}
+                      v.rail[g] = (v.rail[g] or 0) + put
+                    end
+                    if put < c then full = true break end -- the shed is full of it
+                  end
                 end
-                if put < c then break end -- the shed is full of it
+              end
+            end
+          end
+        end
+        moved = moved + here
+        if r then r.got[d.id] = (r.got[d.id] or 0) + here end
+        if here > 0 then
+          local u = v.unload_now
+          if not (u and u.train == e.train.id) then
+            if u then V.finish_unload(d, v) end
+            u = {train = e.train.id, n = 0, left = 0}
+            v.unload_now = u
+          end
+          u.n = u.n + here
+          u.left = cargo_left(e, wanted)
+          pcall(function()
+            for _, player in pairs(game.connected_players) do
+              player.create_local_flying_text{text = {"toc-msg.halt-unloaded", here}, position = stop.position, time_to_live = 90}
+            end
+          end)
+        else
+          -- nothing came off this second: the unloading of this train is over
+          local u = v.unload_now
+          if u and u.train == e.train.id then
+            u.left = cargo_left(e, wanted)
+            V.finish_unload(d, v)
+          end
+          if r and not r.told[d.id] then
+            r.told[d.id] = true
+            if (r.got[d.id] or 0) == 0 then
+              if full then
+                tell(stop.position, {"toc-msg.halt-shed-full", {PLACE[d.id]}})
+              else
+                tell(stop.position, {"toc-msg.halt-nothing-wanted", {PLACE[d.id]}, V.wants_text(d.id)})
               end
             end
           end
@@ -591,11 +841,6 @@ local function unload(d, v, i)
   end
   if moved > 0 then
     v.rail_total = (v.rail_total or 0) + moved
-    if not v.first_train then
-      v.first_train = game.tick
-      lib.note({"toc-msg.halt-first", {PLACE[d.id]}, moved})
-      lib.enqueue("xR1")
-    end
   end
   -- what the player takes back out of the shed is no longer rail goods
   for g, n in pairs(v.rail or {}) do
@@ -639,6 +884,12 @@ local function tick_one(d)
         v.acc[g] = v.acc[g] - want
         if got > 0 then
           v.used[g] = (v.used[g] or 0) + got
+          -- Morwen's "a new street with your bricks" waits for the first bricks used (since
+          -- 0.9.10: round 6 heard it at stage 2 with no brick delivered yet)
+          if g == "stone-brick" and d.id == V.ID and not v.street_asked then
+            v.street_asked = game.tick
+            lib.enqueue("m21")
+          end
           add_trust(trust)
           if not v.first_delivery then
             v.first_delivery = game.tick

@@ -2,7 +2,7 @@
 -- the chat, and an alert where it helps, when something the player left running has stopped
 -- and nothing in the game says so. Not the radio: Morwen never explains a mechanic.
 --  * Mining drills whose ore has run out (both playtests lost their power or their bricks to
---    thin patch edges and found out much later).
+--    thin patch edges and found out much later), and burner drills whose fuel has (0.9.10).
 --  * A village's goods shed with none of a good it has been getting, for 5 minutes.
 --  * Research that has not moved for 10 minutes (labs short of packs or power), or no research
 --    for 10 minutes while the player carries science packs.
@@ -116,6 +116,48 @@ local function check_drills(s, surface)
 end
 
 ---------------------------------------------------------------------------
+-- Burner mining drills out of fuel (apuesta, 18 Dec 2026, Claude: round 6 read "run out of
+-- Coal" on drills standing on coal as their fuel; the ore note now says it is the ore, and this
+-- one says when it is the fuel). A drill that had fuel and burnt it, said once until it burns
+-- again; drills never fuelled say nothing. Looked at once a minute (a search of the surface).
+---------------------------------------------------------------------------
+M.FUEL_EVERY = 6 -- in 10-second ticks
+
+local function check_fuel(s, surface)
+  s.fuel_n = (s.fuel_n or 0) + 1
+  if s.fuel_n < M.FUEL_EVERY then return end
+  s.fuel_n = 0
+  s.fuelled = s.fuelled or {} -- unit_number -> true (had fuel) or "said"
+  local ok, list = pcall(surface.find_entities_filtered, {type = "mining-drill", force = "player"})
+  if not ok then return end
+  local out, seen = {}, {}
+  for _, d in pairs(list) do
+    local burner = d.burner
+    if burner then
+      local k = d.unit_number
+      seen[k] = true
+      local empty = d.status == defines.entity_status.no_fuel
+      if not empty then
+        if s.fuelled[k] == "said" then each_player(function(player) pcall(player.remove_alert, {entity = d}) end) end
+        s.fuelled[k] = true
+      elseif s.fuelled[k] == true then
+        s.fuelled[k] = "said"
+        out[#out + 1] = d
+      end
+    end
+  end
+  for k in pairs(s.fuelled) do if not seen[k] then s.fuelled[k] = nil end end
+  if #out == 0 then return end
+  each_player(function(player)
+    note(player, {"toc-remind.fuel-out", #out, where(player, out[1].position), gps(out[1].position)})
+    for i = 1, math.min(#out, MAX_ALERTS) do
+      pcall(player.add_custom_alert, out[i], {type = "item", name = "coal"}, {"toc-remind.alert-fuel-out"}, true)
+    end
+  end)
+end
+M.check_fuel = check_fuel
+
+---------------------------------------------------------------------------
 -- A village's shed empty of a good it has been getting
 ---------------------------------------------------------------------------
 local function check_villages(s)
@@ -195,6 +237,7 @@ function M.tick()
   if not surface then return end
   local s = st()
   check_drills(s, surface)
+  check_fuel(s, surface)
   check_villages(s)
   check_research(s, surface)
 end

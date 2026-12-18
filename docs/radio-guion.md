@@ -57,7 +57,7 @@ Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro (m2
 | 18 | Llegas a Emsbach | Emsbach did the Company's coal and the Company's books, in that order. Everything there is square, even the slag heaps. Don't let it fool you; the mess is underneath. |
 | 19 | Pista: 20 min en Hollow Cross Junction | My uncle drove the night goods through Hollow Cross. He said the bridge was the safest bit of track in the Valley and the Company signalled it anyway, because signals look like care. The crossing underneath, they left to luck. |
 | 20 | Se despierta Hollow Cross Junction | Twelve trains and not a scratch. The Company never managed that in a week. The north line's yours now. |
-| 21 | Grindle Row llega a la etapa 2 (pregunta 2 de 6) | Grindle Row's building a new street with your bricks. They want to name it, and they asked me who after. I said I'd ask you. Who? |
+| 21 | Grindle Row usa sus primeros ladrillos, ya en la etapa 2 (pregunta 2 de 6; hasta v0.9.9, al llegar a la etapa 2: sonaba sin un ladrillo entregado. Apuesta, 18 dic 2026, Claude, tras la sexta ronda de partidas a ciegas) | Grindle Row's building a new street with your bricks. They want to name it, and they asked me who after. I said I'd ask you. Who? |
 | 22 | Siguiente hito tras la pregunta 2 | Según tu respuesta: |
 
 **Respuestas a la pregunta 2:**

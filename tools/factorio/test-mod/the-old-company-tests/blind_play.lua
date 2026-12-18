@@ -432,7 +432,15 @@ end
 
 local function entity_at(pos, want_resource)
   local p = player()
+  -- a radius search goes by each entity's centre: a big one (the 6 x 2 goods shed) was only
+  -- found near its middle (round 7); what covers the spot is looked for too
   local list = p.surface.find_entities_filtered{position = pos, radius = 0.75}
+  local function key(e) return e.name .. "@" .. e.position.x .. "," .. e.position.y end
+  local seen = {}
+  for _, e in pairs(list) do seen[key(e)] = true end
+  for _, e in pairs(p.surface.find_entities_filtered{position = pos}) do
+    if not seen[key(e)] then list[#list + 1] = e end
+  end
   local best, bd
   for _, e in pairs(list) do
     if e.valid and not SKIP_TYPES[e.type] and (want_resource or e.type ~= "resource") then
@@ -1193,6 +1201,12 @@ local function trigger_text(t)
     local it = trig.item and (type(trig.item) == "string" and trig.item or trig.item.name)
     what = " " .. (trig.count and (trig.count .. " ") or "") .. (it or id_name(trig.entity) or "")
   end)
+  -- a Company key or patent (trigger "scripted"): the story gives it (round 7 read "it completes
+  -- by itself when you scripted")
+  if trig.type == "scripted" then
+    return "the game gives it to you when the story gets there (a Company key comes back when the ruin that holds it"
+      .. " wakes: its description says which)"
+  end
   local verb = ({["craft-item"] = "make", ["mine-entity"] = "mine", ["build-entity"] = "build"})[trig.type] or trig.type:gsub("-", " ")
   return "it completes by itself when you " .. verb .. what
 end
@@ -1203,7 +1217,7 @@ end
 function ACT.research(a)
   local f = player().force
   local t = a.tech and f.technologies[a.tech]
-  if not t then return nil, "there is no technology called \"" .. tostring(a.tech) .. "\"" end
+  if not t then return nil, "there is no technology called \"" .. tostring(a.tech) .. "\" ({\"do\": \"research-list\"} shows every technology you can research now with its name for \"tech\")" end
   if t.researched then return nil, a.tech .. " is already researched" end
   if not t.enabled then return nil, a.tech .. " can't be researched (it is locked)" end
   local trig = trigger_text(t)
@@ -2397,7 +2411,7 @@ end
 ACT["cancel-research"] = function(a)
   local f = player().force
   local t = a.tech and f.technologies[a.tech]
-  if not t then return nil, "there is no technology called \"" .. tostring(a.tech) .. "\"" end
+  if not t then return nil, "there is no technology called \"" .. tostring(a.tech) .. "\" ({\"do\": \"research-list\"} shows every technology you can research now with its name for \"tech\")" end
   local q = queue_names(f)
   local inq = false
   for _, n in pairs(q) do if n == a.tech then inq = true end end
@@ -2418,6 +2432,13 @@ ACT["cancel-research"] = function(a)
   return {step = function() return true end}
 end
 ACT["research-cancel"] = ACT["cancel-research"]
+
+-- The research list in full this turn, each technology with the name "research" takes (play.py
+-- shows it; round 6 could not see it again once it was said "the same as on your last screen").
+ACT["research-list"] = function()
+  ok("the research list is shown in full below, each with its name for \"tech\"")
+  return {step = function() return true end}
+end
 
 ACT["cancel-craft"] = function(a)
   local p = player()
