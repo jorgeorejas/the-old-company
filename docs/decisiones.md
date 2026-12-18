@@ -42,6 +42,12 @@ Todas las decisiones las toma Jorge (director). «Chat» es el chat del proyecto
 | Documentar todo el diseño en `docs/` del repo | Hilo | [README.md](README.md) |
 | La Confianza se gasta en un tablón de obras con botón junto a cada obra rota (primera: el puente de Emsbach) | Tarjeta | [pueblos.md](pueblos.md) |
 
+## 17 dic 2026
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (Claude, delegada por Jorge):** cambios tras la prueba de riesgos del epílogo: E3 con `on_rocket_launch_ordered`, respaldo para subir al cohete, recetas «Company grade» con `quality_min = quality_max` (sin plan B), `records.rate` con `count = false`, quitar la caja de la cápsula en el reparto | Hilo `epilogue-spike` | [epilogo-spike.md](epilogo-spike.md) |
+
 ## Sin confirmar que conviene llevar a Jorge
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).

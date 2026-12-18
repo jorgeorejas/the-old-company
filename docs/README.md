@@ -30,6 +30,7 @@ Marcas que se usan en todas las páginas:
 | [islas.md](islas.md) | Etapa «Valle por islas» (sustituida por el terreno de Nauvis) | Histórico |
 | [ruinas-senales.md](ruinas-senales.md) | Las cuatro ruinas de señales | 1–2 cerradas, 3–4 apuestas |
 | [epilogo.md](epilogo.md) | Epílogo orbital y los dos finales | Cerrada 15 dic |
+| [epilogo-spike.md](epilogo-spike.md) | Prueba en el juego de las API del epílogo (planeta, Upcast, cohete, cápsulas, victoria, calidad, cables) | Prueba 17 dic; cambios = apuestas |
 | [arbol.md](arbol.md) | Árbol tecnológico: llaves, patentes | Cerrada 16 dic |
 | [mods.md](mods.md) | Mods externos que entran en el pack | Decidido 16 dic |
 | [mods-prueba.md](mods-prueba.md) | Abandoned Ruins y Cargo Ships probados en la partida, con capturas | Prueba 16 dic |

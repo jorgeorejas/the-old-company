@@ -1,0 +1,9 @@
+{
+  "name": "the-old-company-spike",
+  "version": "0.1.0",
+  "title": "The Old Company: epilogue spike (tests only)",
+  "author": "Jorge",
+  "factorio_version": "2.1",
+  "description": "Test-only prototypes for the epilogue risk spike (docs/epilogo-spike.md): the Valley planet unhidden with a route to Nauvis, a boarding permission, a copy of the rocket silo and two fixed-quality recipes. Only tools/factorio/e2e_epilogue_spike.py loads it, in its own mods folder; never installed for play and never loaded by the other tests.",
+  "dependencies": ["the-old-company", "space-age", "quality"]
+}
