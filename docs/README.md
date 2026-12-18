@@ -41,6 +41,15 @@ Marcas que se usan en todas las páginas:
 | [herramientas.md](herramientas.md) | Pruebas sin ventana, capturas, e2e, semillas | Vivo |
 | [arte.md](arte.md) | Cómo se hacen los sprites | Vivo |
 
+Proceso de creación y materiales (ver [proceso/README.md](proceso/README.md)):
+
+| Página | Qué cubre | Estado |
+| --- | --- | --- |
+| [proceso/diario.md](proceso/diario.md) | Diario de creación: hitos, decisiones, capturas y lo que se tiró, día a día | Vivo |
+| [proceso/arte.md](proceso/arte.md) | Making-of del arte: sprites, iconos, tomas y descartes | Vivo |
+| [proceso/pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md) | Pruebas con jugadores IA a ciegas: método y rondas | Vivo |
+| [../marketing/](../marketing/README.md) | Kit de marketing en inglés y español: key art, portal, FAQ, posts, tráiler | Apuesta 17 dic |
+
 Datos técnicos que ya estaban aquí:
 
 - [acto1-layout.lua](acto1-layout.lua): plano del acto I a escala, del boceto del 15 dic (coordenadas anteriores al traslado a Nauvis; las vigentes están en `mod/the-old-company/layout.lua`).
@@ -65,3 +74,7 @@ Jorge juega en modo pacífico, sin combate, en un Mac con Factorio Space Age 2.1
 - Una decisión se apunta con fecha, quién la tomó y dónde (tarjeta, hilo, boceto). Si Jorge no la ha confirmado, va como **apuesta**.
 - Lo sustituido no se borra: pasa a una sección **Histórico** con la fecha del cambio.
 - Si cambia un resumen o boceto en claude.ai, se copia aquí lo que cambie; esta carpeta manda para quien trabaja en el repo.
+- **Cada PR añade una entrada a [proceso/diario.md](proceso/diario.md)** con sus capturas (en `art/screens/<tema>/`), aunque no cambie el diseño: qué se hizo, qué decidió Jorge y qué quedó como apuesta.
+- **Cada cambio de arte** (sprite, icono, toma elegida o descartada) actualiza [proceso/arte.md](proceso/arte.md) y vuelve a sacar las hojas con `python3 art/proceso/hojas.py`.
+- **Cada versión nueva del mod** añade su entrada a `mod/the-old-company/changelog.txt` (inglés, el que enseña el juego) y a `marketing/es/changelog.txt`, además de la tabla de [prototipo.md](prototipo.md). Si cambia algo que cuentan los textos de `marketing/`, se cambian también, en los dos idiomas.
+- El material de proceso y de marketing usa solo hechos del repo y nuestras capturas y sprites; nada de imágenes generadas por IA.
