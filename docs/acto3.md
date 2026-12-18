@@ -128,6 +128,22 @@ Lo comprueba `python3 -m tools.factorio.e2e_act3` (comprobación 1 de [Pruebas](
 
 Las etapas 4 (piezas) de Grindle Row y Low Kessick también se abren con `act3.open()`; ver [Pueblos](#pueblos).
 
+### La entrada en el juego (v0.11.0)
+
+Tramo 8 del orden de construcción ([prototipo.md](prototipo.md#pendiente)). Código: `scripts/act3/init.lua` (`setup` en su versión 1, `open`, `tick`, el giro LIVE), `layout-act3.lua` (campos `entry_x`, `viaduct_rail`, `halfway`, `villages`), `scripts/act2/village.lua` (los pueblos del acto III, la etapa 4 y las manías), `scripts/goals.lua` (capítulo del acto III). Textos en `locale/*/act3.cfg`. Lo que se hizo distinto de lo de arriba, todo **apuesta (18 dic 2026, Claude, acto3.md «La entrada en el juego»)**:
+
+- **Se abre desde `act3.tick`** cuando el pozo Maestro está despierto, no desde el propio Maestro: así también se abre en las partidas viejas que ya lo tenían despierto.
+- **El viaducto:** al abrirse, el bajío del viaducto pasa a terraplén (tierra con lecho de piedra) y se tiende vía recta en y = 853 (la línea principal de Halfway Loop) de x 1641 a 1687, con un tope de muro de piedra en x 1689. Las vías del viaducto no se pueden desmontar (son de la Compañía), igual que la calzada del plano inclinado. Despertar Halfway Loop quita el tope y pone las tres vías que faltan (x 1689–1693): queda una línea de Emsbach al extremo este de la vía única.
+- **Halfway Loop se construye dormida** (campo nuevo `held` del motor de señales: sin trenes fantasma, la caseta dice «Asleep: no Company train runs here until the old viaduct across the estuary is rebuilt», sin reloj de atasco) y `act3.open()` la suelta (`engine.release`). Si el jugador ya tenía algo en su pasillo en una partida vieja, no se pone y `/toc-status` lo dice. La caseta queda en un claro: al ponerla se quitan los árboles y las rocas de su alrededor y entre ella y la vía (en el bosque de Saltmouth no se veía ni se llegaba a ella).
+- **Cifras de Halfway Loop acortada:** las de arriba movidas una casilla donde hacía falta para que las vías caigan en centros impares: `W_JOIN = −161`, `E_SWITCH = 141`, señales de la Compañía en −89, trenes fantasma desde ±181. La caseta de señales está al sur de la vía, en (1894, 868). Vale también para el patio de señales.
+- **Pistas xH1 y xH2 a los 10 y 20 min** (la regla de ahora para todas las pistas), no a los 20 y 40, y solo con Automated rail transportation investigada.
+- **Etapa 4:** un pueblo en la etapa 3 crece tras usar 600 panes, solo con la costa abierta; antes, el almacén dice que es su última etapa hasta que llegue la línea, y las piezas no salen en «más adelante». Los pueblos del acto II no tienen cuarta fila de casas.
+- **Manías:** la flota de Saint Orrin entra por primera vez 30 min después de abrirse el acto (luego cada 40, 10 min en puerto); su aviso solo sale tras la primera entrega. Marrow Bank paga sus cuentas cada 20 min desde que se abre el acto. Las dos tienen su señal en el tablón (`F`, `B`) y su línea en el almacén.
+- **Metas del acto III** (en la ventana de metas, `scripts/goals.lua`, claves `a3-*` de `goals.cfg`, no de `guide.cfg`): cruzar a Saltmouth, despejar Halfway Loop, un tren a Saint Orrin (bloqueada hasta que despierte Halfway Loop; hecha con m28), y dos opcionales: Marrow Bank (etapa 2) y piezas para los pueblos (bloqueada hasta que un pueblo llegue a la etapa 3). El capítulo sustituye al del acto II cuando este acaba, o mientras el jugador está en el viaducto o al otro lado (las metas del acto II que queden se cuentan en una línea). Hechas con marca verde, bloqueadas en gris con su motivo. Marcas en el mapa: la vía vieja hasta el viaducto, la explanación del ramal de Saint Orrin y el carbón de Emsbach. El empujón a los 8 min junto a la caseta dormida dice que se pase el ratón por la caseta, que cuenta cómo falló la prueba; nunca qué señal falta. Las metas de las ruinas 1, 2 y 4 y de Thornfell llegan con sus tramos.
+- **m27** al cruzar x 1695 dentro de la caja del acto III; **m28** por el primer tren del jugador parado a menos de 30 casillas del cartel de Saint Orrin (o, de respaldo, al llegar Saint Orrin a la etapa 2); **m29** en la etapa 2 tras m28; **m30** tras 300 ladrillos más. La cabecera LIVE es «RELAY 7 · ● LIVE» con el punto en rojo, y el botón de la radio usa `graphics/icons/relay-radio-live.png` (un punto rojo sobre el icono de siempre; boceto para arte).
+- **Placas de récord:** ninguna en este tramo; las del acto III llegan con los tramos 9 y 10.
+- **Depuración:** `/toc-goto saltmouth|viaduct|halfway|marrow|orrin`; `/toc-wake halfway` despierta el Maestro si hace falta, abre el acto y despierta Halfway Loop.
+
 ## Recorrido y horas
 
 **Apuesta (17 dic 2026, Claude, acto3.md):** orden recomendado; la guía lo sigue, pero los pozos se pueden hacer antes que Halfway Loop. **Cambio de integración (17 dic 2026, Claude):** Halfway Loop pasa delante, porque es la única entrada en tren a Saltmouth (el viaducto acaba en su tope) y el primer tren a Saint Orrin (m28) va por ella. Así la curva sube: señales (ya conocidas del acto II) → petróleo → refino avanzado → circuitos y reserva.
@@ -202,7 +218,7 @@ m27 cartografía la marisma; la guía (meta «Wake the Ebbwater wells») pone fl
 - **Hover y pista visual:** la caseta de señales y las palancas como en Hollow Cross; la etiqueta del bastón (`clue-token`) junto a las señales del medio.
 - **Recompensa:** sus vías pasan a la fuerza del jugador y quedan como línea real desde el viaducto hasta el cargadero, con el apartadero (hay que comprobar que el motor de señales puede hacerlo; si no, `reward` tiende vía nueva encima). Se pone el trozo de vía que falta entre el viaducto y la línea (x 1688–1694). Radio xS4.
 - **Cuándo aparece:** se construye dormida al crear el mundo, la primera del acto III (ver [Cómo se abre el acto](#cómo-se-abre-el-acto)); los trenes fantasma solo corren tras `act3.open()` y con el jugador a menos de 110 casillas, como Hollow Cross. Cuenta como encontrada a 45 casillas.
-- **Pistas:** xH1 (20 min) y xH2 (40 min), nuevas.
+- **Pistas:** xH1 (20 min) y xH2 (40 min), nuevas. En el juego, a los 10 y 20 min (ver [La entrada en el juego](#la-entrada-en-el-juego-v0110)).
 
 ## Ruina 2: el muelle de Saint Orrin (Saint Orrin Quay)
 
@@ -327,7 +343,7 @@ Zarpan tres barcos seguidos con la bodega llena (1.000) y sin una sola unidad ti
 | Ebbwater | (1830, 830) | **Combustible sólido 10/min** (3 de Confianza) | **No quema carbón de la Compañía** desde el incendio de la marisma: no acepta carbón. Hasta tener petróleo el tablón dice «Waits for solid fuel · Needs [technology=oil-processing]» | — |
 | Thornfell | (2240, 1175) | Carbón 20/min | Ver arriba | `K` = minutos seguidos con reserva |
 
-- **Etapa 4 (piezas), para todos:** engranajes 20/min (1 de Confianza) y motores 2/min (10). Se abre en Grindle Row y Low Kessick con `act3.open()`, y en los demás al llegar.
+- **Etapa 4 (piezas), para todos:** engranajes 20/min (1 de Confianza) y motores 2/min (10). Se abre en Grindle Row y Low Kessick con `act3.open()`, y en los demás al llegar. En el juego desde v0.11.0: crece tras 600 panes, con el carbón, el ladrillo, el pan y las conservas de la etapa 3 además de las piezas.
 - **Saint Orrin, etapa 2:** dispara m29 (pregunta 3).
 - **Confianza de entrega:** carbón 1, ladrillo 2, pan 4, conservas 6 (Low Kessick, doble), combustible sólido 3, engranaje 1, motor 10.
 - **Obras de Confianza del acto:** solo la calzada de Thornfell. La Confianza que sobre queda para el acto IV.
@@ -491,7 +507,7 @@ Todo con el flujo de [arte.md](arte.md) (Blender con base en piezas de Factorio,
 | # | Comprobación |
 | --- | --- |
 | 1 | Todo lo de `layout-act3.lua` queda en tierra o en baldosa propia (`create_entity` sin fallos en silencio). **Hecho en v0.10.2** para el terreno y los sitios reservados: sección del terreno de `e2e_act3` (en el juego, sobre el mapa guardado, en vez de ampliar `nauvis_seeds`) |
-| 2 | Antes de `act3.open()`: tableros apagados, sin reloj de atasco. Después de despertar el Maestro: viaducto con vía continua de Emsbach a Saltmouth |
+| 2 | Antes de `act3.open()`: tableros apagados, sin reloj de atasco. Después de despertar el Maestro: viaducto con vía continua de Emsbach a Saltmouth. **Hecho en v0.11.0** (sección de la entrada de `e2e_act3`) |
 | 3 | Pozos: con 3 bombas el alambique se queda en el 82 % y no despierta en 5 min |
 | 4 | Pozos: bomba del jugador con electricidad en el hueco → despierta en 60–75 s; Oil processing investigada por disparador; patente; xW; farolas encendidas |
 | 5 | Pozos: bomba sin electricidad o en otro pozo → no despierta |
@@ -499,20 +515,20 @@ Todo con el flujo de [arte.md](arte.md) (Blender con base en piezas de Factorio,
 | 7 | Muelle: craqueo de ligero en el hueco → despierta |
 | 8 | Muelle: combustible sólido de ligero con insertador de salida → despierta |
 | 9 | Muelle: `toc-key-fluid-wagon` y `fluid-wagon` investigadas; la llave visible al encontrar el muelle y no antes |
-| 10 | Halfway Loop acortada: falla con las señales de la Compañía; la solución cabe en 4 palancas y despierta (`e2e_signals`); las vías quedan del jugador |
+| 10 | Halfway Loop acortada: falla con las señales de la Compañía; la solución cabe en 4 palancas y despierta (`e2e_signals`); las vías quedan del jugador. **Hecho en v0.11.0** (`e2e_signals` en el patio y `e2e_act3` en la costa) |
 | 11 | Cargadero: con el reloj cableado, tres mareas sin despertar y mineral tirado > 0 |
 | 12 | Cargadero: con reloj y mareógrafo a la vez, mineral tirado > 0 |
 | 13 | Cargadero: solo el mareógrafo y tolvas llenas → tres barcos llenos y despierta; llave Production science pack; m35; `works-gate` cartografiada |
 | 14 | Cargadero: solo el mareógrafo y tolvas vacías → barcos que zarpan a medias, sin despertar |
-| 15 | m27 al entrar; m28 con la variante de la pregunta 1 (a, b y silencio) al parar un tren en Saint Orrin; cabecera LIVE; sigue LIVE tras guardar y cargar |
-| 16 | Saint Orrin etapa 2 → m29 con botones; m30 con su variante tras 300 ladrillos |
-| 17 | Flota: el triple de consumo en la ventana; señal `F` del tablón |
-| 18 | Ebbwater no consume carbón y sí combustible sólido; Marrow Bank paga cada 20 min con el 10 % |
+| 15 | m27 al entrar; m28 con la variante de la pregunta 1 (a, b y silencio) al parar un tren en Saint Orrin; cabecera LIVE; sigue LIVE tras guardar y cargar. **Hecho en v0.11.0:** el silencio jugado entero y las variantes a y b de m28 y m30 elegidas sobre una copia del estado de la radio; sigue LIVE tras guardar y cargar una copia de la partida; m27 en `e2e_playthrough` |
+| 16 | Saint Orrin etapa 2 → m29 con botones; m30 con su variante tras 300 ladrillos. **Hecho en v0.11.0** |
+| 17 | Flota: el triple de consumo en la ventana; señal `F` del tablón. **Hecho en v0.11.0** |
+| 18 | Ebbwater no consume carbón y sí combustible sólido; Marrow Bank paga cada 20 min con el 10 %. **Marrow Bank hecho en v0.11.0**; Ebbwater con el tramo 9 |
 | 19 | Thornfell: m31 al verlo; la calzada cuesta 1.000; el reloj de 30 min vuelve a cero si la reserva se vacía |
 | 20 | Pistas: m33 a los 20 min y m34 a los 40; xW1/xW2, xQ1/xQ2 y xH1/xH2 igual; ninguna tras despertar; sin Oil gathering investigada, el reloj de los pozos no corre |
 | 20b | Oil processing no se investiga sola al abrir el acto (las bombas de la Compañía no minan); sí con el primer crudo de la bomba del jugador |
-| 20c | Halfway Loop: tras `engine.place` siguen existiendo el almacén de Ebbwater, las tolvas y la vía muerta del cargadero; el viaducto acaba en su tope hasta que despierta |
-| 21 | Guía, capítulo III: meta actual con flecha, bloqueos con su investigación, empujón a los 8 min |
+| 20c | Halfway Loop: tras `engine.place` siguen existiendo el almacén de Ebbwater, las tolvas y la vía muerta del cargadero; el viaducto acaba en su tope hasta que despierta. **Hecho en v0.11.0** (nada de la ruina en esos sitios; los edificios llegan con sus tramos) |
+| 21 | Guía, capítulo III: meta actual con flecha, bloqueos con su investigación, empujón a los 8 min. **En parte en v0.11.0:** `e2e_playthrough` ve el capítulo al cruzar, con Halfway Loop como meta actual, y el del acto II al volver |
 | 22 | `e2e_progress`: cada meta del acto III se puede fabricar con lo desbloqueado en ese momento, y se llega andando a cada sitio desde Emsbach |
 | 23 | `e2e_soak` con los actos I a III despiertos: 120 UPS o más (marea, barcos y gas por script) |
 | 24 | `node test/run.js test/keys_test.lua` con las dos llaves nuevas; `python3 test/locale_check.py` |

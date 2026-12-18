@@ -7,6 +7,8 @@ local A = {}
 local KEYS = {
   [1] = {a = "toc-ui.ask-1-a", b = "toc-ui.ask-1-b"},
   [2] = {a = "toc-ui.ask-2-a", b = "toc-ui.ask-2-b"},
+  -- act III: Saint Orrin's harbourmaster (m29)
+  [3] = {a = "toc-ui.ask-3-a", b = "toc-ui.ask-3-b"},
 }
 
 local function answers()

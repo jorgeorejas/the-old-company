@@ -5,8 +5,13 @@
 -- 30 min and tins in 3 h (under 50 % fresh they pay half Trust), what spoils stays in the
 -- goods shed for the player to take away, and a circuit signal with what is missing.
 -- Act II has stages 1 to 3; stage 4 (parts) waits for the coast.
+-- Act III (slice 8, v0.11.0; apuesta, 18 Dec 2026, Claude, docs/acto3.md) adds the coast's
+-- villages, Marrow Bank and Saint Orrin (layout-act3.lua), each with its habit (Marrow Bank keeps
+-- the books, Saint Orrin has the fleet), and stage 4 for every village: gears and engines, open
+-- once act III is (act3.open, when the Maestro Pit wakes).
 local lib = require("scripts.lib")
 local L = require("layout-act2")
+local L3 = require("layout-act3")
 
 local V = {}
 
@@ -17,6 +22,9 @@ local GOODS = {
   ["stone-brick"] = {rate = 20, trust = 2},
   ["toc-bread"] = {rate = 10, trust = 4, fresh = true},
   ["toc-tins"] = {rate = 5, trust = 6, fresh = true},
+  -- stage 4, parts (docs/acto3.md): gears 20 a minute for 1 Trust each, engines 2 for 10
+  ["iron-gear-wheel"] = {rate = 20, trust = 1},
+  ["engine-unit"] = {rate = 2, trust = 10},
 }
 -- Use grows with the stage (apuesta, 17 Dec 2026, Claude, after the round-5 blind playtests:
 -- both players met every demand on foot and a veteran who wanted trains never needed one).
@@ -27,10 +35,19 @@ local GOODS = {
 local STAGES = {
   {goods = {"coal"}, grow = {good = "coal", used = 600}},
   {goods = {"coal", "stone-brick"}, grow = {good = "stone-brick", used = 600}},
-  -- stage 3: bread and tins; stage 4 (parts) comes with the coast, so the village stays here
+  -- stage 3: bread and tins; it grows to stage 4 after 600 bread, but only once the coast is
+  -- open (act III): until then it is the last stage (`coast`)
   {goods = {"coal", "stone-brick", "toc-bread", "toc-tins"},
-   rates = {coal = 90, ["stone-brick"] = 60, ["toc-bread"] = 20, ["toc-tins"] = 10}},
+   rates = {coal = 90, ["stone-brick"] = 60, ["toc-bread"] = 20, ["toc-tins"] = 10},
+   grow = {good = "toc-bread", used = 600, coast = true}},
+  -- stage 4: parts (gears and engines), the last stage
+  {goods = {"coal", "stone-brick", "toc-bread", "toc-tins", "iron-gear-wheel", "engine-unit"},
+   rates = {coal = 90, ["stone-brick"] = 60, ["toc-bread"] = 20, ["toc-tins"] = 10,
+     ["iron-gear-wheel"] = 20, ["engine-unit"] = 2}},
 }
+-- Is the coast open (act III)? Stage 4 waits for it, and the coast's villages sleep until then.
+function V.coast_open() return storage.act3 ~= nil and storage.act3.opened ~= nil end
+local function can_grow(gr) return gr and (not gr.coast or V.coast_open()) end
 -- What a village of this stage uses of good g a minute.
 local function rate(stage, g)
   local st = STAGES[stage]
@@ -59,6 +76,7 @@ V.STAGES, V.GOODS = STAGES, GOODS
 -- The villages, in the order they appear. Grindle Row keeps its old storage place
 -- (storage.act2.village) so saves from before Low Kessick carry on.
 local DEFS = {L.village, L.low_kessick}
+for _, d in ipairs(L3.villages or {}) do DEFS[#DEFS + 1] = d end
 V.DEFS = DEFS
 local BY_ID = {}
 for _, d in ipairs(DEFS) do BY_ID[d.id] = d end
@@ -71,7 +89,12 @@ local function is_item(g)
   return r ~= nil
 end
 
-local PLACE = {grindle = "toc-place.grindle", lowkessick = "toc-place.lowkessick"}
+local PLACE = {grindle = "toc-place.grindle", lowkessick = "toc-place.lowkessick", marrow = "toc-place.marrow",
+  orrin = "toc-place.orrin"}
+V.PLACE = PLACE
+-- A coast village before act III opens: built, but its board waits for the line.
+local function asleep(d) return d.act == 3 and not V.coast_open() end
+V.asleep = function(id) return asleep(BY_ID[id or V.ID]) end
 
 -- The compass word for "b as seen from a" (north, north-east, ...), as the reminders say it.
 local COMPASS = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"}
@@ -163,9 +186,13 @@ function V.build(surface, id)
   if v.built then return end
   v.built = true
   v.rows_built = {}
-  -- yard: worn paving under the terrace and the goods shed
-  lib.clear_floor(surface, {left_top = {x = d.x - 54, y = d.depot.y - 3}, right_bottom = {x = d.x + 44, y = d.y + 24}},
-    nil, d.id ~= V.ID) -- Grindle Row keeps its old yard
+  -- yard: worn paving under the terrace and the goods shed (a coast village: its reserved site)
+  if d.act == 3 then
+    lib.clear_floor(surface, d.yard, nil, true)
+  else
+    lib.clear_floor(surface, {left_top = {x = d.x - 54, y = d.depot.y - 3}, right_bottom = {x = d.x + 44, y = d.y + 24}},
+      nil, d.id ~= V.ID) -- Grindle Row keeps its old yard
+  end
   build_row(surface, d, v, 1)
 
   v.depot = lib.make(surface, "toc-village-depot", {d.depot.x, d.depot.y})
@@ -200,7 +227,7 @@ end
 -- Lights in the windows
 ---------------------------------------------------------------------------
 -- How many houses of each row are lived in: row r fills with the good its stage added.
-local ROW_GOOD = {[1] = {"coal", 75}, [2] = {"stone-brick", 100}, [3] = {"toc-bread", 40}}
+local ROW_GOOD = {[1] = {"coal", 75}, [2] = {"stone-brick", 100}, [3] = {"toc-bread", 40}, [4] = {"iron-gear-wheel", 60}}
 local function update_lights(d, v)
   local n, want = {}, {}
   for r, rg in pairs(ROW_GOOD) do
@@ -250,14 +277,25 @@ local function update_signal(v)
         slot = slot + 1
       end
     end
-    for k = slot, 4 do pcall(sec.clear_slot, k) end
+    -- the habit's own signal: F minutes until the fleet (Saint Orrin), B Trust in the books
+    local q = V.quirk_signal(v)
+    if q then
+      sec.set_slot(slot, {value = {type = "virtual", name = q.name, quality = "normal"}, min = q.count})
+      slot = slot + 1
+    end
+    for k = slot, 8 do pcall(sec.clear_slot, k) end
   end)
 end
 
 function V.refresh_status(id)
   local v = S(id)
   if v.status_text then
-    pcall(function() v.status_text.text = {"toc-msg.village-label", v.stage, V.trust()} end)
+    local d = BY_ID[v.id]
+    if d and asleep(d) then
+      pcall(function() v.status_text.text = {"toc-village.waiting-line"} end)
+    else
+      pcall(function() v.status_text.text = {"toc-msg.village-label", v.stage, V.trust()} end)
+    end
   end
 end
 
@@ -302,7 +340,7 @@ end
 function V.growth(id)
   local v = S(id)
   local gr = STAGES[v.stage].grow
-  if not gr then return nil end
+  if not can_grow(gr) then return nil end
   return {good = gr.good, used = math.min(v.used[gr.good] or 0, gr.used), need = gr.used, next = v.stage + 1}
 end
 
@@ -318,6 +356,8 @@ function V.later(id)
   local now, out = {}, {}
   for _, g in ipairs(STAGES[v.stage].goods) do now[g] = true end
   for st = v.stage + 1, #STAGES do
+    -- a stage that waits for the coast is not named before it opens
+    if not can_grow(STAGES[st - 1].grow) then break end
     for _, g in ipairs(STAGES[st].goods) do
       if not now[g] and is_item(g) then
         now[g] = true
@@ -337,7 +377,10 @@ end
 
 function V.shed_status(id)
   local v = S(id)
-  return {"toc-village.shed-status", v.stage, V.trust(), V.wants_text(id), V.grow_text(id), V.later_text(id)}
+  local d = BY_ID[v.id]
+  if d and asleep(d) then return {"toc-village.shed-asleep", {PLACE[d.id]}} end
+  return {"toc-village.shed-status", v.stage, V.trust(), V.wants_text(id), V.grow_text(id), V.later_text(id),
+    V.quirk_text(id)}
 end
 
 local function update_hover(v)
@@ -429,6 +472,8 @@ local function grow(d, v)
     unlock(d.unlocks)
   elseif v.stage == 3 then
     lib.note({"toc-msg.village-stage3", place, rate(3, "coal"), rate(3, "stone-brick")})
+  elseif v.stage == 4 then
+    lib.note({"toc-msg.village-stage4", place, rate(4, "iron-gear-wheel"), rate(4, "engine-unit")})
   end
   lib.siren()
 end
@@ -856,9 +901,108 @@ function V.rail_total()
   return n
 end
 
+---------------------------------------------------------------------------
+-- The coast villages' habits (apuesta, 17 Dec 2026, Claude, docs/acto3.md)
+---------------------------------------------------------------------------
+-- Saint Orrin's fleet: every `every_min` minutes from when act III opened, the fleet is in for
+-- the last `stay_min` of them, and the town uses `factor` times everything.
+function V.fleet(id)
+  local d = BY_ID[id]
+  local v = S(id)
+  if not (d and d.fleet and v.quirk_t0) then return nil end
+  local every, stay = d.fleet.every_min * 3600, d.fleet.stay_min * 3600
+  local phase = (game.tick - v.quirk_t0) % every
+  local inport = phase >= every - stay
+  local mins = inport and math.ceil((every - phase) / 3600) or math.ceil((every - stay - phase) / 3600)
+  return {in_port = inport, minutes = mins, factor = d.fleet.factor}
+end
+
+-- Marrow Bank's books: Trust written in the ledger, paid every `every_min` minutes with `bonus` more.
+function V.books(id)
+  local d = BY_ID[id]
+  local v = S(id)
+  if not (d and d.books and v.quirk_t0) then return nil end
+  local every = d.books.every_min * 3600
+  local since = game.tick - (v.paid_tick or v.quirk_t0)
+  return {book = math.floor(v.book or 0), minutes = math.max(0, math.ceil((every - since) / 3600)),
+    bonus = math.floor(d.books.bonus * 100 + 0.5)}
+end
+
+-- The habit's signal on the demand board: F = minutes until the fleet comes in (0 while it is
+-- in), B = Trust in the books not paid yet.
+function V.quirk_signal(v)
+  local f = V.fleet(v.id)
+  if f then return {name = "signal-F", count = f.in_port and 0 or f.minutes} end
+  local b = V.books(v.id)
+  if b then return {name = "signal-B", count = b.book} end
+end
+
+-- What the habit says on hover (and in the act goals): "" for a village without one.
+function V.quirk_text(id)
+  local f = V.fleet(id)
+  if f then
+    if f.in_port then return {"toc-village.fleet-in", f.factor, f.minutes} end
+    return {"toc-village.fleet-out", f.minutes, f.factor}
+  end
+  local b = V.books(id)
+  if b then return {"toc-village.books", b.book, b.minutes, b.bonus} end
+  return ""
+end
+
+-- What village d uses of good g this minute: Saint Orrin uses more while the fleet is in.
+local function use_rate(d, v, g)
+  local r = rate(v.stage, g)
+  local f = d.fleet and V.fleet(d.id)
+  if f and f.in_port then r = r * f.factor end
+  return r
+end
+
+local function quirk_tick(d, v)
+  if not (d.fleet or d.books) then return end
+  v.quirk_t0 = v.quirk_t0 or game.tick
+  local place = {PLACE[d.id]}
+  local f = d.fleet and V.fleet(d.id)
+  if f then
+    -- the fleet coming in and sailing is said once each time, from the first delivery on
+    if f.in_port ~= (v.fleet_in or false) then
+      v.fleet_in = f.in_port
+      if v.first_delivery then
+        lib.note(f.in_port and {"toc-msg.fleet-in", place, f.factor, d.fleet.stay_min}
+          or {"toc-msg.fleet-out", place, d.fleet.every_min - d.fleet.stay_min})
+      end
+    end
+  end
+  if d.books then
+    local every = d.books.every_min * 3600
+    v.paid_tick = v.paid_tick or v.quirk_t0
+    if game.tick - v.paid_tick >= every then
+      v.paid_tick = game.tick
+      local book = v.book or 0
+      if book > 0 then
+        local paid = math.floor(book * (1 + d.books.bonus) + 0.5)
+        v.book = 0
+        v.paid_total = (v.paid_total or 0) + paid
+        add_trust(paid)
+        lib.note({"toc-msg.books-paid", place, paid, math.floor(book)})
+      end
+    end
+  end
+end
+
 local function tick_one(d)
   local v = S(d.id)
   if not v.built then return end
+  -- a coast village before act III: its board waits for the line, and it uses nothing
+  if asleep(d) then
+    if not v.asleep_shown then
+      v.asleep_shown = true
+      update_hover(v)
+      V.refresh_status(d.id)
+    end
+    return
+  end
+  if v.asleep_shown then v.asleep_shown = nil; V.refresh_status(d.id) end
+  quirk_tick(d, v)
   fix_rows(v)
   -- a save that reached a stage before its row existed gets the row now
   for r = 1, v.stage do
@@ -877,7 +1021,7 @@ local function tick_one(d)
   end
   for _, g in ipairs(STAGES[v.stage].goods) do
     if is_item(g) then
-      v.acc[g] = (v.acc[g] or 0) + rate(v.stage, g) / 60
+      v.acc[g] = (v.acc[g] or 0) + use_rate(d, v, g) / 60
       local want = math.floor(v.acc[g])
       if want > 0 then
         local got, trust = take(d, i, g, want, v)
@@ -890,7 +1034,8 @@ local function tick_one(d)
             v.street_asked = game.tick
             lib.enqueue("m21")
           end
-          add_trust(trust)
+          -- Marrow Bank writes its Trust in the books and pays it later (quirk_tick)
+          if d.books then v.book = (v.book or 0) + trust else add_trust(trust) end
           if not v.first_delivery then
             v.first_delivery = game.tick
             if not v.first_seen then
@@ -903,7 +1048,7 @@ local function tick_one(d)
     end
   end
   local gr = STAGES[v.stage].grow
-  if gr and (v.used[gr.good] or 0) >= gr.used then grow(d, v) end
+  if can_grow(gr) and (v.used[gr.good] or 0) >= gr.used then grow(d, v) end
   update_lights(d, v)
   update_signal(v)
   update_hover(v)

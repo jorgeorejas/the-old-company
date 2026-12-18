@@ -87,6 +87,52 @@ return {
     {id = "works-gate", at = {x = 2100, y = 645}, wade = true},
   },
 
+  -- Slice 8 (act III entry, v0.11.0; apuesta, 18 Dec 2026, Claude, docs/acto3.md) ------------
+  -- m27 fires east of this x inside the box, once act III is open (the far end of the viaduct).
+  entry_x = 1695,
+  -- The rebuilt viaduct (act3.open, when the Maestro Pit wakes): an embankment over the shoal and
+  -- straight track on y = 853, the line Halfway Loop runs on, from x 1641 to its buffer at 1688.
+  -- The 6 tiles to the loop's first rail (x 1694) come when Halfway Loop wakes, so no train of
+  -- the player's runs onto the single line while the Company's ghost trains still test it.
+  viaduct_rail = {y = 853, x1 = 1641, x2 = 1687, gap = {1689, 1693}},
+  -- Halfway Loop (signal ruin 4, scripts/signals/ruins.lua halfway_loop_valley): main line y 853
+  -- from x 1695 to 2093, loop and spurs 4 tiles north. Origin even (rails on a 2-tile grid).
+  halfway = {id = "halfway-loop", origin = {x = 1894, y = 852}},
+
+  -- The coast's villages of this slice (scripts/act2/village.lua). Same goods shed, demand board
+  -- and terrace houses (7 x 5) as act II, inside their reserved `land` sites. `act = 3`: their
+  -- boards say "Waiting for the line" and they use nothing until act III opens.
+  villages = {
+    -- Marrow Bank, Emsbach side of the estuary. Its habit: it keeps the books. The Trust it earns
+    -- is written in its ledger and paid every 20 minutes, with 10 % more.
+    {id = "marrow", act = 3, x = 1585, y = 832,
+      halt = {x = 1638, y = 866},
+      depot = {x = 1612, y = 845},
+      signal = {x = 1618, y = 845},
+      rows = {
+        {y = 820, x = {1550, 1562, 1574, 1586, 1598}},
+        {y = 829, x = {1550, 1562, 1574, 1586, 1598}},
+        {y = 838, x = {1550, 1562, 1574, 1586, 1598}},
+        {y = 847, x = {1550, 1562, 1574, 1586, 1598}},
+      },
+      yard = {left_top = {x = 1540, y = 815}, right_bottom = {x = 1622, y = 850}},
+      books = {every_min = 20, bonus = 0.1}},
+    -- Saint Orrin, the harbour. Its habit: the fleet. Every 40 minutes the fleet comes in, and
+    -- for 10 minutes the town uses three times everything; a full 30-minute reserve just holds.
+    {id = "orrin", act = 3, x = 2050, y = 1075,
+      halt = {x = 2040, y = 1036},
+      depot = {x = 2040, y = 1046},
+      signal = {x = 2046, y = 1046},
+      rows = {
+        {y = 1058, x = {2000, 2012, 2024, 2036, 2048, 2060, 2072, 2084}},
+        {y = 1070, x = {2000, 2012, 2024, 2036, 2048, 2060, 2072, 2084}},
+        {y = 1082, x = {2000, 2012, 2024, 2036, 2048, 2060, 2072, 2084}},
+        {y = 1094, x = {2000, 2012, 2024, 2036, 2048, 2060, 2072, 2084}},
+      },
+      yard = {left_top = {x = 1990, y = 1040}, right_bottom = {x = 2095, y = 1100}},
+      fleet = {every_min = 40, stay_min = 10, factor = 3}},
+  },
+
   -- Where the epilogue's pods land for each village ("Give it to the villages").
   drops = {
     orrin = {x = 2020, y = 1090}, marrow = {x = 1560, y = 840},

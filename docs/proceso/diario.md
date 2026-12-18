@@ -265,6 +265,30 @@ El plano del Valle se redibujó hasta la costa, sin nombres nuevos, a partir de 
 
 Pruebas: `locale_check` sin problemas, `control_test2` y `data_test` bien, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_act3` 14/14 (nuevo, sección del terreno), `e2e_playthrough` 123/123, `e2e_soak` 6/6.
 
+## 18 dic: la entrada del acto III (v0.11.0)
+
+Tramo 8 del orden de construcción, en la rama `act3`. Al despertar el pozo Maestro se rehace el viaducto del estuario y la vía vieja llega hasta un tope antes de Halfway Loop. Halfway Loop, la ruina de señales que ya estaba en el patio, pasa a la costa acortada de 562 a 400 casillas, y se construye dormida hasta que se abre el acto. Para eso el motor de señales ganó un estado nuevo, «dormida», con su texto en la caseta.
+
+Las cifras acortadas de la página no caían en los centros impares de las vías y hubo que moverlas una casilla. Con eso falla como la dejó la Compañía y despierta con la solución de siempre, tanto en el patio como en la costa.
+
+Los dos pueblos de la entrada salen de `village.lua` con dos manías nuevas. La flota de Saint Orrin hace que el pueblo gaste el triple durante 10 min de cada 40. Marrow Bank lleva las cuentas: apunta la Confianza y la paga cada 20 min con un 10 % más. Todos los pueblos tienen ahora una etapa 4 de engranajes y motores.
+
+La radio llega a m30. El primer tren del jugador en Saint Orrin es el giro de Morwen («I'm not a recording»): la cabecera de la radio pasa a «LIVE».
+
+La ventana de metas tiene su primer capítulo aparte: el del acto III es una lista y no una fila de pasos. Sale al acabar el acto II, o antes si el jugador cruza el viaducto con metas del acto II abiertas.
+
+| El viaducto rehecho, con su tope | Saint Orrin, etapa 1 |
+| --- | --- |
+| ![Viaducto](../../art/screens/act3-entry/viaduct.png) | ![Saint Orrin](../../art/screens/act3-entry/saint-orrin.png) |
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_signals halfway-loop` 7/7; `e2e_act3` 27/27, con la sección nueva de la entrada (13 comprobaciones); `e2e_playthrough` 127/127, ampliado hasta Halfway Loop en la costa. Capturas: [`art/screens/act3-entry/`](../../art/screens/act3-entry/).
+
+Una revisión a fondo antes de guardar encontró cuatro cosas. Las vías del viaducto se podían desmontar aunque la página decía que no; ahora están bloqueadas, como la calzada del plano inclinado. La caseta de Halfway Loop quedaba dentro de un bosquecillo, sin verse ni poder llegar a ella; ahora tiene un claro y un paso hasta la vía. La meta «Cross to Saltmouth» decía que se podía cruzar en tren, y el tren no pasa del tope; ahora dice que se cruza a pie y por qué. Y `e2e_gui` esperaba dos ruinas en el patio de señales, cuando Halfway Loop ya está en la costa.
+
+También se añadieron pruebas: las variantes a y b de m28 y m30, que la radio sigue LIVE tras guardar y cargar, `/toc-goto halfway` en `e2e_gui` y la entrada del acto III en `e2e_soak`. Dos partidas de v0.10.2 cargaron con v0.11.0 sin errores. En una, con el Maestro despierto, el acto se abre al cargar; en la otra, del escenario real, todo queda dormido. Las capturas con interfaz (la ventana de metas y la radio LIVE) no se pudieron sacar: el cliente no escribía la imagen. Quedan dos capturas sin interfaz en [`art/screens/act3-0.11.0/`](../../art/screens/act3-0.11.0/).
+
+Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 29/29, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 127/127, `e2e_gui` 24/24 y `e2e_soak` 6/6, a unos 3.600 UPS con todo despierto.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |

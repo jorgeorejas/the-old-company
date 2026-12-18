@@ -174,7 +174,9 @@ local function make_ctx(surface, R)
   -- taken up like any other.
   function ctx.hand_over()
     for _, e in pairs(R.entities) do
-      if e.valid and (e.type == "straight-rail" or e.type == "rail-signal" or e.type == "rail-chain-signal"
+      -- every kind of rail (Halfway Loop's loop and spurs bend), the signals and the buffers
+      if e.valid and (e.type == "straight-rail" or e.type == "curved-rail-a" or e.type == "curved-rail-b"
+          or e.type == "half-diagonal-rail" or e.type == "rail-signal" or e.type == "rail-chain-signal"
           or e.type == "wall") then
         set(e, "minable_flag", true)
         set(e, "destructible", true)
@@ -296,6 +298,8 @@ local function update_hover(R, used)
   local d = diode.yellow
   if R.state == "awake" then
     now, d = {"toc-sig.awake"}, diode.green
+  elseif R.held then
+    now = {"toc-sig.hover-held"}
   elseif R.run and not R.run.failed then
     now = {"toc-sig.hover-testing", R.run.done, R.run.total}
   elseif R.status and R.status[1] == "toc-sig.changed" then
@@ -349,7 +353,7 @@ local function refresh_box(R)
     add(draw("draw_text", {text = {"toc-sig.levers", math.min(used, R.levers), R.levers}, surface = s,
       target = abs(R, bx, by + 1.6), color = {0.9, 0.9, 0.9}, scale = 1.1, alignment = "center"}))
   end
-  local status = R.status or {"toc-sig.idle"}
+  local status = R.status or (R.held and {"toc-sig.held"}) or {"toc-sig.idle"}
   add(draw("draw_text", {text = status, surface = s, target = abs(R, bx, by + 2.4),
     color = R.status_color or {0.75, 0.75, 0.7}, scale = 1.1, alignment = "center"}))
   update_hover(R, used)
@@ -382,6 +386,8 @@ function M.place(surface, spec, origin)
     levers = spec.levers, state = "dormant", entities = {}, company_signals = {}, renders = {},
     area = {{origin.x + spec.area[1][1], origin.y + spec.area[1][2]}, {origin.x + spec.area[2][1], origin.y + spec.area[2][2]}},
     next_run_tick = game.tick + 5 * 60, runs = 0, fails = 0,
+    -- held: built but asleep, no test runs and no stuck clock until its act opens (M.release)
+    held = spec.held or nil,
   }
   st.ruins[spec.id] = R
   st.order[#st.order + 1] = spec.id
@@ -748,7 +754,7 @@ function M.on_tick()
   if not st then return end
   for _, id in ipairs(st.order) do
     local R = st.ruins[id]
-    if R and R.state ~= "awake" and SPECS[id] then
+    if R and R.state ~= "awake" and SPECS[id] and not R.held then
       if R.run and not (st.always_run or players_near(R, FAR)) then
         -- everyone has walked away: the test stops quietly and starts again when someone is back
         clear_run(R)
@@ -771,7 +777,7 @@ function M.on_second()
   for _, id in ipairs(st.order) do
     local R = st.ruins[id]
     local spec = SPECS[id]
-    if R and spec and R.state ~= "awake" then
+    if R and spec and R.state ~= "awake" and not R.held then
       if not R.found and players_near(R, 60) then R.found = game.tick end
       if R.found and spec.msgs and spec.msgs.hint20 and game.tick - R.found >= 20 * 3600 then
         enqueue(spec.msgs.hint20)
@@ -905,6 +911,17 @@ function M.force_wake(id)
 end
 
 function M.ruins() return S().ruins, S().order end
+
+-- A ruin built asleep (spec.held: Halfway Loop until act III opens) starts its tests and its
+-- stuck clock. Returns true if it was held.
+function M.release(id)
+  local R = S().ruins[id]
+  if not (R and R.held) then return false end
+  R.held = nil
+  R.next_run_tick = game.tick + 5 * 60
+  refresh_box(R)
+  return true
+end
 function M.count_signals(R) return count_signals(R) end
 
 -- Testing: do what a player would do (spec.solution: signals to take away and

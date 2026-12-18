@@ -456,6 +456,10 @@ end
 data:extend({{
   type = "sprite", name = "toc-relay-radio",
   filename = G .. "icons/relay-radio.png", size = 64, flags = {"gui-icon"},
+}, {
+  -- the same with a red dot: the channel is LIVE (m28, act III)
+  type = "sprite", name = "toc-relay-radio-live",
+  filename = G .. "icons/relay-radio-live.png", size = 64, flags = {"gui-icon"},
 }})
 -- The Valley map on the start screen (art/map/valley_map.py), one per language.
 for _, lang in pairs({"en", "es"}) do

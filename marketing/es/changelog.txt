@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.0
+Date: 2026-12-18
+  Features:
+    - Empieza el acto III: al despertar el pozo Maestro se rehace el viaducto del estuario y la vía vieja sigue hasta
+      Saltmouth, hasta un tope antes de Halfway Loop, la vía única de la costa. Despeja sus señales y la línea es
+      tuya, unida al viaducto.
+    - Dos pueblos nuevos: Marrow Bank, que lleva las cuentas (paga su Confianza cada 20 minutos con un 10 % más), y
+      Saint Orrin, el puerto, cuya flota entra cada 40 minutos y gasta el triple de todo.
+    - Todos los pueblos pueden crecer una vez más cuando se abre la costa, hasta la etapa 4: engranajes y motores.
+    - Cuatro mensajes nuevos de Morwen, una tercera pregunta y un giro del relé 7 con el primer tren a Saint Orrin.
+    - La ventana de metas tiene un capítulo del acto III: las metas del acto en una lista, la actual marcada en el mapa.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.2
 Date: 2026-12-18
   Features:

@@ -16,14 +16,36 @@ scenario's saved map, before any of their ruins exist.
   * an older save (map 4000 x 2500) gets the coast when the mod updates;
   * no Lua error.
 
+Entry section (slice 8, v0.11.0): the way into the coast.
+
+  * before the Maestro Pit wakes: Halfway Loop built asleep (no ghost trains even with a run
+    forced), Marrow Bank and Saint Orrin built with their boards waiting for the line and using
+    nothing, Grindle Row held at stage 3 (stage 4 waits for the coast), Oil processing untouched;
+  * the Maestro wakes: the viaduct is rebuilt (embankment, track from Emsbach's side to a buffer
+    6 tiles short of the loop), Halfway Loop's tests start, the act III goals list its goals;
+  * Halfway Loop on the coast: every rail on dry ground, Ebbwater's and the staithe's sites
+    left alone, levers only in its corridor, fails as the Company left it, wakes with the
+    solution, its track becomes the player's and the missing 6 tiles are laid (one line from
+    the viaduct to the staithe);
+  * stage 4: a village at stage 3 grows on 600 bread and then wants gears and engines;
+  * the LIVE turn: a train of the player's stopping at Saint Orrin's Halt plays m28 (the variant
+    of question 1) and the radio goes live; m29 asks question 3 at Saint Orrin's stage 2, and
+    m30 answers it after 300 more bricks; the stuck hints xH1/xH2 wait for signals research;
+  * the habits: Saint Orrin's fleet (three times the use while in, board signal F), Marrow
+    Bank's books (Trust paid every 20 min with 10 % more, board signal B).
+
 Later slices add their sections here (docs/acto3.md, «Pruebas»).
 
     python -m tools.factorio.e2e_act3            # starts and stops its own server
     python -m tools.factorio.e2e_act3 --keep     # leave the server running afterwards
 """
 import json
+import shutil
 import sys
 import time
+from pathlib import Path
+
+MINUTE = 3600
 
 from .server import Factorio, FactorioError
 
@@ -336,6 +358,391 @@ def terrain(f, row):
         and "coast_terrain=1" in out and gone == "1", out)
 
 
+# ---------------------------------------------------------------------------
+# Slice 8: the entry to act III
+# ---------------------------------------------------------------------------
+MOD = """
+local P = '__the-old-company__/'
+local s = game.surfaces['toc-valley']
+local A3 = package.loaded[P .. 'scripts/act3/init.lua']
+local V = package.loaded[P .. 'scripts/act2/village.lua']
+local E = package.loaded[P .. 'scripts/signals/engine.lua']
+local GO = package.loaded[P .. 'scripts/goals.lua']
+local M2 = package.loaded[P .. 'scripts/act2/maestro.lua']
+local L3 = package.loaded[P .. 'layout-act3.lua']
+local HL = storage.sig and storage.sig.ruins['halfway-loop']
+local function has(id) return storage.radio.queued[id] or storage.radio.sent[id] or false end
+local function sig_of(e, kind, name)
+  local cb = e.get_control_behavior()
+  local sec = cb and cb.get_section(1)
+  for i = 1, 10 do
+    local sl = sec and sec.get_slot(i)
+    if sl and sl.value and sl.value.name == name and sl.value.type == kind then return sl.min end
+  end
+end
+local function label_key(e)
+  local l = e.custom_status and e.custom_status.label
+  return type(l) == 'table' and l[1] or tostring(l)
+end
+"""
+
+ASLEEP = MOD + """
+local o, m = V.state('orrin'), V.state('marrow')
+o.depot.get_inventory(defines.inventory.chest).insert{name = 'coal', count = 900}
+-- Grindle Row at stage 3 with its bread used: no stage 4 before the coast
+local g = V.state()
+g.stage = 3
+g.used['toc-bread'] = 700
+rcon.print('ok')
+"""
+
+ASLEEP_AFTER = MOD + """
+local o, m, g = V.state('orrin'), V.state('marrow'), V.state()
+local f = game.forces.player
+rcon.print('act3 v' .. tostring(storage.act3.version) .. ' opened=' .. tostring(storage.act3.opened)
+  .. ' held=' .. tostring(HL and HL.held) .. ' runs=' .. tostring(HL and HL.runs)
+  .. ' orrin used=' .. (o.used.coal or 0) .. ' orrin shed=' .. label_key(o.depot) .. ' board=' .. tostring(o.status_text and o.status_text.text and o.status_text.text[1])
+  .. ' marrow shed=' .. label_key(m.depot) .. ' grindle stage=' .. g.stage .. ' oil=' .. tostring(f.technologies['oil-processing'].researched)
+  .. ' box=' .. tostring(HL.box.custom_status and HL.box.custom_status.label[2] and HL.box.custom_status.label[2][1]))
+"""
+
+OPENED = MOD + """
+local a = storage.act3
+local rails, missing = 0, {}
+for x = 1641, 2093, 2 do
+  if s.count_entities_filtered{type = 'straight-rail', position = {x, 853}, radius = 0.5} > 0 then rails = rails + 1
+  else missing[#missing + 1] = x end
+end
+local wet = s.count_tiles_filtered{area = {{1640, 851}, {1689, 855}}, collision_mask = 'water_tile'}
+local locked = 0
+for _, e in pairs(s.find_entities_filtered{type = 'straight-rail', area = {{1640, 852}, {1688, 854}}}) do
+  if not e.minable_flag then locked = locked + 1 end
+end
+rcon.print('opened=' .. tostring(a.opened ~= nil) .. ' viaduct_rails=' .. tostring(a.viaduct_rails) .. ' locked=' .. locked .. ' buffer=' .. #(a.buffer or {})
+  .. ' wet=' .. wet .. ' rails853=' .. rails .. ' missing=' .. table.concat(missing, ',') .. ' held=' .. tostring(HL.held)
+  .. ' a3goals=' .. #GO.ACT3)
+"""
+
+HL_BUILT = MOD + """
+local rails, wet, out = 0, 0, 0
+for _, e in pairs(HL.entities) do
+  if e.valid and e.type:find('rail') and e.type ~= 'rail-signal' and e.type ~= 'rail-chain-signal' then
+    rails = rails + 1
+    local p = e.position
+    if s.get_tile(p.x, p.y).prototype.collision_mask.layers.water_tile then wet = wet + 1 end
+    if p.x < 1689 or p.x > 2099 then out = out + 1 end
+  end
+end
+local att = 0
+for _, e in pairs(HL.company_signals) do if e.valid and #e.get_connected_rails() > 0 then att = att + 1 end end
+-- Ebbwater's shed site and the staithe's are left alone: nothing of the ruin in them
+local function inside(b)
+  local n = 0
+  for _, e in pairs(HL.entities) do
+    if e.valid and e.position.x >= b.left_top.x and e.position.x <= b.right_bottom.x and e.position.y >= b.left_top.y
+      and e.position.y <= b.right_bottom.y then n = n + 1 end
+  end
+  return n
+end
+local on = {}
+for _, st in ipairs(L3.sites) do
+  if (st.id == 'ebbwater' or st.id == 'staithe' or st.id == 'marrow' or st.id == 'orrin') and st.land then on[#on + 1] = st.id .. '=' .. inside(st.land) end
+end
+-- a signal of the player's outside the corridor (by Ebbwater's halt) takes no lever
+local before = E.count_signals(HL)
+local e = s.create_entity{name = 'rail-signal', position = {1830.5, 836.5}, force = 'player', raise_built = true}
+local after = E.count_signals(HL)
+local kept = e and e.valid
+if kept then e.destroy() end
+rcon.print('origin=' .. HL.ox .. ',' .. HL.oy .. ' build_errors=' .. (HL.build_errors or 0) .. ' rails=' .. rails .. ' wet=' .. wet
+  .. ' outside=' .. out .. ' signals_attached=' .. att .. '/' .. #HL.company_signals .. ' ' .. table.concat(on, ' ')
+  .. ' levers before=' .. before .. ' after=' .. after .. ' kept=' .. tostring(kept)
+  -- the box can be seen and reached: no trees or rocks round it or between it and the line
+  .. ' box trees=' .. s.count_entities_filtered{area = {{HL.box.position.x - 8, 859}, {HL.box.position.x + 8, HL.box.position.y + 6}},
+    type = {'tree', 'simple-entity'}})
+"""
+
+HL_STATE = MOD + "rcon.print(HL.state .. ' ' .. HL.fails .. ' ' .. tostring(HL.last_fail))"
+
+HL_AWAKE = MOD + """
+local a = storage.act3
+local locked = 0
+for _, e in pairs(HL.entities) do
+  if e.valid and e.type:find('rail') and not e.minable_flag then locked = locked + 1 end
+end
+local gap = 0
+for x = 1689, 1693, 2 do gap = gap + s.count_entities_filtered{type = 'straight-rail', position = {x, 853}, radius = 0.5} end
+local walls = 0
+for _, w in pairs(a.buffer or {}) do if w.valid then walls = walls + 1 end end
+local ex = s.count_entities_filtered{name = 'stone-wall', area = {{1688, 851}, {1691, 856}}}
+rcon.print('state=' .. HL.state .. ' locked rails=' .. locked .. ' gap rails=' .. gap .. ' buffer=' .. ex
+  .. ' xS4=' .. tostring(has('xS4')) .. ' orrin goal blocked=' .. tostring(GO.ACT3[3].blocked() ~= nil))
+"""
+
+HINTS = MOD + """
+storage.radio.sent.xH1, storage.radio.sent.xH2, storage.radio.queued.xH1, storage.radio.queued.xH2 = nil, nil, nil, nil
+game.forces.player.technologies['automated-rail-transportation'].researched = false
+HL.solvable_tick = nil
+HL.found = game.tick - 41 * 3600
+rcon.print('ok')
+"""
+HINTS_HAS = MOD + "rcon.print('xH1=' .. tostring(has('xH1')) .. ' xH2=' .. tostring(has('xH2')))"
+
+STAGE4 = MOD + """
+local g = V.state()
+rcon.print('stage=' .. g.stage .. ' gears=' .. tostring(sig_of(g.signal, 'item', 'iron-gear-wheel'))
+  .. ' engines=' .. tostring(sig_of(g.signal, 'item', 'engine-unit')) .. ' rate=' .. V.rate(4, 'iron-gear-wheel') .. '/' .. V.rate(4, 'engine-unit'))
+"""
+
+# A short line in Saint Orrin's yard, between the goods shed and the first row of houses: a stop
+# at the west end ("Orrin sidings", 37 tiles from the halt sign: not the Halt) and one at the east
+# end within 30 tiles of the sign (the Halt). A locomotive and a wagon of coal, scheduled from the
+# sidings to the Halt (a train is only unloaded after standing at another stop).
+ORRIN_LINE = MOD + """
+local D = defines.direction
+local made = 0
+for x = 1991, 2073, 2 do
+  if s.create_entity{name = 'straight-rail', position = {x, 1051}, direction = D.east, force = 'player'} then made = made + 1 end
+end
+local function stop(name, x)
+  local e = s.create_entity{name = 'train-stop', position = {x, 1053}, direction = D.east, force = 'player', raise_built = true}
+  if e then e.backer_name = name end
+  return e
+end
+local a, b = stop('Orrin sidings', 2009), stop('Saint Orrin Halt', 2061)
+local loco = s.create_entity{name = 'locomotive', position = {2004, 1051}, direction = D.east, force = 'player'}
+local wagon = s.create_entity{name = 'cargo-wagon', position = {1997, 1051}, direction = D.east, force = 'player'}
+if not (loco and wagon) then rcon.print('rails=' .. made .. ' no train: loco=' .. tostring(loco) .. ' wagon=' .. tostring(wagon)) return end
+loco.get_fuel_inventory().insert{name = 'coal', count = 50}
+wagon.get_inventory(defines.inventory.cargo_wagon).insert{name = 'coal', count = 600}
+storage.toc_test_wagon = wagon
+local t = loco.train
+t.schedule = {current = 1, records = {
+  {station = 'Orrin sidings', wait_conditions = {{type = 'time', compare_type = 'or', ticks = 120}}},
+  {station = 'Saint Orrin Halt', wait_conditions = {{type = 'time', compare_type = 'or', ticks = 30 * 60}}}}}
+t.manual_mode = false
+rcon.print('rails=' .. made .. ' stops=' .. tostring(a and a.connected_rail ~= nil) .. ',' .. tostring(b and b.connected_rail ~= nil)
+  .. ' sidings halt=' .. tostring(V.stop_village(a) and V.stop_village(a).id)
+  .. ' carriages=' .. #t.carriages .. ' halt=' .. tostring(V.stop_village(b) and V.stop_village(b).id)
+  .. ' live=' .. tostring(storage.radio.live))
+"""
+
+LIVE = MOD + """
+local w = storage.toc_test_wagon
+rcon.print('first_orrin_train=' .. tostring(storage.act3.first_orrin_train ~= nil) .. ' m28c=' .. tostring(storage.radio.sent.m28c)
+  .. ' m28a=' .. tostring(has('m28a')) .. ' live=' .. tostring(storage.radio.live) .. ' title=' .. package.loaded[P .. 'scripts/lib.lua'].radio_title()[1]
+  .. ' coal left=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('coal') .. ' orrin rail=' .. (V.state('orrin').rail_total or 0))
+"""
+
+M29 = MOD + """
+local o = V.state('orrin')
+o.used.coal = 599
+o.depot.get_inventory(defines.inventory.chest).insert{name = 'coal', count = 200}
+rcon.print('ok')
+"""
+M29_AFTER = MOD + """
+local o = V.state('orrin')
+rcon.print('stage=' .. o.stage .. ' m29=' .. tostring(has('m29')) .. ' open3=' .. tostring(storage.asks_open and storage.asks_open[3]))
+"""
+M30 = MOD + """
+local o = V.state('orrin')
+o.used['stone-brick'] = (o.used['stone-brick'] or 0) + 300
+rcon.print('ok')
+"""
+M30_AFTER = MOD + "rcon.print('m30c=' .. tostring(has('m30c')) .. ' m30a=' .. tostring(has('m30a')) .. ' open3=' .. tostring(storage.asks_open and storage.asks_open[3]))"
+
+# m28 and m30 follow the answers to questions 1 and 3 (a, b; silence is the playthrough above):
+# replay the choice on a copy of the radio's state and put it back
+VARIANTS = MOD + """
+local R = storage.radio
+local ask = package.loaded[P .. 'scripts/act2/ask.lua']
+local function unqueue(id)
+  R.queued[id], R.sent[id] = nil, nil
+  for i = #R.queue, 1, -1 do if R.queue[i] == id then table.remove(R.queue, i) end end
+end
+local keep = {}
+for _, id in ipairs({'m28a', 'm28b', 'm28c', 'm30a', 'm30b', 'm30c'}) do keep[id] = {R.sent[id], R.queued[id]} end
+storage.answers = storage.answers or {}
+local a1, a3 = storage.answers[1], storage.answers[3]
+local out = {}
+for _, k in ipairs({'a', 'b'}) do
+  for _, id in ipairs({'m28a', 'm28b', 'm28c', 'm30a', 'm30b', 'm30c'}) do unqueue(id) end
+  storage.answers[1], storage.answers[3] = k, k
+  A3.m28()
+  ask.reaction(3, 'm30')
+  out[#out + 1] = 'm28' .. k .. '=' .. tostring(R.queued['m28' .. k] == true) .. ' m30' .. k .. '=' .. tostring(R.queued['m30' .. k] == true)
+end
+for id, v in pairs(keep) do unqueue(id); R.sent[id], R.queued[id] = v[1], v[2] end
+storage.answers[1], storage.answers[3] = a1, a3
+rcon.print(table.concat(out, ' '))
+"""
+
+LIVE_RELOAD = MOD + """
+rcon.print('live=' .. tostring(storage.radio.live) .. ' title=' .. package.loaded[P .. 'scripts/lib.lua'].radio_title()[1]
+  .. ' opened=' .. tostring(storage.act3.opened ~= nil) .. ' halfway=' .. HL.state)
+"""
+
+# Saint Orrin's fleet: a minute with the fleet out, then a minute with it in (a stocked shed)
+FLEET = MOD + """
+local o = V.state('orrin')
+local inv = o.depot.get_inventory(defines.inventory.chest)
+inv.clear()
+inv.insert{name = 'coal', count = 2000}
+o.acc = {}
+o.quirk_t0 = game.tick - 5 * 3600   -- 5 minutes after it last sailed: out for another 25
+TOC_C0 = o.used.coal
+rcon.print('ok')
+"""
+FLEET_MID = MOD + """
+local o = V.state('orrin')
+local out_used = o.used.coal - TOC_C0
+local F_out = sig_of(o.signal, 'virtual', 'signal-F')
+o.depot.get_inventory(defines.inventory.chest).insert{name = 'coal', count = 200}
+o.acc = {}
+o.quirk_t0 = game.tick - 31 * 3600  -- in port, 9 minutes to go
+TOC_C1 = o.used.coal
+TOC_FLEET = 'out used=' .. out_used .. ' F=' .. tostring(F_out)
+rcon.print('ok')
+"""
+FLEET_AFTER = MOD + """
+local o = V.state('orrin')
+rcon.print(TOC_FLEET .. ' | in used=' .. (o.used.coal - TOC_C1) .. ' F=' .. tostring(sig_of(o.signal, 'virtual', 'signal-F'))
+  .. ' hover=' .. serpent.line(o.depot.custom_status.label[7]))
+"""
+
+BOOKS = MOD + """
+local m = V.state('marrow')
+local inv = m.depot.get_inventory(defines.inventory.chest)
+inv.insert{name = 'coal', count = 900}
+m.acc = {}
+m.book = 0
+m.paid_tick = game.tick
+TOC_P0 = m.paid_total or 0
+rcon.print('ok')
+"""
+BOOKS_MID = MOD + """
+local m = V.state('marrow')
+TOC_BOOKS = 'after a minute: paid ' .. ((m.paid_total or 0) - TOC_P0) .. ' book=' .. math.floor(m.book or 0)
+  .. ' B=' .. tostring(sig_of(m.signal, 'virtual', 'signal-B'))
+TOC_BOOK = m.book
+m.paid_tick = game.tick - 20 * 3600 + 30
+TOC_P1 = m.paid_total or 0
+rcon.print('ok')
+"""
+BOOKS_AFTER = MOD + """
+local m = V.state('marrow')
+rcon.print(TOC_BOOKS .. ' | paid ' .. ((m.paid_total or 0) - TOC_P1) .. ' for ' .. math.floor(TOC_BOOK)
+  .. ' book now=' .. math.floor(m.book or 0))
+"""
+
+
+def entry(f, row):
+    """Slice 8: the way into the coast (docs/acto3.md, checks 2, 10, 15-18, 20c)."""
+    assert f.lua(ASLEEP, mod=True) == "ok"
+    f.lua("storage.sig.always_run = true", mod=True)
+    f.run_ticks(120 * 60)
+    out = f.lua(ASLEEP_AFTER, mod=True)
+    row("entry: before the Maestro, act III sleeps", "act3 v1" in out and "opened=nil" in out and "held=true" in out
+        and "runs=0" in out and "orrin used=0" in out and "orrin shed=toc-village.shed-asleep" in out
+        and "board=toc-village.waiting-line" in out and "marrow shed=toc-village.shed-asleep" in out
+        and "grindle stage=3" in out and "oil=false" in out and "box=toc-sig.hover-held" in out, out)
+
+    built = f.lua(HL_BUILT, mod=True)
+    # 200 main-line rails, 20 + 21 on the end spurs, 16 on the loop, 4 S-bends of 3 pieces
+    row("entry: Halfway Loop on the coast, dry, clear of Ebbwater and the staithe, its box in a clearing", "origin=1894,852" in built
+        and "build_errors=0" in built and "wet=0" in built and "outside=0" in built and "signals_attached=4/4" in built
+        and "ebbwater=0" in built and "staithe=0" in built and "marrow=0" in built and "orrin=0" in built
+        and "levers before=4 after=4 kept=true" in built and "box trees=0" in built, built)
+
+    f.lua(MOD + "M2.force_wake() rcon.print('ok')", mod=True)
+    f.run_ticks(180)
+    out = f.lua(OPENED, mod=True)
+    row("entry: the Maestro wakes, the viaduct is rebuilt to a buffer short of the loop", "opened=true" in out
+        and "viaduct_rails=24" in out and "locked=24" in out and "buffer=3" in out and "wet=0" in out and "rails853=224" in out
+        and "missing=1689,1691,1693" in out and "held=nil" in out, out)
+
+    # stage 4: Grindle Row had its 600 bread; with the coast open it grows
+    f.run_ticks(120)
+    out = f.lua(STAGE4, mod=True)
+    row("entry: stage 4 for every village once the coast opens (gears and engines)", "stage=4" in out
+        and "gears=" in out and "gears=nil" not in out and "engines=nil" not in out and "rate=20/2" in out, out)
+
+    # stuck hints wait for signals research
+    f.lua(HINTS, mod=True)
+    f.run_ticks(120)
+    before = f.lua(MOD + HINTS_HAS[len(MOD):], mod=True)
+    f.lua(MOD + "game.forces.player.technologies['automated-rail-transportation'].researched = true rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    f.lua(MOD + "HL.solvable_tick = game.tick - 21 * 3600 rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    hints = f.lua(HINTS_HAS, mod=True)
+    row("entry: Halfway Loop's stuck hints at 10 and 20 min, only with signals researched",
+        "xH1=false" in before and "xH2=false" in before and "xH1=true" in hints and "xH2=true" in hints,
+        f"unresearched: {before}; researched: {hints}")
+
+    st, used = f.lua(HL_STATE, mod=True).split(), 0
+    while st[1] == "0" and st[0] != "awake" and used < 4 * MINUTE:
+        f.run_ticks(300)
+        used += 300
+        st = f.lua(HL_STATE, mod=True).split()
+    row("entry: Halfway Loop fails as the Company left it", st[0] != "awake" and st[1] != "0",
+        f"state={st[0]} fails={st[1]} last={st[2]} after {used // 60} s")
+    placed = f.lua(MOD + "rcon.print(tostring(E.apply_solution('halfway-loop')))", mod=True)
+    used = 0
+    while st[0] != "awake" and used < 6 * MINUTE:
+        f.run_ticks(600)
+        used += 600
+        st = f.lua(HL_STATE, mod=True).split()
+    out = f.lua(HL_AWAKE, mod=True)
+    row("entry: Halfway Loop wakes, its track is the player's, the line runs on from the viaduct",
+        placed == "true" and "state=awake" in out and "locked rails=0" in out and "gap rails=3" in out
+        and "buffer=0" in out and "xS4=true" in out and "orrin goal blocked=false" in out,
+        f"solution attached={placed}; {used // 60} s; {out}")
+    f.lua("storage.sig.always_run = nil", mod=True)
+
+    out = f.lua(ORRIN_LINE, mod=True)
+    ok_line = "rails=42" in out and "stops=true,true" in out and "sidings halt=nil" in out and "carriages=2" in out and "halt=orrin" in out
+    row("entry: a short line in Saint Orrin's yard (the sidings and the Halt)", ok_line and "live=nil" in out, out)
+    seen, used = "", 0
+    while used < 90 * 60:
+        f.run_ticks(300)
+        used += 300
+        seen = f.lua(LIVE, mod=True)
+        if "live=true" in seen and "orrin rail=0" not in seen:
+            break
+    row("entry: the first train at Saint Orrin's Halt is the LIVE turn (m28, silence variant)",
+        "first_orrin_train=true" in seen and "m28c=true" in seen and "m28a=false" in seen and "live=true" in seen
+        and "title=toc-ui.radio-title-live" in seen and "orrin rail=0" not in seen, f"{used // 60} s; {seen}")
+
+    f.lua(M29, mod=True)
+    f.run_ticks(70 * 60)
+    out = f.lua(M29_AFTER, mod=True)
+    row("entry: Saint Orrin's stage 2 asks question 3 (m29)", "stage=2" in out and "m29=true" in out and "open3=true" in out, out)
+    f.lua(M30, mod=True)
+    f.run_ticks(180)
+    out = f.lua(M30_AFTER, mod=True)
+    row("entry: m30 answers question 3 after 300 more bricks (silence)", "m30c=true" in out and "m30a=false" in out
+        and "open3=nil" in out, out)
+    out = f.lua(VARIANTS, mod=True)
+    row("entry: m28 and m30 follow answers a and b", "m28a=true m30a=true" in out and "m28b=true m30b=true" in out, out)
+
+    f.lua(FLEET, mod=True)
+    f.run_ticks(60 * 60)
+    f.lua(FLEET_MID, mod=True)
+    f.run_ticks(60 * 60)
+    out = f.lua(FLEET_AFTER, mod=True)
+    row("entry: Saint Orrin's fleet uses three times the coal while in (board signal F)",
+        "out used=30 F=25" in out and "in used=90 F=0" in out and "toc-village.fleet-in" in out, out)
+
+    f.lua(BOOKS, mod=True)
+    f.run_ticks(60 * 60)
+    f.lua(BOOKS_MID, mod=True)
+    f.run_ticks(120)
+    out = f.lua(BOOKS_AFTER, mod=True)
+    row("entry: Marrow Bank keeps the books (paid every 20 min with 10 % more, board signal B)",
+        "paid 0 book=30 B=30" in out and any(f"paid {n} for 30" in out for n in (33, 34, 35)), out)
+
+
 def main(argv):
     keep = "--keep" in argv
     rows = []
@@ -347,8 +754,25 @@ def main(argv):
     f = Factorio.start("debug")
     try:
         f.run_ticks(60)
-        terrain(f, row)
-        errs = f.errors()
+        if "--entry" not in argv:
+            terrain(f, row)
+        errs_before = ""
+        if "--terrain" not in argv:
+            entry(f, row)
+            errs_before = f.errors()
+            # the LIVE header survives a save and a load (a copy: the server writes over what it loaded)
+            path, _ = f.save("act3-live")
+            time.sleep(3)
+            f.stop()
+            copy = str(Path(path).with_name("act3-live-copy.zip"))
+            shutil.copy(path, copy)
+            f = Factorio.start(save=copy)
+            f.run_ticks(120)
+            out = f.lua(LIVE_RELOAD, mod=True)
+            row("entry: still LIVE after a save and a load", "live=true" in out and "title=toc-ui.radio-title-live" in out
+                and "opened=true" in out and "halfway=awake" in out, out)
+        # the signal ruins' own failed-run lines (the yard's ruins run in the debug scenario)
+        errs = "\n".join(l for l in (errs_before + "\n" + f.errors()).splitlines() if "[toc signals]" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")
     except FactorioError as e:
         row("run", False, str(e)[:400])

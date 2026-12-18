@@ -3,7 +3,8 @@
 1. The real scenario (The Old Company) runs an hour of game time untouched: no Lua errors,
    and the game keeps up (updates per second, measured at full speed).
 2. act-1-debug: every ruin woken (/toc-wake all) and both villages fed (/toc-feed), so all of
-   act I and act II is ticking at once; 30 more minutes, then UPS again.
+   act I and act II is ticking at once; since 0.11.0 also act III's entry (open, Halfway Loop
+   awake, the coast's villages and their habits); 30 more minutes, then UPS again.
 3. Save, stop, load the save, 10 more minutes: ruin states, radio and villages survive,
    and still no errors (catches state kept outside `storage`).
 
@@ -27,6 +28,11 @@ t[#t + 1] = 'radio=' .. n
 local a = storage.act2
 if a and a.village then t[#t + 1] = 'grindle=' .. a.village.stage end
 if a then t[#t + 1] = 'trust=' .. math.floor(a.trust or 0) end
+local a3 = storage.act3
+t[#t + 1] = 'act3=' .. tostring(a3 and a3.opened ~= nil)
+local hl = storage.sig and storage.sig.ruins and storage.sig.ruins['halfway-loop']
+t[#t + 1] = 'halfway=' .. (hl and hl.state or 'nil')
+t[#t + 1] = 'live=' .. tostring(storage.radio.live == true)
 rcon.print(table.concat(t, ' '))
 """
 
@@ -56,12 +62,14 @@ def main(argv):
         f = Factorio.start("debug")
         f.command("/toc-wake all")
         f.command("/toc-wake maestro")
+        f.command("/toc-wake halfway")
         f.run_ticks(5 * MINUTE)
         f.command("/toc-feed 2000")
         u = ups(f, 30 * MINUTE)
         before = f.lua(SNAP, mod=True)
         errs = f.errors()
-        row("all of acts I and II awake: 30 min", not errs.strip() and "maestro=awake" in before and "grindle=2" in before,
+        row("acts I and II and the act III entry awake: 30 min", not errs.strip() and "maestro=awake" in before and "grindle=2" in before
+            and "act3=true" in before and "halfway=awake" in before,
             (errs.strip()[:300] or before))
         row("all awake: speed", u >= MIN_UPS, f"{u:.0f} UPS")
         path, _ = f.save("soak")

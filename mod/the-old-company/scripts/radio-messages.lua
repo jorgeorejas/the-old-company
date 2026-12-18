@@ -70,6 +70,16 @@ return {
   -- Emsbach plate (coal's best year), each tied to the plate its words name
   m12 = {n = 12},
   m23 = {n = 23},
+  -- Act III · the Saltmouth coast (approved script; triggers from docs/acto3.md, slice 8)
+  m27 = {n = 27, reveal = {"saltmouth", "ebbwater-wells", "orrin", "orrin-quay"}},
+  -- the LIVE turn: the radio's header goes from "recording" to "LIVE" and never back
+  m28a = {n = 28, urgent = true, live = true},
+  m28b = {n = 28, urgent = true, live = true},
+  m28c = {n = 28, urgent = true, live = true},
+  m29 = {n = 29, ask = 3},
+  m30a = {n = 30},
+  m30b = {n = 30},
+  m30c = {n = 30},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},

@@ -102,6 +102,22 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 18 dic 2026 (apuestas delegadas, v0.11.0)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 8 del orden de construcción de [prototipo.md](prototipo.md), la entrada del acto III.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** el acto III se abre desde `act3.tick` en cuanto el pozo Maestro está despierto (también en partidas viejas) | Rama `act3` | [acto3.md](acto3.md#la-entrada-en-el-juego-v0110) |
+| **Apuesta:** la vía del viaducto va en y = 853 de x 1641 a 1687 con un tope de muro en 1689; las vías que faltan (1689–1693) llegan al despertar Halfway Loop | Rama `act3` | [acto3.md](acto3.md#la-entrada-en-el-juego-v0110) |
+| **Apuesta:** Halfway Loop se construye dormida (`held`) y el acto la suelta; su caseta lo dice al pasar el ratón | Rama `act3` | [acto3.md](acto3.md#la-entrada-en-el-juego-v0110), [ruinas-senales.md](ruinas-senales.md) |
+| **Apuesta:** cifras de Halfway Loop acortada movidas una casilla para los centros impares (−161, 141, −89, ±181) y caseta al sur de la vía | Rama `act3` | [ruinas-senales.md](ruinas-senales.md) |
+| **Apuesta:** xH1 y xH2 a los 10 y 20 min, como las demás pistas, y solo con la investigación de señales | Rama `act3` | [radio-guion.md](radio-guion.md) |
+| **Apuesta:** etapa 4 tras 600 panes, solo con la costa abierta; sin cuarta fila de casas en los pueblos del acto II | Rama `act3` | [pueblos.md](pueblos.md) |
+| **Apuesta:** la primera flota de Saint Orrin entra 30 min después de abrirse el acto; Marrow Bank paga cada 20 min desde entonces | Rama `act3` | [pueblos.md](pueblos.md) |
+| **Apuesta:** el capítulo de metas del acto III (cruzar, Halfway Loop, un tren a Saint Orrin y dos opcionales) sale al acabar el acto II o mientras el jugador está en la costa; empujón a los 8 min que manda a la caseta, nunca a la señal | Rama `act3` | [acto3.md](acto3.md#la-entrada-en-el-juego-v0110) |
+| **Apuesta:** cabecera «RELAY 7 · ● LIVE» con el punto en rojo y un icono provisional de la radio con un punto rojo | Rama `act3` | [acto3.md](acto3.md#la-entrada-en-el-juego-v0110) |
+
 ## 18 dic 2026 (apuestas delegadas, v0.10.2)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 7 del orden de construcción de [prototipo.md](prototipo.md), el terreno de los actos III y IV.

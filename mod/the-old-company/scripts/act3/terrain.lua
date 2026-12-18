@@ -178,5 +178,26 @@ function T.prepare(surface)
   end
 end
 
+-- The estuary viaduct rebuilt (act3.open, when the Maestro Pit wakes): the shoal under the line
+-- becomes an embankment, with a stone trackbed under the track (y = viaduct_rail.y). Returns how
+-- many tiles changed.
+function T.restore_viaduct(surface)
+  local VR = L.viaduct_rail
+  local tiles = {}
+  for x = V.from.x - 10, V.to.x + 6 do
+    for y = VR.y - 6, VR.y + 9 do
+      local t = surface.get_tile(x, y)
+      local bed = y >= VR.y - 2 and y <= VR.y + 1
+      if t.name == mapgen.SHOAL or mapgen.is_water(t.name) then
+        tiles[#tiles + 1] = {name = bed and "stone-path" or "dirt-4", position = {x, y}}
+      elseif bed and t.name ~= "stone-path" then
+        tiles[#tiles + 1] = {name = "stone-path", position = {x, y}}
+      end
+    end
+  end
+  if #tiles > 0 then surface.set_tiles(tiles, true, false, true) end
+  return #tiles
+end
+
 T.BOX = BOX
 return T

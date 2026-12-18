@@ -88,6 +88,13 @@ Los dos jugadores a ciegas abastecieron todo a pie, y el veterano, que quería t
 
 Código: `scripts/act2/village.lua` (`STAGES[3].rates`, `HALT_R`, `UNLOAD_S`, `RAIL_BONUS`, `RAIL_GOAL`, `HALT_ZONE`, `watch_trains`); pruebas en `e2e_act2` (tablón de la etapa 3; el lazo de la séptima ronda junto a Grindle Row, con «Doran pickup» y «Grindle Row Halt» en (681, −49): el tren dejado a mano en el apeadero no se descarga y dice por qué, las paradas dicen si cuentan, el círculo sale, y el tren con horario que carga en «Doran pickup» se descarga entero; Confianza ×1,5). Cifras para ajustar al jugar.
 
+### Etapa 4 y los pueblos de la costa (apuesta, 18 dic 2026, Claude, v0.11.0)
+
+- **Etapa 4 (piezas):** cuando se abre la costa (acto III), un pueblo en la etapa 3 crece tras usar 600 panes y pide, además de lo de la etapa 3, engranajes 20/min (1 de Confianza) y motores 2/min (10). Antes, su almacén dice que la etapa 3 es la última hasta que llegue la línea. Los pueblos del acto II no tienen cuarta fila de casas.
+- **Marrow Bank** (1585, 832), junto al viaducto del lado de Emsbach: lleva las cuentas. La Confianza que gana se apunta y la paga cada 20 min con un 10 % más (señal `B` del tablón: lo apuntado).
+- **Saint Orrin** (2050, 1075), el puerto: la flota entra cada 40 min (la primera, 30 min después de abrirse el acto) y en sus 10 min en puerto el pueblo gasta el triple de todo (señal `F`: minutos hasta que entre; 0 en puerto).
+- Antes de abrirse la costa los dos están construidos y dormidos: el tablón dice «Waiting for the line» y no gastan nada. Detalle en [acto3.md](acto3.md#la-entrada-en-el-juego-v0110).
+
 ## Pendiente
 
 - **Apuesta (17 dic 2026, Claude, integración):** manías de Saint Orrin, Marrow Bank, Ebbwater y Thornfell, etapa 4 (engranajes y motores) y calzada de Thornfell en [acto3.md](acto3.md#pueblos); calzada de Number One (2.500) en [acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one); un pueblo en la etapa 4 que «sube» recibe 500 de Confianza.

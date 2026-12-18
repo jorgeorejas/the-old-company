@@ -1,4 +1,4 @@
--- Playthrough of acts I and II with a real player, for `factorio --test-scenario
+-- Playthrough of acts I and II, and the way into act III, with a real player, for `factorio --test-scenario
 -- the-old-company-tests/playthrough` (headless; tools/factorio/e2e_playthrough.py runs it).
 -- Only loaded in that scenario, which runs the real game: no debug kit, 10-minute radio gaps.
 --
@@ -1081,6 +1081,60 @@ steps = {
     pcall(function() l = T.box.custom_status.label end)
     return "runs " .. T.runs .. " fails " .. T.fails .. " " .. serpent.line(l)
   end),
+  -- 0.11.0, ACT III · the entry: the Maestro is awake, so the estuary viaduct is rebuilt and
+  -- Halfway Loop's tests start; crossing it is m27 and the act III goals; Halfway Loop's signal
+  -- box tells its failed test; back on the Valley side the act II goal shows again
+  until_("act III opens with the Maestro: the viaduct is rebuilt to a buffer short of Halfway Loop", function()
+    local a, H = storage.act3, storage.sig.ruins["halfway-loop"]
+    return a and a.opened and a.viaduct_rails == 24 and #(a.buffer or {}) == 3 and H and not H.held
+  end, 10, function()
+    local a, H = storage.act3 or {}, storage.sig.ruins["halfway-loop"] or {}
+    return "opened " .. tostring(a.opened) .. " rails " .. tostring(a.viaduct_rails) .. " held " .. tostring(H.held)
+  end),
+  function()
+    go(1712, 849)
+    return true
+  end,
+  until_("across the viaduct: m27, and the act III goals take the window with Halfway Loop next", function()
+    local f = player().gui.screen.toc_goals
+    local c = f and f.valid and f.head.count.caption
+    local P = storage.goals.players[player().index] or {}
+    return storage.act3.entered and (storage.radio.queued.m27 or storage.radio.sent.m27)
+      and type(c) == "table" and c[1] == "toc-goals.count-a3" and tonumber(c[2]) == 1 and P.a3 == 2
+  end, 30, function()
+    local f = player().gui.screen.toc_goals
+    local P = storage.goals.players[player().index] or {}
+    return "entered " .. tostring(storage.act3.entered) .. " count " .. serpent.line(f and f.valid and f.head.count.caption)
+      .. " goal " .. tostring(P.a3)
+  end),
+  function()
+    local H = storage.sig.ruins["halfway-loop"]
+    go(H.box.position.x, H.box.position.y + 4)
+    return true
+  end,
+  until_("Halfway Loop: the Company's signals fail a test, the box tells it in player words", function()
+    local H = storage.sig.ruins["halfway-loop"]
+    local l
+    pcall(function() l = H.box.custom_status.label end)
+    local found = {}
+    local function walk(t) if type(t) ~= "table" then return end
+      if type(t[1]) == "string" then found[t[1]] = (found[t[1]] or 0) + 1 end
+      for k = 2, #t do walk(t[k]) end end
+    walk(l)
+    return H.fails >= 1 and found["toc-sig.report"] and found["toc-sig.train"] and found["toc-sig.hover-levers"]
+  end, 400, function()
+    local H = storage.sig.ruins["halfway-loop"]
+    return "runs " .. H.runs .. " fails " .. H.fails .. " last " .. tostring(H.last_fail)
+  end),
+  function()
+    go(1500, 880)
+    return true
+  end,
+  until_("back on the Valley side the act II goal shows again", function()
+    local f = player().gui.screen.toc_goals
+    local c = f and f.valid and f.head.count.caption
+    return type(c) == "table" and c[1] ~= "toc-goals.count-a3"
+  end, 10, function() return "" end),
   function()
     local ids = {}
     for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id end

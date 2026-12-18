@@ -183,8 +183,14 @@ steps = {
     local placed = {}
     for id, R in pairs(all) do if game.surfaces[R.surface].name == "toc-signal-yard" then placed[#placed + 1] = id end end
     table.sort(placed)
-    rec("/toc-goto longwall (signal yard)", p.surface.name == "toc-signal-yard" and #placed == 2 and n >= 12,
+    -- only Longwall Crossing is left in the yard: Halfway Loop is on the coast since 0.11.0
+    rec("/toc-goto longwall (signal yard)", p.surface.name == "toc-signal-yard" and #placed == 1 and n >= 12,
       string.format("on %s; yard ruins: %s; %d rail signals", p.surface.name, table.concat(placed, ", "), n))
+    api.goto_place(p, "halfway")
+    local H = all["halfway-loop"]
+    local dh = H and H.box and H.box.valid and math.sqrt((p.position.x - H.box.position.x) ^ 2 + (p.position.y - H.box.position.y) ^ 2)
+    rec("/toc-goto halfway (the coast)", p.surface.name == api.surface and dh ~= nil and dh < 12,
+      string.format("on %s, %s tiles from the signal box", p.surface.name, tostring(dh and math.floor(dh))))
     api.goto_place(p, "washery")
     rec("/toc-goto back to the Valley", p.surface.name == api.surface, p.surface.name)
     return true

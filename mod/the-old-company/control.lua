@@ -30,6 +30,7 @@ local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
 local act3_terrain = require("scripts.act3.terrain")
+local act3 = require("scripts.act3.init")
 local act4_terrain = require("scripts.act4.terrain")
 local keys = require("scripts.keys")
 local guide = require("scripts.guide")
@@ -43,13 +44,16 @@ local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 sig.register(sig_ruins.hollow_cross_valley)
 sig.register(sig_ruins.tallymans_valley)
+sig.register(sig_ruins.halfway_loop_valley)
 -- failed test runs are written to the log only in the debug scenarios (never in a real game)
 sig.debug = DEBUG
 -- Debug: the signal ruins that are not in the Valley yet, on their own yard.
 local yard = DEBUG and require("scripts.signals.yard_world")
 if yard then
   -- Hollow Cross (act II) and Tallyman's Crossing (Emsbach, since 0.9.10) are in the Valley
-  local valley = {[sig_ruins.hollow_cross_valley.id] = true, [sig_ruins.tallymans_valley.id] = true}
+  -- and Halfway Loop is on the coast since 0.11.0 (act III)
+  local valley = {[sig_ruins.hollow_cross_valley.id] = true, [sig_ruins.tallymans_valley.id] = true,
+    [sig_ruins.halfway_loop_valley.id] = true}
   local rest = {}
   for _, spec in ipairs(sig_ruins.list) do
     if not valley[spec.id] then rest[#rest + 1] = spec end
@@ -159,6 +163,7 @@ local function setup_valley()
     storage.world_version = 2
   end
   act2.setup(surface)
+  act3.setup(surface)
   local force = game.forces["player"]
   pcall(force.set_spawn_position, {CAPSULE.x + 2, CAPSULE.y + 2}, surface)
   pcall(force.chart, surface, {{CAPSULE.x - 256, CAPSULE.y - 256}, {CAPSULE.x + 256, CAPSULE.y + 256}})
@@ -274,8 +279,12 @@ script.on_configuration_changed(function()
       -- hover notes and the hoverable gap (0.9.6) on ruins built by an older version
       for _, mod in pairs(RUINS) do if mod.notes then pcall(mod.notes, surface) end end
       act2.setup(surface)
+      act3.setup(surface)
     end
   end
+  -- a save that heard m28 before the LIVE header existed gets it now
+  local R = storage.radio
+  if R and R.sent and (R.sent.m28a or R.sent.m28b or R.sent.m28c) and not R.live then lib.set_live() end
   -- Company records (0.10.0): the Ermita Halt wall, plates whose ruin already woke, rewards
   records.setup()
   -- Remove the dark rectangle that older versions drew over dormant ruins.
@@ -377,6 +386,7 @@ script.on_nth_tick(60, function()
     for _, mod in pairs(RUINS) do mod.tick() end
   end
   act2.tick()
+  act3.tick()
   keys.tick()
   sig.on_second()
   lib.radio_pump()
@@ -389,6 +399,12 @@ script.on_nth_tick(600, function()
   for _, mod in pairs(RUINS) do mod.upkeep() end
   reminders.tick()
   records.tick()
+end)
+
+-- Act III: the player's first train into Saint Orrin is the LIVE turn (m28)
+script.on_event(defines.events.on_train_changed_state, function(event)
+  if BAKE then return end
+  act3.on_train_changed_state(event)
 end)
 
 script.on_event(defines.events.on_resource_depleted, function(event)
@@ -468,6 +484,8 @@ local function goto_place(player, where)
     target = records.where(where:sub(7))
   elseif act2.goto_target(where) then
     target = act2.goto_target(where)
+  elseif act3.goto_target(where) then
+    target = act3.goto_target(where)
   else
     local r = lib.find_ruin(where or "washery")
     if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
@@ -498,6 +516,7 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   if not player then return end
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
   for _, line in pairs(act2.status()) do player.print(line) end
+  player.print(act3.status())
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
   player.print("keys: " .. keys.status())
   player.print(records.status())
@@ -533,6 +552,13 @@ if DEBUG then
     local list = {}
     if what == "all" then
       list = {washery, pumphouse, limekilns, incline}
+    elseif what == "halfway" or what == "halfway-loop" then
+      -- the coast's signal ruin: open act III first if the Maestro is still asleep
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      sig.force_wake("halfway-loop")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
     elseif BY_NAME[what] then
       list = {BY_NAME[what]}
     end

@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.0
+Date: 2026-12-18
+  Features:
+    - Act III begins: when the Maestro Pit wakes, the estuary viaduct is rebuilt and the old line runs on to
+      Saltmouth, as far as a buffer short of Halfway Loop, the coast's single line. Clear its signals and the line
+      is yours, joined to the viaduct.
+    - Two new villages: Marrow Bank, which keeps the books (its Trust is paid every 20 minutes with 10 % more), and
+      Saint Orrin, the harbour, whose fleet comes in every 40 minutes and uses three times everything.
+    - Every village can grow once more when the coast opens, to stage 4: iron gear wheels and engine units.
+    - Four new messages from Morwen, a third question, and a turn for relay 7 on the first train into Saint Orrin.
+    - The act goals window has an act III chapter: the act's goals in one list, the current one marked on the map.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.2
 Date: 2026-12-18
   Features:

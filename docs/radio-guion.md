@@ -141,6 +141,17 @@ Aquí llega el primer giro: el canal pasa de RECORDING a LIVE. Cierra con el car
 | 34 | Pista: 40 min en el cargadero de mineral | Nothing loads at the staithe until the water says so. Watch what the tide gauge is wired to. The Company tried to fight the sea with a clock and lost every time. |
 | 35 | Se despierta el cargadero de mineral | Ore going out over the water again. You can see Number One Works from the end of the staithe. The gate's open. I'd go carefully; the Company kept its best secrets behind that wall. |
 
+### Pistas de Halfway Loop (apuesta, 18 dic 2026, Claude, v0.11.0)
+
+Fuera del guion aprobado ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)). Salen a los 10 y 20 min junto a Halfway Loop dormida, solo con Automated rail transportation investigada; ninguna tras despertar.
+
+| Id | Inglés | Español |
+| --- | --- | --- |
+| xH1 | The coast line was single track, with a loop halfway for two trains to pass. The drivers carried a brass token, and whoever held it owned the line. The question was always where you waited for it. | La línea de la costa era de vía única, con un apartadero a medio camino para que se cruzaran dos trenes. Los maquinistas llevaban un bastón de latón, y quien lo tenía era el dueño de la línea. La cuestión era siempre dónde esperabas a que te lo dieran. |
+| xH2 | Nobody waited in the middle of the single line at Halfway. You waited at the ends of the loop, where there was room. The Company put its signals where the line was cheapest. | En Halfway nadie esperaba en mitad de la vía única. Se esperaba en los extremos del apartadero, donde había sitio. La Compañía puso sus señales donde la línea salía más barata. |
+
+m27–m30 y la respuesta a la pregunta 3 están en el juego desde v0.11.0, con su español en `locale/es-ES/act3.cfg`.
+
 ## Acto IV: Number One Works
 
 Cierra con la decisión del horno alto. Morwen nunca dice qué elegir.

@@ -2,6 +2,10 @@
 local layout = require("layout")
 local MESSAGES = require("scripts.radio-messages")
 local L2 = require("layout-act2")
+local L3 = require("layout-act3")
+-- the shared mod button row (Informatron and other mods), where the radio's button sits
+local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
+if not ok_mod_gui then mod_gui = nil end
 
 local lib = {}
 lib.SURFACE = "toc-valley"
@@ -345,6 +349,26 @@ local function add_el(parent, spec)
 end
 lib.add_el = add_el
 
+-- The radio's header: "RELAY 7 · recording" until m28, then "RELAY 7 · LIVE" with a red dot,
+-- and never back (act III's turn, docs/acto3.md).
+function lib.radio_title()
+  if storage.radio and storage.radio.live then return {"toc-ui.radio-title-live"} end
+  return {"toc-ui.radio-title"}
+end
+
+function lib.set_live()
+  local R = storage.radio
+  if not R then return end
+  R.live = true
+  for _, player in pairs(game.players) do
+    local f = player.gui.screen.toc_radio
+    if f and f.valid and f.head and f.head.ch then pcall(function() f.head.ch.caption = lib.radio_title() end) end
+    local flow = mod_gui and mod_gui.get_button_flow(player) or player.gui.top
+    local b = flow and flow.toc_radio_toggle
+    if b and b.valid then pcall(function() b.sprite = "toc-relay-radio-live" end) end
+  end
+end
+
 function lib.radio_frame(player)
   local screen = player.gui.screen
   local f = screen.toc_radio
@@ -357,7 +381,7 @@ function lib.radio_frame(player)
   end
   f = add_el(screen, {type = "frame", name = "toc_radio", direction = "vertical"})
   local head = add_el(f, {type = "flow", name = "head", direction = "horizontal"})
-  add_el(head, {type = "label", name = "ch", caption = {"toc-ui.radio-title"}, style = "frame_title"})
+  add_el(head, {type = "label", name = "ch", caption = lib.radio_title(), style = "frame_title"})
   local drag = add_el(head, {type = "empty-widget", name = "drag", style = "draggable_space_header"})
   pcall(function()
     drag.style.horizontally_stretchable = true
@@ -412,8 +436,6 @@ end
 
 -- The radio button sits in the shared mod button row (next to Informatron and
 -- other mods), as a square sprite button with our own icon.
-local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
-if not ok_mod_gui then mod_gui = nil end
 
 function lib.ensure_toggle(player)
   local top = player.gui.top
@@ -421,7 +443,8 @@ function lib.ensure_toggle(player)
   local flow = mod_gui and mod_gui.get_button_flow(player) or top
   if flow.toc_radio_toggle and flow.toc_radio_toggle.valid then return end
   add_el(flow, {
-    type = "sprite-button", name = "toc_radio_toggle", sprite = "toc-relay-radio",
+    type = "sprite-button", name = "toc_radio_toggle",
+    sprite = (storage.radio and storage.radio.live) and "toc-relay-radio-live" or "toc-relay-radio",
     style = mod_gui and mod_gui.button_style or nil,
     tooltip = {"toc-ui.radio-tooltip"},
   })
@@ -502,6 +525,22 @@ local function place_area(id)
     local b = L2.south.bridge
     return {{b.from.x - 48, b.from.y - 48}, {b.to.x + 48, b.to.y + 48}}
   end
+  -- act III (layout-act3.lua): the peninsula, the viaduct, Halfway Loop and every reserved site
+  if id == "saltmouth" then return {{L3.entry_x - 20, 760}, {2160, 1240}} end
+  if id == "viaduct" then
+    local v = L3.viaduct
+    return {{v.from.x - 40, v.from.y - 40}, {v.to.x + 40, v.to.y + 40}}
+  end
+  if L3.halfway and id == L3.halfway.id then
+    local o = L3.halfway.origin
+    return {{o.x - 210, o.y - 40}, {o.x + 210, o.y + 40}}
+  end
+  for _, st in ipairs(L3.sites or {}) do
+    if st.id == id and st.land then
+      local b = st.land
+      return {{b.left_top.x - 40, b.left_top.y - 40}, {b.right_bottom.x + 40, b.right_bottom.y + 40}}
+    end
+  end
   if L2.tallymans and id == L2.tallymans.id then
     local b = L2.tallymans.box
     return {{b.left_top.x - 16, b.left_top.y - 16}, {b.right_bottom.x + 16, b.right_bottom.y + 16}}
@@ -575,6 +614,7 @@ local function deliver(id)
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
   if msg.reveal then lib.reveal(msg.reveal) end
+  if msg.live then lib.set_live() end
   if lib.on_deliver then pcall(lib.on_deliver, id, msg) end
 end
 
