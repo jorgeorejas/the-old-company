@@ -350,7 +350,7 @@ function lib.radio_frame(player)
   local f = screen.toc_radio
   local was_visible
   if f and f.valid then
-    if f.inner and f.inner.hhead and f.head.toc_radio_map then return f end
+    if f.inner and f.inner.hhead and f.head.toc_radio_map and f.head.toc_radio_ledger then return f end
     -- A window from an older version of the mod (saved in the game): rebuild it.
     was_visible = f.visible
     f.destroy()
@@ -371,6 +371,10 @@ function lib.radio_frame(player)
   local mb = add_el(head, {type = "button", name = "toc_radio_map", caption = {"toc-ui.map-button"},
     tooltip = {"toc-ui.map-button-tooltip"}})
   pcall(function() mb.style.height = 24; mb.style.top_margin = 0; mb.style.padding = {0, 8} end)
+  -- the Company Ledger: every Company plate found (scripts/records.lua, since 0.10.0)
+  local lb = add_el(head, {type = "button", name = "toc_radio_ledger", caption = {"toc-records.ledger-button"},
+    tooltip = {"toc-records.ledger-button-tooltip"}})
+  pcall(function() lb.style.height = 24; lb.style.top_margin = 0; lb.style.padding = {0, 8} end)
   add_el(head, {type = "button", name = "toc_radio_close", caption = "x", style = "mini_button"})
   local inner = add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
   add_el(inner, {type = "label", name = "who", caption = {"toc-ui.speaker"}, style = "caption_label"})

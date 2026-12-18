@@ -1,4 +1,20 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.0
+Date: 2026-12-18
+  Features:
+    - Récords de la Compañía: placas de bronce junto a las viejas obras de la Compañía con la cifra que la Compañía
+      sacó allí, en media de diez minutos. Una placa cuenta cuando sus obras vuelven a funcionar; si la superas, lo
+      que sabía la Compañía es tuyo: +10 % de productividad en esa cadena, o una receta de la Compañía de calidad
+      fija por su mejor año.
+    - Actos I y II: un muro de placas en el apeadero de Ermita (hierro y cobre, se destapan cuando vuelve a
+      funcionar el lavadero), placas en el lavadero, las caleras, el pozo Maestro, Hollow Cross y Grindle Row, y la
+      placa de Emsbach, el mejor año del carbón.
+    - El libro de cuentas de la Compañía recoge cada placa que has encontrado, su cifra y la tuya: botón «Libro» en
+      la ventana de la radio, /toc-ledger o clic en una placa. Al pasar el ratón por una placa ves la meta y tu
+      mejor marca.
+    - Morwen comenta la primera placa que superas y la placa de Emsbach.
+    - La ventana de metas del acto cuenta las placas encontradas y batidas.
+---------------------------------------------------------------------------------------------------
 Version: 0.9.5
 Date: 2026-12-16
   Features:

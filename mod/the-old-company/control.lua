@@ -33,7 +33,9 @@ local keys = require("scripts.keys")
 local guide = require("scripts.guide")
 local goals = require("scripts.goals")
 local reminders = require("scripts.reminders")
+local records = require("scripts.records")
 lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
+lib.records = records -- the act goals show the plates found (scripts/goals.lua)
 local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
@@ -241,6 +243,7 @@ script.on_init(function()
   unlock_for_scenario()
   freeplay_tweaks()
   setup_valley()
+  records.setup()
   storage.start_tick = game.tick
   for _, player in pairs(game.players) do
     bring_to_valley(player)
@@ -262,6 +265,8 @@ script.on_configuration_changed(function()
       act2.setup(surface)
     end
   end
+  -- Company records (0.10.0): the Ermita Halt wall, plates whose ruin already woke, rewards
+  records.setup()
   -- Remove the dark rectangle that older versions drew over dormant ruins.
   for _, R in pairs(storage.ruins or {}) do
     if type(R) == "table" and R.overlay then lib.destroy_render(R.overlay); R.overlay = nil end
@@ -327,7 +332,10 @@ script.on_event(defines.events.on_object_destroyed, function()
   pumphouse.on_destroyed()
 end)
 
-script.on_event(defines.events.on_gui_opened, minor.on_gui_opened)
+script.on_event(defines.events.on_gui_opened, function(event)
+  if records.on_gui_opened(event) then return end
+  minor.on_gui_opened(event)
+end)
 
 -- Signal ruins (Hollow Cross in act II): the engine in scripts/signals.
 local sig_filter = {{filter = "type", type = "rail-signal"}, {filter = "type", type = "rail-chain-signal"}}
@@ -364,6 +372,7 @@ script.on_nth_tick(600, function()
   if BAKE then return end
   for _, mod in pairs(RUINS) do mod.upkeep() end
   reminders.tick()
+  records.tick()
 end)
 
 script.on_event(defines.events.on_resource_depleted, function(event)
@@ -377,6 +386,7 @@ local function on_gui_click(event)
   local player = game.get_player(event.player_index)
   if act2.ask.on_gui_click(el, player) then return end
   if act2.works.on_gui_click(el, player) then return end
+  if records.on_gui_click(el, player) then return end
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then
@@ -399,6 +409,7 @@ script.on_event(defines.events.on_gui_click, on_gui_click)
 script.on_event(defines.events.on_gui_closed, function(event)
   local el = event.element
   if el and el.valid and el.name == "toc_valley_map" then el.destroy() end
+  records.on_gui_closed(event)
   if event.entity then act2.village.refresh_entity(event.entity) end
 end)
 
@@ -437,6 +448,8 @@ local function goto_place(player, where)
   local target
   if where == "gorge" then -- the strait and its causeway
     target = {x = lib.layout.causeway.from.x - 40, y = lib.layout.causeway.from.y + 8}
+  elseif where and where:match("^plate%-") then -- a Company plate: /toc-goto plate-iron-1
+    target = records.where(where:sub(7))
   elseif act2.goto_target(where) then
     target = act2.goto_target(where)
   else
@@ -450,6 +463,11 @@ local function goto_place(player, where)
   local pos = surface.find_non_colliding_position("character", target, 20, 1)
   if pos then player.teleport(pos, surface) end
 end
+
+commands.add_command("toc-ledger", {"toc-cmd.toc-ledger"}, function(cmd)
+  local player = game.get_player(cmd.player_index)
+  if player then records.toggle(player) end
+end)
 
 commands.add_command("toc-goto", {"toc-cmd.toc-goto"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), cmd.parameter)
@@ -466,6 +484,7 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   for _, line in pairs(act2.status()) do player.print(line) end
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
   player.print("keys: " .. keys.status())
+  player.print(records.status())
 end)
 
 if DEBUG then
@@ -479,6 +498,17 @@ if DEBUG then
     act2.village.add_trust(tonumber(cmd.parameter or "") or 500)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     if player then player.print({"toc-msg.trust-now", act2.village.trust()}) end
+  end)
+  -- /toc-record <id> beat|uncover (debug): skip a Company plate's wait
+  commands.add_command("toc-record", {"toc-cmd.toc-record"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local id, what = (cmd.parameter or ""):match("^(%S+)%s*(%S*)$")
+    if not (id and records.BY_ID[id]) then
+      if player then player.print({"toc-msg.record-usage"}) end
+      return
+    end
+    if what == "beat" then records.beat(id) else records.uncover(id) end
+    if player then player.print(records.status()) end
   end)
   local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)

@@ -168,6 +168,18 @@ Para ver si alguien que no conoce el diseño sabe jugar, Claude lanzó partidas 
 
 Las lecciones se aplicaron también al diseño de los actos III y IV que Jorge delegó en Claude ese día (PR 38, abierto, todo como apuesta): cada ruina dice al pasar el ratón qué entra y qué sale, el hueco dice que falta algo y siempre hay una meta siguiente visible.
 
+## 18 dic: los récords de la Compañía (v0.10.0)
+
+Líneas 5 y 6 del orden de construcción ([prototipo.md](../prototipo.md)), en la rama `records`, con las decisiones de diseño delegadas en Claude. Un primer intento se cortó a medias por un error de red y dejó tres ficheros sin terminar (la lista de placas, el script y las recetas); se revisaron, se quedó casi todo y se acabó.
+
+- **Qué entró:** las 30 placas en una lista de datos (`record-list.lua`), las de los actos I y II en el mundo (un muro de placas en Ermita Halt, que hasta ahora era solo un nombre en el bosque, y la placa de Emsbach del mejor año del carbón), la medida (media de 10 min de lo producido en el Valle), las recompensas (tecnologías ocultas de +10 % y recetas de calidad fija), el libro de cuentas de la Compañía, m12 y m23, y una línea de placas en la ventana de metas.
+- **Lo que decidió la prueba de riesgos del epílogo:** la fórmula de la medida (`count = false` ya da unidades por minuto) y la calidad fija (`quality_min = quality_max`) venían comprobadas de [epilogo-spike.md](../epilogo-spike.md); aquí se calibró con cuatro hornos de piedra: 77,6/min para 75 esperados.
+- **Lo que pilló el juego real y no las pruebas sin juego:** el año de la placa iba como número en el nombre de la tecnología y Factorio no cargaba. Apuntado en las lecciones de [prototipo.md](../prototipo.md).
+- **Una pieza que faltaba:** Tallyman's Crossing aún no está en el Valle en esta rama, así que la placa de Emsbach espera a que el jugador llegue a Emsbach (m18) en vez de a la ruina (apuesta, [records-impl.md](../records-impl.md#la-placa-de-emsbach-m23)).
+- **Pruebas:** prueba nueva `e2e_records` (9/9), el libro en `e2e_gui` (22/22), las placas del acto I en la partida completa automática (118/118), y `e2e_act1` 14/14, `e2e_act2` 24/24, `e2e_progress` 39/39, `e2e_soak` 6/6.
+- **Revisión antes del commit** (otro agente, mismo día): una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas) cargada con el mod nuevo, sin errores, con y sin un cofre del jugador en el sitio del muro. Cambios: el libro abierto ya no se rehacía cada 10 s volviendo arriba la lista (ahora cambia las cifras en su sitio y solo se rehace cuando una placa cambia de estado); `setup()` vuelve a poner una placa que falte en el mundo; la primera captura con un cliente de verdad ([art/screens/records/](../../art/screens/records/)) enseñó que los textos de las dos placas del muro se pisaban, así que ahora son tres líneas cortas y las placas están a 6 casillas; el libro sale delante de la guía de inicio; en español, «Receta de la Compañía» en vez de «Company grade», «tras 1:23:45 de partida» en vez de «a las 1:23:45» (es tiempo de partida, no la hora) y «Tapada hasta que vuelva a funcionar: …».
+- **Pendiente de mirar jugando:** m12 dice «There's a bronze plate on that wall», pero suena con la primera placa del acto I batida, que puede ser la del lavadero o la de las caleras, que no están en el muro. Y si el texto al pasar el ratón y «Ver en el mapa» se ven bien en una partida con ventana.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |

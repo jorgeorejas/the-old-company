@@ -1,6 +1,6 @@
 # Prototipo jugable: estado
 
-Estado a 17 dic 2026: **v0.9.9** en la rama `act2-close` (sobre v0.9.8, PR 42) (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero y un primer trozo del acto II (Cwm Doran). Actualiza esta página con cada PR que cambie lo que hay en el juego.
+Estado a 18 dic 2026: **v0.10.0** en la rama `records` (sobre la integración de v0.9.9) (`mod/the-old-company/`, `factorio_version` 2.1). Cubre el acto I entero, el acto II y la base de los récords de la Compañía (placas de los actos I y II, The Company Ledger, recompensas). Actualiza esta página con cada PR que cambie lo que hay en el juego.
 
 ## Cómo se juega
 
@@ -57,7 +57,7 @@ Estado a 17 dic 2026: **v0.9.9** en la rama `act2-close` (sobre v0.9.8, PR 42) (
 
 ## Textos
 
-**Decidido (15 dic 2026):** todo el texto en `locale/` (radio.cfg, ui.cfg, act2.cfg, signals.cfg, the-old-company.cfg), en inglés (`en`) y español (`es-ES`) siempre en paralelo. Nunca cadenas en Lua. `python3 test/locale_check.py` falla si falta una clave en algún idioma. Los idiomas principales de Factorio se añaden al final.
+**Decidido (15 dic 2026):** todo el texto en `locale/` (radio.cfg, ui.cfg, act2.cfg, signals.cfg, the-old-company.cfg, records.cfg…), en inglés (`en`) y español (`es-ES`) siempre en paralelo. Nunca cadenas en Lua. `python3 test/locale_check.py` falla si falta una clave en algún idioma (desde v0.10.0 comprueba también una cadena y un sitio por cada placa de `record-list.lua`). Los idiomas principales de Factorio se añaden al final.
 
 ## Acto I: Ermita Head (completo)
 
@@ -76,6 +76,31 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 - Lámparas muertas (`toc-dead-lamp`) que pasan a lámparas normales al despertar.
 - Sprites propios: lavadero, horno de cal, caldera de la Compañía, pozo inundado, bocamina, vagoneta, escombrera ([arte.md](arte.md)).
 - Radio arriba a la izquierda con historial ([radio.md](radio.md)).
+
+## Récords de la Compañía (v0.10.0)
+
+Diseño en [records.md](records.md); plan en [records-impl.md](records-impl.md). Lo que hay en el juego:
+
+- **Lista:** `record-list.lua`, datos puros que leen data y control: las 30 placas (12 cadenas × 2 marcas y 6 ocultas) con cadena, ítem, marca, cifra, año, sitio, posición, cuándo se destapa, recompensa y radio. Las de los actos III y IV ya están en la lista pero nunca salen: sus ruinas aún no existen.
+- **Cómo se mide:** `records.rate(item)` = `get_flow_count{name, category = "input", precision_index = ten_minutes, count = false}` de las estadísticas del jugador en la superficie del Valle (unidades por minuto, media de 10 min; [epilogo-spike.md](epilogo-spike.md)). Cada 10 s, para cada placa destapada. Solo calidad normal: lo que sale de una receta «Company grade» no bate su propio récord. Calibrado: 4 hornos de piedra con mena de hierro dan 77,6/min (esperado 75 ± 5 %).
+- **Placas de los actos I y II:** copias del combinador constante (`toc-record-plate` y `-covered`), del jugador pero sin minar, romper ni girar. En el acto I, `coal-1` junto al lavadero, `brick-1` en las caleras y el **muro de placas de Ermita Halt** (12 trozos de muro de piedra en y = −248,5, rótulo «Ermita iron works · Low Furnaces») con `iron-1` y `copper-1` tapadas desde el principio; las tres del lavadero se destapan al despertarlo. En el acto II, `steel-1` (pozo Maestro), `circuit-1` (Hollow Cross), `brick-2` (Grindle Row en etapa 2), `rail-1` y la **placa de Emsbach** `coal-2` (mejor año del carbón, 1.200/min, año 19).
+- **Al pasar el ratón** (`custom_status`): tapada, «Under thirty years of soot. Uncovered when Ermita Coal Washery runs again.»; contando, «Iron plate · Company: 60/min (year 12) · You: 47/min now, best 52/min», y si la receta aún no está, «Needs research: Railway»; batida, en verde, la cifra, el tiempo de partida y la recompensa. Encima, tres líneas cortas: la cadena, «Company: 60/min · year 12» y la tuya (en dorado al batirla, con una luz). Eran una sola línea larga con el sitio delante, y en el muro las de hierro y cobre se pisaban; ahora están a 6 casillas, en x = −973 y −967.
+- **Al destaparse:** marca en el mapa con el icono del ítem y «Company plate: 60/min», y un aviso en el chat con todas las destapadas. El aviso y la marca esperan a que acabe la guía de inicio (con la guía apagada, 5 min); la placa está en el mundo desde el momento.
+- **Recompensas:** marca del año → tecnología oculta `toc-record-<id>` (+10 % de productividad en la receta de la cadena), dada por script al batirla. Mejor año → receta `toc-grade-<cadena>` de calidad fija (`quality_min = quality_max`, categoría `toc-company-grade`, solo máquinas de ensamblaje; ×2 ingredientes poco común, ×4 rara, ×10 y doble de tiempo legendaria), encendida al batirla; sin Space Age no existen y la placa da solo el aviso y la radio. Emsbach da la receta del lavadero poco común; `brick-2`, el horno de acero poco común. `records.setup()` vuelve a dar lo batido que falte.
+- **The Company Ledger** (`toc_ledger`): botón «Ledger» en la radio, `/toc-ledger` o clic en cualquier placa (abre el libro en su fila, no la ventana del combinador). Cabecera «Plates found: 5 of 30 · Beaten: 4», filas por acto con cadena, marca, sitio, cifra y año de la Compañía, tu media con barra, estado y recompensa al pasar el ratón, y «Show on map» (vista remota). Bajo una marca del año batida, «Best year: in the Company's books» (o la placa si ya se vio). Se cierra con Esc o su botón. Cada 10 s cambian en su sitio las cifras y las barras (la lista no vuelve arriba); solo se rehace cuando aparece una placa o cambia de estado.
+- **Radio:** m12 con la primera placa del acto I batida (una sola vez), m23 con la placa de Emsbach. Textos del guion; el español, el de [records-impl.md](records-impl.md#6-radio).
+- **Metas del acto:** en cuanto hay una placa encontrada, la ventana de metas añade una línea de progreso, sin meta nueva: «Company plates: 5 of 30 found · 4 beaten (Ledger, in the radio window)».
+- **Partidas viejas:** `records.setup()` en `on_configuration_changed` crea `storage.records` (versión 1), levanta el muro de Ermita Halt si no hay nada del jugador en (−978, −252)–(−962, −242) (si lo hay, las dos placas van al libre más cercano en 20 casillas), y destapa sin radio las placas cuya ruina ya despertó, con un solo aviso. Si una placa encontrada ya no está en el mundo (borrada en el editor), la vuelve a poner. Comprobado con una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas): sin errores, muro de 12 trozos, `coal-1`, `iron-1`, `copper-1`, `brick-1` y `steel-1` contando; con un cofre del jugador en el sitio del muro, sin muro y las dos placas al lado. La ventana de la radio se rehace para tener el botón «Ledger».
+- Depuración: `/toc-record <placa> beat|uncover`, `/toc-goto plate-<placa>`; `/toc-status` dice las placas encontradas y batidas.
+- Código: `record-list.lua`, `scripts/records.lua`, `data-final-fixes.lua` (tecnologías, recetas, categoría, placas); textos en `locale/*/records.cfg` (`[toc-records]`, `[toc-record-chain]`, `[toc-record-site]`) y m12/m23 en `radio.cfg`.
+
+**Apuesta (18 dic 2026, Claude, rama `records`; Jorge delegó las decisiones de diseño):**
+
+- **Tallyman's Crossing aún no está en el Valle en esta rama** (va en otra línea del orden de construcción). Mientras no esté, `rail-1` y la placa de Emsbach (`coal-2`) están en sus sitios nominales junto a donde irá (1494, 878) y (1569, 895), y se destapan cuando el jugador llega a Emsbach (m18 oído). Cuando Tallyman's entre en el Valle, se destapan al despertarla, como dice el plan.
+- Toda receta que premia un récord pasa a `allow_productivity = true` (hoy cambia de verdad en `rail`; en el acto III, `concrete`), porque la productividad por receta solo cuenta donde se permite: es un cambio global, también fuera del escenario, como el de `stone-brick` (comprobación B de [records-impl.md](records-impl.md)).
+- El texto al pasar el ratón da a la vez tu media de ahora y tu mejor media desde que la placa cuenta.
+- La tecnología lleva el icono del ítem (sin la placa encima, que espera al sprite) y el botón del libro es texto («Ledger»), como «Map» y «Log».
+- La línea de las metas solo cuenta placas: no dice dónde están ni pide batirlas (sin más llevar de la mano).
 
 ## Acto II: las tres cuencas
 
@@ -123,6 +148,7 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 
 - Un elemento de interfaz no puede llamarse como una propiedad de LuaGuiElement (`text`, `caption`…): la ventana del tablón de obras se llamaba `text` y cerraba la partida al acercarse al puente de Emsbach (arreglado en 0.9.3). Solo lo pilló la partida completa con jugador (`e2e_playthrough`).
 
+- En data, los parámetros de `localised_name` tienen que ser cadenas: un número (el año de una placa) no carga el juego («Value must be a string»). `data_test.lua` no lo ve; solo el juego real (v0.10.0).
 - `create_entity` falla en silencio sobre agua: probar cada ruina sin ventana tras cualquier cambio de mapa.
 - No dar forma a chunks nuevos en `prepare()`: `on_chunk_generated` del acto I borra los recursos después.
 - Sin `require` en tiempo de ejecución (rompe `on_init`); en `mod-lua` usar `package.loaded[...]`.
@@ -131,8 +157,8 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 ## Pendiente
 
 - Terreno como barrera, pantalla de inicio con mapa, mapa guardado en el escenario — hilo en curso.
-- Acto II: sprite propio del huerto y del tablón de obras; Tallyman's Crossing (ruina de señales 2) y la placa de récord de Emsbach (m23) sin colocar en Emsbach. Plan, encargo de sprites y pruebas en [records-impl.md](records-impl.md#10-restos-del-acto-ii). Falta un capítulo de metas para el acto II (las partidas de prueba se perdieron al acabar la guía de inicio).
-- Récords: sin empezar; plan en [records-impl.md](records-impl.md).
+- Acto II: sprite propio del huerto y del tablón de obras; Tallyman's Crossing (ruina de señales 2) sin colocar en Emsbach (la placa de Emsbach, m23, ya está en su sitio y espera a m18 mientras tanto, v0.10.0). Plan, encargo de sprites y pruebas en [records-impl.md](records-impl.md#10-restos-del-acto-ii). Falta un capítulo de metas para el acto II (las partidas de prueba se perdieron al acabar la guía de inicio).
+- Récords: hecha la base (v0.10.0, ver arriba). Falta: sprites de la placa, la placa tapada, el icono de placa y el botón del libro ([records-impl.md](records-impl.md#sprites-para-arte)); `records_test.lua` aparte (hoy la máquina de estados se prueba en `control_test2.lua`); placas de los actos III y IV con sus ruinas; ajustar cifras y años al jugar el arco.
 - Acto III: sin empezar; diseño en [acto3.md](acto3.md).
 - Acto IV: sin empezar; diseño en [acto4.md](acto4.md).
 - Epílogo: sin empezar; plan en [epilogo-impl.md](epilogo-impl.md).
@@ -180,3 +206,4 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 | 0.9.7 | 17 dic | Tras una tercera ronda de partidas a ciegas: metas del acto II en su propia ventana con flecha, marca y progreso en vivo, y su propio ajuste «Act goals»; el almacén y el tablón dicen qué quiere el pueblo; arreglados los botones de la pregunta 1 de Morwen; cinco frases nuevas de radio en el acto II; el plano inclinado y las caleras dicen más al pasar el ratón; las recetas de máquina dicen cuál (apuestas) |
 | 0.9.8 | 17 dic | Tras una cuarta ronda de partidas a ciegas: los fallos de prueba de Hollow Cross ya no salen como errores; la caseta de señales cuenta la última prueba fallida; las metas del acto II se abren al despertar el plano inclinado; la primera meta propone el tren por la vieja explanación, marcada en el mapa; marcas de cobre, y de carbón, piedra y hierro de Cwm Doran; avisos de menas agotadas, almacén vacío e investigación parada (ajuste «Reminders»); el tablón de obras se marca en el mapa; el almacén se refresca al momento (apuestas) |
 | 0.9.9 | 17 dic | Tras una quinta ronda de partidas a ciegas: el pozo Maestro lee aparte la red de la jaula (ya no despierta con solo la pizarra cableada) y dice qué lee; el acto II acaba una vez, desde las metas, que dicen cuáles se hicieron antes; la etapa 3 de los pueblos gasta casi una mochila cada media hora, los apeaderos descargan los trenes en el almacén con más Confianza y hay una meta de tren (9 metas); patentes de ruina ocultas hasta que se dan y la llave Railway visible con su ruina; «salida llena» del lavadero cuenta y lo dice; el aviso de menas dice mena y dirección; piedra de Low Kessick marcada; paso «mirar la ruina» de 8 s con cuenta atrás; frase de Morwen al terminar Engine (apuestas) |
+| 0.10.0 | 18 dic | Récords de la Compañía, base: 30 placas en `record-list.lua`, placas de los actos I y II (muro de Ermita Halt, placa de Emsbach), media de 10 min del Valle, recompensas `toc-record-*` (+10 % de productividad) y `toc-grade-*` (calidad fija), The Company Ledger (botón en la radio, `/toc-ledger`, clic en una placa), m12 y m23, línea de placas en las metas (apuestas) |

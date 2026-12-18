@@ -271,6 +271,14 @@ local function show(player, P, idx)
   f.inner.body.caption = body
   f.head.count.caption = count_caption(S, idx)
   local lines = goal.lines and goal.lines()
+  -- the Company plates found so far, once there is one (0.10.0): a count, not a goal
+  local rec = lib.records
+  local found, beaten = 0, 0
+  if rec then found, beaten = rec.count() end
+  if found > 0 then
+    lines = lines or {}
+    lines[#lines + 1] = {"toc-goals.records-line", found, #rec.LIST, beaten}
+  end
   f.inner.lines.visible = lines ~= nil
   if lines then f.inner.lines.caption = nl(lines) end
   f.inner.list.visible = goal.techs ~= nil

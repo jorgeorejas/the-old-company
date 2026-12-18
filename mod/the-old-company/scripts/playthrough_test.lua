@@ -737,6 +737,27 @@ steps = {
       .. " incline awake " .. tostring(R("incline").state)
   end),
 
+  -- 0.10.0: the Company plates of act I stand uncovered (washery: the Ermita Halt wall and coal;
+  -- limekilns: brick) and are announced once the start guide is over, not during it
+  until_("Company plates of act I uncovered, announced after the start guide", function()
+    local S = storage.records
+    if not S then return false end
+    local n = 0
+    for _, id in ipairs({"coal-1", "iron-1", "copper-1", "brick-1"}) do
+      local st = S.plates[id] and S.plates[id].state
+      if st == "counting" or st == "beaten" then n = n + 1 end
+    end
+    return n == 4 and #S.announce == 0
+  end, 180, function()
+    local S = storage.records or {plates = {}, announce = {}}
+    local o = {}
+    for _, id in ipairs({"coal-1", "iron-1", "copper-1", "brick-1"}) do
+      local P = S.plates[id] or {}
+      o[#o + 1] = id .. "=" .. tostring(P.state) .. (P.best and string.format(" (best %.1f/min)", P.best) or "")
+    end
+    return table.concat(o, ", ") .. "; waiting to announce: " .. #(S.announce or {})
+  end),
+
   -- ACT II · Grindle Row: wade the strait, feed the village by hand
   step_smelt("stone", "stone-brick", 700, "stone into bricks for Grindle Row"),
   function()

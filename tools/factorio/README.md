@@ -33,6 +33,14 @@ python3 -m tools.factorio.e2e_act2        # --keep deja el servidor abierto al a
 
 Comprueba el terreno al este del estrecho (el bajío de la vía vieja, el mar, las menas de Doran), que Grindle Row está construido (casas, almacén y tablón de pedidos), que el tablón marca lo que falta, que el pueblo gasta carbón y da Confianza, y que pasa a la etapa 2 con ladrillos tras usar 600 de carbón.
 
+## Prueba de los récords
+
+```sh
+python3 -m tools.factorio.e2e_records     # --keep deja el servidor abierto al acabar
+```
+
+Comprueba el muro de placas de Ermita Halt con sus dos placas tapadas, que al despertar el lavadero cuentan `coal-1`, `iron-1` y `copper-1` cerca de su sitio y en tierra, la calibración (4 hornos de piedra = 75/min ± 5 % en `records.rate`), que `iron-1` se bate con su tecnología (+10 % de productividad) y m12, que `copper-1` se bate con producción inyectada sin repetir m12, y que la placa de Emsbach (`coal-2`) aparece al llegar a Emsbach y se bate con m23 y la receta del lavadero poco común.
+
 ## Prueba de las ruinas de señales
 
 ```sh

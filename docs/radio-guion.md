@@ -48,7 +48,7 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 
 ## Acto II: las tres cuencas
 
-Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro (m26). Desde v0.9.9 el final del acto en el prototipo lo dice la ventana de metas cuando están todas hechas; m26 suena al despertar el Maestro, aunque queden metas.
+Los mensajes 8 a 10 abren el acto. Desde v0.10.0, m12 (primera placa del acto I batida) y m23 (la placa de Emsbach batida) están en el juego, con el español de [records-impl.md](records-impl.md#6-radio). Cierra con el castillete del pozo Maestro (m26). Desde v0.9.9 el final del acto en el prototipo lo dice la ventana de metas cuando están todas hechas; m26 suena al despertar el Maestro, aunque queden metas.
 
 | # | Momento | Mensaje |
 | --- | --- | --- |

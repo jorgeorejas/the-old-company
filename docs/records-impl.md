@@ -33,6 +33,16 @@ Cinco preguntas a la API que deciden detalles. Se resuelven con una prueba corta
 | D | ¿`custom_status` de una copia de combinador constante (como `toc-works-board`) sale al pasar el ratón? | Placa = copia de combinador | Placa = `simple-entity-with-owner` y todo el texto en el `draw_text` de encima |
 | E | ¿`player.set_controller{type = defines.controllers.remote, position = p}` abre la vista remota en 2.1? | Botón «Show on map» en el libro | El botón abre el mapa con `player.open_map` si existe; si no, se quita y queda la etiqueta del mapa |
 
+### Resultado de las comprobaciones (18 dic 2026, v0.10.0)
+
+| # | Resultado |
+| --- | --- |
+| A | Sí: `quality_min = quality_max` en el resultado ([epilogo-spike.md](epilogo-spike.md), prueba G). Sin plan B; recetas con `categories = {"toc-company-grade"}` en 2.1 |
+| B | No se probó aparte: se pone `allow_productivity = true` en toda receta que premia un récord (en el acto II solo cambia `rail`), como con `stone-brick`. **Apuesta (18 dic 2026, Claude, prototipo.md)** |
+| C | `count = false` en `ten_minutes` = unidades por minuto (prueba G del spike). Calibración en `e2e_records`: 4 hornos de piedra dan 77,6/min (esperado 75 ± 5 %) |
+| D | `custom_status` se guarda en la copia del combinador y `e2e_records` lo lee (tapada, contando, «hace falta investigar», batida en verde). Que salga al pasar el ratón con ventana falta verlo en una partida de prueba |
+| E | «Show on map» usa `set_controller{type = remote}`; si falla, `open_map`. Falta verlo con ventana |
+
 ## 1. Modelo de datos
 
 **Apuesta (17 dic 2026, Claude, records-impl.md).**
@@ -64,7 +74,7 @@ return {
    at = "washery", pos = {-722, -211}, uncover = {awake = "washery"},
    reward = {productivity = {"toc-wash-coal"}}},
   {id = "iron-1", item = "iron-plate", mark = 1, act = 1, rate = 60, year = 12,
-   at = "halt", pos = {-972, -246}, uncover = {awake = "washery"}, covered = true,
+   at = "halt", pos = {-973, -246}, uncover = {awake = "washery"}, covered = true,
    reward = {productivity = {"iron-plate"}}},
   {id = "coal-2", item = "coal", mark = 2, act = 2, rate = 1200, year = 19,
    at = "tallymans-crossing", pos = {1569, 895}, uncover = {awake = "tallymans-crossing"},
@@ -111,8 +121,8 @@ Estados: `absent` (aún no está en el mundo), `covered` (está, tapada, no cuen
 | Placa | Cadena | Cifra | Año | Sitio | `pos` | Aparece |
 | --- | --- | --- | --- | --- | --- | --- |
 | `coal-1` | Coal | 90/min | 9 | Lavadero, al sur, junto a la bocamina | (−722, −211) | Al despertar el lavadero |
-| `iron-1` | Iron plate | 60/min | 12 | Muro de placas de Ermita Halt | (−972, −246) | Tapada desde el principio; se destapa al despertar el lavadero |
-| `copper-1` | Copper plate | 45/min | 14 | Muro de placas de Ermita Halt | (−968, −246) | Igual |
+| `iron-1` | Iron plate | 60/min | 12 | Muro de placas de Ermita Halt | (−973, −246) | Tapada desde el principio; se destapa al despertar el lavadero |
+| `copper-1` | Copper plate | 45/min | 14 | Muro de placas de Ermita Halt | (−967, −246) | Igual |
 | `brick-1` | Stone brick | 30/min | 16 | Caleras, al sureste | (−460, −515) | Al despertar las caleras |
 
 **Muro de placas de Ermita Halt.** El apeadero (−970, −236) es solo un nombre en el bosque (las dos partidas de prueba lo notaron). Se construye con el mundo: 6 trozos de `stone-wall` en y = −247,5, de x = −975 a −965 (bloqueados con `lib.lock`, como las ruinas menores), y las dos placas delante, tapadas. Rótulo «Ermita iron works · Low Furnaces» (los dos sitios de la tabla de [records.md](records.md), que no existen en el mapa: ahora son las dos placas del muro). La vía vieja pasa 8 casillas al sur.
@@ -280,10 +290,10 @@ Claves principales de `[toc-records]` (en / es-ES):
 | `plate-desc` | The Company's figure for one chain, as a ten-minute average. Beat it and the Company's know-how is yours. | La cifra de la Compañía para una cadena, en media de diez minutos. Si la superas, lo que sabía la Compañía es tuyo. |
 | `covered` | Under thirty years of soot. Uncovered when __1__ runs again. | Bajo treinta años de hollín. Se destapa cuando __1__ vuelva a funcionar. |
 | `counting` | __1__ · Company: __2__/min (year __3__) · You: __4__/min | __1__ · Compañía: __2__/min (año __3__) · Tú: __4__/min |
-| `beaten` | Beaten: __1__/min at __2__ | Batida: __1__/min a las __2__ |
+| `row-beaten` | Beaten: __1__/min, after __2__ of play | Batida: __1__/min, tras __2__ de partida |
 | `needs` | Needs research: __1__ | Hace falta investigar: __1__ |
 | `reward-prod` | +10 % productivity: __1__ | +10 % de productividad: __1__ |
-| `reward-grade` | Company grade recipe: __1__ (__2__) | Receta «Company grade»: __1__ (__2__) |
+| `reward-grade` | Company grade recipe: __1__ (__2__) | Receta de la Compañía: __1__ (__2__) |
 | `uncovered` | Company plates uncovered: __1__. The Ledger in the radio window lists them. | Placas de la Compañía destapadas: __1__. El libro de la ventana de la radio las recoge. |
 | `beat-note` | Company record beaten: __1__, __2__/min. __3__ | Récord de la Compañía batido: __1__, __2__/min. __3__ |
 | `best-later` | Best year: in the Company's books | Mejor año: en los libros de la Compañía |
@@ -361,6 +371,8 @@ Claves principales de `[toc-records]` (en / es-ES):
 ### La placa de Emsbach (m23)
 
 Es `coal-2`: carbón, mejor año, 1.200/min, año 19, en (1569, 895), al norte de la báscula, junto a sus muros. Se destapa al despertar Tallyman's. Al batirla: m23 y la receta del lavadero poco común. Ver secciones 2, 4 y 6.
+
+**Apuesta (18 dic 2026, Claude, rama `records`, v0.10.0):** los récords se construyeron antes que Tallyman's en el Valle. Mientras Tallyman's no esté en el Valle (`records.in_valley`), `coal-2` y `rail-1` van a sus sitios nominales y se destapan al oír m18 (el jugador ha llegado a Emsbach), en vez de a (1500, 900) como decía el plan para partidas sin sitio. En cuanto Tallyman's entre en el Valle, esperan a que despierte; las ya destapadas siguen contando.
 
 ### Sprites para arte
 

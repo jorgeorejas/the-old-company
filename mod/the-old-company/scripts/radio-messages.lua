@@ -65,6 +65,10 @@ return {
   m26 = {n = 26, urgent = true},
   m17 = {n = 17},
   m18 = {n = 18},
+  -- Company records (scripts/records.lua): m12 on the first act I plate beaten, m23 on the
+  -- Emsbach plate (coal's best year), each tied to the plate its words name
+  m12 = {n = 12},
+  m23 = {n = 23},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},

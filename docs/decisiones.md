@@ -79,6 +79,12 @@ Jorge delegó en Claude el diseño de los actos III y IV, los récords y el epí
 | Documentar en el repo el proceso de creación, el arte y el marketing (`docs/proceso/`, `marketing/`, README del repo) | Hilo | [proceso/README.md](proceso/README.md) |
 | **Apuesta (Claude, delegada por Jorge):** cambios tras la prueba de riesgos del epílogo: E3 con `on_rocket_launch_ordered`, respaldo para subir al cohete, recetas «Company grade» con `quality_min = quality_max` (sin plan B), `records.rate` con `count = false`, quitar la caja de la cápsula en el reparto | Hilo `epilogue-spike` | [epilogo-spike.md](epilogo-spike.md) |
 
+## 18 dic 2026 (apuestas delegadas)
+
+| Apuesta | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (18 dic 2026, Claude):** base de los récords construida (v0.10.0) según [records-impl.md](records-impl.md); mientras Tallyman's no esté en el Valle, la placa de Emsbach y `rail-1` se destapan al oír m18; toda receta que premia un récord pasa a `allow_productivity = true`; la ventana de metas cuenta las placas encontradas y batidas, sin meta nueva; el hover da tu media de ahora y la mejor | Rama `records` | [prototipo.md](prototipo.md#récords-de-la-compañía-v0100), [records-impl.md](records-impl.md) |
+
 ## Sin confirmar que conviene llevar a Jorge
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).

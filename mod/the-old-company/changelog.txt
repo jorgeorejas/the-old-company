@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.0
+Date: 2026-12-18
+  Features:
+    - Company records: bronze plates stand by the Company's old works with the figure the Company once made there,
+      as a ten-minute average. A plate counts once its works run again; beat it and the Company's know-how is
+      yours: +10 % productivity on that chain, or a Company grade recipe of fixed quality for its best year.
+    - Acts I and II: a wall of plates at Ermita Halt (iron and copper, uncovered when the washery runs again),
+      plates at the washery, the limekilns, the Maestro Pit, Hollow Cross and Grindle Row, and the Emsbach plate,
+      coal's best year.
+    - The Company Ledger lists every plate you have found, its figure and yours: Ledger button in the radio window,
+      /toc-ledger, or click a plate. Hover over a plate to see the target and your best.
+    - Morwen remarks on the first plate you beat, and on the Emsbach plate.
+    - The act goals window counts the plates found and beaten.
+---------------------------------------------------------------------------------------------------
 Version: 0.9.5
 Date: 2026-12-16
   Features:

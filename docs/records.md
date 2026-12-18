@@ -66,8 +66,8 @@ La báscula de Tallyman's Crossing cuenta el carbón para los récords ([ruinas-
 
 - **Apuesta (17 dic 2026, Claude, integración):** plan de implementación en [records-impl.md](records-impl.md). Cambios que propone a esta página: el mejor año del hierro (900/min, año 31) se abre en el acto IV, en el muro de placas de Number One, para que cuadre con m39; «Ermita Pit iron works» y «Low Furnaces» son un muro de placas en Ermita Halt; «Brickfield road» son las caleras; «Valley line depot» y la placa de Emsbach (mejor año del carbón, año 19) van en Tallyman's Crossing; «Signal works» es la caseta de Hollow Cross; «Coast refinery» es el alambique de Ebbwater ([acto3.md](acto3.md)); cada comentario de Morwen se ata a la placa que nombra su texto; ocultos a 4 veces el mejor año ([acto4.md](acto4.md)).
 
-- **No implementado** en el prototipo.
-- Comprobar que la API 2.x permite fijar la calidad del resultado de una receta.
+- **Implementada la base en v0.10.0** (rama `records`): lista de las 30 placas, placas de los actos I y II, medida, recompensas, The Company Ledger, m12 y m23 ([prototipo.md](prototipo.md#récords-de-la-compañía-v0100)). Las placas de los actos III y IV esperan a sus ruinas.
+- ~~Comprobar que la API 2.x permite fijar la calidad del resultado de una receta.~~ Sí, con `quality_min = quality_max` ([epilogo-spike.md](epilogo-spike.md)).
 - Ajustar cifras y años de las 30 placas al jugar el arco.
-- Textos de las placas y los 4 comentarios de Morwen.
+- Textos de las placas y los 4 comentarios de Morwen: hechos los de las placas y m12, m23 (v0.10.0); m32 y m39 van con los actos III y IV.
 - The Company Ledger puede ir en Informatron (opcional, [mods.md](mods.md)).
