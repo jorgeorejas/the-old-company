@@ -36,9 +36,17 @@ Reparto en el mapa ([mapa.md](mapa.md)): Grindle Row (Cwm Doran) y Low Kessick (
 
 Grindle Row está construido en Cwm Doran (centro en (690, 8) tras el traslado a Nauvis): almacén abierto 6×2 y tablón de pedidos (combinador constante con lo que falta). **Apuestas sin confirmar:** carbón 30/min; etapa 2 tras 600 de carbón (ladrillo 20/min, calle nueva cuyo nombre sale de la pregunta 2 de la radio); Confianza 1 por carbón y 2 por ladrillo, todavía no se gasta en nada. Ver [prototipo.md](prototipo.md).
 
+| <img src="../art/screens/act2-guide/grindle-row.png" width="440" alt="Grindle Row"> | <img src="../art/screens/act2-guide/low-kessick.png" width="440" alt="Low Kessick"> |
+|---|---|
+| _Grindle Row desde arriba: casas en ruinas, el almacén y la costa (v0.9.7)_ | _Low Kessick: ocho casas, el almacén y la línea (v0.9.7)_ |
+
 ### Gasto de la Confianza
 
 **Decidido (16 dic 2026, Jorge en tarjeta):** tablón de obras con botón. Junto a cada obra grande rota de la Compañía hay un tablón; al acercarte, una ventana dice la obra, su precio en Confianza y cuánta tienen los pueblos. «Ask the villages» la gasta y una cuadrilla la rehace en un minuto. La primera obra es el puente de Emsbach (1.500, apuesta). Descartado: obra automática al llegar al precio, y Confianza como peaje para despertar ruinas.
+
+<img src="../art/screens/jugable/works-board.png" width="600" alt="Tablón de obras del puente de Emsbach">
+
+_El tablón de obras del puente de Emsbach: la obra, su precio en Confianza y el botón para pedírsela a los pueblos (v0.9.4)_
 
 ### Low Kessick y la etapa 3 (apuestas)
 
@@ -54,6 +62,10 @@ Tras la tercera ronda de partidas a ciegas: los dos jugadores llegaron a Grindle
 - La ventana de metas del acto II ([prototipo.md](prototipo.md)) enseña lo mismo mientras lleva al jugador de un pueblo a otro.
 
 Código: `scripts/act2/village.lua`; textos: `locale/*/act2.cfg`, sección `[toc-village]`.
+
+<img src="../art/screens/act2-guide/grindle-bricks-goal.png" width="600" alt="Grindle Row pide ladrillos">
+
+_Etapa 2 de Grindle Row: la ventana de metas dice que quiere ladrillos y lo que falta en el almacén; Morwen pregunta cómo llamar a la calle nueva (v0.9.7)_
 
 ### Tras la cuarta ronda (apuesta, 17 dic 2026, Claude, v0.9.8)
 
@@ -87,6 +99,10 @@ Los dos jugadores a ciegas abastecieron todo a pie, y el veterano, que quería t
 - **Piedra de Low Kessick:** al llegar a su etapa 2, una nota dice dónde está la piedra más cercana (Samar, (930, 990)), con distancia, dirección y coordenadas desde v0.9.10 (el enlace del mapa solo salía vacío donde no se dibuja), y las metas la marcan en el mapa mientras siga en esa etapa.
 
 Código: `scripts/act2/village.lua` (`STAGES[3].rates`, `HALT_R`, `UNLOAD_S`, `RAIL_BONUS`, `RAIL_GOAL`, `HALT_ZONE`, `watch_trains`); pruebas en `e2e_act2` (tablón de la etapa 3; el lazo de la séptima ronda junto a Grindle Row, con «Doran pickup» y «Grindle Row Halt» en (681, −49): el tren dejado a mano en el apeadero no se descarga y dice por qué, las paradas dicen si cuentan, el círculo sale, y el tren con horario que carga en «Doran pickup» se descarga entero; Confianza ×1,5). Cifras para ajustar al jugar.
+
+| <img src="../art/screens/polish7/halt-ring.png" width="300" alt="Anillo del apeadero"> | <img src="../art/screens/polish7/halt-stops.png" width="300" alt="Dos paradas"> | <img src="../art/screens/act2-close/halt-train.png" width="300" alt="Tren en Grindle Row Halt"> |
+|---|---|---|
+| _El círculo de 30 casillas del apeadero dibujado en el suelo, con un tren en un lazo (v0.9.10)_ | _Dos paradas: la de fuera del círculo dice a cuántas casillas está; la de dentro, que es el apeadero (v0.9.10)_ | _Un tren parado en Grindle Row Halt; Morwen lo comenta (v0.9.9)_ |
 
 ## Pendiente
 

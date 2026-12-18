@@ -60,6 +60,13 @@ python3 -m tools.factorio screens --client radio          # con cliente (interfa
 - Sin ventana (por defecto): el servidor dice por RCON qué hay en cada vista y `render.py` la dibuja con los sprites del juego (`--dump-data`). Aproximación fiel; no dibuja transiciones de casillas, humo, luces ni interfaz.
 - Salida en `art/screens/<rama>/` a 960 px. En la descripción de un PR (repo privado), enlazar con `https://github.com/jorgeorejas/herencia-arte/blob/<sha>/art/screens/<rama>/x.png?raw=true`.
 
+| | |
+| --- | --- |
+| <img src="../art/screens/headless-test/pumphouse-before.png" width="400" alt="Casa de bombas dormida, sin ventana"> | <img src="../art/screens/headless-test/pumphouse-after.png" width="400" alt="Casa de bombas despierta, sin ventana"> |
+| _Sin ventana: la casa de bombas dormida (v0.8.0)._ | _La misma, despierta: aparece la veta de carbón profunda al este (v0.8.0)._ |
+| <img src="../art/screens/headless-test/valle-mapa.png" width="400" alt="Vista de mapa sin ventana"> | <img src="../art/screens/radio-left/radio.png" width="400" alt="Captura con cliente: la radio junto a la cápsula"> |
+| _Con `--map`: vista de mapa de Ermita Head y el mar, sin ventana (v0.8.0)._ | _Con `--client`: la interfaz de verdad, aquí la radio junto a la cápsula (v0.5.10)._ |
+
 ## Mapa guardado en los escenarios
 
 ```sh
@@ -82,3 +89,10 @@ Tarda unos 40 s. Después se pasan todos los e2e: se ejecutan sobre el mapa guar
 - `python3 -m tools.factorio.seeds`: la del Valle por islas ([islas.md](islas.md), histórico).
 
 Ambas piden al juego la elevación con `calculate_tile_properties` sin generar chunks y dejan vistas previas en `.factorio-test/`.
+
+| | |
+| --- | --- |
+| <img src="../art/screens/nauvis/valley-8960000.png" width="400" alt="Semilla 8960000, la elegida"> | <img src="../art/screens/nauvis/nauvis-1100000-w1.5-0.7.png" width="400" alt="Semilla 1100000, candidata"> |
+| _Semilla 8960000, la del mapa vigente, con el plano de los actos encima: vía vieja, ruinas (rojo), pueblos y cápsula (v0.8.0)._ | _Semilla 1100000, candidata descartada (v0.8.0)._ |
+| <img src="../art/screens/nauvis/nauvis-1755000-w1.5-0.7.png" width="400" alt="Semilla 1755000, candidata"> | <img src="../art/screens/nauvis/nauvis-5554000-w2-0.5.png" width="400" alt="Semilla 5554000, candidata"> |
+| _Semilla 1755000, candidata descartada (v0.8.0)._ | _Semilla 5554000, candidata descartada (v0.8.0)._ |

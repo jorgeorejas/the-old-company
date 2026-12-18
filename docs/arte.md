@@ -8,6 +8,10 @@
 2. **Vertex AI** (Gemini imagen, en el Mac de Jorge) para repintar o texturas: `gemini-3-pro-image` para piezas finales, `gemini-3.1-flash-image` para iterar. Sin fondo transparente: se pide fondo liso y se recorta con la máscara alfa de Blender (`art/blender/repaint.py`; deja un borde magenta de 1 px que hay que limpiar). Configuración y uso de `vertex-gen.sh`: [más abajo](#vertex-ai).
 3. Iconos dibujados en código en `art/sprites/` y `art/icons/`.
 
+<img src="../art/docs/de-maqueta-a-partida.png" width="420" alt="Caldera, pozo, bocamina y vagoneta: maqueta, toma elegida y captura">
+
+_El flujo en cuatro piezas del acto I: maqueta de Blender, toma de Vertex elegida (en rojo) y cómo se ve en la partida (recorte de una captura real a zoom 3, v0.5.11). El lavadero y el horno de cal no salen enteros en ninguna captura, así que no están._
+
 Los gráficos de Factorio solo se usan como referencia de estilo y escala y **nunca se suben** (`referencias/` está en `.gitignore`).
 
 ## Hecho
@@ -16,6 +20,47 @@ Galería de todo lo hecho, con las tomas descartadas y el antes y después: [pro
 
 
 Lavadero (variante 2 elegida por Jorge), horno de cal redondo, caldera de la Compañía (solo mirando al norte), pozo inundado, bocamina, vagoneta, escombrera, chimenea de hierro, iconos de la radio y de las tecnologías.
+
+![Sprites del mapa que lleva el mod](../art/proceso/sprites-sheet.png)
+
+_Los siete sprites del mapa que lleva el mod, con su sombra y a tamaño del archivo (64 px por casilla), v0.9.5._
+
+### Cómo cambió cada sprite
+
+Cada hoja enseña la maqueta de Blender y las tomas de Vertex en el orden en que se hicieron; la que lleva el mod va en rojo. Las saca `python3 art/docs/make.py`.
+
+![Lavadero: maqueta y tomas](../art/docs/tomas-lavadero.png)
+
+_Lavadero de carbón: tomas 1–3 sobre la 1.ª maqueta (remate redondo) y 4–6 sobre la 2.ª (olla de hierro); en el mod, la 4 (v0.5.0). La 2 fue la primera que entró (v0.3.1)._
+
+![Horno de cal: maqueta y tomas](../art/docs/tomas-horno-cal.png)
+
+_Horno de cal: las tomas 1 y 3 convirtieron la base cuadrada en torre; con la base rehecha redonda entró la 4 (v0.5.9)._
+
+![Caldera de la Compañía: maqueta y tomas](../art/docs/tomas-caldera.png)
+
+_Caldera de la Compañía: tres tomas, en el mod la 1 (v0.5.11). Solo hay imagen mirando al norte._
+
+![Pozo inundado: maqueta y tomas](../art/docs/tomas-pozo.png)
+
+_Pozo inundado: en el mod la 1 (v0.5.11); la 2 y la 3 cambiaron la forma y dejaron borde magenta._
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="../art/docs/tomas-bocamina.png" alt="Bocamina: maqueta y tomas"><br><i>Bocamina: en el mod la 2, la única que conserva el montículo de tierra (v0.5.11).</i></td>
+<td width="50%" valign="top"><img src="../art/docs/tomas-vagoneta.png" alt="Vagoneta: maqueta y tomas"><br><i>Vagoneta, a 2×: en el mod la 2; la 3 la giró y dejó borde magenta (v0.5.11).</i></td>
+</tr>
+</table>
+
+![Escombrera: maqueta y tomas](../art/docs/tomas-escombrera.png)
+
+_Escombrera, a 2×: cinco tomas y en todas Vertex convirtió el tablón en rocas (ver «Fallos conocidos»); en el mod la 2 (v0.5.11)._
+
+### Iconos
+
+![Iconos del mod](../art/proceso/icons-sheet.png)
+
+_Los diecisiete iconos del mod y las dos tecnologías, v0.9.5. Los del acto II (tablón de obras, huerto, grano, pan, conservas) son planos: aún no han pasado por el mismo flujo que los del acto I._
 
 ## Fallos conocidos
 

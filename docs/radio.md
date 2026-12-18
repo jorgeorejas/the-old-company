@@ -43,6 +43,17 @@ Nombres inventados del lore: relé 7, Tomos (el del lavadero), Saint Orrin.
 - **Apuesta:** mensajes inventados fuera del guion para cosas que el guion no cubría: xL, xP (acto I) y xS2–xS4 (ruinas de señales 2–4, en `scripts/signals/radio.lua`). Jorge no los ha revisado.
 - En el escenario de pruebas la radio espera 1 min entre mensajes en vez de 10.
 
+<img src="../art/docs/radio-antes-despues.png" width="560" alt="La radio arriba a la derecha con 0:00 y arriba a la izquierda con la hora de cada mensaje">
+
+_La ventana de la radio con el historial abierto: arriba a la derecha y todos los mensajes a 0:00 (v0.5.9, histórico) frente a arriba a la izquierda con la hora de cada mensaje (v0.5.10)._
+
+<table>
+<tr>
+<td><img src="../art/screens/jugable/radio-xP1.png" width="420" alt="Radio con la pista xP1 junto a la cápsula"><br><em>La radio en la partida, en español: pista xP1 de la casa de bombas junto a la cápsula, v0.9.4.</em></td>
+<td><img src="../art/screens/act2-guide/grindle-coal-goal-radio.png" width="260" alt="Pregunta 1 de Morwen con dos botones"><br><em>Una pregunta de Morwen (la 1, Grindle Row) con sus dos respuestas como botones y «Or say nothing», v0.9.7.</em></td>
+</tr>
+</table>
+
 ## Pendiente
 
 - **Apuesta (17 dic 2026, Claude, integración):** disparadores exactos de m27–m43, E1–E9 y P1–P3 en [acto3.md](acto3.md#radio), [acto4.md](acto4.md#radio-del-acto-iv) y [epilogo-impl.md](epilogo-impl.md#radio-ids-y-cuándo-saltan); comentarios de récords atados a su placa en [records-impl.md](records-impl.md#6-radio). Mensajes nuevos fuera del guion: xW1, xW2, xW, xH1, xH2, xQ1, xQ2, xQ, xTh, xT1, xT2, xN1, xE2, xU1, xU2. El indicador pasa a «LIVE» con m28 y no vuelve atrás.

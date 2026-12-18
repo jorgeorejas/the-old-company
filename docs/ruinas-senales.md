@@ -32,6 +32,10 @@ Forma del Hitchin Flyover: un ramal sube por un puente elevado sobre la vía del
 
 En la ruina 1, poner señales en cadena en las entradas de la unión atasca el horario.
 
+| <img src="../art/screens/act2-guide/hollow-cross.png" width="440" alt="Hollow Cross de lejos"> | <img src="../art/screens/valle-nauvis/hollowcross.png" width="440" alt="Hollow Cross de cerca"> |
+|---|---|
+| _Hollow Cross Junction desde arriba, entre el bosque y la costa (v0.9.7)_ | _El ramal que sube y se une a la vía del otro sentido, más de cerca (v0.8.0, recién movida a Nauvis)_ |
+
 ## Ruina 2: Tallyman's Crossing (acto II)
 
 Enseña que en un cruce se espera antes, no encima («chain in, rail out»). Forma del cruce a nivel de Newark.
@@ -45,6 +49,10 @@ Enseña que en un cruce se espera antes, no encima («chain in, rail out»). For
 | Pista | Un tren fantasma congelado en mitad del cruce |
 | Despierta | Sin choques y sin que la línea de paso espere más de 15 s |
 | Recompensa | Tramo de vía al sur, radio, y la báscula vuelve a pesar y cuenta el carbón para los récords |
+
+| <img src="../art/screens/tallymans/tallymans-dormant-test.png" width="300" alt="Prueba en Tallyman's Crossing"> | <img src="../art/screens/tallymans/tallymans-awake-south.png" width="300" alt="Tramo al sur"> | <img src="../art/screens/tallymans/tallymans-awake-coast.png" width="300" alt="Línea de la báscula hasta la costa"> |
+|---|---|---|
+| _Tallyman's Crossing dormida: los trenes fantasma en la prueba, con la caseta y la báscula (v0.9.10)_ | _Despierta: el tramo al sur devuelto, «Track restored» (v0.9.10)_ | _Despierta: la línea de la báscula hasta la costa, «To the coast» (v0.9.10)_ |
 
 ## Ruina 3: Longwall Crossing (apuesta)
 

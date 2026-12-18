@@ -12,6 +12,8 @@ Lo técnico (las acciones, la observación, el conductor) va en [herramientas.md
 
 ![La guía de inicio de v0.9.5 en el lavadero, la versión que probó la ronda 1](../../art/screens/guia-inicio/guide-washery.png)
 
+_Guía de inicio, paso 4 de 8, en el lavadero, con la radio de Morwen al lado (v0.9.5, la que probó la ronda 1)._
+
 ## Por qué así
 
 Antes de la primera ronda se leyó lo publicado sobre tutoriales y pruebas con jugadores. Las notas son de esta sesión: **[leído]** es que se leyó la página o el PDF; **[fragmento]**, que solo se vio el texto del buscador.
@@ -123,6 +125,22 @@ Con `set-recipe` y las conexiones de fluidos en el arnés. Los dos acabaron el a
 | Las perforadoras del borde de la mena se agotaron sin aviso; los cofres llevaban 20 min vacíos. | Novato | Avisos de menas agotadas (v0.9.8). |
 | «[machine only]» en la receta del pan sin decir qué máquina. | Novato | El arnés dice en qué máquinas se hace. |
 
+La guía de 11 pasos que jugó esta ronda:
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/playtest/guide-06-washery-woke-news.png" width="400" alt="Paso 6 de 11: el lavadero ha despertado"> | <img src="../../art/screens/playtest/guide-08-next-ruins.png" width="400" alt="Paso 8 de 11: dos ruinas nuevas"> |
+| _Paso 6: el lavadero ha despertado y la guía dice lo que devolvió; los pasos 3 a 5 ya estaban hechos (v0.9.6)._ | _Paso 8: dos ruinas nuevas en el mapa, flecha a las caleras y la casa de bombas para luego (v0.9.6)._ |
+| <img src="../../art/screens/playtest/guide-09-limekilns.png" width="400" alt="Paso 9 de 11: las caleras"> | <img src="../../art/screens/playtest/guide-10-pumphouse.png" width="400" alt="Paso 10 de 11: la casa de bombas"> |
+| _Paso 9: las caleras, tres hornos y la cinta (v0.9.6)._ | _Paso 10: la casa de bombas, con las investigaciones que faltan marcadas en verde al acabar (v0.9.6)._ |
+
+Y lo que entró en v0.9.7 por esta ronda:
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/act2-guide/grindle-coal-goal-radio.png" width="300" alt="Primera pregunta de Morwen con sus dos botones"> | <img src="../../art/screens/act2-guide/grindle-coal-goal-goals.png" width="260" alt="Ventana de metas: Grindle Row quiere carbón"> |
+| _La primera pregunta de Morwen, ya con sus dos botones (v0.9.7)._ | _Ventana de metas del acto II, 2 de 8: qué quiere Grindle Row, cuánto falta y la Confianza (v0.9.7)._ |
+
 ## Ronda 4: metas del acto II (v0.9.7)
 
 El veterano acabó el acto I a la 1:20:55 y las metas 1 a 7 del acto II; se paró en el pozo Maestro porque el arnés no sabía unir cables. El novato llegó a la meta 4 de 8 a las 4:07 y apuntó que llevar a pie lo de tres pueblos no se sostenía.
@@ -135,6 +153,10 @@ El veterano acabó el acto I a la 1:20:55 y las metas 1 a 7 del acto II; se par�
 | Recuadro del almacén de 2 × 2 al pasar el ratón. | Veterano | Visto otra vez en la ronda 7: era el arnés (v0.9.10). |
 | Sin acciones de cable, tren ni horario en el arnés. | Los dos | `wire`, `set-condition`, combinadores, `rail`, `schedule`, `drive` (v0.9.8). |
 
+<img src="../../art/screens/act2-trains/act-goals-incline.png" width="560" alt="Las metas del acto II se abren al despertar el plano inclinado">
+
+_Las metas del acto II se abren en cuanto despierta el plano inclinado, con su flecha y su marca en el mapa: acto II, 1 de 8 (v0.9.8)._
+
 ## Ronda 5: el acto II se lee (v0.9.8)
 
 El veterano **acabó los actos I y II** en 3:56 de juego, unos 333 turnos, sin poner una vía. El novato se quedó en el paso 5 de la guía por un fallo del arnés a las 0:05:27 (una marca del mapa con icono de objeto), arreglado en el mismo PR.
@@ -146,6 +168,11 @@ El veterano **acabó los actos I y II** en 3:56 de juego, unos 333 turnos, sin p
 | Nada del acto II pedía un tren: andar era más rápido en turnos que tender 1.700 casillas. | Veterano | Etapa 3 más golosa, apeaderos que descargan solos, Confianza ×1,5 y meta del tren (v0.9.9). |
 | «A mining drill has run out of ore near .», con el sitio vacío. | Veterano | Dice la mena y dónde desde el jugador (v0.9.9). |
 | El lavadero con «salida llena» antes de despertar parecía una avería. | Novato | Cuenta como trabajo seguido y lo dice (v0.9.9). |
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/act2-close/halt-train.png" width="400" alt="Un tren parado en Grindle Row Halt"> | <img src="../../art/screens/act2-close/act2-end-goals.png" width="400" alt="Fin del acto II desde las metas"> |
+| _Un tren en el apeadero de Grindle Row, que se descarga solo en el almacén (v0.9.9)._ | _El acto II acaba una sola vez, desde las metas: «all 9 done» (v0.9.9)._ |
 
 ## Ronda 6: el tren cuenta (v0.9.9)
 
@@ -176,6 +203,11 @@ Una sola partida, para no compartir la máquina. Acabó el acto I a la 1:29:48 y
 | El huerto no se podía poner y solo decía «the game won't let you place it there». | La descripción dice 3 × 3, electricidad, agua y dónde no cabe. |
 | ¿Se han perdido las 730 placas de cobre de las vagonetas? | El texto de las vagonetas dice que guardan lo que llevan y que el peso es el número de objetos. |
 | Una línea cambiada de la ventana de metas salió resumida como «igual que antes». | El arnés nunca resume la guía ni las metas. |
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish7/halt-ring.png" width="400" alt="El círculo del apeadero en el suelo"> | <img src="../../art/screens/polish7/halt-stops.png" width="400" alt="Una parada fuera del círculo y otra dentro"> |
+| _El círculo del apeadero en el suelo, con un tren en un lazo local como el de esta ronda (v0.9.10)._ | _Cada parada dice si es el apeadero: la de arriba, a 41 casillas del cartel, no; la de abajo, dentro del círculo, sí (v0.9.10)._ |
 
 ## Una observación de verdad
 

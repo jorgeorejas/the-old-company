@@ -23,6 +23,14 @@ El mapa ha pasado por tres versiones. Lo vigente es el **terreno de Nauvis con s
 
 Referencia: Story Missions (GreenFlag) usa el generador de Nauvis más retoques en el editor, guarda el mapa en el escenario (4–14 MB por nivel), cartografía solo ±25 casillas alrededor de cada objetivo, abre pasos con `set_tiles` y apaga relleno (landfill) y explosivos de acantilados.
 
+![Plano del Valle, actos I y II](../art/docs/valle-plano.png)
+
+_El Valle hoy: vista previa de Nauvis con semilla 8960000 y los sitios de los actos I y II sacados de `layout*.lua` (v0.10.0). Se rehace con `python3 art/docs/make.py`._
+
+| <img src="../art/screens/valle-nauvis/doran.png" width="440" alt="Cwm Doran sobre Nauvis"> | <img src="../art/screens/valle-nauvis/estrecho.png" width="440" alt="Estrecho de Ermita"> |
+|---|---|
+| _Cwm Doran sobre Nauvis, todavía sin ruinas: costa y bosque (v0.8.0)_ | _El estrecho de Ermita con la calzada sumergida, el bajío por donde se cruza a pie (v0.8.0)_ |
+
 ### Barrera, plano del Valle y revelado (PR 30, v0.9.0)
 
 **Decidido (16 dic 2026, Jorge en tarjeta del chat del proyecto):** seguir con el mar como barrera, la pantalla de inicio con el mapa del Valle y el mapa guardado en el escenario.
@@ -64,6 +72,10 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
 
 **Apuesta (16 dic 2026, Claude, hilo «hasta que sea jugable»):** en este terreno el agua más cercana queda a 421 casillas de la Cápsula y a 256 de la mena de hierro; las ruinas tienen su propia agua, pero el jugador no, y sin agua no hay bomba de agua, ni máquina de vapor, ni laboratorios. La partida completa automática no podía investigar nada. El mod cava un estanque pequeño (19 × 11, agua y agua poco profunda) en (−840, −300), a 70 casillas de la Cápsula, al construir el mundo (`layout.pond`, `mapgen.make_pond`). En partidas viejas se cava al actualizar solo si el jugador no ha construido nada ahí.
 
+<img src="../art/screens/jugable/pond.png" width="600" alt="Estanque junto a la Cápsula">
+
+_El estanque entre los árboles, cerca de los restos de la Cápsula (v0.9.4)_
+
 ### Pendiente del terreno
 
 - Retocar a mano el mapa guardado: en el editor, o con `set_tiles` en la herramienta antes de guardarlo.
@@ -98,6 +110,10 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
 - Ruinas de Samar y Emsbach (ladrillera, cargadero de hierro, Tallyman's Crossing) y todo lo de la costa. Samar y Emsbach ya tienen sitio (apuesta, 16 dic): Samar al sur de la isla de Doran, Emsbach al este del canal de Kessick; ver [prototipo.md](prototipo.md).
 
 ## Histórico
+
+![El Valle en tres pasos](../art/docs/valle-evolucion.png)
+
+_El Valle en tres pasos: río dibujado (15 dic, v0.7.4), islas con semilla 4701609 (16 dic, v0.8.0) y Nauvis con semilla 8960000, el vigente_
 
 ### Valle de río dibujado (15 dic 2026, sustituido)
 

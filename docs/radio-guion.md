@@ -39,6 +39,10 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 | xL1 | Pista: 20 min en las caleras | The limekilns up by the quarry: three kilns and one drill. The Company always counted the kilns and never the hands digging for them. My grandmother said a kiln that goes cold is a day's work lost. |
 | xL2 | Pista: 40 min en las caleras | One drill can't keep three kilns lit. Put more drills on the limestone up the belt, until the last kiln in the row never goes cold. |
 
+<img src="../art/screens/jugable/radio-xP1.png" width="560" alt="La radio con xP1 en español junto a la cápsula">
+
+_xP1 en el juego, en español («La bomba de desagüe del Ermita se vendió como chatarra…»), junto a la cápsula, v0.9.4._
+
 **Apuesta (17 dic 2026, Claude, tras la segunda ronda de partidas a ciegas):** un hito en la hora de investigación que pide la casa de bombas. Sale al terminar Steel processing si la casa de bombas ya está en el mapa y no ha despertado.
 
 | Id | Momento | Texto |
@@ -79,6 +83,10 @@ Los mensajes 8 a 10 abren el acto. Desde v0.10.0, m12 (primera placa del acto I 
 | 25 | Pista: 40 min en el pozo Maestro | The winder at the Maestro reads the cage. Send it something it recognises and it'll pull. Send it anything else and it waits, the way it waited the night of the fall. |
 | 26 | Se despierta el pozo Maestro | The Maestro's turning. That wheel's the last thing half this Valley saw of their fathers, and now it's working for you. Make it worth something. The coast is open. |
 
+<img src="../art/screens/act2-close/maestro-awake.png" width="560" alt="Pozo Maestro despierto con m26 en la radio">
+
+_m26 en el juego: el pozo Maestro despierto, con la jaula y la máquina, v0.9.9. El cuadrado negro arriba a la izquierda es un fallo de dibujo, no parte del pozo._
+
 **Apuesta (17 dic 2026, Claude, tras la tercera ronda de partidas a ciegas, v0.9.7):** las dos partidas pasaron más de una hora sin oír nada después de la etapa 2 de Grindle Row. Frases nuevas fuera del guion aprobado, en el tramo largo de los pueblos (`scripts/act2/init.lua`, `M.beats`; texto en `locale/*/act2.cfg` y `act2-south.cfg`):
 
 | Id | Momento | Texto |
@@ -90,6 +98,10 @@ Los mensajes 8 a 10 abren el acto. Desde v0.10.0, m12 (primera placa del acto I 
 | xT | Los pueblos tienen la Confianza del puente de Emsbach y sigue roto (lo marca en el mapa, y desde v0.9.8 pone una marca en el tablón hasta que se rehace) | The villages have been counting what they owe you. The Emsbach bridge has been down since the winter the piers went; they reckon they could put it back now, if you asked them at the Company notice board, at the west end of the bridge over the Kessick channel. It's marked on your map. |
 | xR1 | El primer tren descargado en el apeadero de un pueblo (apuesta, 17 dic 2026, Claude, v0.9.9, [pueblos.md](pueblos.md)) | A train at the halt, and the whole terrace out to unload it. My grandfather used to say you could tell a village was alive by how fast the wagons emptied. That one's alive. |
 
+<img src="../art/screens/act2-close/halt-train.png" width="560" alt="Tren parado en Grindle Row Halt con xR1 en la radio">
+
+_xR1 en el juego: el primer tren parado en Grindle Row Halt, con la ventana de metas al lado, v0.9.9._
+
 Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle Row ya está en la etapa 3, xK1 si ya se ha pisado Low Kessick, xT si el puente ya está rehecho. Una partida de antes de v0.9.7 que ya pasó esos momentos no las oye tarde.
 
 **Apuesta (18 dic 2026, Claude, v0.9.10, [records-impl.md](records-impl.md#tallymans-crossing-en-emsbach)):** pistas de atasco de Tallyman's Crossing, fuera del guion (en `locale/*/signals.cfg`). Su reloj empieza cuando el jugador la encuentra o, si no la ha encontrado, cuando despierta Hollow Cross, y no corre hasta que Automated rail transportation está investigada; si Tallyman's despierta antes, no suenan. m18 (al entrar en Emsbach) y xB (puente rehecho) la marcan también en el mapa.
@@ -100,6 +112,10 @@ Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle 
 | xT2 | 20 min | Rees never let the second coal train up to the crossing until the first was off the weighbridge. A train held at his signal cost the Company a minute. A train stood across the through line cost it a great deal more. |
 
 **Arreglo (17 dic 2026, Claude, v0.9.7):** la reacción a la pregunta 1 (mensaje 10) llegaba «en la siguiente entrega que usa Grindle Row», y el pueblo usa carbón cada segundo: los botones desaparecían un segundo después de salir y la respuesta quedaba en silencio sin que el jugador pudiera elegir (las dos partidas de la tercera ronda). Ahora llega con el siguiente carbón usado después de contestar, o a los 5 min si el jugador calla.
+
+<img src="../art/screens/act2-guide/grindle-coal-goal-radio.png" width="300" alt="Pregunta 1 de Morwen con dos botones">
+
+_La pregunta 1 en el juego, con sus dos respuestas como botones y «Or say nothing» debajo, v0.9.7 (ya con el arreglo)._
 
 ## Acto III: la costa de Saltmouth
 
