@@ -64,7 +64,7 @@ Medida en el juego el 17 dic 2026 con `calculate_tile_properties` (elevación) s
 | --- | --- | --- | --- | --- |
 | Viaducto del estuario | `viaduct` | (1670, 856) | x 1646–1694, banda de 12 | Roto: bajío que se vadea. Lo rehace el pozo Maestro (acto II) |
 | Prolongación de la vía vieja (Emsbach → viaducto) | — | — | (1621, 901) → (1634, 878) → (1646, 856) | Vía vieja en ruinas (solo suelo), como la del acto I. **Cambio de integración (17 dic 2026, Claude):** sale del extremo este de la línea de la báscula de Tallyman's Crossing (y = 901, ver [records-impl.md](records-impl.md#tallymans-crossing-en-emsbach)) y no de (1500, 880): cualquier vía este–oeste en Emsbach cruzaría la línea de paso de Tallyman's (x = 1521), que es de la Compañía hasta que despierta |
-| Marrow Bank | `marrow` | (1585, 832) | yard x 1540–1622, y 815–850 | Pueblo; apeadero en (1630, 872), sobre la prolongación. Cae dentro del recuadro de Tallyman's pero fuera de sus pasillos `dry`, que son lo único que el motor despeja (ver abajo) |
+| Marrow Bank | `marrow` | (1585, 832) | yard x 1540–1622, y 815–850 | Pueblo; apeadero en (1638, 866) desde v0.10.2 (antes (1630, 872), en el agua), sobre la prolongación. Cae dentro del recuadro de Tallyman's pero fuera de sus pasillos `dry`, que son lo único que el motor despeja (ver abajo) |
 | Marisma y pozos de Ebbwater (ruina 1) | `ebbwater-wells` | (1752, 740) | x 1712–1800, y 680–815 | Incluye el alambique y el gasómetro |
 | Ebbwater | `ebbwater` | (1830, 830) | yard x 1785–1880, y 815–842 | Pueblo; apeadero (1830, 858) tras despertar Halfway Loop |
 | Halfway Loop (ruina 3, señales 4) | `halfway-loop` | origen (1894, 852) | vía x 1694–2094, y 845–856 | Origen par. Hay que acortar la especificación (abajo) |
@@ -72,7 +72,7 @@ Medida en el juego el 17 dic 2026 con `calculate_tile_properties` (elevación) s
 | Saint Orrin | `orrin` | (2050, 1075) | yard x 1990–2095, y 1040–1100 | Pueblo principal; apeadero en (2040, 1036) |
 | Muelle de Saint Orrin (ruina 2) | `orrin-quay` | (2135, 1040) | tierra x 2100–2168, y 1008–1072; atraque x 2174–2194, y 1000–1064 | Refinería de la costa y petrolero fantasma |
 | Calzada de Thornfell (obra del tablón) | `thornfell-causeway` | (2155, 1132) | x 2104–2206, banda de 12 | Tablón en (2096, 1126) |
-| Thornfell | `thornfell` | (2240, 1175) | yard x 2212–2272, y 1145–1215 | Pueblo vacío, en la loma del islote |
+| Thornfell | `thornfell` | (2240, 1175) | yard x 2204–2256, y 1150–1212 (v0.10.2; antes x 2212–2272, y 1145–1215, que se salía del islote) | Pueblo vacío, en la loma del islote |
 | Puerta hacia el acto IV | `works-gate` | (2100, 645) | extremo de la barra | Lo de más allá es del acto IV ([acto4.md](acto4.md#dónde-está)) |
 
 **Puntos de caída de las cápsulas del epílogo** (final «Give it to the villages», [epilogo-impl.md](epilogo-impl.md#paso-6b-give-it-to-the-villages)), campo `drop` de cada pueblo en `layout-act3.lua`. Posición nominal; la real es la libre más cercana en tierra (`find_non_colliding_position`, radio 12), y el e2e del epílogo la comprueba:
@@ -92,13 +92,33 @@ Ramal viejo a Saint Orrin (en ruinas, lo construye el jugador): (1960, 856) → 
 | --- | --- | --- | --- | --- |
 | Crudo (4 pozos de la ruina) | (1735, 705), (1765, 715), (1740, 745), (1772, 752) | 1 pozo | 165.000 cada uno (55 %: 5,5/s por bomba) | La ruina 1; el cuarto es el del hueco |
 | Crudo (del jugador) | (1730, 665), (1758, 660), (1786, 672), (1798, 705), (1808, 732) | 1 pozo | 600.000 cada uno (200 %) | Dentro de la marisma |
-| Crudo (del jugador) | (1962, 818), (1996, 822) | 1 pozo | 600.000 (200 %) | Franja baja al norte de la línea de costa |
+| Crudo (del jugador) | (1962, 836), (1996, 834) | 1 pozo | 600.000 (200 %) | Franja baja junto a la orilla norte. **Cambio (18 dic 2026, Claude, v0.10.2):** antes (1962, 818) y (1996, 822), que en las casillas reales caen en el agua; bajan a tierra |
 
 No hay hierro, cobre ni carbón en Saltmouth: el carbón viene de Emsbach (1,2M, al otro lado del viaducto) y el hierro de Cwm Doran. **Apuesta (17 dic 2026, Claude, acto3.md):** así el acto obliga a mover mercancía por tren a lo largo del Valle, que es lo que el cargadero pone a prueba.
 
 ### Mapa guardado
 
-El mapa guardado en el escenario cubre los actos I y II con 256 casillas de margen ([mapa.md](mapa.md)); Saltmouth queda en su mayor parte fuera. Al añadir `layout-act3.lua` a `bake.py` hay que rehornear (unos 20 MB en git por las tres copias) y pasar todos los e2e. **Apuesta (17 dic 2026, Claude, integración):** se hornea una sola vez para los actos III y IV juntos (caja hasta x ≈ 2.800, y 100–1.300), en el mismo PR que los dos `layout-act*.lua`, aunque el acto IV se construya después. El viaducto y la calzada de Thornfell se rompen como el estrecho de Ermita: agua profunda propia que no admite pilares de vía elevada (`toc-ermita-deep-water` o una copia), con un bajío vadeable en el viaducto.
+**Hecho en v0.10.2:** el mapa guardado cubre ya los actos I a IV ([mapa.md](mapa.md#mapa-guardado-en-el-escenario)); ver [Terreno en el juego](#terreno-en-el-juego-v0102). Lo que sigue es el plan de entonces: el mapa guardado en el escenario cubría los actos I y II con 256 casillas de margen; Saltmouth quedaba en su mayor parte fuera. Al añadir `layout-act3.lua` a `bake.py` hay que rehornear (unos 20 MB en git por las tres copias) y pasar todos los e2e. **Apuesta (17 dic 2026, Claude, integración):** se hornea una sola vez para los actos III y IV juntos (caja hasta x ≈ 2.800, y 100–1.300), en el mismo PR que los dos `layout-act*.lua`, aunque el acto IV se construya después. El viaducto y la calzada de Thornfell se rompen como el estrecho de Ermita: agua profunda propia que no admite pilares de vía elevada (`toc-ermita-deep-water` o una copia), con un bajío vadeable en el viaducto.
+
+### Terreno en el juego (v0.10.2)
+
+**Apuesta (18 dic 2026, Claude, tramo 7 de [prototipo.md](prototipo.md)).** Tendido en `layout-act3.lua` y `scripts/act3/terrain.lua`, sin ruinas ni pueblos: solo el suelo y los sitios reservados. Todo se midió sobre las casillas generadas (servidor sin ventana), no solo sobre la elevación, y eso movió varias cosas de las tablas de arriba:
+
+- **Marisma de Ebbwater:** en Factorio 2.1 el agua poco profunda y el barro (`water-shallow`, `water-mud`) llevan la capa `water_tile`, así que no admiten bombas de crudo ni el propio crudo. Se aplica la salida que preveía esta página: la marisma es **tierra mojada con charcas**. Una elipse de borde irregular centrada en (1758, 720), 64 × 84 casillas de radio, donde el agua pasa a hierba y tierra oscuras (`grass-4`, `dirt-6`), con charcas de barro y agua poco profunda lejos del crudo (5 casillas) y fuera de la caja de los pozos, y un borde de agua poco profunda. Los 11 pozos de crudo están puestos (4 de la ruina, 165.000; 7 del jugador, 600.000) y en cada uno cabe una bomba de crudo.
+- **Estuario:** toda el agua de la caja x 1626–1722, y 770–980 se cambia por una copia que se ve igual pero no admite relleno ni pilares de vía elevada (`toc-company-water`, `toc-ermita-deep-water` y el bajío). Sin la copia, la franja de agua normal de y ≈ 885 dejaba cruzar con relleno, y cambiarla por agua profunda dibujaba un borde recto en el agua. Los trenes solo cruzan por el viaducto.
+- **Viaducto:** bajío vadeable de 12 casillas de ancho de (1646, 856) a (1694, 856), más 12 por cada lado. La vía vieja llega en terraplén desde la báscula de Tallyman's ((1621, 901) → (1634, 878) → (1646, 856)) y sigue hasta x 1694, donde empezará Halfway Loop.
+- **Apeadero de Marrow Bank:** pasa a (1638, 866), junto a la vía vieja y sobre su terraplén. En (1630, 872) había agua y quedaba a 6 casillas de la vía.
+- **Terreno ganado al mar** (`made`): el cargadero (x 2000–2104, y 815–846), el muelle de Saint Orrin (x 2100–2168, y 1008–1072) y el extremo este de Halfway Loop (x 2077–2094) caen en parte sobre el agua de la orilla: se rellenan con tierra (`dirt-4`), como un muelle que la Compañía construyó mar adentro. Su borde recto es el del muelle.
+- **Atraque del cargadero** (x 2114–2134, y 650–700): en él asoma un banco de arena (34 casillas) que se draga (`dredge`) para que los barcos tengan agua.
+- **La barra:** en las casillas reales es agua normal, no un bajío que se pise. La vieja línea de la barra, de la orilla del cargadero (2084, 842) a `works-gate` (2100, 645) por x ≈ 2104, es un bajío vadeable de 12 casillas de ancho; el muelle del cargadero irá encima. La calzada del acto IV sigue desde ahí.
+- **Calzada de Thornfell:** hundida, bajío vadeable de 12 casillas de ancho de (2104, 1132) a (2206, 1132), para que se llegue a pie («a pie a todas partes», [mapa.md](mapa.md)); la obra del tablón la rehará con vía.
+- **Thornfell:** el islote mide x ≈ 2200–2272 en y 1150 y se estrecha al sur; el recinto reservado queda en x 2204–2256, y 1150–1212 (antes x 2212–2272, y 1145–1215).
+- **Ramal a Saint Orrin:** explanación en ruinas (camino de piedra) de (1960, 858) a (2040, 1036).
+- **Sitios reservados** (campo `sites`): cada caja en tierra seca y sin árboles, rocas ni acantilados; los dos atraques en agua; los apeaderos y los tablones en tierra; `works-gate` vadeable. Las placas de récord del acto III también quedan en tierra.
+- Nada de esto pisa los sitios de los actos I y II: ruinas, pueblos, apeaderos, el puente de Emsbach, los pasillos de Tallyman's Crossing (la vía vieja sale del extremo de su báscula, a propósito) y las placas. Marrow Bank está dentro del recuadro de Tallyman's, fuera de sus pasillos, como estaba previsto.
+- Se llega andando de Emsbach a Marrow Bank, a los pozos, a Saint Orrin, a Thornfell, al cargadero y al recinto de Number One Works.
+
+Lo comprueba `python3 -m tools.factorio.e2e_act3` (comprobación 1 de [Pruebas](#pruebas), más las de arriba).
 
 ## Cómo se abre el acto
 
@@ -470,7 +490,7 @@ Todo con el flujo de [arte.md](arte.md) (Blender con base en piezas de Factorio,
 
 | # | Comprobación |
 | --- | --- |
-| 1 | Todo lo de `layout-act3.lua` queda en tierra o en baldosa propia (`nauvis_seeds` ampliado y `create_entity` sin fallos en silencio) |
+| 1 | Todo lo de `layout-act3.lua` queda en tierra o en baldosa propia (`create_entity` sin fallos en silencio). **Hecho en v0.10.2** para el terreno y los sitios reservados: sección del terreno de `e2e_act3` (en el juego, sobre el mapa guardado, en vez de ampliar `nauvis_seeds`) |
 | 2 | Antes de `act3.open()`: tableros apagados, sin reloj de atasco. Después de despertar el Maestro: viaducto con vía continua de Emsbach a Saltmouth |
 | 3 | Pozos: con 3 bombas el alambique se queda en el 82 % y no despierta en 5 min |
 | 4 | Pozos: bomba del jugador con electricidad en el hueco → despierta en 60–75 s; Oil processing investigada por disparador; patente; xW; farolas encendidas |
@@ -502,8 +522,8 @@ Después, `e2e_playthrough` ampliado al acto III cuando el acto esté entero.
 ## Riesgos abiertos
 
 - **Terreno medido por elevación, no por casillas.** Antes de construir hay que comprobar con `nauvis_seeds` y en el juego que cada sitio cae en tierra. El script cambia suelo (marisma, muelle, viaducto, calzada): hay que vigilar que no se borren menas (lección del acto I con `on_chunk_generated`).
-- **Edificar en `water-shallow` y `water-mud`** (bombas de crudo en la marisma): hay que confirmarlo en 2.1. Si no se puede, la marisma pasa a ser hierba con charcas.
-- **Rehornear el mapa.** Saltmouth está fuera del mapa guardado; se rehace el blueprint (más MB, tres copias en git) y se pasan todos los e2e.
+- **Edificar en `water-shallow` y `water-mud`** (bombas de crudo en la marisma): **resuelto (v0.10.2):** en 2.1 no se puede (llevan `water_tile`), y la marisma es tierra mojada con charcas ([Terreno en el juego](#terreno-en-el-juego-v0102)).
+- **Rehornear el mapa.** **Hecho en v0.10.2** (8,6 MB por escenario, cinco copias contando las del mod de pruebas).
 - **Contrato con el acto II.** El viaducto lo restaura el pozo Maestro; si el acto II no lo hace, falta el `act3.open()`. Marrow Bank cae dentro del recuadro de Tallyman's Crossing (origen (1520, 900), [records-impl.md](records-impl.md)), fuera de sus pasillos: depende de que el motor de señales solo despeje y cuente señales dentro de `dry`. Longwall ya no va a Emsbach.
 - **Tallyman's dormida corta Emsbach en dos.** Su línea de paso (x = 1521) y la de la báscula (y = 901) atraviesan la isla. Si el jugador tiende su propia vía cruzando una de ellas antes de despertarla, los trenes fantasma pueden chocar con los suyos. Hay que decidir al construir si el cruce se impide (el hover de la caseta lo dice) o se tolera; la ruta de la vía vieja hacia el viaducto evita cruzarlas.
 - **Acto IV ya escrito** ([acto4.md](acto4.md)): Number One Works en el promontorio del noreste, calzada desde el final de la barra. Si se mueve, cambian el final de la barra y m35.

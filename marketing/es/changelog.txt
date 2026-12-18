@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.2
+Date: 2026-12-18
+  Features:
+    - La costa de los actos III y IV ya está en el Valle, todavía sin ruinas: el cabo de Saltmouth al este de Emsbach,
+      la marisma de Ebbwater con su petróleo, la orilla de Saint Orrin, el islote de Thornfell y el promontorio de
+      Number One Works al noreste. Se llega a pie: vadeando el viaducto roto, por la barra y por las calzadas hundidas.
+    - El estuario entre Emsbach y Saltmouth no admite relleno ni pilares de vía: los trenes cruzarán por el viaducto.
+    - El plano del Valle llega hasta la costa.
+  Changes:
+    - El Valle crece hacia el este y el sur; sus bordes oeste y norte no se mueven. Las partidas viejas reciben la
+      costa donde no hay nada construido.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.0
 Date: 2026-12-18
   Features:

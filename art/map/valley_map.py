@@ -1,8 +1,8 @@
 """The Valley as an old Company survey map, for the start screen (scripts/valley_map.lua).
 
-Reads the elevation preview that tools/factorio/nauvis_seeds.py makes of the chosen map
-(art/screens/nauvis/valley-<seed>.png, 4 tiles a pixel, map 4000 x 2500 centred on 0, 0),
-redraws it as ink on paper and writes the names in English and Spanish (from the mod's
+Reads the preview that tools/factorio/valley_preview.py makes of the scenario's saved map
+(art/screens/nauvis/valley-8960000-coast.png, 4 tiles a pixel, from the Valley's north-west
+corner at -2000, -1250), redraws it as ink on paper and writes the names in English and Spanish (from the mod's
 locale files) into mod/the-old-company/graphics/gui/valley-map-{en,es}.png.
 
     python3 art/map/valley_map.py [preview.png]
@@ -17,24 +17,31 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 MOD = ROOT / "mod" / "the-old-company"
 OUT = MOD / "graphics" / "gui"
-SRC = ROOT / "art" / "screens" / "nauvis" / "valley-8960000.png"
+SRC = ROOT / "art" / "screens" / "nauvis" / "valley-8960000-coast.png"
 
 TPP = 4                                  # tiles per preview pixel
-W, H = 4000, 2500
-VIEW = (-1500, -820, 1420, 760)          # tiles shown: acts I and II
+ORIGIN = (-2000, -1250)                  # the preview's top-left tile (terrain.lua, T.BOUNDS)
+# tiles shown: acts I and II, and since 0.10.2 the coast of acts III and IV, still unnamed
+# (apuesta, 18 Dec 2026, Claude: their names go on the plan with their acts)
+VIEW = (-1500, -820, 2800, 1300)
 SCALE = 0.4                              # output pixels per tile
 PAPER = np.array([233, 222, 190], float)
 SEA = np.array([196, 210, 203], float)
 INK = (62, 48, 36)
 SEA_INK = (92, 116, 120)
 FONT = "/usr/share/fonts/truetype/liberation/LiberationSerif-{}.ttf"
+# Times New Roman has the same metrics as Liberation Serif (macOS)
+FONT_MAC = "/System/Library/Fonts/Supplemental/Times New Roman{}.ttf"
+MAC_STYLE = {"Regular": "", "Bold": " Bold", "Italic": " Italic", "BoldItalic": " Bold Italic"}
 
 
 def font(style, size):
-    try:
-        return ImageFont.truetype(FONT.format(style), size)
-    except OSError:
-        return ImageFont.load_default()
+    for path in (FONT.format(style), FONT_MAC.format(MAC_STYLE.get(style, ""))):
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
 
 
 def locale(lang):
@@ -126,8 +133,8 @@ def tile_to_out(x, y):
 def render(src):
     water, elev, cliff = classify(src)
     # crop the preview to the view (with a margin for smoothing)
-    x0, y0 = int((VIEW[0] + W / 2) / TPP), int((VIEW[1] + H / 2) / TPP)
-    x1, y1 = int((VIEW[2] + W / 2) / TPP), int((VIEW[3] + H / 2) / TPP)
+    x0, y0 = int((VIEW[0] - ORIGIN[0]) / TPP), int((VIEW[1] - ORIGIN[1]) / TPP)
+    x1, y1 = int((VIEW[2] - ORIGIN[0]) / TPP), int((VIEW[3] - ORIGIN[1]) / TPP)
     ow, oh = int((VIEW[2] - VIEW[0]) * SCALE), int((VIEW[3] - VIEW[1]) * SCALE)
 
     def up(arr, resample=Image.BICUBIC):

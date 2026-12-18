@@ -29,6 +29,8 @@ local limekilns = require("scripts.limekilns")
 local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
+local act3_terrain = require("scripts.act3.terrain")
+local act4_terrain = require("scripts.act4.terrain")
 local keys = require("scripts.keys")
 local guide = require("scripts.guide")
 local goals = require("scripts.goals")
@@ -72,8 +74,8 @@ local TERRAIN = require("terrain")
 local function configure_mapgen(surface)
   local mgs = surface.map_gen_settings
   mgs.seed = TERRAIN.SEED
-  mgs.width = 4000
-  mgs.height = 2500
+  mgs.width = TERRAIN.MAP_SIZE.width
+  mgs.height = TERRAIN.MAP_SIZE.height
   -- the map was chosen with Nauvis's starting island here (terrain.lua), not at the capsule
   mgs.starting_points = {{x = TERRAIN.START.x, y = TERRAIN.START.y}}
   mgs.no_enemies_mode = true
@@ -115,6 +117,9 @@ local function get_or_create_valley()
   return surface, true
 end
 
+local coast = require("scripts.coast")
+local COAST_VERSION = coast.VERSION
+
 local function build_world(surface)
   local wrecks = {
     {"crash-site-spaceship-wreck-big-1", -5, -3}, {"crash-site-spaceship-wreck-medium-1", 4, -4},
@@ -144,7 +149,10 @@ local function setup_valley()
   if not created and not storage.world_built then
     -- the scenario's saved map (tools/factorio/bake.py): its ground is already shaped
     act2.terrain.mark_shaped(surface)
+    act3_terrain.mark_shaped(surface)
+    act4_terrain.mark_shaped(surface)
   end
+  if created or not storage.world_built then storage.coast_terrain = COAST_VERSION end
   if created or not storage.world_built then
     build_world(surface)
     storage.world_built = true
@@ -279,6 +287,9 @@ script.on_configuration_changed(function()
     storage.pond = true
     mapgen.make_pond(game.surfaces[lib.SURFACE], true)
   end
+  if storage.world_built and (storage.coast_terrain or 0) < COAST_VERSION and game.surfaces[lib.SURFACE] then
+    coast.upgrade(game.surfaces[lib.SURFACE])
+  end
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end
@@ -287,6 +298,8 @@ end)
 script.on_event(defines.events.on_chunk_generated, function(event)
   mapgen.on_chunk_generated(event)
   act2.terrain.on_chunk_generated(event)
+  act3_terrain.on_chunk_generated(event)
+  act4_terrain.on_chunk_generated(event)
 end)
 
 script.on_event(defines.events.on_player_created, function(event)

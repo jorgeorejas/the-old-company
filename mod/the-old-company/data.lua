@@ -328,6 +328,20 @@ shoal.collision_mask.layers = shoal.collision_mask.layers or {}
 shoal.collision_mask.layers.toc_slope = true
 data:extend({shoal})
 
+-- The estuary between Emsbach and Saltmouth (act III, scripts/act3/terrain.lua): water that looks
+-- like the game's own but takes no landfill and no rail supports either, so trains cross it only on
+-- the viaduct, with no visible edge where the plain water around it stops (0.10.2).
+if data.raw.tile["water"] then
+  local cwater = deepcopy(data.raw.tile["water"])
+  cwater.name = "toc-company-water"
+  cwater.autoplace = nil
+  cwater.localised_name = {"tile-name.water"}
+  cwater.collision_mask = deepcopy(cwater.collision_mask or {layers = {}})
+  cwater.collision_mask.layers = cwater.collision_mask.layers or {}
+  cwater.collision_mask.layers.toc_slope = true
+  data:extend({cwater})
+end
+
 -- The Valley (a planet cloned from Nauvis) ---------------------------------------
 if data.raw.planet and data.raw.planet["nauvis"] then
   local p = deepcopy(data.raw.planet["nauvis"])
@@ -447,7 +461,7 @@ data:extend({{
 for _, lang in pairs({"en", "es"}) do
   data:extend({{
     type = "sprite", name = "toc-valley-map-" .. lang,
-    filename = G .. "gui/valley-map-" .. lang .. ".png", width = 1168, height = 632, flags = {"gui"},
+    filename = G .. "gui/valley-map-" .. lang .. ".png", width = 1720, height = 848, flags = {"gui"},
   }})
 end
 require("data-act2")

@@ -28,6 +28,7 @@ Harness Lua (fengari) con mocks de las etapas data y control.
 | --- | --- |
 | `python3 -m tools.factorio.e2e_act1` | Despierta cada ruina del acto I como un jugador; ruinas menores, radio, tecnologías, sin errores de Lua |
 | `python3 -m tools.factorio.e2e_act2` | Terreno al este del estrecho, Grindle Row, tablón, consumo, Confianza, etapa 2, Hollow Cross; Samar y Emsbach, Low Kessick, patentes de panadería y conservera, etapa 3, frescura del pan, puente de Emsbach con Confianza; desde v0.9.9, que la pizarra sola cableada a la máquina del Maestro no la hace tirar, el consumo de la etapa 3 en el tablón, que un vagón aparcado en el apeadero (o movido a lo largo de él) no se descarga, un tren llegado de lejos parado en el apeadero de Grindle Row descargado en el almacén con su frase de radio y la Confianza ×1,5 de lo que llega en tren (24 filas) |
+| `python3 -m tools.factorio.e2e_act3` | Acto III. Desde v0.10.2, la sección del terreno de los actos III y IV sobre el mapa guardado: los chunks de la costa ya están en él; los bordes del Valle (vacío al oeste y al norte de los de antes, tierra hasta el promontorio); cada sitio reservado de `layout-act3.lua` y `layout-act4.lua` en tierra seca y despejada, los atraques en agua y las placas de los actos III y IV en tierra; las viejas líneas se pisan (viaducto, barra y calzadas son bajíos) y el estuario no admite relleno; los 11 pozos de crudo con sitio para su bomba; nada encima de los sitios de los actos I y II (ruinas, pueblos, apeaderos, puente de Emsbach, pasillos de Tallyman's, placas, estanque); seis caminos a pie de Emsbach al recinto de Number One Works; una partida vieja (mapa de 4000 × 2500) recibe la costa al actualizar; sin errores (14 filas). Las secciones de las ruinas del acto III se añaden con ellas |
 | `python3 -m tools.factorio.e2e_signals` | Cada ruina de señales: falla con las señales de la Compañía, la caseta cuenta la prueba fallida (trenes, sitio, palancas), la solución cabe en las palancas y despierta |
 | `python3 -m tools.factorio.e2e_player` | Un personaje suelto anda (velocidad, camino de piedra, muros, mar) |
 | `python3 -m tools.factorio.e2e_progress` | Escenario real, sin kit: cada meta se puede fabricar con lo que el jugador desbloquea en ese momento (llaves respetadas), se llega andando a cada mena, ruina y pueblo desde la cápsula (pathfinder del juego), y cada ruina da sus dos pistas de atasco |
@@ -74,11 +75,13 @@ python3 -m tools.factorio.bake --dry-run   # hornea solo en .factorio-test
 3. Guarda la partida y la convierte en escenario con `factorio --map2scenario`.
 4. Copia el `blueprint.zip` resultante a `the-old-company`, `act-1-debug`, `player-test`, `playthrough` y `blind-play`. El `script.dat` de la conversión no se usa.
 
-Tarda unos 40 s. Después se pasan todos los e2e: se ejecutan sobre el mapa guardado. Ver [mapa.md](mapa.md).
+Tarda menos de un minuto (desde v0.10.2 genera por columnas de 8 chunks, porque toda la zona de los actos I a IV de una vez pasaba del tiempo de espera de RCON). Después se pasan todos los e2e: se ejecutan sobre el mapa guardado. Ver [mapa.md](mapa.md).
+
+La imagen del plano del Valle sale de una vista del mapa guardado: `python3 -m tools.factorio.valley_preview` (escribe `art/screens/nauvis/valley-8960000-coast.png`), luego `python3 art/map/valley_map.py` y `python3 -m tools.factorio.valley_map_caption`. En el Mac, `valley_map.py` usa Times New Roman, que tiene las mismas medidas que Liberation Serif.
 
 ## Semillas del mapa
 
-- `python3 -m tools.factorio.nauvis_seeds`: comprueba sobre el terreno de Nauvis que todo lo construido queda en tierra (la herramienta del mapa vigente).
+- `python3 -m tools.factorio.nauvis_seeds`: comprueba sobre el terreno de Nauvis que todo lo construido de los actos I y II queda en tierra (la herramienta con la que se eligió el mapa). Los actos III y IV se comprueban en el juego, sobre las casillas del mapa guardado, con `e2e_act3`: la elevación sola daba por tierra sitios que caen en el agua.
 - `python3 -m tools.factorio.seeds`: la del Valle por islas ([islas.md](islas.md), histórico).
 
 Ambas piden al juego la elevación con `calculate_tile_properties` sin generar chunks y dejan vistas previas en `.factorio-test/`.

@@ -1,0 +1,95 @@
+-- The Old Company · Act III layout: the Saltmouth coast (docs/acto3.md).
+-- Absolute tile coordinates, same frame as layout.lua and layout-act2.lua. The ground is the map
+-- generator's (terrain.lua: plain Nauvis, seed 8960000); every place below was measured on its
+-- tiles in a headless game (18 Dec 2026), not only on its elevation.
+--
+-- Slice 7 of docs/prototipo.md lays the ground only: the viaduct, the estuary, the Ebbwater
+-- marsh and its crude oil, the old lines, the bar, the Thornfell causeway, and clear dry ground
+-- under every site. The ruins, the villages and the signal ruin come in later slices; their
+-- places are reserved here so nothing else is built on them (tools/factorio/e2e_act3.py).
+return {
+  -- Everything act III touches. Overlaps act II's south box only at Marrow Bank (Emsbach).
+  box = {left_top = {x = 1520, y = 620}, right_bottom = {x = 2300, y = 1260}},
+
+  -- The old line from Emsbach to the viaduct: it leaves the east end of Tallyman's Crossing's
+  -- weighbridge line (y = 901) and meets the viaduct at the estuary. Halfway Loop's own track
+  -- (a signal ruin, slice 8) carries it on east from x 1694. A ruined trackbed, like act I's.
+  old_rail = {{1621, 901}, {1634, 878}, {1646, 856}, {1694, 856}},
+
+  -- The broken viaduct across the estuary: within `band` tiles of its span, water on the line
+  -- is a shoal you can wade, until the Maestro Pit wakes (act II) and it is rebuilt.
+  viaduct = {id = "viaduct", from = {x = 1646, y = 856}, to = {x = 1694, y = 856}, band = 12,
+    label = {x = 1670, y = 846}},
+  -- The estuary between Emsbach and Saltmouth: every water tile here takes no landfill and no
+  -- rail supports (a look-alike of the game's water), so trains cross only on the viaduct.
+  estuary = {left_top = {x = 1626, y = 770}, right_bottom = {x = 1722, y = 980}},
+
+  -- The old branch to Saint Orrin, off Halfway Loop: a ruined trackbed the player can build on.
+  orrin_branch = {{1960, 858}, {1975, 950}, {2010, 1020}, {2040, 1036}},
+
+  -- The bar: the old line from Saltmouth's north shore out to works-gate, where act IV's
+  -- causeway starts. Under water it is a shoal you can wade (the staithe's pier stands on it).
+  bar = {{2084, 842}, {2102, 800}, {2106, 700}, {2100, 645}},
+
+  -- The Thornfell causeway: sunk, a shoal you can wade; the villages rebuild it with their
+  -- Trust (works board on the Saint Orrin side).
+  thornfell_causeway = {id = "thornfell-causeway", from = {x = 2104, y = 1132}, to = {x = 2206, y = 1132},
+    band = 6, cost = 1000, board = {x = 2096, y = 1126}},
+
+  -- The Ebbwater marsh: the low lobe north-west of Saltmouth. Pumpjacks cannot stand on
+  -- shallow water or mud in Factorio 2.1, so the marsh is wet ground with pools (apuesta,
+  -- 18 Dec 2026, Claude: the fallback docs/acto3.md named). An ellipse with a ragged edge.
+  -- Inside the Ebbwater Wells' box there are no pools (the ruin stands there).
+  marsh = {x = 1758, y = 720, rx = 64, ry = 84, ground = {"grass-4", "dirt-6"}, pool = "water-mud",
+    edge = "water-shallow", keep_dry = 5},
+
+  -- Crude oil, the only ore of the coast (amount: 300 000 is 100 %).
+  resources = {
+    -- the four wells of the Ebbwater Wells ruin (the fourth is the gap)
+    {name = "crude-oil", x = 1735, y = 705, amount = 165000},
+    {name = "crude-oil", x = 1765, y = 715, amount = 165000},
+    {name = "crude-oil", x = 1740, y = 745, amount = 165000},
+    {name = "crude-oil", x = 1772, y = 752, amount = 165000},
+    -- the player's, in the marsh
+    {name = "crude-oil", x = 1730, y = 665, amount = 600000},
+    {name = "crude-oil", x = 1758, y = 660, amount = 600000},
+    {name = "crude-oil", x = 1786, y = 672, amount = 600000},
+    {name = "crude-oil", x = 1798, y = 705, amount = 600000},
+    {name = "crude-oil", x = 1808, y = 732, amount = 600000},
+    -- the low strip along the north shore (on land: the shore is at y ~826 here)
+    {name = "crude-oil", x = 1962, y = 836, amount = 600000},
+    {name = "crude-oil", x = 1996, y = 834, amount = 600000},
+  },
+
+  -- Reserved sites (later slices build them). `land`: must be dry ground, cleared of trees,
+  -- rocks and cliffs; `made`: the Company's made ground (the water in it is filled, as a
+  -- staithe or a quay is built out into the sea); `water`: must stay water (ships moor there;
+  -- with `dredge`, any land in it becomes water);
+  -- `at`: a single tile that must be dry (`wade`: walkable, a shoal will do).
+  sites = {
+    {id = "marrow", land = {left_top = {x = 1540, y = 815}, right_bottom = {x = 1622, y = 850}}},
+    -- beside the old line, on its embankment (the coast here is at x ~1634)
+    {id = "marrow-halt", at = {x = 1638, y = 866}},
+    {id = "ebbwater-wells", land = {left_top = {x = 1712, y = 680}, right_bottom = {x = 1800, y = 815}}},
+    {id = "ebbwater", land = {left_top = {x = 1785, y = 815}, right_bottom = {x = 1880, y = 842}}},
+    {id = "ebbwater-halt", at = {x = 1830, y = 858}},
+    {id = "halfway-loop", land = {left_top = {x = 1700, y = 845}, right_bottom = {x = 2094, y = 857}}, made = true},
+    -- the colliers' berth: a sandbank in it was dredged by the Company (`dredge`)
+    {id = "staithe", land = {left_top = {x = 2000, y = 815}, right_bottom = {x = 2104, y = 846}}, made = true,
+      water = {left_top = {x = 2114, y = 650}, right_bottom = {x = 2134, y = 700}}, dredge = true},
+    {id = "orrin", land = {left_top = {x = 1990, y = 1040}, right_bottom = {x = 2095, y = 1100}}},
+    {id = "orrin-halt", at = {x = 2040, y = 1036}},
+    {id = "orrin-quay", land = {left_top = {x = 2100, y = 1008}, right_bottom = {x = 2168, y = 1072}}, made = true,
+      water = {left_top = {x = 2174, y = 1000}, right_bottom = {x = 2194, y = 1064}}},
+    {id = "thornfell-board", at = {x = 2096, y = 1126}},
+    -- the islet is x ~2200-2272 at y 1150 and narrows to the south
+    {id = "thornfell", land = {left_top = {x = 2204, y = 1150}, right_bottom = {x = 2256, y = 1212}}},
+    {id = "works-gate", at = {x = 2100, y = 645}, wade = true},
+  },
+
+  -- Where the epilogue's pods land for each village ("Give it to the villages").
+  drops = {
+    orrin = {x = 2020, y = 1090}, marrow = {x = 1560, y = 840},
+    ebbwater = {x = 1860, y = 828}, thornfell = {x = 2240, y = 1195},
+  },
+}

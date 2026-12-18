@@ -49,6 +49,15 @@ Salen de las dos partidas de prueba del 17 dic (veterano y novato) y de la inves
 
 Comprobado en el terreno: todo lo que va dentro de la tapia queda en tierra; la franja de fuera de la tapia oeste (x 2250–2330) también es tierra y baja a la orilla en x ≈ 2245; y la plataforma (y 315–345) y el horno están en lo alto (elevación 25–30).
 
+### Terreno en el juego (v0.10.2)
+
+**Apuesta (18 dic 2026, Claude, tramo 7 de [prototipo.md](prototipo.md)).** Tendido en `layout-act4.lua` y `scripts/act4/terrain.lua`, sin tapia ni ruinas: solo el suelo y los sitios reservados, medidos sobre las casillas generadas.
+
+- **Corrección a lo de arriba:** a la altura de la puerta (y 500–540) la orilla oeste del promontorio está en x ≈ 2290–2300, no en 2245: entre el islote y el promontorio hay agua de x ≈ 2196 a 2290. El vertedero de escoria, en (2300, 440), sí queda en tierra.
+- **La calzada de Number One:** hundida, bajío vadeable de 12 casillas de ancho por los dos tramos de arriba, de `works-gate` (2100, 645) al islote y del islote a la puerta (x 2330, y 528). Empalma con la línea de la barra del acto III ([acto3.md](acto3.md#terreno-en-el-juego-v0102)).
+- **Sitios reservados**, todos en tierra seca y sin árboles, rocas ni acantilados: el recinto entero dentro de la tapia (x 2331–2490, y 291–550), las oficinas, la ruina del horno, el muro de placas, la plataforma de lanzamiento (centro (2420,5; 330,5), caja x 2400–2445, y 315–345), el vertedero de escoria, el tablón de la calzada en el islote (2172, 560) y el postigo. La tapia entera, también su esquina sureste, cae en tierra.
+- Se llega andando desde Saint Orrin, por la barra y la calzada, hasta dentro del recinto. Lo comprueba `e2e_act3` (sección del terreno).
+
 ## El recorrido
 
 **Apuesta (17 dic 2026, Claude, acto4.md).**
@@ -391,7 +400,7 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
   - `/toc-wake gate|furnace|launchpad`
   - `/toc-feed act4`: llena las tolvas y el tanque.
   - `/toc-decide finish|villages`
-- **Terreno:** el bajío de la calzada se hace en `mapgen`, como el de Ermita. El promontorio queda fuera del mapa guardado: hay que ampliar la caja del horneado (`tools/factorio/bake.py`) y pasar `nauvis_seeds.py` con la caja del acto IV. Se hornea una sola vez con el acto III ([acto3.md](acto3.md#mapa-guardado)).
+- **Terreno:** **hecho en v0.10.2** ([Terreno en el juego](#terreno-en-el-juego-v0102)): el bajío de la calzada lo hace `scripts/act4/terrain.lua`, el horneado cubre el promontorio y `e2e_act3` comprueba los sitios en el juego (en vez de `nauvis_seeds.py`).
 
 ## Sprites
 
@@ -453,7 +462,7 @@ Además:
 ## Riesgos abiertos
 
 - **Casado con el acto III, pero sin probar juntos:** el acto III es una apuesta del mismo día. Si su barra, su islote o `works-gate` se mueven, hay que mover la calzada.
-- **Mapa guardado y plano del Valle:** ni el horneado ni la imagen del plano llegan al noreste. Ampliar el horneado hasta x ≈ 3.000 hace crecer bastante los 6,5 MB por escenario (son tres copias). Conviene hornear una sola vez, con los actos III y IV juntos.
+- **Mapa guardado y plano del Valle:** **resuelto en v0.10.2**: un solo horneado con los actos III y IV (8,6 MB por escenario) y el plano redibujado hasta x 2800, con la costa sin nombres ([mapa.md](mapa.md)).
 - **m39 y las cifras:** resuelto al integrar: `iron-2` (900/min, año 31) pasa a este acto y m39 se ata a ella. Queda que el sistema de récords no existe todavía: sin él, m39 no sale.
 - **Llave Quality module:** el árbol dice «tras la decisión final» y el texto del disparador dice «Wake the blast furnace». Esta página la concede en la decisión, y falta cambiar el texto.
 - **La plataforma como copia del silo:** hay que comprobar en 2.1 que `rocket_parts` se puede escribir y que la receta fija `rocket-part` de una copia del silo trabaja con la llave Rocket silo recién devuelta. Puede parecer «un silo normal», que el epílogo descartó; lo que la distingue es que es una ruina con hueco, a medio hacer, y que no se puede fabricar.

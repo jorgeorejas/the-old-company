@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.2
+Date: 2026-12-18
+  Features:
+    - The coast of acts III and IV is now in the Valley, with no ruins yet: the Saltmouth headland east of Emsbach,
+      the Ebbwater marsh with its crude oil, Saint Orrin's shore, the Thornfell islet, and the Number One Works
+      promontory to the north-east. You can walk there: wade across the broken viaduct, along the bar and over the
+      sunk causeways.
+    - The estuary between Emsbach and Saltmouth takes no landfill and no rail supports: trains will cross on the viaduct.
+    - The Valley map reaches the coast.
+  Changes:
+    - The Valley grows east and south; its west and north edges stay where they were. Older saves get the coast
+      where nothing has been built.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.0
 Date: 2026-12-18
   Features:

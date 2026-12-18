@@ -102,6 +102,21 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 18 dic 2026 (apuestas delegadas, v0.10.2)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 7 del orden de construcción de [prototipo.md](prototipo.md), el terreno de los actos III y IV.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** bordes del Valle x −2000 a 2880, y −1250 a 1350; el mapa de Factorio mide 5760 × 2700 y lo de fuera es vacío, para que los bordes oeste y norte no se muevan | Rama `act3` | [mapa.md](mapa.md#la-costa-de-los-actos-iii-y-iv-v0102) |
+| **Apuesta:** la marisma de Ebbwater es tierra mojada con charcas (en 2.1 el agua poco profunda y el barro no admiten bombas de crudo), con los 11 pozos de crudo en el horneado | Rama `act3` | [acto3.md](acto3.md#terreno-en-el-juego-v0102) |
+| **Apuesta:** el estuario entero no admite relleno ni pilares (agua que se ve igual, `toc-company-water`); solo se cruza por el viaducto | Rama `act3` | [acto3.md](acto3.md#terreno-en-el-juego-v0102) |
+| **Apuesta:** la barra y las calzadas de Thornfell y de Number One son bajíos vadeables, para que todo se alcance a pie | Rama `act3` | [acto3.md](acto3.md#terreno-en-el-juego-v0102), [acto4.md](acto4.md#terreno-en-el-juego-v0102) |
+| **Apuesta:** terreno ganado al mar bajo el cargadero, el muelle de Saint Orrin y el final de Halfway Loop; el atraque del cargadero se draga | Rama `act3` | [acto3.md](acto3.md#terreno-en-el-juego-v0102) |
+| **Apuesta:** cambios de sitio al medir las casillas: apeadero de Marrow Bank en (1638, 866), crudo de la orilla en (1962, 836) y (1996, 834), recinto de Thornfell x 2204–2256, y 1150–1212 | Rama `act3` | [acto3.md](acto3.md#terreno-en-el-juego-v0102) |
+| **Apuesta:** el plano del Valle llega a la costa sin nombres nuevos; los nombres llegan con cada acto | Rama `act3` | [mapa.md](mapa.md#barrera-plano-del-valle-y-revelado-pr-30-v090) |
+| **Apuesta:** las partidas viejas reciben la costa al actualizar, solo en los chunks donde el jugador no ha construido | Rama `act3` | [mapa.md](mapa.md#la-costa-de-los-actos-iii-y-iv-v0102) |
+
 ## Sin confirmar que conviene llevar a Jorge
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).

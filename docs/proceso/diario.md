@@ -247,6 +247,24 @@ Lo único que cambió al juntarlas: `records` daba la placa de Emsbach y `rail-1
 
 Pruebas tras juntar: `locale_check` sin problemas, `control_test2`, `data_test` y `keys_test` bien, `e2e_records` 9/9, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_gui` 23/23, `e2e_playthrough` 123/123 (las metas cuentan «4 de 10»), `e2e_soak` 6/6.
 
+## 18 dic: el terreno de la costa (v0.10.2)
+
+Tramo 7 del orden de construcción, en la rama `act3`: el suelo de los actos III y IV y un solo horneado del mapa, antes de ninguna ruina. Las páginas de los actos III y IV se habían medido el 17 dic con la elevación de Nauvis; al leer las casillas que genera el juego salieron diferencias que la elevación no ve. La barra de Saltmouth es agua normal, no un bajío que se pise. La orilla oeste del promontorio está 50 casillas más al este de lo apuntado. El apeadero de Marrow Bank, dos pozos de crudo y parte del cargadero y del muelle caían en el agua. Y en un rincón del atraque del cargadero asomaba un banco de arena. Las tres primeras se arreglaron moviendo el sitio, la del cargadero y el muelle con terreno ganado al mar, y la del atraque dragándolo ([acto3.md](../acto3.md#terreno-en-el-juego-v0102)).
+
+El riesgo de la marisma se cumplió: en Factorio 2.1 ni el agua poco profunda ni el barro admiten una bomba de crudo. Se tomó la salida que ya preveía la página, tierra mojada con charcas.
+
+Para cerrar el estuario primero se probó a cambiar su agua por el agua profunda propia del mod. Funcionaba, pero en la captura se veía un borde recto donde terminaba la caja. Se cambió por una copia del agua normal que no admite relleno: no deja borde.
+
+El mapa de Factorio va siempre centrado en (0, 0), y el promontorio de Number One Works quedaba fuera de los 4000 × 2500 de antes. Se ensanchó a 5760 × 2700 y el mod convierte en vacío lo que sobra al oeste y al norte. Las partidas viejas reciben la costa al actualizar. El horneado pasó a 10.224 chunks y 8,6 MB, y hubo que generarlo por columnas porque de una vez se pasaba del tiempo de espera de RCON.
+
+El plano del Valle se redibujó hasta la costa, sin nombres nuevos, a partir de una vista del mapa guardado. Capturas: [`art/screens/act3-terrain/`](../../art/screens/act3-terrain/).
+
+| Viaducto roto y estuario | La costa: marisma, barra, islote y promontorio |
+| --- | --- |
+| ![Viaducto](../../art/screens/act3-terrain/viaduct.png) | ![Costa](../../art/screens/act3-terrain/coast.png) |
+
+Pruebas: `locale_check` sin problemas, `control_test2` y `data_test` bien, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_act3` 14/14 (nuevo, sección del terreno), `e2e_playthrough` 123/123, `e2e_soak` 6/6.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |
