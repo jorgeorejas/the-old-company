@@ -48,7 +48,7 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 
 ## Acto II: las tres cuencas
 
-Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro (m26). Desde v0.9.9 el final del acto en el prototipo lo dice la ventana de metas cuando están todas hechas; m26 suena al despertar el Maestro, aunque queden metas.
+Los mensajes 8 a 10 abren el acto. Desde v0.10.0, m12 (primera placa del acto I batida) y m23 (la placa de Emsbach batida) están en el juego, con el español de [records-impl.md](records-impl.md#6-radio). Cierra con el castillete del pozo Maestro (m26). Desde v0.9.9 el final del acto en el prototipo lo dice la ventana de metas cuando están todas hechas; m26 suena al despertar el Maestro, aunque queden metas.
 
 | # | Momento | Mensaje |
 | --- | --- | --- |
@@ -91,6 +91,13 @@ Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro (m2
 | xR1 | El primer tren descargado en el apeadero de un pueblo (apuesta, 17 dic 2026, Claude, v0.9.9, [pueblos.md](pueblos.md)) | A train at the halt, and the whole terrace out to unload it. My grandfather used to say you could tell a village was alive by how fast the wagons emptied. That one's alive. |
 
 Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle Row ya está en la etapa 3, xK1 si ya se ha pisado Low Kessick, xT si el puente ya está rehecho. Una partida de antes de v0.9.7 que ya pasó esos momentos no las oye tarde.
+
+**Apuesta (18 dic 2026, Claude, v0.9.10, [records-impl.md](records-impl.md#tallymans-crossing-en-emsbach)):** pistas de atasco de Tallyman's Crossing, fuera del guion (en `locale/*/signals.cfg`). Su reloj empieza cuando el jugador la encuentra o, si no la ha encontrado, cuando despierta Hollow Cross, y no corre hasta que Automated rail transportation está investigada; si Tallyman's despierta antes, no suenan. m18 (al entrar en Emsbach) y xB (puente rehecho) la marcan también en el mapa.
+
+| Id | Momento | Texto |
+| --- | --- | --- |
+| xT1 | 10 min (la marca en el mapa) | Emsbach weighed every ton it sent out, at Tallyman's Crossing, past the channel. Rees kept the weighbridge and the signals both. He said a coal train never minded waiting, as long as it waited in the right place. |
+| xT2 | 20 min | Rees never let the second coal train up to the crossing until the first was off the weighbridge. A train held at his signal cost the Company a minute. A train stood across the through line cost it a great deal more. |
 
 **Arreglo (17 dic 2026, Claude, v0.9.7):** la reacción a la pregunta 1 (mensaje 10) llegaba «en la siguiente entrega que usa Grindle Row», y el pueblo usa carbón cada segundo: los botones desaparecían un segundo después de salir y la respuesta quedaba en silencio sin que el jugador pudiera elegir (las dos partidas de la tercera ronda). Ahora llega con el siguiente carbón usado después de contestar, o a los 5 min si el jugador calla.
 

@@ -79,9 +79,9 @@ Jorge delegó en Claude el diseño de los actos III y IV, los récords y el epí
 | Documentar en el repo el proceso de creación, el arte y el marketing (`docs/proceso/`, `marketing/`, README del repo) | Hilo | [proceso/README.md](proceso/README.md) |
 | **Apuesta (Claude, delegada por Jorge):** cambios tras la prueba de riesgos del epílogo: E3 con `on_rocket_launch_ordered`, respaldo para subir al cohete, recetas «Company grade» con `quality_min = quality_max` (sin plan B), `records.rate` con `count = false`, quitar la caja de la cápsula en el reparto | Hilo `epilogue-spike` | [epilogo-spike.md](epilogo-spike.md) |
 
-## 18 dic 2026 (apuestas delegadas, v0.9.10)
+## 18 dic 2026 (apuestas delegadas, v0.10.0)
 
-Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la séptima ronda de partidas a ciegas (un veterano en v0.9.9) y lo que quedaba de la sexta.
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `polish7` tras la séptima ronda de partidas a ciegas (un veterano en v0.9.9) y lo que quedaba de la sexta; las de `records` y `tallymans`, de sus planes en [records-impl.md](records-impl.md). Las tres ramas se juntan en v0.10.0.
 
 | Decisión | Dónde | Página |
 | --- | --- | --- |
@@ -95,6 +95,12 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la sép
 | **Apuesta:** el plano inclinado sigue pesando por número de objetos, y lo dice; no se pasa a un peso por objeto | Rama `polish7` | [ruinas.md](ruinas.md) |
 | **Apuesta:** la guía dice que la pieza del lavadero quema combustible y que el primer laboratorio enseña los packs de ciencia de automatización | Rama `polish7` | [prototipo.md](prototipo.md) |
 | Arnés: `research` con el nombre del juego, `research-list`, ratón sobre edificios grandes en cualquier casilla, la guía y las metas nunca resumidas | Rama `polish7` | [herramientas.md](herramientas.md) |
+| **Apuesta (18 dic 2026, Claude):** base de los récords construida (v0.10.0) según [records-impl.md](records-impl.md); mientras Tallyman's no esté en el Valle, la placa de Emsbach y `rail-1` se destapan al oír m18; toda receta que premia un récord pasa a `allow_productivity = true`; la ventana de metas cuenta las placas encontradas y batidas, sin meta nueva; el hover da tu media de ahora y la mejor | Rama `records` | [prototipo.md](prototipo.md#récords-de-la-compañía-v0100), [records-impl.md](records-impl.md) |
+| **Apuesta (Claude, delegada por Jorge; v0.9.10):** Tallyman's Crossing construida en Emsbach, origen (1520, 900). La línea de paso empieza en y = 821 (−79), no en 801: en el juego la tierra de Emsbach empieza en y ≈ 846 bajo la línea y más al norte está el mar profundo, que no se rellena; los 25 primeros tramos van en terraplén sobre la ensenada poco profunda. Los trenes de paso salen en −55 | Rama `tallymans` | [ruinas-senales.md](ruinas-senales.md), [records-impl.md](records-impl.md#tallymans-crossing-en-emsbach) |
+| **Apuesta (Claude, v0.9.10):** el motor de señales con pasillos `dry`: solo seca, despeja y cuenta señales dentro de ellos (y despeja el sitio de la caseta); una señal del jugador fuera de los pasillos no gasta palanca | Rama `tallymans` | [ruinas-senales.md](ruinas-senales.md) |
+| **Apuesta (Claude, v0.9.10):** al despertar, el tramo al sur hasta y = 1019 con un tope de muro de piedra, el rótulo «To the coast» en el extremo este, y las dos líneas pasan a ser del jugador (se pueden desmontar); la caseta dice qué señales admite y, si aún no se pueden fabricar, qué investigación las da; pistas xT1 (10 min, la marca) y xT2 (20 min) desde que se encuentra o desde que despierta Hollow Cross, con el reloj parado hasta investigar las señales (el plan decía 20 y 40; se alinea con las pistas de v0.9.6 y la regla del reloj de atasco de acto3.md); m18 y xB la marcan en el mapa | Rama `tallymans` | [ruinas-senales.md](ruinas-senales.md), [radio-guion.md](radio-guion.md) |
+| **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
+| **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
 ## Sin confirmar que conviene llevar a Jorge
 

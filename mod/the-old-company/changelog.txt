@@ -1,6 +1,23 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.9.10
+Version: 0.10.0
 Date: 2026-12-18
+  Features:
+    - Company records: bronze plates stand by the Company's old works with the figure the Company once made there,
+      as a ten-minute average. A plate counts once its works run again; beat it and the Company's know-how is
+      yours: +10 % productivity on that chain, or a Company grade recipe of fixed quality for its best year.
+    - Acts I and II: a wall of plates at Ermita Halt (iron and copper, uncovered when the washery runs again),
+      plates at the washery, the limekilns, the Maestro Pit, Hollow Cross and Grindle Row, and the Emsbach plate,
+      coal's best year.
+    - The Company Ledger lists every plate you have found, its figure and yours: Ledger button in the radio window,
+      /toc-ledger, or click a plate. Hover over a plate to see the target and your best.
+    - Morwen remarks on the first plate you beat, and on the Emsbach plate.
+    - The act goals window counts the plates found and beaten.
+    - Tallyman's Crossing, the second signal ruin, now stands in Emsbach, by the end of the old line: a flat crossing
+      with a coal weighbridge, its signal box, Morwen's hints after 10 and 20 minutes stuck (once signals are
+      researched), an act II goal, and the stretch of track south to the shore when it wakes. Both its lines are yours
+      once it is awake.
+    - Its signal box also says which signals it takes, and which research gives them if you can't make them yet.
+    - At Tallyman's Crossing only signals on the ruin's own track take a lever: your own signals beside it don't.
   Bugfixes:
     - A train on a short line by a village (a loop with its own loading stop) is now unloaded at the Halt. A train
       counts once it has stopped at another train stop since its last visit to the Halt; a wagon parked there and

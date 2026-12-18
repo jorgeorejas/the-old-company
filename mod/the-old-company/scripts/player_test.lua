@@ -105,6 +105,44 @@ steps = {
     end
     return true
   end,
+  function() -- the Company Ledger: the radio's button, /toc-ledger, a click on a plate (0.10.0)
+    local p = player()
+    local f = api.lib.radio_frame(p)
+    local b = f.head and f.head.toc_radio_ledger
+    if b then click(p, b) end
+    local L = p.gui.screen.toc_ledger
+    local open = L ~= nil and L.valid
+    rec("Ledger button opens the Ledger", open, b and (open and ("opened: " .. tostring(p.opened and p.opened.name)) or "no window")
+      or "no toc_radio_ledger button")
+    if b then click(p, b) end
+    rec("Ledger button closes it again", not (p.gui.screen.toc_ledger and p.gui.screen.toc_ledger.valid), "")
+    rec("/toc-ledger command", commands.commands["toc-ledger"] ~= nil, "")
+    -- a click on the covered iron plate at Ermita Halt: the Ledger, not the combinator's window
+    local plate = storage.records and storage.records.plates["iron-1"] and storage.records.plates["iron-1"].entity
+    if plate and plate.valid then
+      -- a player opens what is in reach: walk up to the plate first
+      data.back = {x = p.position.x, y = p.position.y}
+      p.teleport(p.surface.find_non_colliding_position("character", {plate.position.x, plate.position.y + 2}, 10, 1)
+        or {plate.position.x, plate.position.y + 2}, p.surface)
+      p.opened = plate
+      data.plate_click = true
+    else
+      rec("click on a plate opens the Ledger", false, "no iron-1 plate in the world")
+    end
+    return true
+  end,
+  function()
+    if not data.plate_click then return true end
+    local p = player()
+    local L = p.gui.screen.toc_ledger
+    local ok = L ~= nil and L.valid and p.opened == L
+    rec("click on a plate opens the Ledger", ok, "opened: " .. tostring(p.opened and (p.opened.object_name == "LuaGuiElement"
+      and p.opened.name or p.opened.name)))
+    p.opened = nil -- Esc
+    rec("Esc closes the Ledger", not (L and L.valid), "")
+    if data.back then p.teleport(data.back, p.surface) end
+    return true
+  end,
   function()
     local p = player()
     local r = api.lib.find_ruin("washery")
@@ -131,16 +169,21 @@ steps = {
       string.format("%.2f tiles east in 1 s from %s (base speed %.2f)", dx, data.walk_tile, speed))
     return true
   end,
-  function() -- debug: /toc-goto tallymans builds the signal yard and takes the player there
+  function() -- debug: /toc-goto tallymans goes to Emsbach (0.9.10); longwall builds the signal yard
     local p = player()
     api.goto_place(p, "tallymans")
+    local T = storage.sig and storage.sig.ruins and storage.sig.ruins["tallymans-crossing"]
+    local d = T and T.box and T.box.valid and math.sqrt((p.position.x - T.box.position.x) ^ 2 + (p.position.y - T.box.position.y) ^ 2)
+    rec("/toc-goto tallymans (Emsbach)", p.surface.name == api.surface and d ~= nil and d < 12,
+      string.format("on %s, %s tiles from the signal box", p.surface.name, tostring(d and math.floor(d))))
+    api.goto_place(p, "longwall")
     local inv = p.get_main_inventory()
     local n = inv and inv.get_item_count("rail-signal") or 0
     local all = storage.sig and storage.sig.ruins or {}
     local placed = {}
     for id, R in pairs(all) do if game.surfaces[R.surface].name == "toc-signal-yard" then placed[#placed + 1] = id end end
     table.sort(placed)
-    rec("/toc-goto tallymans (signal yard)", p.surface.name == "toc-signal-yard" and #placed == 3 and n >= 12,
+    rec("/toc-goto longwall (signal yard)", p.surface.name == "toc-signal-yard" and #placed == 2 and n >= 12,
       string.format("on %s; yard ruins: %s; %d rail signals", p.surface.name, table.concat(placed, ", "), n))
     api.goto_place(p, "washery")
     rec("/toc-goto back to the Valley", p.surface.name == api.surface, p.surface.name)

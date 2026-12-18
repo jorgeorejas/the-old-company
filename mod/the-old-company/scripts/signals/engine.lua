@@ -65,14 +65,28 @@ end
 
 local function abs(R, x, y) return {x = R.ox + x, y = R.oy + y} end
 
-local function in_area(R, pos)
-  local a = R.area
+local function in_box(a, pos)
   return pos.x >= a[1][1] and pos.x <= a[2][1] and pos.y >= a[1][2] and pos.y <= a[2][2]
+end
+
+local function in_area(R, pos) return in_box(R.area, pos) end
+
+-- Inside the ruin proper: its box and, for a ruin with `dry` corridors (apuesta, 18 Dec 2026,
+-- Claude, docs/records-impl.md), inside one of them. Only there does a signal take a lever, so
+-- what stands in the box beside the track (Marrow Bank in act III, the player's own station)
+-- is not the ruin's business.
+local function in_ruin(R, pos)
+  if not in_area(R, pos) then return false end
+  if not R.dry then return true end
+  for _, a in ipairs(R.dry) do
+    if in_box(a, pos) then return true end
+  end
+  return false
 end
 
 local function ruin_at(surface, pos)
   for _, R in pairs(S().ruins) do
-    if R.surface == surface.index and in_area(R, pos) then return R end
+    if R.surface == surface.index and in_ruin(R, pos) then return R end
   end
 end
 
@@ -156,6 +170,18 @@ local function make_ctx(surface, R)
       color = color or {0.85, 0.8, 0.7, 0.9}, scale = scale or 1.5, alignment = "center", vertical_alignment = "middle"})
     return pos
   end
+  -- The ruin's track becomes the player's (a reward): its rails and fixed signals can be
+  -- taken up like any other.
+  function ctx.hand_over()
+    for _, e in pairs(R.entities) do
+      if e.valid and (e.type == "straight-rail" or e.type == "rail-signal" or e.type == "rail-chain-signal"
+          or e.type == "wall") then
+        set(e, "minable_flag", true)
+        set(e, "destructible", true)
+      end
+    end
+    R.handed_over = true
+  end
   function ctx.sprite(sprite, x, y, scale, orientation, tint)
     R.renders[#R.renders + 1] = draw("draw_sprite", {sprite = sprite, surface = surface, target = abs(R, x, y),
       x_scale = scale or 1, y_scale = scale or 1, orientation = orientation or 0,
@@ -197,15 +223,25 @@ end
 local function count_signals(R)
   local s = surface_of(R)
   if not s then return 0 end
-  local n = s.count_entities_filtered{area = R.area, type = SIGNAL_TYPES}
+  local n
+  if R.dry then
+    n = 0
+    for _, e in pairs(s.find_entities_filtered{area = R.area, type = SIGNAL_TYPES}) do
+      if in_ruin(R, e.position) then n = n + 1 end
+    end
+  else
+    n = s.count_entities_filtered{area = R.area, type = SIGNAL_TYPES}
+  end
   for _, e in pairs(R.fixed or {}) do
-    if e.valid and in_area(R, e.position) then n = n - 1 end
+    if e.valid and in_ruin(R, e.position) then n = n - 1 end
   end
   return n
 end
 
 -- Words for the box's hover: a train as the ruin shows it ("Company train 3 (northbound
 -- main)") and the nearest named place of the ruin (spec.places, relative to the origin).
+local admits_words
+
 local function route_name(R, route)
   return {"toc-sig-route." .. R.id .. "-" .. tostring(route)}
 end
@@ -225,6 +261,27 @@ local function place_words(R, where)
   end
   if not best then return {"toc-sig.place-line"} end
   return {"toc-sig-place." .. R.id .. "-" .. best[3]}
+end
+
+-- Which signals the box admits, and for one the player cannot make yet, the research that
+-- gives it (apuesta, 17 Dec 2026, Claude, docs/records-impl.md: Tallyman's asks for a chain
+-- signal, and a player who has never made one should know where it comes from). It never
+-- says which signal to change.
+admits_words = function(R)
+  local spec = SPECS[R.id]
+  if not (spec and spec.admits) then return nil end
+  local list = {""}
+  local needs
+  local force = game.forces["player"]
+  for i, a in ipairs(spec.admits) do
+    if i > 1 then list[#list + 1] = ", " end
+    list[#list + 1] = {"entity-name." .. a.name}
+    local ok, enabled = pcall(function() return force.recipes[a.name].enabled end)
+    if a.tech and ok and enabled == false and not needs then
+      needs = {"toc-sig.hover-needs", {"entity-name." .. a.name}, {"technology-name." .. a.tech}}
+    end
+  end
+  return {"toc-sig.hover-admits", list}, needs
 end
 
 -- What the box says on hover (apuesta, 17 Dec 2026, Claude: in the round-4 playtests the box
@@ -256,6 +313,15 @@ local function update_hover(R, used)
     end
     parts[#parts + 1] = " "
     parts[#parts + 1] = {"toc-sig.hover-levers", math.min(used, R.levers), R.levers}
+    local admits, needs = admits_words(R)
+    if admits then
+      parts[#parts + 1] = " "
+      parts[#parts + 1] = admits
+    end
+    if needs then
+      parts[#parts + 1] = " "
+      parts[#parts + 1] = needs
+    end
   end
   lib.set(box, "custom_status", {diode = d, label = parts})
 end
@@ -320,19 +386,33 @@ function M.place(surface, spec, origin)
   st.ruins[spec.id] = R
   st.order[#st.order + 1] = spec.id
   local ctx = make_ctx(surface, R)
-  -- flat, clear ground under the whole build (track reaches past the levers)
-  local f = spec.footprint or spec.area
-  local a = {{origin.x + f[1][1], origin.y + f[1][2]}, {origin.x + f[2][1], origin.y + f[2][2]}}
-  for _, e in pairs(surface.find_entities_filtered{area = a}) do
-    if e.valid and e.type ~= "character" and e.type ~= "resource" then pcall(e.destroy) end
+  -- flat, clear ground under the whole build (track reaches past the levers); with `dry`,
+  -- only under the corridors and the signal box: the rest of the box keeps its water,
+  -- trees and whatever stands there
+  local function rel(b) return {{origin.x + b[1][1], origin.y + b[1][2]}, {origin.x + b[2][1], origin.y + b[2][2]}} end
+  local work
+  if spec.dry then
+    R.dry = {}
+    for _, b in ipairs(spec.dry) do R.dry[#R.dry + 1] = rel(b) end
+    work = {}
+    for _, a in ipairs(R.dry) do work[#work + 1] = a end
+    local bx, by = spec.box.x, spec.box.y
+    work[#work + 1] = rel({{bx - 3, by - 3}, {bx + 3, by + 3}})
+  else
+    work = {rel(spec.footprint or spec.area)}
   end
-  local wet = {}
-  pcall(function()
-    for _, t in pairs(surface.find_tiles_filtered{area = a, collision_mask = "water_tile"}) do
-      wet[#wet + 1] = {name = "grass-1", position = t.position}
+  for _, a in ipairs(work) do
+    for _, e in pairs(surface.find_entities_filtered{area = a}) do
+      if e.valid and e.type ~= "character" and e.type ~= "resource" then pcall(e.destroy) end
     end
-  end)
-  if #wet > 0 then pcall(surface.set_tiles, wet) end
+    local wet = {}
+    pcall(function()
+      for _, t in pairs(surface.find_tiles_filtered{area = a, collision_mask = "water_tile"}) do
+        wet[#wet + 1] = {name = "grass-1", position = t.position}
+      end
+    end)
+    if #wet > 0 then pcall(surface.set_tiles, wet) end
+  end
   spec.build(ctx)
   if spec.clue then spec.clue(ctx) end
   local box = ctx.make("toc-signal-box", spec.box.x, spec.box.y, nil, {force = "neutral"})
@@ -556,6 +636,10 @@ local function finish(R)
     pcall(p.play_sound, {path = "utility/research_completed"})
   end
   note({"toc-sig.woke", {"toc-place." .. R.id}})
+  -- a stuck hint still waiting is no longer true
+  for _, h in ipairs(spec.hints or {}) do
+    if storage.radio then pcall(lib.drop, h.id) end
+  end
   enqueue(spec.msgs and spec.msgs.wake)
 end
 
@@ -691,6 +775,25 @@ function M.on_second()
       if not R.found and players_near(R, 60) then R.found = game.tick end
       if R.found and spec.msgs and spec.msgs.hint20 and game.tick - R.found >= 20 * 3600 then
         enqueue(spec.msgs.hint20)
+      end
+      -- stuck hints: their clock starts when the player finds the ruin, or for a ruin not found
+      -- yet, when the ruin before it (hints_after) woke; and it only runs once the player can
+      -- solve it, with `hints_tech` researched (apuesta, 18 Dec 2026, Claude: the common rule of
+      -- docs/acto3.md, "researching is not being stuck")
+      if spec.hints then
+        local since = R.found
+        local P = spec.hints_after and st.ruins[spec.hints_after]
+        if not since and P and P.state == "awake" then since = P.awake_tick end
+        if spec.hints_tech and not R.solvable_tick then
+          local ok, done = pcall(function() return game.forces["player"].technologies[spec.hints_tech].researched end)
+          if ok and done then R.solvable_tick = game.tick end
+        end
+        if spec.hints_tech then since = since and R.solvable_tick and math.max(since, R.solvable_tick) or nil end
+        if since then
+          for _, h in ipairs(spec.hints) do
+            if game.tick - since >= h.min * 3600 then enqueue(h.id) end
+          end
+        end
       end
     end
   end

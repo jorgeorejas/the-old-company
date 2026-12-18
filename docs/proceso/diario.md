@@ -1,6 +1,6 @@
 # Diario de creación de The Old Company
 
-Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (17 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (18 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
 
 Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
 
@@ -200,6 +200,53 @@ La prueba del acto II reproduce ahora ese lazo (mismas paradas, la del apeadero 
 
 La revisión de la misma versión encontró tres cosas. El nombre del almacén en el juego se había cambiado por su descripción entera (la descripción nueva iba en la línea del nombre); vuelve a llamarse «Goods shed» y la descripción va donde toca. Un tren con horario que esperaba ante una señal cerca del apeadero contaba como parado en él, y al llegar luego a la parada ya no se descargaba; ahora un tren con horario solo está en una parada cuando la parada lo retiene, y la búsqueda por cercanía queda para los trenes en manual. Y la primera parada puesta junto a un cartel se rotulaba dos veces. Una partida guardada con v0.9.9 (un tren aparcado con el registro viejo de «visto lejos») carga sin errores y el tren se descarga.
 
+## 18 dic: los récords de la Compañía (v0.10.0)
+
+Líneas 5 y 6 del orden de construcción ([prototipo.md](../prototipo.md)), en la rama `records`, con las decisiones de diseño delegadas en Claude. Un primer intento se cortó a medias por un error de red y dejó tres ficheros sin terminar (la lista de placas, el script y las recetas); se revisaron, se quedó casi todo y se acabó.
+
+- **Qué entró:** las 30 placas en una lista de datos (`record-list.lua`), las de los actos I y II en el mundo (un muro de placas en Ermita Halt, que hasta ahora era solo un nombre en el bosque, y la placa de Emsbach del mejor año del carbón), la medida (media de 10 min de lo producido en el Valle), las recompensas (tecnologías ocultas de +10 % y recetas de calidad fija), el libro de cuentas de la Compañía, m12 y m23, y una línea de placas en la ventana de metas.
+- **Lo que decidió la prueba de riesgos del epílogo:** la fórmula de la medida (`count = false` ya da unidades por minuto) y la calidad fija (`quality_min = quality_max`) venían comprobadas de [epilogo-spike.md](../epilogo-spike.md); aquí se calibró con cuatro hornos de piedra: 77,6/min para 75 esperados.
+- **Lo que pilló el juego real y no las pruebas sin juego:** el año de la placa iba como número en el nombre de la tecnología y Factorio no cargaba. Apuntado en las lecciones de [prototipo.md](../prototipo.md).
+- **Una pieza que faltaba:** Tallyman's Crossing aún no está en el Valle en esta rama, así que la placa de Emsbach espera a que el jugador llegue a Emsbach (m18) en vez de a la ruina (apuesta, [records-impl.md](../records-impl.md#la-placa-de-emsbach-m23)).
+- **Pruebas:** prueba nueva `e2e_records` (9/9), el libro en `e2e_gui` (22/22), las placas del acto I en la partida completa automática (118/118), y `e2e_act1` 14/14, `e2e_act2` 24/24, `e2e_progress` 39/39, `e2e_soak` 6/6.
+- **Revisión antes del commit** (otro agente, mismo día): una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas) cargada con el mod nuevo, sin errores, con y sin un cofre del jugador en el sitio del muro. Cambios: el libro abierto ya no se rehacía cada 10 s volviendo arriba la lista (ahora cambia las cifras en su sitio y solo se rehace cuando una placa cambia de estado); `setup()` vuelve a poner una placa que falte en el mundo; la primera captura con un cliente de verdad ([art/screens/records/](../../art/screens/records/)) enseñó que los textos de las dos placas del muro se pisaban, así que ahora son tres líneas cortas y las placas están a 6 casillas; el libro sale delante de la guía de inicio; en español, «Receta de la Compañía» en vez de «Company grade», «tras 1:23:45 de partida» en vez de «a las 1:23:45» (es tiempo de partida, no la hora) y «Tapada hasta que vuelva a funcionar: …».
+- **Pendiente de mirar jugando:** m12 dice «There's a bronze plate on that wall», pero suena con la primera placa del acto I batida, que puede ser la del lavadero o la de las caleras, que no están en el muro. Y si el texto al pasar el ratón y «Ver en el mapa» se ven bien en una partida con ventana.
+
+## 18 dic: Tallyman's Crossing en Emsbach
+
+### La segunda ruina de señales, en su sitio (v0.9.10)
+
+Tallyman's Crossing, la ruina de señales 2 (decidida por Jorge el 15 dic, [ruinas-senales.md](../ruinas-senales.md)), vivía solo en el patio de pruebas. Ahora está en Emsbach, origen (1520, 900), donde acaba la vía vieja, como planeaba [records-impl.md](../records-impl.md#tallymans-crossing-en-emsbach). Jorge había delegado en Claude estas decisiones, así que todo lo nuevo va como apuesta.
+
+- **El mapa mandó.** El plan salió de una vista a 4 casillas por píxel. Medido en el juego, bajo la línea de paso la tierra empieza en y ≈ 846 y al norte de y ≈ 813 hay mar profundo, que no se rellena nunca. La línea de paso empieza 20 casillas más al sur que en el plan, con un terraplén corto sobre la ensenada, y los trenes de paso salen antes. La línea de la báscula va de canal a canal sin cerrar ninguno.
+- **Pasillos `dry`.** El motor de señales secaba y vaciaba todo el recuadro de una ruina; en Emsbach eso habría rellenado un trozo de mar y borrado lo que hubiera. Ahora solo toca los pasillos bajo la vía y el sitio de la caseta, y solo cuenta como palanca una señal dentro de ellos: las señales del jugador junto a la vía no gastan palancas, y Marrow Bank (acto III) cabe en el mismo recuadro.
+- **La caseta dice qué admite** («Admits: Rail signal, Rail chain signal») y, si aún no se pueden fabricar, qué investigación las da, además de la última prueba fallida (v0.9.8). Pistas de Morwen a los 10 y 20 min de atasco (xT1, xT2), con el reloj parado hasta que las señales están investigadas; el plan decía 20 y 40, de antes de que las partidas a ciegas adelantaran todas las pistas, y m18 la marca en el mapa al entrar en Emsbach. Es una meta del acto II entre el puente y el pozo Maestro.
+- **Al despertar**, el tramo al sur hasta la orilla con un tope y las dos líneas pasan a ser del jugador.
+
+Pruebas: `e2e_signals` (la misma especificación en el patio), `e2e_act2` (en Emsbach: los 207 raíles en seco, nada sobre el puente, los apeaderos ni las menas, pistas, falla, despierta) y la partida completa automática, que ya la encuentra al llegar a Emsbach.
+
+![Tallyman's Crossing en Emsbach](../../art/screens/tallymans/tallymans-crossing.png)
+
+*Tallyman's Crossing dormida en Emsbach: la línea de paso, la de la báscula y la caseta (v0.9.10).*
+
+![Prueba fallida en Tallyman's Crossing](../../art/screens/tallymans/tallymans-dormant-test.png)
+
+*Una prueba de la Compañía en marcha: los dos trenes de carbón en la línea de la báscula y la caseta arriba a la izquierda (cliente, v0.9.10).*
+
+![El tramo al sur, despierta](../../art/screens/tallymans/tallymans-awake-south.png) ![La línea de la báscula hasta la costa](../../art/screens/tallymans/tallymans-awake-coast.png)
+
+*Despierta: el tramo al sur con su tope de muro y «Track restored», y el extremo este de la báscula con «To the coast» (cliente, v0.9.10).*
+
+En la revisión se cambiaron tres cosas: las pistas xT1 y xT2 a los 10 y 20 min (el plan decía 20 y 40, de antes de que las partidas a ciegas adelantaran todas las pistas) y con el reloj parado hasta investigar las señales; la comprobación de partidas viejas mira también el sitio de la caseta, y el tope de muro pasa al jugador con la vía. Se cargó una partida real de v0.9.9 con el mod nuevo: con Emsbach libre aparece la ruina, dormida y sin errores; con una vía del jugador sobre la línea de paso no se pone y la meta se da por hecha.
+
+## 18 dic: tres ramas en una (v0.10.0)
+
+`polish7` (v0.9.10, descarga en el apeadero), `records` (v0.10.0, los récords) y `tallymans` (v0.9.10, Tallyman's Crossing) se juntan en `polish7` como v0.10.0, con una sola entrada en los dos changelogs. Las tablas de [decisiones.md](../decisiones.md) y de versiones de [prototipo.md](../prototipo.md) llevan las filas de las tres.
+
+Lo único que cambió al juntarlas: `records` daba la placa de Emsbach y `rail-1` al oír m18 porque Tallyman's aún no estaba en el Valle. Ahora está, y esas dos placas esperan a que despierte, como pedía el plan ([records-impl.md](../records-impl.md#la-placa-de-emsbach-m23)); m18 solo las destapa en una partida vieja que no pudo colocar la ruina. `control_test2` y `e2e_records` lo comprueban así.
+
+Pruebas tras juntar: `locale_check` sin problemas, `control_test2`, `data_test` y `keys_test` bien, `e2e_records` 9/9, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_gui` 23/23, `e2e_playthrough` 123/123 (las metas cuentan «4 de 10»), `e2e_soak` 6/6.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |
@@ -216,6 +263,7 @@ La revisión de la misma versión encontró tres cosas. El nombre del almacén e
 | El pozo Maestro como final del acto II | 17 dic | Decía «fin del acto» con metas abiertas (ronda 5) | [prototipo.md](../prototipo.md), Histórico |
 | Patentes de ruina en gris desde el principio | 17 dic | Se leían como un bloqueo en las rondas 1, 2 y 5 | [prototipo.md](../prototipo.md), Histórico |
 | Tren «visto a 100 casillas» para descargar en el apeadero | 18 dic | Un lazo junto al pueblo nunca contaba (ronda 7) | [pueblos.md](../pueblos.md), Descartado |
+| Línea de paso de Tallyman's desde y = 801 | 18 dic | En el juego, ahí hay mar profundo; empieza en y = 821 | [ruinas-senales.md](../ruinas-senales.md) |
 
 ## Cifras
 

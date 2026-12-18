@@ -737,6 +737,27 @@ steps = {
       .. " incline awake " .. tostring(R("incline").state)
   end),
 
+  -- 0.10.0: the Company plates of act I stand uncovered (washery: the Ermita Halt wall and coal;
+  -- limekilns: brick) and are announced once the start guide is over, not during it
+  until_("Company plates of act I uncovered, announced after the start guide", function()
+    local S = storage.records
+    if not S then return false end
+    local n = 0
+    for _, id in ipairs({"coal-1", "iron-1", "copper-1", "brick-1"}) do
+      local st = S.plates[id] and S.plates[id].state
+      if st == "counting" or st == "beaten" then n = n + 1 end
+    end
+    return n == 4 and #S.announce == 0
+  end, 180, function()
+    local S = storage.records or {plates = {}, announce = {}}
+    local o = {}
+    for _, id in ipairs({"coal-1", "iron-1", "copper-1", "brick-1"}) do
+      local P = S.plates[id] or {}
+      o[#o + 1] = id .. "=" .. tostring(P.state) .. (P.best and string.format(" (best %.1f/min)", P.best) or "")
+    end
+    return table.concat(o, ", ") .. "; waiting to announce: " .. #(S.announce or {})
+  end),
+
   -- ACT II · Grindle Row: wade the strait, feed the village by hand
   step_smelt("stone", "stone-brick", 700, "stone into bricks for Grindle Row"),
   function()
@@ -1032,6 +1053,34 @@ steps = {
   end,
   until_("radio reaches Emsbach (m18)", function() return storage.radio.queued.m18 or storage.radio.sent.m18 end, 30,
     function() return "" end),
+  -- 0.9.10: Tallyman's Crossing is in Emsbach, 20 tiles from where m18 fires. Stand by its signal
+  -- box: the Company's signals fail a test, and the box says what went wrong, the levers in use
+  -- and which signals it admits.
+  function()
+    local T = storage.sig and storage.sig.ruins["tallymans-crossing"]
+    local ok = T and T.box and T.box.valid and game.surfaces[T.surface].name == api.surface
+    rec("Tallyman's Crossing stands in Emsbach with its signal box", ok and T.ox == 1520 and T.oy == 900
+      and (T.build_errors or 0) == 0, T and string.format("origin %d,%d, build errors %d", T.ox, T.oy, T.build_errors or 0) or "no ruin")
+    if not ok then return "stop" end
+    go(T.box.position.x, T.box.position.y + 4)
+    return true
+  end,
+  until_("Tallyman's: the signal box tells the failed test, the levers and the signals it admits", function()
+    local T = storage.sig.ruins["tallymans-crossing"]
+    local l
+    pcall(function() l = T.box.custom_status.label end)
+    local found = {}
+    local function walk(t) if type(t) ~= "table" then return end
+      if type(t[1]) == "string" then found[t[1]] = (found[t[1]] or 0) + 1 end
+      for k = 2, #t do walk(t[k]) end end
+    walk(l)
+    return T.fails >= 1 and found["toc-sig.report"] and found["toc-sig.hover-levers"] and found["toc-sig.hover-admits"]
+  end, 300, function()
+    local T = storage.sig.ruins["tallymans-crossing"]
+    local l
+    pcall(function() l = T.box.custom_status.label end)
+    return "runs " .. T.runs .. " fails " .. T.fails .. " " .. serpent.line(l)
+  end),
   function()
     local ids = {}
     for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id end
@@ -1050,9 +1099,9 @@ steps = {
     local gf = player().gui.screen.toc_goals
     rec("act goals went grindle, coal, bricks, Low Kessick in order and stay up",
       table.concat(gseen, ",") == "grindle,coal,bricks,lowkessick" and gf and gf.valid, table.concat(gseen, ","))
-    -- 0.9.9: nine goals (the rail goal after bread and tins), counted as asked
+    -- 0.9.9: the rail goal after bread and tins; 0.9.10: Tallyman's Crossing after the bridge (ten goals)
     local c = gf and gf.valid and gf.head.count.caption
-    rec("act goals count 4 of 9", type(c) == "table" and tonumber(c[2]) == 4 and tonumber(c[3]) == 9, serpent.line(c))
+    rec("act goals count 4 of 10", type(c) == "table" and tonumber(c[2]) == 4 and tonumber(c[3]) == 10, serpent.line(c))
     return true
   end,
 }
