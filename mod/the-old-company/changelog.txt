@@ -1,4 +1,22 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.1
+Date: 2026-12-18
+  Features:
+    - Each village lends you its old drawing office from stage 2, beside its goods shed: a lab that needs no power,
+      to research the patent it found right there. The bakery and cannery patents now cost 50 units of 15 s.
+    - Power reminder: a note and an alert when your boilers run out of fuel or water, your steam engines run out of
+      steam, or several of your machines are short of power, saying where.
+    - Places Morwen names on the radio (Hollow Cross, Tallyman's Crossing, the Maestro Pit, the coast) get a pin on
+      the map the first time she names them.
+  Changes:
+    - Village stage 3 uses 60 coal and 40 bricks a minute (was 90 and 60). The goods shed says what the next stage
+      will use before it begins.
+    - Stage 3 pays half the Trust per unit, and the Emsbach bridge costs 4,000 Trust (was 1,500).
+    - When Morwen asks a question, the radio comes to the front and a chat line says where to answer; the radio
+      button stays pressed while it is open, and the radio opens again once if it stays closed. A question left
+      unanswered says so when it is decided.
+    - The act goals' "Meanwhile" lines only list what is still to do.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.0
 Date: 2026-12-18
   Features:

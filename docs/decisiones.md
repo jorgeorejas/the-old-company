@@ -102,6 +102,21 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 18 dic 2026 (apuestas delegadas, v0.10.1)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octava ronda de partidas a ciegas (un veterano en v0.10.0). Rama `polish8`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** aviso de corriente en «Reminders»: calderas sin combustible o agua, máquinas de vapor sin vapor, 3 o más máquinas cortas de corriente; una vez por caída, con dónde | Rama `polish8` | [prototipo.md](prototipo.md) |
+| **Apuesta:** una pregunta de Morwen abre la radio delante, lo dice en el chat y deja pulsado el botón de la radio; con la radio cerrada un minuto, se abre otra vez una vez; decidida por silencio, una nota lo dice | Rama `polish8` | [radio-guion.md](radio-guion.md) |
+| **Apuesta:** las líneas «mientras tanto» de las metas de carbón y ladrillos dicen solo lo que falta | Rama `polish8` | [prototipo.md](prototipo.md) |
+| **Apuesta:** etapa 3 a 60 de carbón y 40 ladrillos por minuto (eran 90 y 60), y el almacén dice lo que gastará la etapa siguiente antes de llegar | Rama `polish8` | [pueblos.md](pueblos.md) |
+| **Apuesta:** la etapa 3 paga media Confianza por unidad; el puente de Emsbach cuesta 4.000; revisar los precios de las obras de los actos III y IV | Rama `polish8` | [pueblos.md](pueblos.md) |
+| **Apuesta:** oficina de dibujo de cada pueblo (laboratorio sin corriente junto al almacén) desde la etapa 2; patentes a 50 unidades de 15 s. Descartado: packs a cambio de Confianza | Rama `polish8` | [pueblos.md](pueblos.md), [arbol.md](arbol.md) |
+| **Apuesta:** los sitios que nombra la radio (Hollow Cross, Tallyman's, el pozo Maestro, la costa) llevan marca en el mapa la primera vez | Rama `polish8` | [radio.md](radio.md) |
+| Arnés: `craft` con `"front": true`, libro de cuentas en texto, quién encierra al jugador, otro combustible en la ranura, inicio por capítulos (`play new NOMBRE --chapter act3`) | Rama `polish8` | [herramientas.md](herramientas.md) |
+
 ## Sin confirmar que conviene llevar a Jorge
 
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).

@@ -55,7 +55,10 @@ if yard then
   yard.register(rest)
 end
 require("scripts.signals.radio")
-lib.on_deliver = function(id, msg) act2.ask.on_deliver(id, msg) end
+lib.on_deliver = function(id, msg)
+  act2.ask.on_deliver(id, msg)
+  goals.on_deliver(id, msg)
+end
 lib.on_radio_built = function(player) act2.ask.restore(player) end
 
 local SURFACE = lib.SURFACE
@@ -289,9 +292,38 @@ script.on_event(defines.events.on_chunk_generated, function(event)
   act2.terrain.on_chunk_generated(event)
 end)
 
+-- A chapter start (blind play only: tools/factorio/chapter.py): the save was built with acts I
+-- and II done and the player's character left standing where the chapter begins. The first
+-- player to join takes that character over, with what it carries.
+local function take_chapter(player)
+  if level.level_name ~= "blind-play" then return false end
+  local C = storage.chapter
+  local c = C and C.stand_in
+  if not (c and c.valid) or C.taken then return false end
+  local old = player.character
+  local ok = pcall(function() player.set_controller{type = defines.controllers.character, character = c} end)
+  if not ok or player.character ~= c then
+    -- move what it carries instead
+    player.teleport(c.position, c.surface)
+    local from, to = c.get_main_inventory(), player.get_main_inventory()
+    if from and to then
+      for i = 1, #from do if from[i].valid_for_read then to.insert(from[i]) end end
+    end
+    c.destroy()
+  elseif old and old.valid then
+    old.destroy()
+  end
+  C.taken = player.index
+  C.stand_in = nil
+  -- seen already, long ago: no survey map over the screen at the start
+  storage.map_shown = storage.map_shown or {}
+  storage.map_shown[player.index] = true
+  return true
+end
+
 script.on_event(defines.events.on_player_created, function(event)
   local player = game.get_player(event.player_index)
-  bring_to_valley(player)
+  if not take_chapter(player) then bring_to_valley(player) end
   lib.ensure_toggle(player)
   give_debug_kit(player)
   if level.level_name ~= "player-test" then valley_map.first(player) end
@@ -396,8 +428,11 @@ local function on_gui_click(event)
     if event.button == defines.mouse_button_type.right then
       lib.show_history(player, true) -- right-click: straight to the history
     else
+      -- a window made by this click (a player who joined after the last message, as at a chapter
+      -- start) opens: it would have been made visible and hidden in the same click
+      local had = player.gui.screen.toc_radio
       local f = lib.radio_frame(player)
-      f.visible = not f.visible
+      f.visible = not (had and had.valid and had.visible) or false
     end
   elseif el.name == "toc_radio_history" then
     lib.show_history(player)

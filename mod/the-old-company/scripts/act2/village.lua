@@ -20,17 +20,28 @@ local GOODS = {
 }
 -- Use grows with the stage (apuesta, 17 Dec 2026, Claude, after the round-5 blind playtests:
 -- both players met every demand on foot and a veteran who wanted trains never needed one).
--- Stages 1 and 2 stay walkable; stage 3 takes three times the coal and bricks and twice the
--- bread and tins: on foot, 72 of the 80 inventory slots every half hour for the coal and
--- bricks alone. Still possible on foot (a short shed costs no Trust, it only earns none);
--- the Halts are the easy way, and pay more.
+-- Stages 1 and 2 stay walkable; stage 3 takes twice the coal and bricks and twice the bread and
+-- tins (0.10.1; three times the coal and bricks in 0.9.9-0.10.0, which round 8's veteran found
+-- a cliff: his line could not keep up): on foot, 66 of the 80 inventory slots every half hour.
+-- Still possible on foot (a short shed costs no Trust, it only earns none); the Halts are the
+-- easy way, and pay more. The shed and the goals say the next stage's use before it begins.
 local STAGES = {
   {goods = {"coal"}, grow = {good = "coal", used = 600}},
   {goods = {"coal", "stone-brick"}, grow = {good = "stone-brick", used = 600}},
   -- stage 3: bread and tins; stage 4 (parts) comes with the coast, so the village stays here
   {goods = {"coal", "stone-brick", "toc-bread", "toc-tins"},
-   rates = {coal = 90, ["stone-brick"] = 60, ["toc-bread"] = 20, ["toc-tins"] = 10}},
+   rates = {coal = 60, ["stone-brick"] = 40, ["toc-bread"] = 20, ["toc-tins"] = 10},
+   -- Trust a unit pays at stage 3 (apuesta, 18 Dec 2026, Claude, after blind round 8: the
+   -- veteran had 14,000 Trust by 3:33 and the 1,500 bridge felt cheap). Stage 3 pays half per
+   -- unit of every good, so a stocked village pays about twice what it paid at stage 2 a minute
+   -- (140, or 210 by rail), not seven times.
+   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3}},
 }
+-- Trust one unit of good g pays at this stage (before freshness and the rail bonus).
+local function unit_trust(stage, g)
+  local st = STAGES[stage]
+  return (st and st.trust and st.trust[g]) or GOODS[g].trust
+end
 -- What a village of this stage uses of good g a minute.
 local function rate(stage, g)
   local st = STAGES[stage]
@@ -55,6 +66,7 @@ V.RAIL_GOAL = 500 -- goods unloaded at a Halt for the act goal "rail" (scripts/g
 -- A stop within HALT_ZONE tiles of a sign but not HALT_R says it is too far to be the Halt.
 V.HALT_ZONE = 60
 V.STAGES, V.GOODS = STAGES, GOODS
+V.unit_trust = function(stage, g) return unit_trust(stage, g) end
 
 -- The villages, in the order they appear. Grindle Row keeps its old storage place
 -- (storage.act2.village) so saves from before Low Kessick carry on.
@@ -189,6 +201,28 @@ function V.build(surface, id)
   V.refresh_status(d.id)
 end
 
+-- The drawing office (apuesta, 18 Dec 2026, Claude, after blind round 8): from stage 2 a lab
+-- that needs no power stands by the goods shed, so the patent the village finds can be
+-- researched there instead of 2,000 tiles away at the player's labs.
+function V.place_office(d, v)
+  if v.office and v.office.valid then return v.office end
+  local surface = lib.surface()
+  if not surface then return end
+  local at = {x = d.depot.x - 9.5, y = d.depot.y + 0.5}
+  local pos = surface.find_non_colliding_position("toc-drawing-office", at, 12, 1, true)
+  if not pos then return end
+  local e = lib.make(surface, "toc-drawing-office", pos)
+  if not e then return end
+  lib.set(e, "minable_flag", false)
+  lib.set(e, "destructible", false)
+  pcall(function()
+    e.custom_status = {diode = defines.entity_status_diode.green, label = {"entity-status.toc-drawing-office"}}
+  end)
+  v.office = e
+  v.office_label = lib.label(surface, {"toc-place.drawing-office"}, {pos.x, pos.y - 2.2}, 1)
+  return e
+end
+
 -- Older saves: Grindle Row was built with rows 1 (and maybe 2) before rows were tracked.
 local function fix_rows(v)
   if v.rows_built then return end
@@ -306,10 +340,22 @@ function V.growth(id)
   return {good = gr.good, used = math.min(v.used[gr.good] or 0, gr.used), need = gr.used, next = v.stage + 1}
 end
 
+-- What a stage uses a minute, every good: "From stage 3 it uses, a minute: 60 Coal, 40 ..."
+-- (apuesta, 18 Dec 2026, Claude: round 8's veteran met stage 3's use only once it had begun).
+function V.rates_text(stage)
+  local st = STAGES[stage]
+  if not st then return "" end
+  local parts = {}
+  for _, g in ipairs(st.goods) do
+    if is_item(g) then parts[#parts + 1] = {"toc-village.rate-good", rate(stage, g), g, V.item_name(g)} end
+  end
+  return {"toc-village.stage-rates", stage, join(parts)}
+end
+
 function V.grow_text(id)
   local g = V.growth(id)
   if not g then return {"toc-village.grow-last"} end
-  return {"toc-village.grow-next", g.next, g.need, V.item_name(g.good), g.used}
+  return {"toc-village.grow-next", g.next, g.need, V.item_name(g.good), g.used, V.rates_text(g.next)}
 end
 
 -- Goods a later stage wants, each with its stage; nil if none.
@@ -427,6 +473,7 @@ local function grow(d, v)
         d.stone.x, d.stone.y, ("[gps=%d,%d,%s]"):format(d.stone.x, d.stone.y, lib.SURFACE)})
     end
     unlock(d.unlocks)
+    if V.place_office(d, v) then lib.note({"toc-msg.village-office", place}) end
   elseif v.stage == 3 then
     lib.note({"toc-msg.village-stage3", place, rate(3, "coal"), rate(3, "stone-brick")})
   end
@@ -434,31 +481,36 @@ local function grow(d, v)
 end
 
 -- Take n of good g from the shed. Perishable goods are taken freshest last (the oldest
--- first, as a shopkeeper would); returns how many were taken and the Trust they pay.
+-- first, as a shopkeeper would); returns how many were taken and the Trust they pay. Trust
+-- keeps its fractions from one second to the next (half a Trust a coal at stage 3, half as
+-- much again by rail), in v.trust_frac.
 local take_plain
 local function take(d, i, g, n, v)
-  local got, trust = take_plain(d, i, g, n)
+  local per = unit_trust(v and v.stage or 1, g)
+  local got, trust = take_plain(d, i, g, n, per)
   -- the first goods used are the ones the villagers unloaded off a train: they pay more
   local r = v and math.min(got, (v.rail and v.rail[g]) or 0) or 0
   if r > 0 then
     v.rail[g] = v.rail[g] - r
     v.rail_used = (v.rail_used or 0) + r
-    -- the bonus keeps its fractions from second to second (1 coal a second pays 1.5 on average)
-    local b = trust * (r / got) * V.RAIL_BONUS + (v.rail_frac or 0)
-    local whole = math.floor(b)
-    v.rail_frac = b - whole
-    trust = trust + whole
+    trust = trust + trust * (r / got) * V.RAIL_BONUS
   end
-  return got, trust
+  if not v then return got, math.floor(trust + 0.5) end
+  -- an older save kept only the rail bonus's fractions
+  local b = trust + (v.trust_frac or 0) + (v.rail_frac or 0)
+  v.rail_frac = nil
+  local whole = math.floor(b + 1e-9)
+  v.trust_frac = b - whole
+  return got, whole
 end
 
-take_plain = function(d, i, g, n)
+take_plain = function(d, i, g, n, per)
   local spec = GOODS[g]
+  per = per or spec.trust
   if not spec.fresh then
     local got = i.remove{name = g, count = n}
-    return got, got * spec.trust
+    return got, got * per
   end
-  local per = spec.trust
   if g == "toc-tins" and d.tins_trust then per = per * d.tins_trust end
   local half_under = (g == "toc-bread" and d.fresh_bread) or 0.5
   local got, trust = 0, 0
@@ -481,7 +533,7 @@ take_plain = function(d, i, g, n)
     got = got + t
     trust = trust + t * (fresh < half_under and per / 2 or per)
   end
-  return got, math.floor(trust + 0.5)
+  return got, trust
 end
 
 
@@ -863,6 +915,11 @@ local function tick_one(d)
   -- a save that reached a stage before its row existed gets the row now
   for r = 1, v.stage do
     if not v.rows_built[r] and d.rows[r] then build_row(lib.surface(), d, v, r) end
+  end
+  -- a save from before 0.10.1 gets its drawing office at stage 2 or later
+  if v.stage >= 2 and not (v.office and v.office.valid) and not v.office_tried then
+    v.office_tried = true
+    if V.place_office(d, v) then lib.note({"toc-msg.village-office", {PLACE[d.id]}}) end
   end
   local i = inv(v)
   if not i then return end

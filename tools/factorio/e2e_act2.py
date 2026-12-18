@@ -295,8 +295,9 @@ for i = 1, 4 do local sl = sec and sec.get_slot(i) if sl and sl.value then o[#o 
 rcon.print('stage=' .. v.stage .. ' houses=' .. #v.houses .. ' walls=' .. ok .. '/' .. n .. ' board ' .. table.concat(o, ' '))""", mod=True)
     nums = [p.split("=")[1] for p in g3.split() if p.startswith("walls=")]
     whole = all(a == b for a, b in (x.split("/") for x in nums))
-    # 0.9.9: stage 3 uses 90 coal, 60 bricks, 20 bread and 10 tins a minute (30 min on the board)
-    row("Grindle Row stage 3", "stage=3" in g3 and "houses=19" in g3 and "coal=2700" in g3 and "stone-brick=1800" in g3
+    # 0.10.1: stage 3 uses 60 coal, 40 bricks, 20 bread and 10 tins a minute (30 min on the board;
+    # 90 and 60 in 0.9.9-0.10.0)
+    row("Grindle Row stage 3", "stage=3" in g3 and "houses=19" in g3 and "coal=1800" in g3 and "stone-brick=1200" in g3
         and "toc-bread=600" in g3 and "toc-tins=300" in g3 and whole, g3)
 
     # Bread: 20 fresh, then 20 stale (spoiled 60 %, under Grindle Row's 75 %): half Trust.
@@ -325,7 +326,7 @@ v.acc = {}
 
     # The Emsbach bridge: not enough Trust, then enough; a crew rebuilds it in a minute.
     early = f.lua(W + "storage.act2.trust = 100 rcon.print(tostring(W.ask('emsbach-bridge')))", mod=True)
-    f.lua(W + "storage.act2.trust = 1600 rcon.print('ok')", mod=True)
+    f.lua(W + "storage.act2.trust = 4100 rcon.print('ok')", mod=True)
     asked = f.lua(W + "rcon.print(tostring(W.ask('emsbach-bridge')) .. ' trust=' .. storage.act2.trust)", mod=True)
     f.run_ticks(62 * 60)
     done = f.lua(W + S + """
@@ -336,7 +337,7 @@ rcon.print('state=' .. st.state .. ' rails=' .. rails .. ' shoal_left=' .. shoal
   .. ' xB=' .. tostring(storage.radio.queued.xB or storage.radio.sent.xB))""", mod=True)
     row("villages rebuild the Emsbach bridge", early == "false" and asked.startswith("true trust=1") and "state=done" in done
         and "rails=0" not in done and "shoal_left=0" in done and "xB=true" in done,
-        f"with 100 Trust: {early}; with 1600: {asked}; after 62 s: {done}")
+        f"with 100 Trust: {early}; with 4100: {asked}; after 62 s: {done}")
 
 
 # Blind round 7's layout (0.9.10): a veteran's loop of track by Grindle Row, a loading stop
@@ -457,8 +458,9 @@ rcon.print('wagon bricks=' .. c.get_item_count('stone-brick') .. ' tins=' .. c.g
     row("the train round the loop, loaded at Doran pickup, is unloaded at Grindle Row Halt (radio beat)",
         "schedule=true" in sched and "wagon bricks=0" in first and "tins=0" in first and "rail_total=1230" in first
         and "first train said=1230" in first and "xR1=true" in first, sched + " | " + " ; ".join(seen[-4:]) + " | " + first)
-    # what came by rail pays half as much again: a minute at stage 3 uses 60 bricks (2 Trust each)
-    # and 10 tins (6 each), all rail goods, besides the coal and bread the shed does not have
+    # what came by rail pays half as much again: a minute at stage 3 uses 40 bricks (1 Trust each
+    # at stage 3, since 0.10.1) and 10 tins (3 each), all rail goods, besides the coal and bread
+    # the shed does not have
     snap = """
 local v = V.state()
 rcon.print(math.floor(storage.act2.trust) .. ' ' .. (v.used['stone-brick'] or 0) .. ' ' .. (v.used['toc-tins'] or 0)
@@ -466,7 +468,7 @@ rcon.print(math.floor(storage.act2.trust) .. ' ' .. (v.used['stone-brick'] or 0)
     a = [int(x) for x in f.lua(V + snap, mod=True).split()]
     f.run_ticks(60 * 60)
     b = [int(x) for x in f.lua(V + snap, mod=True).split()]
-    base = (b[1] - a[1]) * 2 + (b[2] - a[2]) * 6
+    base = (b[1] - a[1]) * 1 + (b[2] - a[2]) * 3
     got = b[0] - a[0]
     row("rail goods earn half as much Trust again", base > 0 and b[3] > a[3] and abs(got - base * 1.5) <= 2,
         f"a minute: {b[1] - a[1]} bricks and {b[2] - a[2]} tins used ({base} Trust on foot), +{got} Trust by rail")

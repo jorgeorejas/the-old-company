@@ -101,6 +101,8 @@ Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle 
 
 **Arreglo (17 dic 2026, Claude, v0.9.7):** la reacción a la pregunta 1 (mensaje 10) llegaba «en la siguiente entrega que usa Grindle Row», y el pueblo usa carbón cada segundo: los botones desaparecían un segundo después de salir y la respuesta quedaba en silencio sin que el jugador pudiera elegir (las dos partidas de la tercera ronda). Ahora llega con el siguiente carbón usado después de contestar, o a los 5 min si el jugador calla.
 
+**Apuesta (18 dic 2026, Claude, v0.10.1, tras la octava ronda de partidas a ciegas):** el veterano no vio la pregunta 2 (tenía la radio cerrada) y se decidió por silencio sin que nada lo dijera. Ahora, al preguntar, la ventana de la radio sale delante y una línea en el chat dice que la respuesta son los dos botones bajo sus palabras y que callar también es responder; el botón de la radio queda pulsado mientras la pregunta sigue abierta. Si la radio pasa un minuto cerrada con la pregunta abierta, se abre otra vez (una vez por pregunta) con otra línea. Si la pregunta se decide por silencio, una nota lo dice. Código: `scripts/act2/ask.lua`; textos: `locale/*/act2.cfg` (`ask-where`, `ask-waiting`, `ask-decided-silence`).
+
 ## Acto III: la costa de Saltmouth
 
 Aquí llega el primer giro: el canal pasa de RECORDING a LIVE. Cierra con el cargadero de mineral.

@@ -10,6 +10,7 @@
 -- per-player setting toc-goals, apart from toc-guide: turning the tutorial off still leaves
 -- the goals.
 local lib = require("scripts.lib")
+local MESSAGES = require("scripts.radio-messages")
 local L = require("layout-act2")
 local L1 = require("layout")
 local G = require("scripts.guide")
@@ -73,11 +74,29 @@ local function wait_lines(d, meanwhile)
   return l
 end
 
-local function meanwhile_coal() return {"toc-goals.meanwhile-coal"} end
+-- The "meanwhile" lines say only what is still to do (apuesta, 18 Dec 2026, Claude: round 8
+-- read "research Automated rail transportation" long after it was researched and the line ran).
+local function researched(name)
+  local ok, r = pcall(function() return game.forces["player"].technologies[name].researched end)
+  return ok and r
+end
+local function puzzles_left()
+  local R = hollow_cross()
+  return not lib.is_awake("maestro"), not (R == nil or R.state == "awake")
+end
 local function meanwhile_bricks()
+  local maestro_left, hc_left = puzzles_left()
   local m = ruin_at("maestro")
-  return {"toc-goals.meanwhile-bricks", math.floor(lib.dist(GRINDLE, m) / 10 + 0.5) * 10,
-    {"toc-remind.dir-" .. village.compass(GRINDLE, m)}}
+  local d, dir = math.floor(lib.dist(GRINDLE, m) / 10 + 0.5) * 10, {"toc-remind.dir-" .. village.compass(GRINDLE, m)}
+  if maestro_left and hc_left then return {"toc-goals.meanwhile-bricks", d, dir} end
+  if maestro_left then return {"toc-goals.meanwhile-maestro", d, dir} end
+  if hc_left then return {"toc-goals.meanwhile-hollowcross"} end
+  return nil
+end
+local function meanwhile_coal()
+  if village.rail_total() > 0 then return meanwhile_bricks() end
+  if researched("automated-rail-transportation") then return {"toc-goals.meanwhile-line"} end
+  return {"toc-goals.meanwhile-coal"}
 end
 
 local function used(g)
@@ -206,6 +225,85 @@ GO.GOALS = {
    end,
    done = function() return lib.is_awake("maestro") end},
 }
+
+-- Ruins the radio names get a pin on the map the first time it names them (apuesta, 18 Dec 2026,
+-- Claude, after blind round 8: Morwen named Tallyman's, Hollow Cross and the coast long before a
+-- goal pinned them, and the veteran had to guess where they were). Radio entries say which with
+-- `pin` (scripts/radio-messages.lua, scripts/signals/radio.lua). A pin goes once its ruin wakes.
+local SIGNAL = {type = "item", name = "rail-signal"}
+GO.PINS = {
+  hollowcross = {icon = SIGNAL,
+    at = function()
+      local R = hollow_cross()
+      if R and R.box and R.box.valid then return R.box.position end
+      local o = L.hollowcross_origin
+      return {x = o.x + 70, y = o.y}
+    end,
+    done = function() local R = hollow_cross() return R ~= nil and R.state == "awake" end},
+  [L.tallymans.id] = {icon = SIGNAL,
+    at = function()
+      local R = sig_ruin(L.tallymans.id)
+      if R and R.box and R.box.valid then return R.box.position end
+      local o = L.tallymans.origin
+      return {x = o.x - 20, y = o.y - 22}
+    end,
+    done = function() local R = sig_ruin(L.tallymans.id) return R ~= nil and R.state == "awake" end},
+  maestro = {icon = {type = "item", name = "constant-combinator"},
+    at = function() local r = ruin_at("maestro") return {x = r.x, y = r.y} end,
+    done = function() return lib.is_awake("maestro") end},
+  -- "The coast is open" (m26): the end of Tallyman's line, signed "To the coast"
+  coast = {icon = {type = "item", name = "rail"},
+    at = function() local o = L.tallymans.origin return {x = o.x + 97, y = o.y - 3} end,
+    done = function() return false end},
+}
+
+-- Called after a radio message is delivered (control.lua, lib.on_deliver).
+function GO.on_deliver(id, msg)
+  if not (msg and msg.pin) then return end
+  storage.radio_pins = storage.radio_pins or {}
+  for _, pid in pairs(msg.pin) do
+    if GO.PINS[pid] and not storage.radio_pins[pid] then storage.radio_pins[pid] = {since = game.tick} end
+  end
+end
+
+-- Once a second: place the radio's pins once the ground is charted; drop them once awake.
+local function radio_pins()
+  if not storage.radio_pins then
+    -- a save from before 0.10.1: the places already named get their pins now
+    storage.radio_pins = {}
+    for id in pairs(storage.radio and storage.radio.sent or {}) do
+      local msg = MESSAGES[id]
+      if msg and msg.pin then GO.on_deliver(id, msg) end
+    end
+  end
+  local pins = storage.radio_pins
+  local surface = lib.surface()
+  local force = game.forces["player"]
+  if not (surface and force) then return end
+  for pid, P in pairs(pins) do
+    local spec = GO.PINS[pid]
+    if spec and not P.gone then
+      local okd, done = pcall(spec.done)
+      if okd and done then
+        P.gone = true
+        if P.tag and P.tag.valid then P.tag.destroy() end
+        P.tag = nil
+      elseif not P.placed then
+        -- placed once; a pin the player deletes from the map stays deleted
+        local oka, at = pcall(spec.at)
+        if oka and at then
+          if not P.charted then
+            P.charted = true
+            pcall(force.chart, surface, {{at.x - 16, at.y - 16}, {at.x + 16, at.y + 16}})
+          else
+            local okt, tag = pcall(force.add_chart_tag, surface, {position = {at.x, at.y}, icon = spec.icon})
+            if okt and tag then P.tag = tag P.placed = true end
+          end
+        end
+      end
+    end
+  end
+end
 
 local function state()
   storage.goals = storage.goals or {players = {}, history = {}, revealed = {}}
@@ -347,6 +445,7 @@ end
 -- Once a second from control.lua.
 function GO.tick()
   if not storage.world_built then return end
+  radio_pins()
   local S = state()
   local active = GO.active()
   local idx, goal

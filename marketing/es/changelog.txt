@@ -1,4 +1,23 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.1
+Date: 2026-12-18
+  Features:
+    - Cada pueblo te presta su vieja oficina de dibujo desde la etapa 2, junto a su almacén: un laboratorio que no
+      necesita corriente, para investigar allí mismo la patente que ha encontrado. Las patentes de la panadería y la
+      conservera cuestan ahora 50 unidades de 15 s.
+    - Aviso de corriente: una nota y una alerta cuando tus calderas se quedan sin combustible o sin agua, tus
+      máquinas de vapor sin vapor o varias de tus máquinas van cortas de corriente, diciendo dónde.
+    - Los sitios que Morwen nombra por radio (Hollow Cross, Tallyman's Crossing, el pozo Maestro, la costa) se marcan
+      en el mapa la primera vez que los nombra.
+  Changes:
+    - La etapa 3 de un pueblo gasta 60 de carbón y 40 ladrillos por minuto (eran 90 y 60). El almacén dice lo que
+      gastará la etapa siguiente antes de que empiece.
+    - La etapa 3 da la mitad de Confianza por unidad, y el puente de Emsbach cuesta 4.000 de Confianza (eran 1.500).
+    - Cuando Morwen pregunta, la radio sale delante y una línea en el chat dice dónde contestar; el botón de la radio
+      queda pulsado mientras la pregunta está abierta y, si la radio sigue cerrada, se abre otra vez. Una pregunta
+      sin contestar lo dice al decidirse.
+    - Las líneas «Mientras tanto» de las metas del acto dicen solo lo que falta.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.0
 Date: 2026-12-18
   Features:

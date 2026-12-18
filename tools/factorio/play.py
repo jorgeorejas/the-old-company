@@ -2,6 +2,7 @@
 what a player would see (an AI agent, usually).
 
     python3 -m tools.factorio.play new GAME            # a fresh game; prints the first observation
+    python3 -m tools.factorio.play new GAME --chapter act3   # starts at act III (acts I-II done by script)
     python3 -m tools.factorio.play act GAME 'ACTIONS'  # ACTIONS: a JSON list (see `help`)
     python3 -m tools.factorio.play look GAME           # the last observation again
     python3 -m tools.factorio.play undo GAME           # forget the last turn
@@ -21,6 +22,7 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -70,8 +72,10 @@ stops after 10 minutes of game time.
   {"do": "craft", "recipe": "stone-furnace", "count": 2}      queue a hand craft (it takes time;
        crafting goes on while you do other things). Add "wait": true to wait until these are done
        (the queue is crafted in order, so whatever you queued before them comes first). "count"
-       is crafts: a craft of transport belts makes 2. Every screen shows the queue: what, how
-       many, and how long until each is done.
+       is crafts: a craft of transport belts makes 2. Add "front": true to craft these first: like
+       a player, you cancel what is queued, queue these, and queue the rest again in order (what was
+       half made starts over). Every screen shows the queue: what, how many, and how long until each
+       is done.
   {"do": "cancel-craft", "recipe": "iron-gear-wheel", "count": 10}   take crafts out of your
        queue, the last ones first (no recipe: everything; no count: all of that recipe); the
        ingredients come back to you.
@@ -554,7 +558,7 @@ def _crafting(cq, w, nm):
 
 
 # Windows whose lines are never folded into "unchanged": what the player is told to do next.
-NEVER_FOLD = ("(toc_goals,", "(toc_guide,")
+NEVER_FOLD = ("(toc_goals,", "(toc_guide,", "(toc_ledger,")
 
 
 def _windows(lines):
@@ -674,9 +678,54 @@ def _machine_recipes(lst, w, nm):
           + ", ".join(nm("entity", m) for m in r["machines"]))
 
 
+def _flat_caps(el):
+    """Every caption under a GUI element, in order (labels, progress bars), as one line."""
+    out = []
+    if el.get("type") == "progressbar":
+        out.append(f"{int((el.get('value') or 0) * 100)}%")
+    elif el.get("caption") is not None and el.get("type") not in ("button", "sprite-button"):
+        c = resolve(el["caption"])
+        if c:
+            out.append(c)
+    for c in el.get("children") or []:
+        out.extend(_flat_caps(c))
+    return out
+
+
+def _ledger_table(el, depth, w):
+    """The Company Ledger's table, one line per plate: its name, the Company's figure, yours, and
+    its button (round 8 asked for the plates and figures in the text view)."""
+    pad = "  " * depth
+    rows, order = {}, []
+    for c in el.get("children") or []:
+        m = re.match(r"toc_ledger_(icon|name|fig|you|show)_(.+)$", c.get("name") or "")
+        if not m:
+            continue
+        part, rid = m.group(1), m.group(2)
+        if rid not in rows:
+            rows[rid] = {}
+            order.append(rid)
+        rows[rid][part] = c
+    for rid in order:
+        r = rows[rid]
+        bits = []
+        if r.get("name"):
+            bits.append(" ".join(_flat_caps(r["name"])))
+        if r.get("fig"):
+            bits.append(" ".join(_flat_caps(r["fig"])))
+        if r.get("you"):
+            bits.append("you: " + " · ".join(_flat_caps(r["you"])))
+        line = pad + "- " + " | ".join(b for b in bits if b)
+        if r.get("show"):
+            line += f" [{resolve(r['show'].get('caption')) or 'Show'}] (button: {r['show'].get('name')})"
+        w(line)
+
+
 def _gui(el, depth, w, said=()):
     pad = "  " * depth
     t = el["type"]
+    if t == "table" and (el.get("name") or "").startswith("toc_ledger_table_"):
+        return _ledger_table(el, depth, w)
     bits = []
     cap = resolve(el.get("caption")) if el.get("caption") is not None else ""
     if t in ("frame",) and cap:
@@ -1053,10 +1102,20 @@ def _run(g, turns):
         out.unlink()
     env = dict(os.environ, SteamAppId="427520", SteamGameId="427520")
     ticks = (len(turns) + 1) * CAP_SECONDS * 60 + 36000
+    # a game started at a chapter loads the chapter's save (tools/factorio/chapter.py) and replays
+    # its turns from there, not from tick 0
+    chapter = g / "chapter.zip"
+    if chapter.exists():
+        start = ["--test-save", str(chapter)]
+        meta = g / "chapter.json"
+        if meta.exists():
+            ticks += int(json.loads(meta.read_text()).get("tick") or 0)
+    else:
+        start = ["--test-scenario", SCENARIO]
     t0 = time.time()
     with open(g / "run.out", "w") as log:
         r = subprocess.run([str(binary()), "--config", str(g / "config.ini"), "--mod-directory", str(g / "mods"),
-                            "--disable-audio", "--test-scenario", SCENARIO, "--test-arg", arg,
+                            "--disable-audio"] + start + ["--test-arg", arg,
                             "--test-ticks", str(ticks)],
                            stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, timeout=3600)
     secs = time.time() - t0
@@ -1109,7 +1168,7 @@ def _lock(g):
     return lock
 
 
-def play_turn(name, actions, fresh=False, kit=None):
+def play_turn(name, actions, fresh=False, kit=None, chapter=None):
     g = game_dir(name)
     if fresh:
         if g.exists() and _turn_files(g):
@@ -1117,6 +1176,14 @@ def play_turn(name, actions, fresh=False, kit=None):
         if kit:
             g.mkdir(parents=True, exist_ok=True)
             (g / "kit").write_text(kit)
+        if chapter:
+            # the chapter's save (built once and cached: tools/factorio/chapter.py), copied in so
+            # a later rebuild never changes a game being played
+            from .chapter import cached
+            save, facts = cached(chapter)
+            g.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(save, g / "chapter.zip")
+            (g / "chapter.json").write_text(json.dumps(facts))
     elif not (g.exists() and _turn_files(g)):
         raise SystemExit(f"no game called {name}: start it with  python3 -m tools.factorio.play new {name}")
     _prepare_game(g)
@@ -1141,6 +1208,11 @@ def play_turn(name, actions, fresh=False, kit=None):
             foot.append("Game errors:\n  " + "\n  ".join(o["_errors"]))
         text += "\n\n" + "\n".join(foot)
         n = len(turns) - 1
+        if n == 0 and (g / "chapter.json").exists():
+            ch = json.loads((g / "chapter.json").read_text()).get("chapter")
+            text = (f"(This game starts at chapter \"{ch}\": the acts before it were played by a script, as"
+                    " a player would play them. Your character stands where that player left off, with what"
+                    " they carried; the radio's history (right-click its button) says what was heard.)\n\n" + text)
         turns[-1]["text"] = text
         turns[-1]["full"] = full
         turns[-1]["wall_seconds"] = o["_wall_seconds"]
@@ -1159,6 +1231,9 @@ def main(argv):
     cmd = argv[0]
     if cmd == "new" and len(argv) == 2:
         print(play_turn(argv[1], FIRST_TURN, fresh=True))
+    elif cmd == "new" and len(argv) == 4 and argv[2] == "--chapter":
+        # start where an act begins, the earlier acts done honestly by script (tools/factorio/chapter.py)
+        print(play_turn(argv[1], FIRST_TURN, fresh=True, chapter=argv[3]))
     elif cmd == "new" and len(argv) == 4 and argv[2] == "--kit":
         # only to check the harness itself: the game starts with a kit (blind_play.lua, KITS)
         print(play_turn(argv[1], FIRST_TURN, fresh=True, kit=argv[3]))
