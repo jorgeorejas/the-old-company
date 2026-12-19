@@ -138,10 +138,10 @@ function geo.halfway_loop_spec(o)
     geo.signal(ctx, "rail-signal", -15, N, "west")    -- loop exit, westbound
   end
   spec.clue = function(ctx)
-    ctx.label({"toc-sig.clue-token"}, MID, Y + 6, 1.2, {0.8, 0.7, 0.6, 0.85})
+    ctx.sign({"toc-sig.clue-token"}, MID, Y + 6)
   end
   spec.reward = function(ctx)
-    ctx.label({"toc-sig.restored"}, 0, Y + 8, 1.4, {0.6, 0.95, 0.6})
+    ctx.sign({"toc-sig.restored"}, 0, Y + 8)
     if o.reward then o.reward(ctx) end
   end
   spec.routes = {
@@ -196,7 +196,7 @@ function geo.hollow_cross_spec(o)
     local c = L.clue
     if c then
       ctx.sprite("item/cargo-wagon", c.x, c.y, 2.6, 0.31, {0.45, 0.32, 0.22, 0.95})
-      ctx.label({"toc-sig.clue-wagon"}, c.x, c.y + 3.5, 1.2, {0.8, 0.7, 0.6, 0.85})
+      ctx.sign({"toc-sig.clue-wagon"}, c.x, c.y + 3.5)
     end
   end
   spec.reward = function(ctx)
@@ -213,7 +213,7 @@ function geo.hollow_cross_spec(o)
     if o.reward_rails ~= false then
       for _, r in ipairs(L.reward_rails or {}) do ctx.rail(r[1], r[2], r[3], r[4]) end
     end
-    if L.reward_label and o.reward_rails ~= false then ctx.label({"toc-sig.restored"}, L.reward_label.x, L.reward_label.y, 1.4, {0.6, 0.95, 0.6}) end
+    if L.reward_label and o.reward_rails ~= false then ctx.sign({"toc-sig.restored"}, L.reward_label.x, L.reward_label.y) end
   end
   return spec
 end

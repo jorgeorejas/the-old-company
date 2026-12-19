@@ -184,7 +184,18 @@ CAUSEWAY_BUILT = MOD + """
 local r = L4.causeway.rail
 local rails = s.count_entities_filtered{type = 'straight-rail', area = {{r.x1 - 1, r.y - 1}, {r.x2 + 1, r.y + 1}}}
 local shoal = s.count_tiles_filtered{area = {{r.x1, r.y - 1}, {r.x2, r.y + 1}}, name = 'toc-shoal'}
-rcon.print('state=' .. WK.state(L4.causeway.id).state .. ' rails=' .. rails .. ' shoal=' .. shoal .. ' xN1=' .. tostring(played('xN1')))
+-- v0.14.5: no Company sign stands on the new track (the gate's stood on it)
+local onrail = 0
+for _, sg in pairs(storage.signs or {}) do
+  local e = sg.entity
+  if e and e.valid and sg.layout then
+    local w = sg.layout.w / 2
+    if e.surface.count_entities_filtered{area = {{e.position.x - w, e.position.y - 1}, {e.position.x + w, e.position.y + 0.3}},
+        type = {'straight-rail', 'curved-rail-a', 'curved-rail-b', 'half-diagonal-rail'}} > 0 then onrail = onrail + 1 end
+  end
+end
+rcon.print('state=' .. WK.state(L4.causeway.id).state .. ' rails=' .. rails .. ' shoal=' .. shoal .. ' xN1=' .. tostring(played('xN1'))
+  .. ' signs_over_track=' .. onrail)
 """
 
 FEED = MOD + "F.feed() rcon.print('fed')"
@@ -248,7 +259,7 @@ AWAKE = MOD + """
 local lamps = 0
 for _, b in pairs(S.board or {}) do if type(b) == 'table' and b.lamp and b.lamp.valid and b.lamp.color.g > 0.5 then lamps = lamps + 1 end end
 rcon.print('state=' .. S.state .. ' after=' .. math.floor((game.tick - (storage.e2e_mill_tick or 0)) / 60)
-  .. ' awake_tick=' .. tostring(S.awake_tick) .. ' lamps=' .. lamps .. ' control_text=' .. tostring(S.control_text ~= nil)
+  .. ' awake_tick=' .. tostring(S.awake_tick) .. ' lamps=' .. lamps .. ' control_sign=' .. tostring(S.control_sign ~= nil and S.control_sign.valid)
   .. ' goal=' .. goal() .. ' furnace_minable=' .. tostring(S.furnace.minable_flag) .. ' ledger=' .. tostring(storage.act4.ledger_read ~= nil)
   .. ' works=' .. WK.state(L4.causeway.id).state .. ' m41_left=' .. tostring(R.queued['m41'] == true))
 """
@@ -545,9 +556,10 @@ for _, c in pairs(t.carriages) do c.destroy() end""", mod=True)
     out = f.lua(CAUSEWAY_ASK, mod=True)
     f.run_ticks(62 * 60)
     built = f.lua(CAUSEWAY_BUILT, mod=True)
-    row("the Number One causeway: 6,000 Trust (5,999 is short), rebuilt in a minute, its track laid, xN1",
+    row("the Number One causeway: 6,000 Trust (5,999 is short), rebuilt in a minute, its track laid, xN1, no sign on it",
         "short=false ok=true trust=0 state=building cost=6000" in out and "state=done" in built
-        and "rails=0" not in built and "shoal=0" in built and "xN1=true" in built, f"{out}; {built}")
+        and "rails=0" not in built and "shoal=0" in built and "xN1=true" in built and "signs_over_track=0" in built,
+        f"{out}; {built}")
 
     f.lua(FEED, mod=True)
     used, out = wait_for(f, LINE, "lit=4", 8 * MINUTE, step=30 * 60, between=FEED)
@@ -601,7 +613,7 @@ for _, c in pairs(t.carriages) do c.destroy() end""", mod=True)
     row("with the mill the furnace wakes after a minute of the whole line working, not before",
         "state=stirring" in early and "state=awake" in out and 60 <= after <= 240, f"{after} s; {early}; {out}")
     row("awake: the control lit, the furnace the Company's again; the goals at the furnace control; m41 not left queued",
-        "lamps=5" in out and "control_text=true" in out and "furnace_minable=false" in out and "goal=a4-control" in out
+        "lamps=5" in out and "control_sign=true" in out and "furnace_minable=false" in out and "goal=a4-control" in out
         and "m41_left=false" in out, out)
 
     late_question(f, row)

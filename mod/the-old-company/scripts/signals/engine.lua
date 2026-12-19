@@ -164,10 +164,11 @@ local function make_ctx(surface, R)
     end
     return e
   end
-  function ctx.label(text, x, y, scale, color)
+  -- A Company sign by the line (a name, a direction, or a story clue's plaque: scripts/signs.lua),
+  -- never words in the air.
+  function ctx.sign(text, x, y)
     local pos = abs(R, x, y)
-    R.renders[#R.renders + 1] = draw("draw_text", {text = text, surface = surface, target = pos,
-      color = color or {0.85, 0.8, 0.7, 0.9}, scale = scale or 1.5, alignment = "center", vertical_alignment = "middle"})
+    lib.sign(surface, text, pos)
     return pos
   end
   -- The ruin's track becomes the player's (a reward): its rails and fixed signals can be
@@ -189,19 +190,19 @@ local function make_ctx(surface, R)
       x_scale = scale or 1, y_scale = scale or 1, orientation = orientation or 0,
       tint = tint or {0.6, 0.5, 0.4, 0.8}, render_layer = "object"})
   end
-  -- Rolling stock that never moves (a clue): ghost prototypes, rust coloured.
+  -- Rolling stock that never moves (a clue): ghost prototypes, rust coloured and opaque, engine and
+  -- wagons alike (fourth pass, 19 dic 2026, Claude: the wagons kept the ghosts' see-through tint
+  -- and read as glass on the rail).
   function ctx.dead_train(x, y, dir, wagons)
     local stock = {}
     local loco = ctx.make(GHOST_LOCO, x, y, dir, {force = "neutral"})
-    if loco then
-      set(loco, "color", {0.45, 0.3, 0.2, 0.9})
-      stock[#stock + 1] = loco
-    end
+    if loco then stock[#stock + 1] = loco end
     local v = M.dir_vector(dir)
     for i = 1, wagons or 0 do
       local w = ctx.make(GHOST_WAGON, x - v.x * 7 * i, y - v.y * 7 * i, dir, {force = "neutral"})
       if w then stock[#stock + 1] = w end
     end
+    M.rust(stock)
     for _, e in pairs(stock) do
       set(e, "operable", false)
       if e.train then set(e.train, "manual_mode", true) end
@@ -210,6 +211,13 @@ local function make_ctx(surface, R)
     return stock
   end
   return ctx
+end
+
+M.RUST = {0.42, 0.27, 0.17, 1}
+function M.rust(stock)
+  for _, e in pairs(stock or {}) do
+    if e.valid then set(e, "color", M.RUST) end
+  end
 end
 
 function M.dir_vector(dir)
@@ -361,30 +369,52 @@ local function refresh_box(R)
   R.lever_list = list
   local add = function(o) if o then R.box_renders[#R.box_renders + 1] = o end end
   if R.state ~= "awake" then
-    -- the lever's number by each signal that holds one
+    -- the lever's number by each signal that holds one, on a number plate on a stake beside the
+    -- signal (as real signals carry their lever's number), on the side away from the track
+    -- (fourth pass, 19 dic 2026, Claude: bare number badges on a boulder or on the rail read as
+    -- debug ids; before that the words "Lever 1" in the air). The hover says where each is.
+    local face = lib.PROPS.numberplate and lib.PROPS.numberplate.face or {0, -0.48}
     for i, e in ipairs(list) do
       if i > R.levers then break end
-      add(draw("draw_text", {text = {"toc-sig.lever-tag", i}, surface = s, target = {e.position.x, e.position.y - 1.1},
-        color = {0.95, 0.55, 0.4, 0.95}, scale = 1.4, alignment = "center", vertical_alignment = "middle"}))
+      local icon = "virtual-signal/signal-" .. i
+      if not helpers.is_valid_sprite_path(icon) then icon = "virtual-signal/signal-info" end
+      local p = e.position
+      local at = {p.x + 0.9, p.y + 0.3}
+      for _, d in ipairs({{0, -1.1}, {0, 1.3}, {-1.1, 0.3}, {1.1, 0.3}}) do
+        local q = {p.x + d[1], p.y + d[2]}
+        local rails = s.count_entities_filtered{position = q, radius = 0.8,
+          type = {"straight-rail", "curved-rail-a", "curved-rail-b", "half-diagonal-rail", "rail-signal", "rail-chain-signal"}}
+        if rails == 0 then at = q break end
+      end
+      add(lib.prop(s, "numberplate", at))
+      add(draw("draw_sprite", {sprite = icon, surface = s, target = {at[1] + face[1], at[2] + face[2]},
+        x_scale = 0.3, y_scale = 0.3, render_layer = "higher-object-under"}))
     end
   end
-  add(draw("draw_text", {text = {"toc-place." .. R.id}, surface = s, target = abs(R, bx, by - 3.2),
-    color = {0.95, 0.85, 0.7}, scale = 1.6, alignment = "center", vertical_alignment = "middle"}))
+  -- the box's name board (a Company sign). What the box is doing is its instruments: the lever
+  -- frame (a lever pulled over for each signal holding one) and the box's signal lamp (dark idle,
+  -- amber while a test runs, red when the last one failed, green awake); the words are on its
+  -- hover (update_hover). Second pass, 19 dic 2026, Claude: "Levers in use: 4 of 4 · Waiting for
+  -- the Company timetable" was a readout lettered under the box. Fourth pass: the frame, its
+  -- levers and the lamp are rendered props (they were flat rectangles and dots, a GUI widget).
+  lib.sign(s, {"toc-place." .. R.id}, abs(R, bx, by - 3.2))
+  local fy = by - 1.45
+  do
+    local lamp
+    if R.state == "awake" then lamp = {0.35, 0.9, 0.35, 1}
+    elseif R.report then lamp = {0.95, 0.2, 0.12, 1}
+    elseif R.run and not R.run.failed then lamp = {1, 0.7, 0.15, 1} end
+    local lx = R.state ~= "awake" and bx + math.min(R.levers, 6) * 0.35 + 0.55 or bx + 1.6
+    for _, o in pairs(lib.lamp(s, abs(R, lx, fy), lamp)) do add(o) end
+  end
   if R.state ~= "awake" then
-    -- one small block per lever: red when a signal holds it, grey when free
-    for i = 1, R.levers do
-      local x = bx - (R.levers - 1) * 0.35 + (i - 1) * 0.7
-      local held = i <= used
-      add(draw("draw_rectangle", {surface = s, filled = true,
-        left_top = abs(R, x - 0.22, by - 2.3), right_bottom = abs(R, x + 0.22, by - 1.5),
-        color = held and {0.85, 0.28, 0.17, 0.95} or {0.35, 0.35, 0.35, 0.8}}))
+    local n = math.max(1, math.min(6, R.levers))
+    add(lib.prop(s, "leverframe-" .. n, abs(R, bx, fy)))
+    for i = 1, n do
+      local x = bx - (n - 1) * 0.35 + (i - 1) * 0.7
+      add(lib.prop(s, i <= used and "lever-pulled" or "lever-back", abs(R, x, fy), {layer = "higher-object-under"}))
     end
-    add(draw("draw_text", {text = {"toc-sig.levers", math.min(used, R.levers), R.levers}, surface = s,
-      target = abs(R, bx, by + 1.6), color = {0.9, 0.9, 0.9}, scale = 1.1, alignment = "center"}))
   end
-  local status = R.status or (R.held and {"toc-sig.held"}) or {"toc-sig.idle"}
-  add(draw("draw_text", {text = status, surface = s, target = abs(R, bx, by + 2.4),
-    color = R.status_color or {0.75, 0.75, 0.7}, scale = 1.1, alignment = "center"}))
   update_hover(R, used)
 end
 
@@ -526,10 +556,8 @@ local function spawn(R, route, index, name)
   local records = build_schedule(R, route)
   pcall(function() train.schedule = {current = 1, records = records} end)
   set(train, "manual_mode", false)
-  local tag = draw("draw_text", {text = {"toc-sig.ghost-tag", index, route_name(R, name)}, surface = s, target = {entity = loco, offset = {0, -2.5}},
-    color = {0.75, 0.85, 0.95, 0.8}, scale = 1, alignment = "center"})
   return {id = train.id, train = train, loco = loco, stock = stock, route = name, index = index,
-    born = game.tick, wait = 0, stall = 0, done = false, tag = tag,
+    born = game.tick, wait = 0, stall = 0, done = false,
     exit = abs(R, route.path[#route.path].x, route.path[#route.path].y)}
 end
 
@@ -643,8 +671,9 @@ local function fail(R, reason, where, who, entering)
     end
   end
   if where then
-    run.fx[#run.fx + 1] = draw("draw_text", {text = "✕", surface = s, target = where, color = {1, 0.3, 0.2},
-      scale = 4, alignment = "center", vertical_alignment = "middle", time_to_live = PAUSE_AFTER_FAIL})
+    -- where it went wrong: the game's warning sign, blinking (it was a red "✕" drawn as a word)
+    run.fx[#run.fx + 1] = draw("draw_sprite", {sprite = "utility/warning_icon", surface = s, target = where,
+      x_scale = 1.2, y_scale = 1.2, blink_interval = 30, time_to_live = PAUSE_AFTER_FAIL})
   end
   local limit = SPECS[R.id].limit_s
   local key
@@ -989,6 +1018,15 @@ function M.release(id)
   return true
 end
 function M.count_signals(R) return count_signals(R) end
+
+-- Every box drawn again (older saves, 0.14.5: the name board becomes a sign, the lever tags icons).
+function M.refresh_all()
+  for _, R in pairs(S().ruins or {}) do
+    if type(R) == "table" and R.box then pcall(refresh_box, R) end
+    -- a dead train from before the fourth pass: rust, not the ghosts' see-through tint
+    if type(R) == "table" and R.dead_trains then M.rust(R.dead_trains) end
+  end
+end
 
 -- Testing: do what a player would do (spec.solution: signals to take away and
 -- to place, relative to the origin), then restart the test.

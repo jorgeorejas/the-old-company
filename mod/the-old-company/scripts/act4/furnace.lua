@@ -96,11 +96,6 @@ local function belt(surface, x1, y1, x2, y2, out, skip)
   end
 end
 
-local function words(surface, key, at, dy, scale)
-  return lib.draw("draw_text", {text = key, surface = surface, target = {at.x, at.y + (dy or -2)},
-    color = {0.85, 0.8, 0.7, 0.9}, scale = scale or 1.1, alignment = "center", vertical_alignment = "middle"})
-end
-
 -- A bunker says what it takes: its item drawn on its lid and on hover (a playtest of v0.12.0
 -- could not tell the ore bunker from the coal one: a filter only shows in the bunker's window).
 function M.mark_bunker(surface, S, e, item)
@@ -253,19 +248,19 @@ function M.build(surface)
   end
   -- the gap, marked and hoverable
   lib.gap_marker(surface, S, "toc-gap-slag", G)
-  S.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
-    left_top = {G.x - 1.5, G.y - 1.5}, right_bottom = {G.x + 1.5, G.y + 1.5}, draw_on_ground = true})
-  -- names on the ground
-  S.texts = {
-    words(surface, {"toc-act4.sidings"}, {x = W.stop.x - 12, y = W.rail.y + 4}, 0, 1.4),
-    words(surface, {"toc-act4.offices"}, {x = (O.left_top.x + O.right_bottom.x + 1) / 2, y = O.left_top.y}, -1.2, 1.4),
-    words(surface, {"toc-act4.tip"}, W.slag_tip, -3.8, 1.2),
-    words(surface, {"toc-act4.station-coke"}, W.coke_oven, -2.2),
-    words(surface, {"toc-act4.station-stoves"}, {x = (W.stoves[1].x + W.stoves[2].x) / 2, y = W.stoves[1].y}, -2.4),
-    words(surface, {"toc-act4.station-converter"}, W.converter, -3.2),
-    words(surface, {"toc-act4.tank"}, W.tank, -2.2),
-  }
-  lib.label(surface, {"toc-place.furnace"}, {F.x, F.y - 6.5}, 2.5)
+  -- where the missing piece goes: the footing of what stood there (fourth pass: a white outline
+  -- read as a debug box)
+  S.gap_mark = lib.footing(surface, G, 3, 3)
+  -- the works' names on Company signs, each station's too (and its hover note, below)
+  lib.sign(surface, {"toc-act4.sidings"}, {W.stop.x - 12, W.rail.y + 4})
+  lib.sign(surface, {"toc-act4.offices"}, {(O.left_top.x + O.right_bottom.x + 1) / 2, O.left_top.y - 1.2})
+  lib.sign(surface, {"toc-act4.tip"}, {W.slag_tip.x, W.slag_tip.y - 3.8})
+  lib.sign(surface, {"toc-act4.station-coke"}, {W.coke_oven.x, W.coke_oven.y - 2.2})
+  lib.sign(surface, {"toc-act4.station-stoves"}, {(W.stoves[1].x + W.stoves[2].x) / 2, W.stoves[1].y - 2.4})
+  lib.sign(surface, {"toc-act4.station-converter"}, {W.converter.x, W.converter.y - 3.2})
+  lib.sign(surface, {"toc-act4.tank"}, {W.tank.x, W.tank.y - 2.2})
+  M.tank_hover(S)
+  lib.sign(surface, {"toc-place.furnace"}, {F.x, F.y - 6.5})
   for _, e in pairs(machines) do if e then lib.sleep(e) end end
   -- what goes in and what comes out, on hover (never the gap's machine)
   lib.hover_note(S.oven, "n1-oven")
@@ -284,27 +279,139 @@ end
 -- The station board, over the furnace control: a lamp per station and one for the gap
 ---------------------------------------------------------------------------
 local ORDER = {"coke", "stoves", "furnace", "converter", "gap"}
-local GREY, GREEN = {0.35, 0.35, 0.35, 0.9}, {0.35, 0.95, 0.4, 1}
+local GREEN = {0.35, 0.95, 0.4, 1}
+
+-- The board: a Company enamel board on two posts with five lamp sockets (a rendered prop, fourth
+-- pass, 19 dic 2026, Claude: a flat dark rectangle with flat green dots read as a GUI widget), its
+-- title lettered on its top band, each station's icon over its lamp; a lamp lit is its glass glowing
+-- green. An older board (drawn with flat shapes) is drawn again, each lamp as it was lit.
+local LAMP_Y, ICON_Y, TITLE_Y, FEET_Y = 0.65, -0.25, -1.1, 1.8
+
+local DARK = {0.1, 0.11, 0.1, 0.35}
+local function glass(surface, x, B, on)
+  return lib.lamp_glass(surface, {x, B.y + LAMP_Y}, on and GREEN or DARK, 0.5)
+end
 
 function M.board(surface, S)
   S.board = S.board or {}
   local B = W.board
-  for i, id in ipairs(ORDER) do
-    if not S.board[id] then
+  if not (S.board.props and S.board.panel and S.board.panel[1] and S.board.panel[1].valid) then
+    local was = {}
+    for _, id in ipairs(ORDER) do
+      local b = S.board[id]
+      if b then
+        was[id] = b.on
+        pcall(function()
+          if b.on == nil and b.lamp and b.lamp.valid and b.lamp.type == "circle" then
+            local c = b.lamp.color
+            was[id] = c and (c.g or c[2] or 0) > 0.8
+          end
+        end)
+        lib.destroy_render(b.lamp); lib.destroy_render(b.icon); lib.destroy_render(b.rim)
+        S.board[id] = nil
+      end
+    end
+    lib.destroy_render(S.board.title)
+    for _, o in pairs(S.board.panel or {}) do lib.destroy_render(o) end
+    S.board.panel = {lib.prop(surface, "stationboard", {B.x, B.y + FEET_Y})}
+    S.board.props = true
+    -- its title lettered on the board's top band
+    S.board.title = lib.world_text(surface, {"toc-act4.board"}, {B.x, B.y + TITLE_Y}, {scale = lib.LETTER_SCALE,
+      vertical_alignment = "middle"})
+    for i, id in ipairs(ORDER) do
       local x = B.x + (i - 3) * 1.1
       S.board[id] = {
-        lamp = lib.draw("draw_circle", {surface = surface, filled = true, radius = 0.32, color = GREY, target = {x, B.y + 0.6}}),
-        icon = lib.draw("draw_sprite", {surface = surface, sprite = M.ICON[id], target = {x, B.y - 0.3}, x_scale = 0.55, y_scale = 0.55}),
+        on = was[id] or false,
+        lamp = glass(surface, x, B, was[id]),
+        icon = lib.draw("draw_sprite", {surface = surface, sprite = M.ICON[id], target = {x, B.y + ICON_Y},
+          x_scale = 0.55, y_scale = 0.55, render_layer = "higher-object-under"}),
       }
     end
   end
-  S.board.title = S.board.title or lib.draw("draw_text", {text = {"toc-act4.board"}, surface = surface, target = {B.x, B.y - 1.3},
-    color = {0.85, 0.8, 0.7, 0.9}, scale = 0.9, alignment = "center", vertical_alignment = "middle"})
+end
+
+-- Older saves (before 0.14.5), before their words in the air go: the control's sign (lit, or out
+-- if its "Lit" already read "Out"), the tank's hover; the board gets its panel.
+function M.after_migrate()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not (S and S.entities) then return end
+  if S.board then
+    lib.destroy_render(S.board.title); S.board.title = nil
+    for _, o in pairs(S.board.panel or {}) do lib.destroy_render(o) end
+    S.board.panel = nil
+  end
+  S.texts = nil
+  M.tank_hover(S)
+  if S.state == "awake" then
+    local out = false
+    pcall(function()
+      local t = S.control_text and S.control_text.valid and S.control_text.text
+      out = type(t) == "table" and t[1] == "toc-act4.control-out"
+      -- or the control's sign said so (the first cut of the signs: its words, now its hover)
+      local sg = storage.signs and storage.signs["n1-control"]
+      local st = sg and (sg.state or (type(sg.text) == "table" and sg.text[2]))
+      if type(st) == "table" and st[1] == "toc-act4.control-out" then out = true end
+    end)
+    M.control_lamp(S, not out)
+  end
+  lib.destroy_render(S.control_text)
+  S.control_text = nil
+end
+
+-- Older saves: the station board on its panel (after their words in the air have gone)
+-- Saves from before this pass's props (world_text 3): the board and the control's lamp, drawn as
+-- props (control.lua calls board_again too).
+function M.after_props()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not (S and S.entities) then return end
+  if S.control_lamps then
+    local sg = storage.signs and storage.signs["n1-control"]
+    local st = sg and sg.state
+    M.control_lamp(S, not (type(st) == "table" and st[1] == "toc-act4.control-out"))
+  end
+end
+
+function M.board_again()
+  local S = storage.ruins and storage.ruins[M.ID]
+  local surface = lib.surface()
+  if S and S.board and surface then M.board(surface, S) end
+end
+
+-- "Gas for the stoves": its Company sign, and the tank's hover
+function M.tank_hover(S)
+  if S.tank and S.tank.valid then
+    lib.set(S.tank, "custom_status", {diode = defines.entity_status_diode.green, label = {"toc-act4.tank"}})
+  end
+end
+
+-- The furnace control's Company sign: "Furnace control: lit", "... out" when the crew takes it
+-- down, and a glow by it while lit (until 0.14.5 the word "Lit" floated under it; a bare orange
+-- dot in between read as an overlay).
+M.LAMP_LIT = {1, 0.62, 0.25, 1}
+function M.control_lamp(S, lit)
+  local surface = lib.surface()
+  if not (surface and S.control and S.control.valid) then return end
+  lib.destroy_render(S.control_lamp); S.control_lamp = nil
+  -- its name on a plate, lit or out on the plate's hover and as a lamp on the control (second
+  -- pass, 19 dic 2026, Claude: "Furnace control: Lit" was on/off in words)
+  S.control_sign = lib.sign(surface, {"toc-act4.control"}, {W.control.x + 2.2, W.control.y + 0.9},
+    {id = "n1-control", style = "toc-act4.control", state = {lit and "toc-act4.control-lit" or "toc-act4.control-out"}})
+  lib.destroy_render(S.control_light)
+  for _, o in pairs(S.control_lamps or {}) do lib.destroy_render(o) end
+  -- a signal lamp on its post by the control (a rendered prop, fourth pass: a bare dot read as an
+  -- overlay), its glass amber while lit
+  S.control_lamps = lib.lamp(surface, {W.control.x + 1.1, W.control.y - 0.3}, lit and M.LAMP_LIT or nil)
+  S.control_light = nil
 end
 
 local function lamp(S, id, on)
   local b = S.board and S.board[id]
-  if b and b.lamp then pcall(function() b.lamp.color = on and GREEN or GREY end) end
+  if not b or b.on == on then return end
+  b.on = on
+  lib.destroy_render(b.lamp)
+  local i = 0
+  for k, x in ipairs(ORDER) do if x == id then i = k end end
+  b.lamp = glass(lib.surface(), W.board.x + (i - 3) * 1.1, W.board, on)
 end
 
 ---------------------------------------------------------------------------
@@ -420,11 +527,7 @@ local function wake()
   for _, id in ipairs(ORDER) do lamp(S, id, true) end
   for _, e in pairs(S.entities or {}) do if e and e.valid then lib.set(e, "minable_flag", false) end end
   if S.ins and S.ins.gap_in and S.ins.gap_in.valid then lib.set(S.ins.gap_in, "disabled_by_script", false) end
-  local surface = lib.surface()
-  if surface and S.control and S.control.valid then
-    S.control_text = lib.draw("draw_text", {text = {"toc-act4.control-lit"}, surface = surface,
-      target = {W.control.x, W.control.y + 1.6}, color = {1, 0.75, 0.45, 1}, scale = 1, alignment = "center"})
-  end
+  M.control_lamp(S, true)
   lib.note({"toc-msg.furnace-awake"})
 end
 M.force_wake = function()

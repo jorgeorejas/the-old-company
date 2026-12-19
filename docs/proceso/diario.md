@@ -546,7 +546,7 @@ Pruebas: `locale_check` sin problemas (1.040 claves); `control_test2`, `data_tes
 
 ## 19 dic: tras la undécima ronda a ciegas (v0.14.3)
 
-Un veterano jugó desde el mando del horno (capítulo `act4-control`, v0.14.1) hasta Nauvis con «Finish the work»: 14 de 14 metas, unos 90 turnos, 3:08:45 de juego, diversión 7/10. Los hallazgos y lo que cambió están en [pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141); las apuestas, en [decisiones.md](../decisiones.md). Rama `polish11` (la 0.14.2 son los letreros del mapa, en otra rama).
+Un veterano jugó desde el mando del horno (capítulo `act4-control`, v0.14.1) hasta Nauvis con «Finish the work»: 14 de 14 metas, unos 90 turnos, 3:08:45 de juego, diversión 7/10. Los hallazgos y lo que cambió están en [pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141); las apuestas, en [decisiones.md](../decisiones.md). Rama `polish11` (la 0.14.2 eran los letreros del mapa, en otra rama; llegaron como 0.14.5).
 
 - **El muro de Rocket fuel.** 43 min y tres viajes por el mapa para 300 unidades con ciencia azul. Abaratar Rocket fuel de vainilla cambiaría el árbol de todo el que use el mod, así que la Compañía trae su propia patente: la decisión abre la oficina de dibujo de la vieja plataforma, un laboratorio sin corriente como los de los pueblos, con «Company rocket fuel» (50 × 15 s, roja y verde). Las metas lo dicen antes de la decisión y después dónde está.
 - **La pregunta que se cerró en un segundo.** No era la 6 sino la 4. m37 (el libro de cuentas) esperó media hora en la cola de la radio, detrás del hueco entre mensajes, y llegó con el horno ya encendido; su reacción espera «al siguiente hito», que ya había pasado, y tomó el silencio al segundo. Lo mismo explica «Number One Works…» oído en el muelle: era m36, también en cola. Ahora ninguna reacción llega antes de un minuto de pregunta abierta (`ask.ready`, las seis), m36 y m37 son urgentes y e9q cuenta solo las preguntas hechas. `e2e_act4` lo reproduce: m37 con el horno despierto, abierta a los 2 s y a los 52, m38c pasado el minuto.
@@ -594,3 +594,86 @@ Se leyó el diff contra `e23b956` y se jugó a ciegas desde `act4-pad` y desde `
 Se hizo además una partida real de 0.14.3 (`git archive e23b956`) guardada con la plataforma despertando y otra a bordo de Upcast antes de E5, cargadas con 0.14.4: sin errores, la oficina y la patente siguen, las marcas de placas pasan a una por sitio, y un propulsor mirado antes de E5 hace que E6 salga sin otro paso del ratón.
 
 Arreglos: la marca de un sitio de placas que el jugador borra del mapa volvía cada 10 s; ahora no vuelve (`e2e_records` lo comprueba). En el arnés, el segundo `hover` del mismo edificio en un turno perdía los cambios de su primera línea (el estado, «— working»): ahora salen como «now: …» (`e2e_harness`).
+
+## 19 dic: letreros en vez de letras en el aire (v0.14.5)
+
+Jorge preguntó en el chat: «¿No hay algo tipo carteles?», con el enlace al mod [sign-post](https://mods.factorio.com/mod/sign-post) de Quezler. Hasta aquí los nombres del mundo eran letras sueltas en el aire (`rendering.draw_text`): unas 190 en una partida del acto IV, en seis tamaños y cinco colores, algunas repetidas en el mapa y muchas diciendo el estado de algo («3 of 4 levers», «Waiting for the line», «Lit»).
+
+- **Letreros de la Compañía.** Sin depender de sign-post: el panel de texto de Factorio 2.x (`display-panel`) hace lo mismo. `toc-sign` es una copia de la Compañía (no se mina, no se abre, sin cables ni receta) con una chapa esmaltada dibujada en código con los colores de los bocetos (`art/sprites/draw_sign.py`). Con Alt el nombre sale encima, al pasar el ratón también, y los principales salen en el mapa con su icono.
+- **Una regla para cada texto** ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)): nombres y avisos fijos en letreros; el estado al pasar el ratón, en las metas o en el Ledger; de lejos, solo iconos y luces (el visto o la cruz de la parada, el número de la palanca, el piloto del mando del horno, la barra del carbonero, el icono gris de Rocket fuel, el objeto de cada placa).
+- **El idioma:** el panel solo admite texto plano. El mod pide la traducción al primer jugador conectado y la escribe en todos los letreros.
+- **Partidas viejas:** al cargar, se quitan todas las letras del aire y se ponen los letreros donde estaban los nombres. En la partida del acto IV de 0.14.0, con el horno encendido: 191 textos fuera, 52 letreros, y el piloto del mando encendido. `e2e_migrate` lo prueba ahora también con partidas de 0.14.0.
+- **Las partidas a ciegas** siguen viendo lo mismo: `look` cuenta los letreros cercanos y lo que dicen, y `map` pone en sus etiquetas los que salen en el mapa.
+
+| Antes | Después |
+| --- | --- |
+| ![Caseta de Halfway Loop, antes](../../art/screens/maptext/a3-halfway-loop-lever-tags-before.jpg) | ![Caseta de Halfway Loop, después (cuarta pasada)](../../art/screens/maptext/a3-halfway-loop-lever-tags-after.jpg) |
+| ![Mando del horno, antes](../../art/screens/maptext/a4-furnace-board-control-before.jpg) | ![Mando del horno, después (cuarta pasada)](../../art/screens/maptext/a4-furnace-board-control-after.jpg) |
+
+*Las parejas eran de la misma partida de 0.14.0 y el mismo encuadre, en `art/screens/maptext-before/` y `art/screens/maptext-after/` (rehechas en la segunda revisión, abajo). En `main` quedan ocho escenas antes y después de la cuarta pasada, reducidas, en `art/screens/maptext/` ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)); las tandas enteras, en la historia de `maptext`.*
+
+Pruebas: `locale_check` sin problemas (1.032 claves); `control_test2`, `debug_test`, `data_test`, `keys_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes, igual); `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 43/43, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 24/24, `e2e_harness` 15/15, `e2e_epilogue` 43/43, `e2e_migrate` 40/40 (las ocho partidas viejas, también de 0.14.0, sin letras en el aire y con sus letreros), `e2e_playthrough` 427/427 y `e2e_soak` 6/6 (3.225 UPS con todo despierto, 7.683 en el escenario real).
+
+### Segunda revisión, el mismo día
+
+Un juez a ciegas miró las 23 parejas de capturas antes y después. Lo que vio, y lo que cambia ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145), [decisiones.md](../decisiones.md)):
+
+- **No se leía ningún letrero.** El rótulo propio del panel con Alt sale de unos 6 píxeles a zoom 1, con cualquier zoom. Ahora el nombre va **pintado encima del letrero** en el estilo de la casa (`lib.world_text`: la letra con contorno del juego, pergamino, solo con Alt, como el nombre de una parada de tren), más grande en los sitios principales; el rótulo del panel, apagado. Es una `LocalisedString`: cada jugador lo lee en su idioma.
+- **Faltaba lo que hay que ver de un vistazo.** El letrero lleva también el estado que pintaría la Compañía o la lectura de un instrumento: «Number One gate (shut)», «Thornfell Causeway (broken)», «The estuary viaduct (broken)», «Furnace control: Lit», «T = 9» en el mareógrafo y en el reloj, «Levers in use: 4 of 4 · Waiting for the Company timetable» bajo cada caja, «Rocket fuel: not researched yet». Vuelven como letreros los tanques del muelle, las estaciones del horno, la jaula y el torno del Maestro, arriba y abajo del plano inclinado, el almacén de cada pueblo, «Track restored» y «The line runs on from the viaduct». Las placas de récord pintan su cadena y la cifra de la Compañía.
+- **Lo que parecía depuración:** el carbonero era un rectángulo gris sobre el agua (ahora un barco, `lib.ship`, igual que el petrolero); el tablero del horno, cinco puntos verdes en el suelo (ahora un panel con su título); el piloto del mando, un punto naranja (ahora su letrero); las palancas, barras rojas sin nada (ahora una fila de palancas en un marco, con la lectura debajo); el visto de una parada flotaba sobre la locomotora (ahora en la parada, del tamaño de los iconos del juego).
+- **Letreros en el agua:** el de una calzada rota caía sobre el agua. Un letrero va siempre a la casilla seca más cercana, y el de una obra, junto a su tablón.
+- **Un fallo del primer corte:** al cargar una partida vieja, lo que se pintaba antes de quitar las letras del aire (el letrero del mando del horno, las placas) se habría borrado con ellas. Ahora se quitan antes que nada, y lo que ya está pintado sobre un letrero no se toca.
+- **Las capturas**, otra vez y con el mismo encuadre antes y después: las dos con la partida de 0.14.0 (antes, con el mod de 0.14.0; después, la misma partida cargada con este), en `art/screens/maptext-before/` y `art/screens/maptext-after/`. El cliente de capturas lleva el idioma del Steam de Jorge, así que lo pintado sale en español.
+
+Pruebas: `locale_check` sin problemas (1.034 claves); `control_test2`, `debug_test`, `data_test`, `keys_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes, igual); `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 43/43, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_harness` 15/15, `e2e_epilogue` 43/43, `e2e_gui` 24/24, `e2e_migrate` 40/40 (ocho partidas viejas: ninguna letra fuera del estilo de la casa, cada letrero pintado), `e2e_playthrough` 427/427 y `e2e_soak` 6/6 (3.084 UPS con todo despierto, 7.909 en el escenario real).
+
+### Medidas a escala real, el mismo día
+
+Las capturas de la segunda revisión eran de 960×600 y alejadas: así no se juzga si una letra se lee. Antes de cambiar nada más, medimos con lo que ve un jugador: 1920×1080, zoom 1 y 0,5, con Alt y sin Alt, en inglés, sin suavizado ([arte.md](../arte.md#medidas-a-escala-real-19-dic-2026-claude), [herramientas.md](../herramientas.md#capturas)). Sin cambios en el mod.
+
+- **Referencia del juego base** (`art/screens/maptext-ref/`): el rótulo del panel de texto con Alt tiene letras de 6 px y no crece con el zoom; un panel de 2×1 o 3×1 lo sigue mostrando, igual de pequeño. Factorio 2.1 no pinta el nombre de una parada de tren en el suelo con Alt: lo enseña en el mapa y al pasar el ratón.
+- **El estado actual** (`art/screens/maptext-v1/`, los 21 encuadres): lo pintado se lee, pero flota. Los nombres de sitio (a escala 2,2, letras de 25 px) son de 4 a 7 veces más anchos que su chapa de 40×14 px, y sin Alt la chapa es un rectángulo oscuro que no dice nada. Siguen en el aire lecturas y cifras: «Levers in use: 4 of 4 · Waiting for the Company timetable», «Furnace control: Lit», «T = 94», «Token instrument: OUT OF ORDER», «Rocket fuel: not researched yet», las cifras de la Compañía bajo cada placa, y la pista «The 6:40 coal…» sobre la hierba.
+- **La herramienta:** `screens` gana `--res`, `--no-alt`, `--locale`, `--full` y `--no-aa`; `lettering_ref.py` hace la referencia. El cliente de capturas espera 10 s tras entrar (si no, no hacía la captura) y se las pide al jugador conectado.
+
+### Tercera pasada, el mismo día
+
+Con las medidas delante, el líder (Claude) fijó cinco reglas ([decisiones.md](../decisiones.md), [arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)): el texto va sobre un letrero que se ve como objeto; un letrero lleva nombres y avisos fijos, nunca cifras ni estados; los letreros son dibujos de verdad (Blender, nada de IA); la letra, la del juego, en la cara del letrero; las pistas, placas.
+
+- **Los dibujos:** `art/blender/sign.py` hace tres maquetas (tablón esmaltado sobre dos postes, chapa más baja, placa de bronce en un poste) con la cámara de `studio.py`; `make_signs.py` las saca en todos los anchos (tablón de 3 a 10 casillas, chapa de 2 a 10) con su sombra. Vista previa: `art/sign/preview.png`.
+- **El ancho:** cada letrero es tan ancho como su nombre. `tools/signs/widths.py` mide los textos con la letra del juego, en los dos idiomas; en la partida se usa la traducción del primer jugador. Las letras van en la cara, a escala 1,2 (tablón) o 1 (chapa).
+- **Fuera de los letreros:** la lectura de la caja de señales pasa a una lámpara junto al marco de palancas; «T =» del mareógrafo y del reloj, a una esfera con aguja; «Furnace control: Lit», a una lámpara; «(shut)», «(broken)», al pasar el ratón; «Rocket fuel: not researched yet», a un icono tachado con Alt; las cifras de las placas de récord, al pasar el ratón y al Ledger. Fuera también los letreros de la jaula y el torno del Maestro y los de «Crude oil» y «Light oil» (el juego ya enseña el fluido de un tanque). El círculo del apeadero solo sale en el suelo al señalar o al llevar una parada.
+- **Dónde:** en tierra, sin vías, edificios ni otros letreros debajo, quitando los árboles que lo taparían.
+- **Partidas de `cfd8e87`:** cambian solas al cargar (`world_text` 2). `e2e_migrate` las prueba.
+- Capturas: `art/screens/maptext-v2/`, los 21 encuadres de `maptext-v1/` a 1920×1080, zoom 1 y 0,5, con y sin Alt (en la historia de `maptext`).
+
+### Cuarta pasada, el mismo día
+
+El juez a ciegas de las capturas de `31d203b` dio por buenos los letreros, pero vio aún capas de depuración en todo lo demás: el carbonero era un contorno verde con una barra, los huecos cajas blancas, el pozo un rectángulo negro, la caja de señales rayas y un círculo, el tablero del horno cinco puntos. Y dos tamaños de letra que no casaban, iconos perdidos sobre el esmalte, frases largas en letreros, el tren fantasma transparente, chapas de tanque que se echaban de menos.
+
+- **Atrezo en Blender** (`art/blender/props.py`, `make_props.py`): barcos, esfera en su pilar, lámpara, marco de palancas y palancas, tablero de estaciones, boca de pozo, zapatas, rollo de cable, chapa de número. Se dibujan como sprites (`lib.prop`); el carbonero llena sus bodegas de mineral.
+- **Letras:** un solo tamaño (1,25) y letreros un poco más anchos; disco crema para el icono; placas de pistas de dos postes y hasta 10 casillas.
+- **Avisos:** vuelven «Crude oil» y «Light oil»; el icono de Rocket fuel tachado se ve sin Alt; frases largas, al hover.
+- **Partidas de `31d203b`:** cambian solas al cargar (`world_text` 3, `lib.migrate_props`). `e2e_migrate` las prueba.
+- Capturas retomadas en `art/screens/maptext-v2/` (algunos encuadres movidos para que se vea lo que se juzga; en la historia de `maptext`).
+
+### Encima de v0.14.4: la rama `signs` (v0.14.5)
+
+`maptext` salió de `act4` (0.14.0) y mientras tanto llegaron `polish10`, `polish11` y `polish12` (0.14.1, 0.14.3, 0.14.4). Se juntó todo en un solo commit sobre `polish12` (`git merge --squash`), para que los 160 MB de capturas de la historia de `maptext` no entren: quedan ocho escenas antes y después, en JPG de menos de 300 KB, en `art/screens/maptext/` ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)), y `measurements.json` de la referencia. La vista previa de los letreros (`art/sign/preview.png`) pasa de 1,5 MB a 200 KB con 256 colores.
+
+Lo que chocaba:
+
+- **Las placas en el mapa.** `polish12` puso una marca y un rótulo por sitio («Company plates: 15 (0 beaten)»); `maptext` había quitado el texto del mapa y dejado una marca por placa. Queda lo de `polish12` con el rótulo como nombre, sin cifras («Company plates»), y apartado de los nombres de los letreros del mapa: en Number One, el letrero «Number One Works» está 3 casillas bajo las placas y el rótulo se va encima (`records.label_at`). `e2e_records` comprueba que ningún rótulo pisa otro nombre.
+- **Los textos nuevos de 0.14.3 y 0.14.4**, que eran letras en el aire: la oficina de dibujo de la plataforma tiene su chapa («Drawing office», con el icono del laboratorio); «Company rocket fuel: not researched yet» bajo el hueco pasa al ratón sobre el hueco, con el icono tachado de la cuarta pasada encima, y se quita con cualquiera de las dos investigaciones. La máquina equivocada en un hueco se queda como estaba (rojo al pasar el ratón y un texto que sube y se va).
+- **Las partidas viejas:** `e2e_migrate` carga también 0.14.3, 0.14.4 y la cuarta pasada de `maptext` (`515b97a`). Las de la rama de los letreros pasan de una marca por placa a una por sitio.
+- **Un fallo de `maptext` que salió al probar:** en la partida de `515b97a` el letrero de la puerta de Number One estaba sobre la vía de la calzada, que los pueblos tienden después de ponerlo (un letrero no choca con nada). Ahora se pide al norte de esa vía, y al acabar una obra o al actualizar el mod el letrero que tenga una vía debajo se vuelve a poner al lado (`lib.signs_off_rails`). `e2e_act4` lo comprueba tras la calzada.
+- **La prueba de las partidas viejas** contaba solo los letreros del Valle: en una partida decidida también está el de Upcast, en su plataforma.
+- Los demás choques eran de texto: las dos ramas añadían secciones al final de las mismas páginas, los changelogs, `info.json` (0.14.5) y una prueba de `e2e_act3`.
+
+| La oficina de dibujo y el hueco del combustible | Las placas de Number One |
+| --- | --- |
+| ![La vieja plataforma removida: el hueco con el combustible tachado y la chapa de la oficina de dibujo](../../art/screens/signs/signs-pad-office-gap.jpg) | ![Las quince placas de Number One con su letrero y el de Number One Works debajo](../../art/screens/signs/signs-number-one-plates.jpg) |
+
+*1920×1080 con Alt, en inglés, reducidas a 1280. El rótulo del mapa no sale en una captura: `take_screenshot` solo dibuja el mundo.*
+
+Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111 (nueve versiones), `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 (7.951 UPS el escenario real, 3.387 todo despierto).
+

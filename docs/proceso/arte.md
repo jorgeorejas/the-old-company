@@ -82,6 +82,14 @@ Tras la primera tanda de iconos se estudiaron los iconos oficiales de edificios 
 
 ![Opciones de icono](../../art/proceso/icon-options.png)
 
+### Letreros de la Compañía (v0.14.5, tercera pasada)
+
+Tres maquetas en Blender (`art/blender/sign.py`): un tablón esmaltado oscuro con el borde rojo minio y un filete crema sobre dos postes de hierro con zapata de piedra, una chapa más baja igual, y una placa de bronce con el borde verdín en un poste. Cámara de `studio.py` (3/4, 64 px por casilla, ×√2) y pasada de sombra; `make_signs.py` saca cada ancho (tablón de 3 a 10, chapa de 2 a 10) en `graphics/entity/signs/`. La cara se deja lisa: las letras las pone el juego encima, con su letra. Vista previa: `art/sign/preview.png`. Sustituye a la chapa dibujada en código (`art/sprites/draw_sign.py`), que queda solo para las partidas viejas ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)).
+
+### Atrezo de la Compañía (v0.14.5, cuarta pasada)
+
+Maquetas en Blender (`art/blender/props.py`) con la cámara y la luz de los letreros: barcos (casco negro, cubierta de madera, puente, chimenea; el carbonero con escotillas y una pila de mineral por bodega), esfera de instrumento en un pilar, lámpara de hierro con cristal (el color lo pone el juego), marco de palancas de 1 a 6 con palancas echadas o atrás, tablero de estaciones con cinco cristales, boca de pozo con brocal, zapatas de hormigón con pernos, rollo de cable y chapa de número. `make_props.py` las saca con su sombra en `graphics/entity/props/` y escribe `prototypes/props_list.lua`. Vista previa: `art/props/preview.png` ([arte.md](../arte.md#atrezo-de-la-compañía-cuarta-pasada-19-dic-2026-claude)).
+
 ## Antes y después
 
 El prototipo v0.3 (5cc5efd, PR 1) traía otro arte. El sprite del lavadero era la imagen isométrica generada por IA que se rechazó, y su icono era esa misma imagen encogida. Los demás iconos y las dos tecnologías salían de `art/sprites/draw_icons.py`: polígonos con contorno, dibujados con Pillow. Todo eso se sustituyó en el mismo día (15 dic 2026).

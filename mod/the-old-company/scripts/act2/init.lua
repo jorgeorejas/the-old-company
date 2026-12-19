@@ -132,7 +132,7 @@ function M.tick()
       ask.reaction(2, "m22")
       local a = ask.answer(2) or "c"
       local street = {a = "toc-place.street-a", b = "toc-place.street-b", c = "toc-place.street-c"}
-      lib.label(lib.surface(), {street[a]}, {L.village.street2_label.x, L.village.street2_label.y}, 1.4)
+      lib.sign(lib.surface(), {street[a]}, {L.village.street2_label.x, L.village.street2_label.y})
     end
   end
   M.beats(v)

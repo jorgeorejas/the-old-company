@@ -64,11 +64,10 @@ function W.build(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   R.entities, R.feed, R.state, R.seconds = all, feed, "dormant", 0
   R.overlay = lib.dim(surface, box)
-  R.gap_mark = lib.draw("draw_rectangle", {
-    surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
-    left_top = {G.x - 1.5, G.y - 1.5}, right_bottom = {G.x + 1.5, G.y + 1.5}, draw_on_ground = true,
-  })
-  lib.label(surface, {"toc-place." .. WR.id}, {WR.x, WR.y - WR.h / 2 - 1.5}, 2.5)
+  -- where the missing piece goes: the footing of what stood there (fourth pass: a white outline
+  -- read as a debug box)
+  R.gap_mark = lib.footing(surface, G, 3, 3)
+  lib.sign(surface, {"toc-place." .. WR.id}, {WR.x, WR.y - WR.h / 2 - 1.5})
 end
 
 -- What each piece says on hover: what goes in and what comes out, never the missing

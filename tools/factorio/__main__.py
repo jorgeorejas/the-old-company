@@ -16,6 +16,7 @@ USAGE = """usage: python -m tools.factorio <command>
   save NAME                         save to the private saves folder
   log [N] [REGEX]                   last lines of the server logs
   screens [SHOT...] [--at NAME=X,Y[@ZOOM]]... [--setup LUA] [--map] [--client] [--gui] [--branch B] [--save FILE] [--keep]
+          [--res WxH] [--no-alt] [--locale L] [--full] [--no-aa]   (text judging: real client)
                                     pictures of the game: no shots = the whole Act I set
                                     (before/after each ruin, capsule) plus a contact sheet;
                                     shots: capsule-before, washery-before, washery-after, ..., radio.
@@ -66,10 +67,14 @@ def main(argv):
                 a = rest[i]
                 if a == "--at":
                     targets.append(rest[i + 1]); i += 1
-                elif a in ("--setup", "--branch", "--save"):
+                elif a in ("--setup", "--branch", "--save", "--res", "--locale"):
                     opts[a[2:]] = rest[i + 1]; i += 1
-                elif a in ("--gui", "--keep", "--client"):
+                elif a in ("--gui", "--keep", "--client", "--full"):
                     opts[a[2:]] = True
+                elif a == "--no-alt":
+                    opts["alt"] = False
+                elif a == "--no-aa":
+                    opts["aa"] = False
                 elif a == "--map":
                     opts["style"] = "map"
                 else:

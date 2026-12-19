@@ -62,9 +62,23 @@ local function state(id)
 end
 W.state = state
 
+-- The notice board says on hover what the work is and whether it is broken, being rebuilt or
+-- rebuilt (apuesta, 19 dic 2026, Claude: "(broken)" used to float after the work's name).
+local function board_hover(w, st)
+  if not (st.board and st.board.valid) then return end
+  local diode = defines.entity_status_diode
+  local key = ({broken = "toc-works.state-broken", building = "toc-works.state-building", done = "toc-works.state-done"})[st.state]
+  local d = st.state == "done" and diode.green or (st.state == "building" and diode.yellow or diode.red)
+  lib.set(st.board, "custom_status", {diode = d, label = {"toc-works.board-hover", {w.name}, {key or "toc-works.state-broken"}, w.cost}})
+end
+
+-- where a work's sign stands: beside its notice board
+local function sign_at(w) return {w.board.x + 2.5, w.board.y + 0.5} end
+
 function W.build(surface)
   for _, w in ipairs(WORKS) do
     local st = state(w.id)
+    if st.built then board_hover(w, st) end
     if not st.built then
       st.built = true
       st.board = lib.make(surface, "toc-works-board", {w.board.x + 0.5, w.board.y + 0.5})
@@ -73,10 +87,10 @@ function W.build(surface)
         lib.set(st.board, "destructible", false)
         lib.set(st.board, "operable", false)
       end
-      lib.label(surface, {"toc-works.board"}, {w.board.x + 0.5, w.board.y - 1.2}, 1)
-      st.text = lib.draw("draw_text", {text = {"toc-works.broken", {w.name}}, surface = surface,
-        target = {w.label.x, w.label.y}, color = {0.85, 0.75, 0.6, 0.9}, scale = 2,
-        alignment = "center", vertical_alignment = "middle"})
+      -- the work's Company sign, by its notice board on the bank: its name; broken until it is
+      -- rebuilt on its hover (the gap itself shows it). Not over the gap: it is open water.
+      lib.sign(surface, {w.name}, sign_at(w), {id = "works:" .. w.name, style = w.name, state = {"toc-sign.state-broken"}})
+      board_hover(w, st)
     end
   end
 end
@@ -148,6 +162,7 @@ function W.ask(id)
   st.state = "building"
   st.start_tick = game.tick
   st.done_tick = game.tick + w.seconds * 60
+  board_hover(w, st)
   lib.note({"toc-works.started", {w.name}, w.cost})
   for _, d in ipairs(village.DEFS) do village.refresh_status(d.id) end
   return true
@@ -171,7 +186,10 @@ local function finish(w, st)
   st.rails = w.lay and w.lay(surface) or lay_rails(surface, w)
   st.state = "done"
   st.done_at = game.tick
-  if st.text then pcall(function() st.text.text = {w.name} end) end
+  board_hover(w, st)
+  lib.sign_state("works:" .. w.name, {"toc-sign.state-rebuilt"})
+  -- a sign the new track crosses steps aside (v0.14.5)
+  lib.signs_off_rails()
   if w.done_msg then lib.enqueue(w.done_msg) end
   lib.note({"toc-works.finished", {w.name}})
   for _, d in ipairs(village.DEFS) do village.refresh_status(d.id) end
@@ -249,6 +267,20 @@ function W.status()
     out[#out + 1] = {"toc-works.status", {w.name}, {key}, w.cost, village.trust()}
   end
   return out
+end
+
+-- Older saves (before 0.14.5): the boards get their hover, and each work's sign (put up where
+-- its name floated, over the water for a causeway) goes beside its board.
+function W.hover_all()
+  for _, w in ipairs(WORKS) do
+    local st = state(w.id)
+    if st.built then
+      board_hover(w, st)
+      if storage.signs and storage.signs["works:" .. w.name] then
+        lib.sign_state("works:" .. w.name, {st.state == "done" and "toc-sign.state-rebuilt" or "toc-sign.state-broken"})
+      end
+    end
+  end
 end
 
 -- Debug: rebuild without asking (and without spending).

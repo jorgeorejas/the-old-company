@@ -75,9 +75,12 @@ function M.build(surface)
   end
   S.walls, S.gate = walls, gate
   S.gate_open = false
-  lib.label(surface, {"toc-place.number-one"}, {2410, 420}, 4)
-  S.gate_text = lib.draw("draw_text", {text = {"toc-act4.gate-shut"}, surface = surface, target = {GATE.x - 3, (GATE.y1 + GATE.y2) / 2 + 0.5},
-    color = {0.85, 0.75, 0.6, 0.9}, scale = 1.4, alignment = "right", vertical_alignment = "middle"})
+  lib.sign(surface, {"toc-place.number-one"}, {2410, 420})
+  -- the gate's Company sign: its name; shut or open on its hover (the gate itself shows it)
+  -- (north of the causeway's track, y 527, which the villages lay up to the gate: v0.14.5, it stood
+  -- on it)
+  lib.sign(surface, {"toc-act4.gate"}, {GATE.x - 5.5, GATE.y1 - 1.5},
+    {id = "n1-gate", state = {"toc-sign.state-shut"}})
   return S
 end
 
@@ -88,7 +91,7 @@ function M.open_gate()
   for _, g in pairs(S.gate or {}) do if g.valid then g.destroy() end end
   S.gate = {}
   S.gate_open = game.tick
-  if S.gate_text then pcall(function() S.gate_text.text = {"toc-act4.gate-open"} end) end
+  lib.sign_state("n1-gate", {"toc-sign.state-open"})
 end
 
 local function inside(p)

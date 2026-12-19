@@ -452,6 +452,122 @@ for _, g in pairs({{name = "toc-gap-3x3", w = 3, h = 3}, {name = "toc-gap-2x1", 
   }})
 end
 
+-- The Company signs (apuesta, 19 dic 2026, Claude; the idea of signs is Jorge's, after the mod
+-- sign-post by Quezler): every name the Company left in the world is lettered on one of these,
+-- never floating in the air (docs/arte.md, «Texto en el mundo»). Copies of the game's display
+-- panel: the sign's name on hover and, for the main sites, on the map (display_panel_show_in_chart);
+-- its icon drawn on the left of the face. The name on the face is lettered by the script
+-- (lib.world_text, Alt-mode): the panel's own caption is a few pixels high at any zoom.
+-- The Company's, not the player's: no item, no recipe, not minable, not blueprintable, no wires,
+-- collides with nothing.
+--   toc-sign-board-<W>[-i]  a site's name board, W tiles wide (3 to 10), 0.9 tiles of face
+--   toc-sign-plate-<W>[-i]  a small name or a notice, W tiles wide (2 to 10), 0.75 tiles of face
+--                           (-i: with the cream roundel the sign's icon is drawn on)
+--   toc-sign-plaque-<W>     a story clue: dark bronze, W tiles wide (2 to 10), its title on the
+--                           face in Alt, the clue on hover
+--   toc-sign-plaque         the third pass's one-post plaque: kept so those saves load
+--   toc-sign            the 0.14.5 first cut (a 1-tile plate): kept so older saves load; each one
+--                       is replaced on load (lib.migrate_signs)
+-- Sprites: Blender blockouts, art/blender/sign.py and make_signs.py (no AI).
+do
+  local base = data.raw["display-panel"] and data.raw["display-panel"]["display-panel"]
+  local function company_sign(name, w, face_y, sprite_layers, sel)
+    local sign = deepcopy(base)
+    sign.name = name
+    sign.icon = nil
+    sign.icons = {{icon = G .. "icons/icon-company-sign.png", icon_size = 64}}
+    sign.flags = {"placeable-off-grid", "not-blueprintable", "not-deconstructable", "not-flammable",
+      "not-repairable", "not-upgradable", "no-copy-paste", "not-rotatable"}
+    sign.minable = nil
+    sign.placeable_by = nil
+    sign.hidden_in_factoriopedia = true
+    sign.factoriopedia_simulation = nil
+    sign.corpse = nil
+    sign.dying_explosion = nil
+    sign.max_health = 1000
+    sign.collision_box = {{-0.29, -0.29}, {0.29, 0.29}}
+    sign.collision_mask = {layers = {}}
+    sign.selection_box = sel
+    sign.selection_priority = 40
+    sign.circuit_wire_max_distance = 0
+    sign.circuit_connector = nil
+    sign.draw_copper_wires = false
+    sign.draw_circuit_wires = false
+    sign.open_sound = nil
+    sign.close_sound = nil
+    sign.water_reflection = nil
+    sign.sprites = {north = sprite_layers(), east = sprite_layers(), south = sprite_layers(), west = sprite_layers()}
+    sign.text_shift = {0, -face_y - 0.6}
+    sign.text_color = {0.85, 0.8, 0.7, 1}
+    sign.background_color = {0, 0, 0, 0}
+    sign.max_text_width = 400
+    return sign
+  end
+  local function rendered(kind, w, ic)
+    local file = G .. "entity/signs/" .. kind .. "-" .. w .. (ic or "")
+    return function()
+      local px = (w + 3.4) * 64
+      return {layers = {
+        {filename = file .. ".png", width = px, height = 175, scale = 0.5, shift = {0, -0.375}},
+        {filename = file .. "-shadow.png", width = px, height = 175, scale = 0.5,
+          shift = {0, -0.375}, draw_as_shadow = true},
+      }}
+    end
+  end
+  if base then
+    local out = {}
+    -- the first cut's 1-tile plate (older saves)
+    local old = company_sign("toc-sign", 1, 0.4, function()
+      return {layers = {
+        {filename = G .. "entity/company-sign.png", width = 128, height = 128, scale = 0.5},
+        {filename = G .. "entity/company-sign-shadow.png", width = 128, height = 128, scale = 0.5, draw_as_shadow = true},
+      }}
+    end, {{-0.65, -0.75}, {0.65, 0.2}})
+    old.icon_draw_specification = {shift = util.by_pixel(0, -6.5), scale = 0.3}
+    out[#out + 1] = old
+    -- face centre above the post's foot, in tiles (sign.py: face z + its front), and the icon's spot:
+    -- on a cream roundel 0.6 tiles in from the left end (the -i sprites; a sign with no icon has
+    -- none). One lettering size on every sign (fourth pass): the plate's face is as tall as it needs.
+    for _, ic in pairs({"", "-i"}) do
+      for w = 3, 10 do
+        local e = company_sign("toc-sign-board-" .. w .. ic, w, 1.0, rendered("board", w, ic), {{-w / 2, -1.6}, {w / 2, 0.2}})
+        e.icon_draw_specification = {shift = {-w / 2 + 0.6, -1.0}, scale = 0.4}
+        out[#out + 1] = e
+      end
+      for w = 2, 10 do
+        local e = company_sign("toc-sign-plate-" .. w .. ic, w, 0.7, rendered("plate", w, ic), {{-w / 2, -1.25}, {w / 2, 0.2}})
+        e.icon_draw_specification = {shift = {-w / 2 + 0.6, -0.7}, scale = 0.36}
+        out[#out + 1] = e
+      end
+    end
+    -- a story clue's plaque: dark bronze, its title on the face, the clue on hover
+    for w = 2, 10 do
+      out[#out + 1] = company_sign("toc-sign-plaque-" .. w, w, 0.7, rendered("plaque", w), {{-w / 2, -1.25}, {w / 2, 0.2}})
+    end
+    -- the third pass's one-post plaque (saves from before this pass put their clue up again)
+    local q = company_sign("toc-sign-plaque", 1, 0.83, rendered("plaque", 1), {{-0.65, -1.35}, {0.65, 0.2}})
+    q.icon_draw_specification = {shift = {0, -0.83}, scale = 0.45}
+    out[#out + 1] = q
+    data:extend(out)
+  end
+end
+
+-- The Company's instruments and fittings the script draws (fourth pass, 19 dic 2026, Claude: flat
+-- shapes in their place read as a debug overlay): Blender blockouts, art/blender/props.py and
+-- make_props.py (no AI). toc-prop-<name>: lamp, glow (a lamp's lit glass, tinted), stationboard,
+-- leverframe-1..6, lever-pulled, lever-back, ship-collier, ship-tanker, ore-hold, shaft,
+-- footing-3x3, footing-2x1, coil, numberplate; the dial is the gauge's and the clock's sprite
+-- (data-act3.lua).
+do
+  local PROPS = require("prototypes.props_list")
+  local out = {}
+  for name, p in pairs(PROPS) do
+    out[#out + 1] = {type = "sprite", name = "toc-prop-" .. name, filename = G .. "entity/props/" .. name .. ".png",
+      width = p.width, height = p.height, scale = p.scale, shift = p.shift}
+  end
+  data:extend(out)
+end
+
 -- Sprite for the radio button in the mod button row
 data:extend({{
   type = "sprite", name = "toc-relay-radio",

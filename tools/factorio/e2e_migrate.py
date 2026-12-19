@@ -15,7 +15,7 @@ decision, the old launch pad, Upcast Station), 5 more minutes; in the real game 
 Everything runs in its own folder under $TOC_FACTORIO_DATA (migrate/), so a test running in the
 main folder at the same time is not touched.
 
-    python -m tools.factorio.e2e_migrate                     # 0.10.0, 0.11.2, 0.12.1, 0.14.1, 0.14.3
+    python -m tools.factorio.e2e_migrate                     # every ref in REFS
     python -m tools.factorio.e2e_migrate act3                # one ref
 """
 import os
@@ -32,14 +32,20 @@ from .server import Factorio, FactorioError
 
 MINUTE = 3600
 # the versions the arc's saves come from: polish7 (0.10.0, records), act3 (0.11.2, act III
-# done), the merge of polish9 into act4 (0.12.1, act IV's furnace), polish10 (0.14.1, the whole arc:
-# its debug game is also decided, "Finish the work", so the old launch pad is stirring when it loads,
-# from before the pad's drawing office of 0.14.3), polish11 (0.14.3, a pin per Company plate on the
-# map, before 0.14.4's one per site; also decided)
+# done), the merge of polish9 into act4 (0.12.1, act IV's furnace), polish10 (0.14.1, the whole arc,
+# the last with words drawn in the air: its debug game is also decided, "Finish the work", so the old
+# launch pad is stirring when it loads, from before the pad's drawing office of 0.14.3), the signs
+# branch's cuts on 0.14.0 (numbered 0.14.2 there): cfd8e87, the first cut (1-tile plates, readings
+# painted on some), 31d203b, the third pass (boards and plates, the instruments still flat shapes:
+# world_text 2), 515b97a, the fourth (props, a pin per plate and no map text), polish11 (0.14.3, a pin
+# per Company plate on the map; decided) and polish12 (0.14.4, a pin and a label with figures per
+# site, the drawing office's name and the gap's patent drawn in the air; decided)
 REFS = [("0.10.0", "origin/polish7"), ("0.11.2", "act3"), ("0.12.1", "c1da624"), ("0.14.1", "d63d316"),
-        ("0.14.3", "e23b956")]
+        ("0.14.2-cut1", "cfd8e87"), ("0.14.2-cut3", "31d203b"), ("0.14.2-cut4", "515b97a"),
+        ("0.14.3", "e23b956"), ("0.14.4", "a33e7c8")]
 # what an old debug game also does before it is saved, by version
-OLD_EXTRA = {"0.14.1": ["/toc-feed act4", "/toc-decide finish"], "0.14.3": ["/toc-feed act4", "/toc-decide finish"]}
+DECIDE = ["/toc-feed act4", "/toc-decide finish"]
+OLD_EXTRA = {"0.14.1": DECIDE, "0.14.3": DECIDE, "0.14.4": DECIDE}
 OLD_WAKE = ["all", "maestro", "halfway", "wells", "quay", "staithe", "causeway", "furnace", "nocauseway"]
 NEW_WAKE = ["all", "maestro", "halfway", "wells", "quay", "staithe", "causeway", "furnace", "nocauseway"]
 
@@ -59,11 +65,21 @@ rcon.print(table.concat(t, ' '))
 OFFICE = """
 local R = storage.ruins and storage.ruins.launchpad or {}
 local t = game.forces.player.technologies['toc-company-rocket-fuel']
--- the gap's "not researched yet" drawn by the old game named vanilla's Rocket fuel: now the patent
+-- the gap's "not researched yet" drawn in the air by the old game: now rocket fuel crossed out over
+-- the gap, and the gap's hover names the patent (v0.14.5); the office's name on a Company plate
 local text = '-'
-pcall(function() if R.research_text and R.research_text.valid then text = serpent.line(R.research_text.text) end end)
+pcall(function()
+  local g = R.gap_entity
+  local cs = g and g.valid and g.custom_status
+  if cs then text = serpent.line(cs.label) end
+end)
+local icon = R.research_sign ~= nil and R.research_sign.valid and R.research_text == nil
+local plate = false
+for _, sg in pairs(storage.signs or {}) do
+  if sg.key == '{"toc-place.pad-office"}' and sg.entity and sg.entity.valid then plate = true end
+end
 rcon.print('pad=' .. tostring(R.state) .. ' office=' .. tostring(R.office ~= nil and R.office.valid) .. ' patent=' .. tostring(t ~= nil and t.enabled)
-  .. ' names=' .. (text:find('toc-company-rocket-fuel', 1, true) and 'patent' or text))
+  .. ' names=' .. (text:find('toc-company-rocket-fuel', 1, true) and 'patent' or text) .. ' icon=' .. tostring(icon) .. ' plate=' .. tostring(plate))
 """
 
 # v0.14.4: the plates' pins, one per site (an older save had one per plate, and a map label each)
@@ -106,6 +122,76 @@ t[#t + 1] = 'ending=' .. tostring(storage.act4 and storage.act4.ending)
 t[#t + 1] = 'epilogue=' .. tostring(storage.epilogue ~= nil and storage.epilogue.platform ~= nil)
 rcon.print(table.concat(t, ' '))
 """
+
+
+# 0.14.2: no words left in the air but in the house style, the names back on Company signs (one
+# entity per sign, none lost, each painted), the furnace control's sign if the furnace was lit
+WORDS = """
+local texts = 0
+for _, o in pairs(rendering.get_all_objects('the-old-company')) do
+  -- the house style on a sign, or a Company plates site's name on the map (one per site, v0.14.5)
+  local site = o.type == 'text' and o.render_mode == 'chart' and type(o.text) == 'table' and o.text[1] == 'toc-records.map-site'
+  if o.type == 'text' and not site and not (o.font == 'default-game' and o.only_in_alt_mode and o.render_mode == 'game') then texts = texts + 1 end
+end
+local signs, lost, chart, bare, wet, onrail = 0, 0, 0, 0, 0, 0
+local wets = ''
+for _, s in pairs(storage.signs or {}) do
+  if s.entity and s.entity.valid then
+    signs = signs + 1; if s.chart then chart = chart + 1 end
+    if not (s.letters and s.letters.valid) then bare = bare + 1 end
+    -- on dry land, clear of rails: the board's whole footprint
+    local e = s.entity
+    local w = (s.layout and s.layout.w or 1) / 2
+    local area = {{e.position.x - w, e.position.y - 1}, {e.position.x + w, e.position.y + 0.3}}
+    local dry = true
+    for x = area[1][1] + 0.25, area[2][1], 0.5 do
+      for y = area[1][2] + 0.25, area[2][2], 0.5 do
+        local t = e.surface.get_tile(x, y)  -- a chunk not made yet has no ground: the sign goes up again once it is made
+        if t.valid and t.name ~= 'out-of-map' and t.collides_with('water_tile') then dry = false end
+      end
+    end
+    if not dry then wet = wet + 1; wets = wets .. '|' .. tostring(s.key):gsub(' ', '') end
+    if e.surface.count_entities_filtered{area = area, type = {'straight-rail', 'curved-rail-a', 'curved-rail-b',
+      'half-diagonal-rail', 'legacy-straight-rail', 'legacy-curved-rail', 'rail-ramp', 'elevated-straight-rail'}} > 0 then onrail = onrail + 1 end
+    -- names and notices only: no reading, no state in the words
+    if s.readout then bare = bare + 1 end
+  else lost = lost + 1 end
+end
+-- on every surface: a decided game has Upcast's name on its platform too
+local n, old = 0, 0
+for _, surf in pairs(game.surfaces) do
+  for _, e in pairs(surf.find_entities_filtered{type = 'display-panel'}) do
+    if e.name == 'toc-sign' or e.name == 'toc-sign-plaque' then old = old + 1 elseif e.name:find('^toc%-sign%-') then n = n + 1 end
+  end
+end
+-- the fourth pass: no flat shape left where a prop is drawn (a gap's white outline, the shaft's
+-- black square, a vector ship, a flat lamp or lever frame)
+local flat = 0
+for _, o in pairs(rendering.get_all_objects('the-old-company')) do
+  if o.valid and (o.type == 'polygon' or (o.type == 'circle' and o.radius < 1)) then flat = flat + 1 end
+  if o.valid and o.type == 'rectangle' then
+    local c = o.color
+    if (not o.filled and math.abs(c.r - 0.75) < 0.02) or (o.filled and c.r < 0.1 and c.g < 0.11 and c.b < 0.12) then flat = flat + 1 end
+  end
+end
+local F = storage.ruins and storage.ruins.furnace
+local lamp = (F and F.state == 'awake') and tostring(F.control_sign ~= nil and F.control_sign.valid) or '-'
+local villages = 0
+for _, k in pairs({'grindle', 'lowkessick'}) do
+  for _, s in pairs(storage.signs or {}) do if s.key == '{"toc-place.' .. k .. '"}' and s.entity.valid then villages = villages + 1 end end
+end
+rcon.print('texts=' .. texts .. ' signs=' .. signs .. ' entities=' .. n .. ' old=' .. old .. ' lost=' .. lost .. ' bare=' .. bare
+  .. ' wet=' .. wet .. ' onrail=' .. onrail .. ' chart=' .. chart .. ' flat=' .. flat
+  .. ' villages=' .. villages .. ' lamp=' .. lamp .. ' world_text=' .. tostring(storage.world_text) .. (wets ~= '' and (' wet_at=' .. wets) or ''))
+"""
+
+
+def words_ok(out):
+    w = pairs_of(out)
+    return (w.get("texts") == "0" and w.get("lost") == "0" and w.get("bare") == "0" and w.get("signs") == w.get("entities")
+            and w.get("old") == "0" and w.get("wet") == "0" and w.get("onrail") == "0"
+            and int(w.get("signs", "0")) >= 8 and w.get("lamp") in ("true", "-") and w.get("world_text") == "3"
+            and w.get("flat") == "0")
 
 
 def pairs_of(snap):
@@ -191,6 +277,8 @@ def main(argv):
                 errs = clean(f.errors())
                 row(f"{tag}: loads with this version, no errors, the ruins keep their state", not errs and not lost,
                     errs[:300] or (("changed: " + ", ".join(f"{k} {b[k]}>{a.get(k)}" for k in lost)) if lost else after[:200]))
+                words = f.lua(WORDS, mod=True)
+                row(f"{tag}: no words left in the air, the names on Company signs", words_ok(words), words)
                 f.run_ticks(10 * MINUTE, speed=1000, timeout=600)
                 errs = clean(f.errors())
                 row(f"{tag}: 10 min later, still no errors", not errs, errs[:300] or f.lua(SNAP, mod=True)[:200])
@@ -199,7 +287,8 @@ def main(argv):
                 if kind == "debug" and ver in OLD_EXTRA:
                     out = f.lua(OFFICE, mod=True)
                     row(f"{tag}: the pad stirring from the old game gets its drawing office and the Company's rocket fuel patent,"
-                        " and the gap's text names the patent", "pad=stirring office=true patent=true names=patent" in out, out)
+                        " rocket fuel crossed out over the gap whose hover names the patent, the office's name on a plate",
+                        "pad=stirring office=true patent=true names=patent icon=true plate=true" in out, out)
                 if kind == "debug":
                     for w in NEW_WAKE:
                         f.command(f"/toc-wake {w}")

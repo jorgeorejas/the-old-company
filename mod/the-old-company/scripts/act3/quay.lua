@@ -43,9 +43,12 @@ local function tank(surface, at, fluid, amount, all)
   return e
 end
 
-local function words(surface, key, at, dy)
-  return lib.draw("draw_text", {text = {key}, surface = surface, target = {at.x, at.y + (dy or -2.2)},
-    color = {0.85, 0.8, 0.7, 0.9}, scale = 1.1, alignment = "center", vertical_alignment = "middle"})
+-- The heavy oil tank says on hover that the tanker takes it (and its sign, in M.build).
+function M.tank_hover()
+  local S = R()
+  if S.heavy and S.heavy.valid then
+    lib.set(S.heavy, "custom_status", {diode = defines.entity_status_diode.green, label = {"toc-act3.tank-heavy"}})
+  end
 end
 
 function M.build(surface)
@@ -75,17 +78,13 @@ function M.build(surface)
   lib.water_main(surface, {Q.water.x, Q.water.y})
   lib.water_main(surface, {Q.gap_water.x, Q.gap_water.y})
   for _, e in pairs(all) do lib.lock(e) end
-  -- what each tank holds, on the ground
-  S.texts = {
-    words(surface, "toc-act3.tank-crude", Q.crude),
-    words(surface, "toc-act3.tank-heavy", Q.heavy),
-    words(surface, "toc-act3.tank-light", Q.light, 2.3),
-    words(surface, "toc-act3.gas-main", Q.main),
-  }
+  M.tank_signs(surface)
+  M.tank_hover()
   lib.gap_marker(surface, S, "toc-gap-quay", Q.gap)
-  S.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
-    left_top = {Q.gap.x - 1.5, Q.gap.y - 1.5}, right_bottom = {Q.gap.x + 1.5, Q.gap.y + 1.5}, draw_on_ground = true})
-  lib.label(surface, {"toc-place.orrin-quay"}, {Q.label.x, Q.label.y}, 2.5)
+  -- where the missing piece goes: the footing of what stood there (fourth pass: a white outline
+  -- read as a debug box)
+  S.gap_mark = lib.footing(surface, Q.gap, 3, 3)
+  lib.sign(surface, {"toc-place.orrin-quay"}, {Q.label.x, Q.label.y})
   S.entities, S.state = all, "dormant"
   S.hist = {}
   S.tanker_t0 = game.tick
@@ -148,17 +147,37 @@ local function tanker(S)
     S.tanker_took = (S.tanker_took or 0) + took
     local surface = lib.surface()
     local b = T.hull
-    S.hull = {
-      lib.draw("draw_rectangle", {surface = surface, filled = true, color = {0.25, 0.27, 0.3, 0.55},
-        left_top = b.left_top, right_bottom = b.right_bottom}),
-      lib.draw("draw_text", {text = {"toc-act3.tanker"}, surface = surface,
-        target = {(b.left_top.x + b.right_bottom.x) / 2, b.left_top.y - 1.5}, color = {0.8, 0.8, 0.85, 0.85},
-        scale = 1.2, alignment = "center", vertical_alignment = "middle"}),
-    }
+    -- the tanker alongside: a ship needs no name in the air (lib.ship draws it)
+    S.hull = lib.ship(surface, b, {style = "tanker"})
   elseif not in_port and S.tanker_in then
     S.tanker_in = false
     for _, o in pairs(S.hull or {}) do lib.destroy_render(o) end
     S.hull = nil
+  end
+end
+
+-- What each tank holds and the gas main, names on Company plates by them (fourth pass: «Crude
+-- oil» and «Light oil» are names, as a tank's name painted on it; the heavy tank's plate says
+-- «Heavy oil», the tanker that takes it on its hover: a sentence on a sign read as a tutorial)
+function M.tank_signs(surface)
+  -- the plates an older version put up (another spot, or the heavy tank's sentence) come down first
+  lib.unsign({"toc-act3.tank-heavy"}); lib.unsign({"toc-act3.tank-crude"}); lib.unsign({"toc-act3.tank-light"})
+  lib.sign(surface, {"toc-act3.tank-crude"}, {Q.crude.x, Q.crude.y - 2.2})
+  lib.sign(surface, {"toc-act3.sign-heavy"}, {Q.heavy.x, Q.heavy.y - 2.2})
+  lib.sign(surface, {"toc-act3.tank-light"}, {Q.light.x + 6, Q.light.y + 0.5})   -- east of the gas pipe
+  lib.sign(surface, {"toc-act3.gas-main"}, {Q.main.x, Q.main.y - 2.2})
+end
+
+-- Saves from before this pass's props (world_text 3): the tanker alongside drawn again (it was a
+-- vector shape), the tanks' plates as this pass names them; the gap's white outline is its
+-- footing now (lib.migrate_props).
+function M.after_props()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not (S and S.entities) then return end
+  M.tank_signs(lib.surface())
+  if S.tanker_in and S.hull then
+    for _, o in pairs(S.hull) do lib.destroy_render(o) end
+    S.hull = lib.ship(lib.surface(), Q.tanker.hull, {style = "tanker"})
   end
 end
 
@@ -170,6 +189,7 @@ local function wake()
   if S.state == "awake" then return end
   lib.wake_all(S)
   if S.refinery and S.refinery.valid then lib.set(S.refinery, "custom_status", nil) end
+  M.tank_hover()
   lib.grant_tech("fluid-wagon")
   lib.note({"toc-msg.quay-awake"})
   lib.enqueue("xQ")

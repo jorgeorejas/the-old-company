@@ -1092,6 +1092,9 @@ def _view(V, w, nm):
         elif m.get("pos"):
             what = f"circle (radius {m['radius']:g})" if m["type"] == "circle" else (f"sign {m['sprite']}" if m.get("sprite") else m["type"])
             w(f"  A {what} drawn at {_p(m['pos'])}")
+    for g in V.get("signs") or []:
+        what = {"board": "A Company name board", "plaque": "A bronze plaque"}.get(g.get("kind"), "A Company sign")
+        w(f"  {what} at {_p(g['pos'])}: \"{resolve(g['text'])}\"")
     for t in V.get("texts") or []:
         w(f"  Written on the ground at {_p(t['pos'])}: \"{resolve(t['text'])}\"")
     things = V.get("things") or []
@@ -1138,7 +1141,7 @@ def _view(V, w, nm):
         w("  Trains:")
         for t in V["trains"]:
             _train(t, w, nm, "    ")
-    if not (things or groups or V.get("resources") or V.get("trees") or V.get("trains")):
+    if not (things or groups or V.get("resources") or V.get("trees") or V.get("trains") or V.get("signs")):
         w("  nothing but ground")
 
 

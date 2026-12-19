@@ -278,11 +278,12 @@ function V.build(surface, id)
   end
 
   local place = PLACE[d.id]
-  lib.label(surface, {place}, {d.x + 4, d.y - 9}, 2.5)
-  lib.label(surface, {"toc-place.halt-of", {place}}, {d.halt.x, d.halt.y - 3}, 1.5)
-  lib.label(surface, {"toc-place.grindle-depot"}, {d.depot.x, d.depot.y - 1.8}, 1)
-  v.status_text = lib.draw("draw_text", {text = "", surface = surface, target = {d.x + 4, d.y - 6.5},
-    color = {0.95, 0.8, 0.55, 0.95}, scale = 1.4, alignment = "center", vertical_alignment = "middle"})
+  -- the village's name, its halt sign (the Halt zone is measured from it) and its goods shed are
+  -- Company signs; the village's stage, Trust and waiting are on the shed's hover and in the
+  -- goals window (apuesta, 19 dic 2026, Claude: no words in the air)
+  lib.sign(surface, {place}, {d.x + 4, d.y - 9})
+  lib.sign(surface, {"toc-place.halt-of", {place}}, {d.halt.x, d.halt.y - 3})
+  lib.sign(surface, {"toc-place.grindle-depot"}, {d.depot.x, d.depot.y - 1.8})
   V.refresh_status(d.id)
 end
 
@@ -304,7 +305,6 @@ function V.place_office(d, v)
     e.custom_status = {diode = defines.entity_status_diode.green, label = {"entity-status.toc-drawing-office"}}
   end)
   v.office = e
-  v.office_label = lib.label(surface, {"toc-place.drawing-office"}, {pos.x, pos.y - 2.2}, 1)
   return e
 end
 
@@ -390,17 +390,11 @@ local function update_signal(v)
   end)
 end
 
+-- The village's state (stage, Trust, waiting for the line, empty) is read on the goods shed's
+-- hover: read it again now (it was also drawn over the village until 0.14.5).
 function V.refresh_status(id)
   local v = S(id)
-  if v.status_text then
-    local d = BY_ID[v.id]
-    if d and asleep(d) then
-      local key = (V.coast_open() and empty(d)) and "toc-village.empty" or "toc-village.waiting-line"
-      pcall(function() v.status_text.text = {key} end)
-    else
-      pcall(function() v.status_text.text = {"toc-msg.village-label", v.stage, V.trust()} end)
-    end
-  end
+  if v.built and V.hover then pcall(V.hover, v) end
 end
 
 ---------------------------------------------------------------------------
@@ -528,6 +522,7 @@ local function update_hover(v)
     if e and e.valid then lib.set(e, "custom_status", {diode = d, label = label}) end
   end
 end
+V.hover = update_hover
 
 -- The shed's hover and demand board read again now, not at the next second (apuesta, 17 Dec
 -- 2026, Claude: both round-4 playtests saw "900 short" right after filling the shed). From
@@ -720,7 +715,7 @@ local function mark_stop(stop)
   storage.toc_stops = storage.toc_stops or {}
   local k = stop.unit_number
   local old = storage.toc_stops[k]
-  if old then lib.destroy_render(old.text) end
+  if old then lib.destroy_render(old.text); lib.destroy_render(old.mark) end
   local text, ok = stop_text(stop)
   if not text then
     storage.toc_stops[k] = nil
@@ -729,15 +724,26 @@ local function mark_stop(stop)
   end
   local diode = defines.entity_status_diode
   lib.set(stop, "custom_status", {diode = ok and diode.green or diode.red, label = text})
-  storage.toc_stops[k] = {stop = stop, text = lib.draw("draw_text", {text = text, surface = stop.surface,
-    target = {entity = stop, offset = {0, -3}}, color = ok and {0.6, 0.95, 0.5, 0.95} or {1, 0.6, 0.45, 0.95},
-    scale = 1.1, alignment = "center", vertical_alignment = "middle"})}
+  -- the words are the stop's hover; on it, in Alt-mode, a check or a cross as small as the game's
+  -- own status icons, on the stop's body (apuesta, 19 dic 2026, Claude: the sentence used to
+  -- float over the stop; a larger check high over it read as a stray marker)
+  local icon = ok and "virtual-signal/signal-check" or "virtual-signal/signal-deny"
+  if not helpers.is_valid_sprite_path(icon) then icon = ok and "utility/check_mark_green" or "utility/warning_icon" end
+  storage.toc_stops[k] = {stop = stop, mark = lib.draw("draw_sprite", {sprite = icon, surface = stop.surface,
+    target = {entity = stop, offset = {0, -0.4}}, x_scale = 0.4, y_scale = 0.4, only_in_alt_mode = true})}
   -- a stop built near a sign rings the Halt zone on the ground, as the rail goal does (after
   -- the stop is stored: the ring marks the stops it finds that are not, and would mark this
   -- one twice)
   V.show_halt_zones()
 end
 V.mark_stop = mark_stop
+
+-- Older saves (0.14.5): each stop that said whether it is a Halt in words over it gets its icon.
+function V.remark_stops()
+  for _, rec in pairs(storage.toc_stops or {}) do
+    if rec.stop and rec.stop.valid then mark_stop(rec.stop) end
+  end
+end
 
 -- A train stop built anywhere: the villages look for their Halt at once, not in 10 s, and the
 -- stop says on hover whether it is a village's Halt.
@@ -749,8 +755,22 @@ function V.on_built_stop(e)
   mark_stop(e)
 end
 
--- The Halt zone on the ground: a ring of HALT_R tiles round each built village's halt sign,
--- drawn once the rail goal is open (scripts/goals.lua), so a player sees where a stop counts.
+-- The Halt zone: a ring of HALT_R tiles round each built village's halt sign, once the rail goal
+-- is open (scripts/goals.lua), so a player sees where a stop counts. On the map always; on the
+-- ground only for a player who points at a halt sign or a train stop, or holds a train stop, as
+-- the game shows a roboport's or a beacon's reach (second pass, 19 dic 2026, Claude: always on
+-- the ground, it read as a debug overlay).
+local function zone_ground(v, players)
+  for i = 1, 2 do
+    local o = v.zone and v.zone[i]
+    if o and o.valid then
+      pcall(function()
+        if #players > 0 then o.players = players; o.visible = true else o.visible = false end
+      end)
+    end
+  end
+end
+
 function V.show_halt_zones()
   for _, d in ipairs(DEFS) do
     local v = S(d.id)
@@ -759,9 +779,9 @@ function V.show_halt_zones()
       local surface = lib.surface()
       v.zone = {
         lib.draw("draw_circle", {surface = surface, target = {d.halt.x, d.halt.y}, radius = V.HALT_R, width = 6,
-          color = {0.55, 0.85, 0.45, 0.55}, filled = false, draw_on_ground = true}),
+          color = {0.55, 0.85, 0.45, 0.55}, filled = false, draw_on_ground = true, visible = false}),
         lib.draw("draw_circle", {surface = surface, target = {d.halt.x, d.halt.y}, radius = V.HALT_R,
-          color = {0.12, 0.2, 0.08, 0.12}, filled = true, draw_on_ground = true}),
+          color = {0.12, 0.2, 0.08, 0.12}, filled = true, draw_on_ground = true, visible = false}),
         lib.draw("draw_circle", {surface = surface, target = {d.halt.x, d.halt.y}, radius = V.HALT_R, width = 4,
           color = {0.55, 0.85, 0.45, 0.8}, filled = false, render_mode = "chart"}),
       }
@@ -771,6 +791,44 @@ function V.show_halt_zones()
       for _, st in pairs(ok and list or {}) do
         if not (storage.toc_stops and storage.toc_stops[st.unit_number]) then V.mark_stop(st) end
       end
+    end
+  end
+end
+
+-- Older saves: the rings drawn always on the ground are drawn again, hidden until pointed at.
+function V.halt_zones_again()
+  local had = false
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    if v.zone then had = true end
+    for _, o in pairs(v.zone or {}) do lib.destroy_render(o) end
+    v.zone = nil
+  end
+  if had then V.show_halt_zones() end
+end
+
+-- Who sees each ring on the ground now: players pointing at a halt sign or a stop near it, or
+-- holding a train stop.
+function V.update_zone_views()
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    if v.zone and d.halt then
+      local who = {}
+      for _, p in pairs(game.connected_players) do
+        local show = false
+        pcall(function()
+          local c = p.cursor_stack
+          if c and c.valid_for_read and c.name == "train-stop" then show = true end
+          if p.cursor_ghost and p.cursor_ghost.name and p.cursor_ghost.name.name == "train-stop" then show = true end
+          local e = p.selected
+          if e and e.valid and (e.type == "train-stop" or e.name:find("^toc%-sign")) then
+            local dx, dy = e.position.x - d.halt.x, e.position.y - d.halt.y
+            if dx * dx + dy * dy <= V.HALT_ZONE * V.HALT_ZONE then show = true end
+          end
+        end)
+        if show then who[#who + 1] = p end
+      end
+      zone_ground(v, who)
     end
   end
 end

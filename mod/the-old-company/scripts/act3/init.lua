@@ -86,9 +86,6 @@ function M.place_halfway(surface)
   return R
 end
 
-local function label(surface, key, at, scale)
-  lib.label(surface, {key}, {at.x, at.y}, scale or 2)
-end
 
 -- Anything of the player's (not a character) in a box: an older save is not built over.
 local function players_in(surface, b)
@@ -174,10 +171,10 @@ function M.setup(surface)
     surface.force_generate_chunk_requests()
     -- Ebbwater comes with the wells (version 2), in the same order on a new world
     for _, d in ipairs(L.villages) do if d.id ~= "ebbwater" then village.build(surface, d.id) end end
-    s.viaduct_text = lib.draw("draw_text", {text = {"toc-act3.viaduct-broken"}, surface = surface,
-      target = {L.viaduct.label.x, L.viaduct.label.y}, color = {0.85, 0.75, 0.6, 0.9}, scale = 2,
-      alignment = "center", vertical_alignment = "middle"})
-    label(surface, "toc-place.saltmouth", {x = 1800, y = 900}, 3)
+    -- the viaduct's Company board: its name; broken until it is rebuilt on its hover
+    lib.sign(surface, {"toc-act3.viaduct"}, {L.viaduct.label.x, L.viaduct.label.y}, {id = "viaduct",
+      state = {"toc-sign.state-broken"}})
+    lib.sign(surface, {"toc-place.saltmouth"}, {1800, 900})
     s.version = 1
   end
   if s.version < 2 then
@@ -235,7 +232,7 @@ function M.open()
     end
     s.viaduct_rails = n
     buffer(surface, s)
-    if s.viaduct_text then pcall(function() s.viaduct_text.text = {"toc-act3.viaduct"} end) end
+    lib.sign_state("viaduct", {"toc-sign.state-rebuilt"})
     for _ = 1, 12 do
       local x = L.viaduct.from.x + math.random() * (L.viaduct.to.x - L.viaduct.from.x)
       pcall(surface.create_trivial_smoke, {name = "smoke-building", position = {x, VR.y + math.random(-3, 3)}})
@@ -280,7 +277,7 @@ sig_ruins.reward_hook = function(ctx)
   local n = 0
   for x = VR.gap[1], VR.gap[2], 2 do if rail(surface, x) then n = n + 1 end end
   s.gap_rails = n
-  ctx.label({"toc-act3.line-open"}, -199, 8, 1.4, {0.6, 0.95, 0.6})
+  ctx.sign({"toc-act3.line-open"}, -199, 8)
 end
 
 ---------------------------------------------------------------------------

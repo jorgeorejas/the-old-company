@@ -97,7 +97,7 @@ o[#o + 1] = 'lds=' .. PR.bays.lds.get_item_count('low-density-structure') .. ' p
 o[#o + 1] = 'oil=' .. math.floor(PR.tank.get_fluid_count('light-oil')) .. ' bin=' .. PR.bin.get_item_count('solid-fuel')
 o[#o + 1] = 'gap=' .. tostring(v(PR.gap_entity) and PR.gap_entity.name)
 o[#o + 1] = 'silo_hover=' .. label(silo) .. ' bay_hover=' .. label(PR.bays.fuel) .. ' tank_hover=' .. label(PR.tank)
-o[#o + 1] = 'research_text=' .. tostring(PR.research_text ~= nil and PR.research_text.valid)
+o[#o + 1] = 'research_sign=' .. tostring(PR.research_sign ~= nil and PR.research_sign.valid)
 local asleep = 0
 for _, e in pairs(PR.entities) do if e.valid and e.disabled_by_script then asleep = asleep + 1 end end
 o[#o + 1] = 'asleep=' .. asleep .. '/' .. #PR.entities
@@ -446,7 +446,7 @@ def pad_section(f, row):
         "act4 v3 state=dormant built=true" in out and "parts=30" in out and "minable=false" in out
         and "lds=20 pu=20 fuelbay=0" in out and "bin=500" in out and "oil=9" in out and "gap=toc-gap-fuel" in out
         and "silo_hover=toc-hover.pad-silo-dormant" in out and "bay_hover=entity-status.toc-dormant-note:toc-hover.pad-bay-fuel" in out
-        and "research_text=true" in out, out)
+        and "research_sign=true" in out, out)
     row("the Valley is orbitable; no Upcast yet; the Rocket silo key not shown",
         "valley_hidden=false" in out and "upcast=false started=false" in out and "key=nil/false" in out, out)
     out = f.lua(MIGRATE, mod=True)
@@ -494,11 +494,21 @@ rcon.print('patent=' .. tostring(t and t.enabled) .. '/' .. tostring(t and t.res
   .. ' office=' .. tostring(o and o.valid and o.name) .. ' lab=' .. tostring(o and o.valid and o.type)
   .. ' powerless=' .. tostring(o and o.valid and o.prototype.electric_energy_source_prototype == nil)
   .. ' at=' .. tostring(o and o.valid and (o.position.x .. ',' .. o.position.y))
-  .. ' recipe=' .. tostring(f.recipes['rocket-fuel'].enabled) .. ' text=' .. tostring(PR.research_text ~= nil and PR.research_text.valid)
+  .. ' recipe=' .. tostring(f.recipes['rocket-fuel'].enabled)
+  .. ' crossed=' .. tostring(PR.research_sign ~= nil and PR.research_sign.valid and PR.research_text == nil)
+  .. ' gap_hover=' .. tostring(PR.gap_entity and PR.gap_entity.valid and PR.gap_entity.custom_status
+       and serpent.line(PR.gap_entity.custom_status.label):find('toc-company-rocket-fuel', 1, true) ~= nil)
+  .. ' plate=' .. tostring((function()
+       for _, sg in pairs(storage.signs or {}) do
+         if sg.key == '{"toc-place.pad-office"}' and sg.entity and sg.entity.valid then return true end
+       end
+       return false end)())
   .. ' known=' .. tostring(PAD.fuel_known()))""", mod=True)
-    row("the decision opens the pad's drawing office (a lab with no power) with the Company's rocket fuel patent: 50 units of red and green, 15 s, shown, not researched",
+    # v0.14.5 (signs): no words in the air: the office's name on a Company plate, rocket fuel crossed out
+    # over the gap, whose hover names the patent
+    row("the decision opens the pad's drawing office (a lab with no power, its name on a plate) with the Company's rocket fuel patent: 50 units of red and green, 15 s, shown, not researched; the gap's hover names it",
         "patent=true/false cost=50x2@15" in out and "office=toc-pad-office lab=lab powerless=true" in out
-        and "recipe=false" in out and "text=true" in out and "known=false" in out, out)
+        and "recipe=false" in out and "crossed=true gap_hover=true plate=true" in out and "known=false" in out, out)
     out = f.lua(UPCAST, mod=True)
     row("Upcast Station over the Valley: paused, the hub indestructible, 930 tiles, asleep, fuel in both thrusters, no oxidiser",
         "paused=true hub_destructible=false" in out and "tiles=930" in out and "state=dormant panels=12 thrusters=2" in out

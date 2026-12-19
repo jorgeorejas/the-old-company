@@ -28,6 +28,16 @@ prototypes = {tile = {["toc-ermita-deep-water"]=true, ["water-shallow"]=true, wa
   autoplace_control = {["iron-ore"]={category="resource"}, ["enemy-base"]={category="enemy"}, trees={category="terrain"}}}
 helpers = {is_valid_sound_path = function(p) return p == "utility/new_objective" or p == "utility/research_completed" end}
 remote = {interfaces = {}, call = function() end}
+-- the game's serpent, as much of it as lib.sign uses (a sign's id is its text, serialised)
+serpent = {line = function(v)
+  local function ser(x)
+    if type(x) ~= "table" then return string.format("%q", tostring(x)) end
+    local parts = {}
+    for _, y in ipairs(x) do parts[#parts + 1] = ser(y) end
+    return "{" .. table.concat(parts, ", ") .. "}"
+  end
+  return ser(v)
+end}
 rendering = setmetatable({}, {__index = function() return function(a) return {valid = true, destroy = function(self) self.valid = false end} end end})
 
 local TYPES = {["burner-inserter"]="inserter", ["transport-belt"]="transport-belt", ["burner-mining-drill"]="mining-drill", pump="pump"}

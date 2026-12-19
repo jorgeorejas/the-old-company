@@ -65,9 +65,10 @@ function M.build(surface)
     if e then lib.lock(e); S.lamps[#S.lamps + 1] = e end
   end
   lib.gap_marker(surface, S, "toc-gap-well", W.gap)
-  S.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
-    left_top = {W.gap.x - 1.5, W.gap.y - 1.5}, right_bottom = {W.gap.x + 1.5, W.gap.y + 1.5}, draw_on_ground = true})
-  lib.label(surface, {"toc-place.ebbwater-wells"}, {W.label.x, W.label.y}, 2.5)
+  -- where the missing piece goes: the footing of what stood there (fourth pass: a white outline
+  -- read as a debug box)
+  S.gap_mark = lib.footing(surface, W.gap, 3, 3)
+  lib.sign(surface, {"toc-place.ebbwater-wells"}, {W.label.x, W.label.y})
   S.entities, S.state = all, "dormant"
   S.hist = {}
   M.show_status()

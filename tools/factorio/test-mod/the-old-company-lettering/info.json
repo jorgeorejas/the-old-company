@@ -1,0 +1,9 @@
+{
+  "name": "the-old-company-lettering",
+  "version": "0.1.0",
+  "title": "The Old Company: vanilla lettering reference (tests only)",
+  "author": "Jorge",
+  "factorio_version": "2.1",
+  "description": "Test-only: a plain map with the game's own lettering (train stop names, display panels with their Alt caption, Alt-mode icons) to measure the mod's signs against, and two bigger copies of the display panel (2x1, 3x1) to see whether the caption still works. Only tools/factorio/lettering_ref.py loads it; never installed for play.",
+  "dependencies": ["base"]
+}

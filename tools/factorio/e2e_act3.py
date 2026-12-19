@@ -438,7 +438,7 @@ local o, m, g = V.state('orrin'), V.state('marrow'), V.state()
 local f = game.forces.player
 rcon.print('act3 v' .. tostring(storage.act3.version) .. ' opened=' .. tostring(storage.act3.opened)
   .. ' held=' .. tostring(HL and HL.held) .. ' runs=' .. tostring(HL and HL.runs)
-  .. ' orrin used=' .. (o.used.coal or 0) .. ' orrin shed=' .. label_key(o.depot) .. ' board=' .. tostring(o.status_text and o.status_text.text and o.status_text.text[1])
+  .. ' orrin used=' .. (o.used.coal or 0) .. ' orrin shed=' .. label_key(o.depot) .. ' board=' .. label_key(o.signal)
   .. ' marrow shed=' .. label_key(m.depot) .. ' grindle stage=' .. g.stage .. ' oil=' .. tostring(f.technologies['oil-processing'].researched)
   .. ' box=' .. tostring(HL.box.custom_status and HL.box.custom_status.label[2] and HL.box.custom_status.label[2][1]))
 """
@@ -684,7 +684,7 @@ def entry(f, row):
     out = f.lua(ASLEEP_AFTER, mod=True)
     row("entry: before the Maestro, act III sleeps", "act3 v4" in out and "opened=nil" in out and "held=true" in out
         and "runs=0" in out and "orrin used=0" in out and "orrin shed=toc-village.shed-asleep" in out
-        and "board=toc-village.waiting-line" in out and "marrow shed=toc-village.shed-asleep" in out
+        and "board=toc-village.shed-asleep" in out and "marrow shed=toc-village.shed-asleep" in out
         and "grindle stage=3" in out and "oil=false" in out and "box=toc-sig.hover-held" in out, out)
 
     built = f.lua(HL_BUILT, mod=True)
@@ -1036,7 +1036,7 @@ rcon.print('act3 v' .. storage.act3.version .. ' staithe=' .. ST.state .. ' bunk
   .. ' gauge_wired=' .. tostring(net(ST.gauge, defines.wire_connector_id.circuit_red) ~= 0 or net(ST.gauge, defines.wire_connector_id.circuit_green) ~= 0)
   .. ' reads=' .. SM.reads(ST) .. ' clock=' .. ST.next.clock .. ' tipple=' .. label_key(ST.tipple)
   .. ' th=' .. tostring(TH.built) .. ' houses=' .. #TH.houses .. ' lit=' .. lit_houses() .. ' thshed=' .. label_key(TH.depot)
-  .. ' thboard=' .. tostring(TH.status_text and TH.status_text.text and TH.status_text.text[1])
+  .. ' thboard=' .. label_key(TH.signal)
   .. ' works=' .. WK.state('thornfell-causeway').state .. ' walls=' .. tostring(A4.walls) .. ' gate=' .. shut
   .. ' quay=' .. Q.state .. ' g_staithe=' .. key3('a3-staithe') .. ' g_th=' .. key3('a3-thornfell') .. ' psp=' .. tostring(tech('production-science-pack')))
 """
@@ -1112,7 +1112,7 @@ local y = math.floor(c.from.y / 2) * 2 - 1
 local rails = s.count_entities_filtered{type = 'straight-rail', area = {{c.from.x, y - 1}, {c.to.x, y + 1}}}
 local shoal = s.count_tiles_filtered{area = {{c.from.x, y - 1}, {c.to.x, y + 1}}, name = 'toc-shoal'}
 rcon.print('state=' .. WK.state('thornfell-causeway').state .. ' rails=' .. rails .. ' shoal=' .. shoal
-  .. ' thboard=' .. tostring(TH.status_text and TH.status_text.text and TH.status_text.text[1]) .. ' thshed=' .. label_key(TH.depot))
+  .. ' thboard=' .. label_key(TH.signal) .. ' thshed=' .. label_key(TH.depot))
 """
 CLOSE_TH_FEED = CLOSE_MOD + """
 TH.depot.get_inventory(defines.inventory.chest).insert{name = 'coal', count = 200}
@@ -1174,7 +1174,7 @@ def close(f, row):
         and "+1 " in out and "tipple_red=true" in out and "same=true" in out and "gauge_wired=false" in out
         and "tipple=toc-act3.tipple-status" in out, out)
     row("close: Thornfell built dark and empty (all four rows), its causeway broken; Number One's wall and shut gate",
-        "th=true" in out and "houses=16" in out and "lit=0" in out and "thboard=toc-village.empty" in out
+        "th=true" in out and "houses=16" in out and "lit=0" in out and "thboard=toc-village.shed-empty" in out
         and "works=broken" in out and "walls=nil" not in out and "gate=8" in out, out)
     row("close: goals: the staithe waits for the quay (if asleep), Thornfell for m31; no Production science pack",
         ("g_staithe=open/false" in out if "quay=awake" in out else "g_staithe=toc-goals.a3-blocked-quay/false" in out)
@@ -1227,7 +1227,7 @@ def close(f, row):
     built = f.lua(CLOSE_BUILT, mod=True)
     row("close: the causeway costs 6,000 Trust (Marrow Bank's books count, settled whole) and is rebuilt in a minute, track across",
         "short=false" in out and "ok=true" in out and "trust=5 book=0.4" in out and "state=done" in built
-        and "rails=0" not in built and "shoal=0" in built and "thboard=toc-village.empty" not in built, f"{out}; {built}")
+        and "rails=0" not in built and "shoal=0" in built and "thboard=toc-village.shed-empty" not in built, f"{out}; {built}")
     f.lua(CLOSE_TH_FEED, mod=True)
     f.run_ticks(65 * 60)
     out = f.lua(CLOSE_TH_AFTER, mod=True)

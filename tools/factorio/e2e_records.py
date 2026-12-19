@@ -190,8 +190,28 @@ for _, r in ipairs(R.LIST) do if R.plate(r.id).shown then shown = shown + 1 end 
 local site = R.state().sites['number-one']
 rcon.print('n1_pins=' .. n1 .. ' n1_texts=' .. texts .. ' item_pins=' .. all .. ' shown=' .. shown
   .. ' label=' .. serpent.line(site and site.text and site.text.valid and site.text.text) .. ' serial=' .. tostring(storage.pin_serial))""", mod=True)
-        row("the 15 plates of Number One Works: one pin and one map label for the site (\"Company plates: 15\"), one pin per site in all",
-            "n1_pins=1 n1_texts=1" in pins and re.search(r'"toc-records\.map-site", "?15"?, "?0"?', pins) is not None, pins)
+        # v0.14.5 (signs): the label is the site's name, no figures (the map carries names)
+        row("the 15 plates of Number One Works: one pin and one map label for the site (\"Company plates\", no figures), one pin per site in all",
+            "n1_pins=1 n1_texts=1" in pins and re.search(r'label=\{"toc-records\.map-site"\}', pins) is not None, pins)
+        # and the label stands clear of every site name the map shows (the signs on the map) and of
+        # every other site's label
+        clear = f.lua(REC + """
+local C = R.LABEL_CLEAR
+local names, labels, bad = {}, {}, {}
+for id, sg in pairs(storage.signs or {}) do
+  if sg.chart and sg.entity and sg.entity.valid then names[#names + 1] = {id = id, p = sg.entity.position} end
+end
+for at, site in pairs(R.state().sites or {}) do
+  if site.text and site.text.valid then labels[#labels + 1] = {id = at, p = site.text.target.position} end
+end
+local function near(a, b) return math.abs(a.x - b.x) < C.x and math.abs(a.y - b.y) < C.y end
+for i, l in ipairs(labels) do
+  for _, n in ipairs(names) do if near(l.p, n.p) then bad[#bad + 1] = l.id .. '~' .. n.id end end
+  for j = i + 1, #labels do if near(l.p, labels[j].p) then bad[#bad + 1] = l.id .. '~' .. labels[j].id end end
+end
+rcon.print('labels=' .. #labels .. ' names=' .. #names .. ' overlaps=' .. #bad .. ' ' .. table.concat(bad, ','))""", mod=True)
+        row("every site's map label clear of the site names on the map and of the other labels",
+            "overlaps=0" in clear and "labels=0" not in clear, clear)
         # review of v0.14.4: a site's pin the player takes off the map stays off (it came back every 10 s)
         gone = f.lua(REC + """local site = R.state().sites['number-one']
 local had = site.tag ~= nil and site.tag.valid

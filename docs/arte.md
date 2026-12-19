@@ -17,6 +17,98 @@ Galería de todo lo hecho, con las tomas descartadas y el antes y después: [pro
 
 Lavadero (variante 2 elegida por Jorge), horno de cal redondo, caldera de la Compañía (solo mirando al norte), pozo inundado, bocamina, vagoneta, escombrera, chimenea de hierro, iconos de la radio y de las tecnologías.
 
+## Texto en el mundo: letreros de la Compañía (v0.14.5)
+
+**Apuesta (19 dic 2026, Claude).** La idea es de Jorge («¿No hay algo tipo carteles?», con el enlace al mod [sign-post](https://mods.factorio.com/mod/sign-post) de Quezler). No dependemos de ese mod: hacemos lo mismo con el panel de texto (`display-panel`) de Factorio 2.x. **Tercera pasada (mismo día)**, con las reglas del líder tras ver las capturas de `cfd8e87` a 1920×1080 ([medidas](#medidas-a-escala-real-19-dic-2026-claude)): los letreros eran rectángulos de una casilla que no se leían como nada, con el nombre 4 a 7 veces más ancho encima, y habían vuelto lecturas en el aire («Levers in use: 4 of 4 · …», «Furnace control: Lit», las cifras bajo las placas).
+
+Hasta v0.14.0, los nombres y avisos del mundo eran letras sueltas en el aire (`rendering.draw_text`). Ahora:
+
+1. **El texto va sobre un letrero que se ve como objeto.** Nada flota suelto. Los nombres siguen la convención del juego: con Alt, y los sitios principales también en el mapa (como el nombre de una parada de tren, que Factorio 2.1 enseña en el mapa y al pasar el ratón, no en el suelo).
+2. **Un letrero lleva nombres y avisos fijos, nada más.** Ni cifras, ni recuentos, ni relojes, ni encendido/apagado. El estado va al pasar el ratón (`custom_status`), a las metas, al Ledger, o a un instrumento o icono:
+
+| Qué era texto | Dónde está ahora |
+| --- | --- |
+| «Levers in use: 4 of 4 · Waiting for the Company timetable» bajo una caja de señales | El marco de palancas (una por palanca, roja y echada la que sostiene una señal) y una **lámpara** junto a él: gris sin prueba, ámbar con una prueba en marcha, roja si la última falló, verde despierta. Las palabras, al pasar el ratón por la caja |
+| «T = 94» del mareógrafo y del reloj del telégrafo | Una **esfera con aguja** sobre cada instrumento (0 a la izquierda, 100 a la derecha, una marca roja en T 60, la pleamar de la Compañía); la cifra, al pasar el ratón |
+| «Furnace control: Lit» / «Out» | Una **lámpara** en el mando (ámbar y con luz encendido, apagada si no) y su letrero «Furnace control»; «Lit»/«Out», al pasar el ratón por el letrero |
+| «Number One gate (shut)», «… (broken)» de obras y viaducto | El letrero dice solo el nombre; «Number One gate: shut», «Thornfell Causeway: broken», al pasar el ratón. La puerta y el hueco se ven solos |
+| «Rocket fuel: not researched yet» | Con Alt, sobre el hueco de la casa del combustible, el icono de Rocket fuel tachado (el aviso de señal «deny» del juego); la frase, al pasar el ratón por el hueco |
+| «Day shift: 50 [coal]» en la pizarra del Maestro | Al pasar el ratón por la pizarra; con Alt, el icono de lo que pide encima, como el juego marca lo que hace una máquina |
+| Cadena y cifra sobre cada placa de récord («Company: 60/min · year 12») | La placa es una **placa de bronce** con el objeto de su cadena en la cara; la cadena, la cifra de la Compañía y la del jugador, al pasar el ratón y en el Ledger; un visto con Alt al batirla |
+| «cage» y «winder» del Maestro; «Crude oil» y «Light oil» del muelle | Fuera: la jaula y el torno se nombran al pasar el ratón como cualquier máquina; los tanques ya enseñan con Alt el icono de su fluido |
+| Las pistas de una historia («The 6:40 coal, stopped here the day the crossing jammed») | Una **placa de bronce** en un poste con su título con Alt («The 6:40 coal») y la pista entera al pasar el ratón |
+| El círculo verde de la zona del apeadero, siempre en el suelo | En el suelo solo al señalar el letrero del apeadero o una parada cerca, o con una parada en la mano (como el alcance de un roboport); en el mapa, siempre |
+| Lo que pasa en un momento (palanca de más, una descarga, un plano rechazado) | Texto que sube y se va (`create_local_flying_text`), solo para ese jugador, como antes |
+
+3. **Los letreros son objetos**: maquetas de Blender (`art/blender/sign.py`, renderizadas por `art/blender/make_signs.py` con `studio.py`; sin IA ni repintado), en la vista 3/4 del juego, con su sombra:
+   - **Tablón** (`toc-sign-board-<W>[-i]`, de 3 a 10 casillas): esmalte oscuro `#1e2226` con el borde rojo minio y un filete crema, remaches, sobre dos postes de hierro con zapata de piedra; 1 casilla de cara. Para los sitios principales: los que salen en el mapa.
+   - **Chapa** (`toc-sign-plate-<W>[-i]`, de 2 a 10): lo mismo, más baja (0,7 de cara, postes más cortos). Nombres pequeños (apeaderos, almacenes, calles) y avisos fijos.
+   - `-i`: con un **disco crema** pintado a la izquierda de la cara, donde va el icono (el icono del juego sobre fondo oscuro se perdía).
+   - **Placa de bronce** (`toc-sign-plaque-<W>`, de 2 a 10): bronce oscuro con borde verdín sobre dos postes, sin icono; su título en la cara. Las pistas de una historia. La placa de un poste (`toc-sign-plaque`) queda para las placas de récord.
+   - Vista previa de todos: [`art/sign/preview.png`](../art/sign/preview.png). El dibujo en código del primer corte (`art/sprites/draw_sign.py`) queda solo para el `toc-sign` de las partidas viejas.
+4. **Las letras, con la letra del juego, en la cara del letrero** (`lib.world_text`: `default-game`, con contorno, pergamino, **solo con Alt**, del tamaño del mundo). **Un solo tamaño** en todos los letreros (`lib.LETTER_SCALE` = 1,25: unos 14 px de mayúscula a zoom 1 y 7 a zoom 0,5, lo mínimo que se lee de lejos). El rótulo propio del panel está apagado (6 px a cualquier zoom). Cada letrero es **tan ancho como sus palabras, con un 10 % de aire** (`lib.LETTER_ROOM`) y un margen a cada lado: `tools/signs/widths.py` mide cada texto del inglés y el español con la letra del juego (Titillium Web, de la instalación de Factorio) y escribe `scripts/sign_widths.lua`; en el juego se usa la palabra traducida para el primer jugador si ya la hay (cada letra con su ancho) y si no, la más ancha de los dos idiomas. Si no cabe ni en 10 casillas, la letra se achica (como mucho a 0,8 de su tamaño).
+5. **Las pistas son placas**: su título con Alt, la pista entera al pasar el ratón ([signs.lua](../mod/the-old-company/scripts/signs.lua): `title`).
+
+- **El letrero** es una copia del panel de texto de Factorio (`data.lua`), de la Compañía: no se mina, no se rompe, no se abre, no se copia ni va en planos, no lleva cables ni tiene receta. No choca con nada. Su icono va en la izquierda de la cara.
+- **Dónde se pone:** en tierra, junto a lo que nombra, con toda su planta seca y sin vías, edificios ni otros letreros: si el sitio pedido no vale, la casilla libre más cercana (hasta 14; si es agua abierta, la orilla más cercana, hasta 30). Quita las rocas de su planta y los árboles que lo taparían (dos casillas al sur). Un letrero no choca con nada, así que una vía que se tiende después (la de una obra que reconstruyen los pueblos) le pasaría por encima: al acabar una obra, y en cada actualización del mod, el letrero que tenga una vía debajo se vuelve a poner en la casilla libre más cercana (`lib.signs_off_rails`, v0.14.5; el de la puerta de Number One estaba sobre la vía de su calzada y ahora va al norte de ella). Si el suelo de alrededor aún no está hecho (una partida vieja, lejos de donde se ha ido), se pone donde se pidió y se vuelve a poner al hacerse el suelo. El estrecho («The Gorge») es agua de orilla a orilla: su letrero está en la orilla oeste, junto al extremo de la calzada (`at` en `signs.lua`).
+- **El texto del panel** (al pasar el ratón y en el mapa): el panel solo admite texto plano, no claves de idioma. El mod pide la traducción al primer jugador conectado (`request_translation`) y la escribe en los letreros; con ella, también ajusta el ancho del letrero. Al pasar el ratón sale el nombre (y el estado, «Number One gate: shut») en el idioma de cada jugador (`custom_status`).
+- **Los objetos de atrezo** ([abajo](#atrezo-de-la-compañía-cuarta-pasada-19-dic-2026-claude)): barcos, esferas, lámparas, marcos de palancas, el tablero de estaciones, la boca del pozo, las zapatas de los huecos.
+- **Partidas viejas:** las de antes de 0.14.5 pierden todas las letras del aire y ponen los letreros en el sitio de cada nombre; las del primer corte de los letreros (`cfd8e87`, `world_text` 1) quitan cada letrero y lo vuelven a poner como tablón, chapa o placa; las lecturas se van a su instrumento y los estados a su hover (`lib.migrate_signs`, `signs.lua` `v2`). Las de la tercera pasada (`31d203b`, `world_text` 2) cambian los dibujos planos (contornos, barras, círculos) por su objeto (`lib.migrate_props`) y cada letrero de otro ancho se vuelve a poner.
+
+Ocho escenas, antes y después, en [`art/screens/maptext/`](../art/screens/maptext/): antes, la partida de 0.14.0 con su propio mod (960×600, letras en el aire); después, la cuarta pasada a 1920×1080, zoom 1, con Alt, en inglés, reducida a 1280 de ancho. Todas en JPG de menos de 300 KB.
+
+| Escena | Antes (0.14.0) | Después (cuarta pasada) |
+| --- | --- | --- |
+| Caseta de Halfway Loop: marco de palancas, lámpara y chapas con número | ![Caseta de Halfway Loop: marco de palancas, lámpara y chapas con número, antes](../art/screens/maptext/a3-halfway-loop-lever-tags-before.jpg) | ![Caseta de Halfway Loop: marco de palancas, lámpara y chapas con número, después](../art/screens/maptext/a3-halfway-loop-lever-tags-after.jpg) |
+| Mando del horno y tablero de estaciones | ![Mando del horno y tablero de estaciones, antes](../art/screens/maptext/a4-furnace-board-control-before.jpg) | ![Mando del horno y tablero de estaciones, después](../art/screens/maptext/a4-furnace-board-control-after.jpg) |
+| El carbonero en el cargadero | ![El carbonero en el cargadero, antes](../art/screens/maptext/a3-staithe-collier-before.jpg) | ![El carbonero en el cargadero, después](../art/screens/maptext/a3-staithe-collier-after.jpg) |
+| Tanques del muelle de Saint Orrin | ![Tanques del muelle de Saint Orrin, antes](../art/screens/maptext/a3-orrin-quay-tanks-before.jpg) | ![Tanques del muelle de Saint Orrin, después](../art/screens/maptext/a3-orrin-quay-tanks-after.jpg) |
+| Grindle Row | ![Grindle Row, antes](../art/screens/maptext/a3-grindle-village-before.jpg) | ![Grindle Row, después](../art/screens/maptext/a3-grindle-village-after.jpg) |
+| Placas de récord de Ermita Halt | ![Placas de récord de Ermita Halt, antes](../art/screens/maptext/a3-ermita-halt-plates-before.jpg) | ![Placas de récord de Ermita Halt, después](../art/screens/maptext/a3-ermita-halt-plates-after.jpg) |
+| La vieja plataforma, Rocket fuel sin investigar | ![La vieja plataforma, Rocket fuel sin investigar, antes](../art/screens/maptext/a4-launchpad-not-researched-before.jpg) | ![La vieja plataforma, Rocket fuel sin investigar, después](../art/screens/maptext/a4-launchpad-not-researched-after.jpg) |
+| La calzada rota de Thornfell | ![La calzada rota de Thornfell, antes](../art/screens/maptext/a3-thornfell-broken-causeway-before.jpg) | ![La calzada rota de Thornfell, después](../art/screens/maptext/a3-thornfell-broken-causeway-after.jpg) |
+
+Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt: `maptext-before`, `maptext-after`, `maptext-v1`, `maptext-v2`, unos 160 MB) se quedaron en la historia de la rama `maptext` (`515b97a`) y no entran en `main`: se rehacen con `screens --res 1920x1080 --full` ([herramientas.md](herramientas.md#capturas)). Tras llevarla encima de v0.14.4, la oficina de dibujo y el hueco de la plataforma y las placas de Number One, en [`art/screens/signs/`](../art/screens/signs/).
+
+### Atrezo de la Compañía (cuarta pasada, 19 dic 2026, Claude)
+
+**Apuesta.** El juez a ciegas de las capturas de `31d203b` vio aún dibujos de depuración donde la tercera pasada había quitado el texto: contornos y barras de colores para los barcos, una barra de carga, cajas blancas en los huecos, un rectángulo negro por pozo, cinco puntos por tablero, círculos por lámparas. Cada uno es ahora un **objeto renderizado en Blender** con la misma luz y vista que los letreros (`art/blender/props.py`, `art/blender/make_props.py`; vista previa [`art/props/preview.png`](../art/props/preview.png)). `make_props.py` escribe los PNG en `graphics/entity/props/` y `prototypes/props_list.lua` (tamaño, desplazamiento y puntos de anclaje: el cristal de la lámpara, las bocas de carga); `data.lua` hace con cada uno un sprite `toc-prop-<nombre>` que el script dibuja con `lib.prop`.
+
+| Antes (dibujo plano) | Ahora |
+| --- | --- |
+| Contorno y barra del carbonero; contorno del petrolero | **Barcos** de casco negro y cubierta de madera, con puente y chimenea (`ship-collier`, `ship-tanker`, a 32 px por casilla); el carbonero enseña **mineral en sus bodegas**: una bodega más por cada cuarto de la carga |
+| Barra y número del mareógrafo y del reloj | Una **esfera en su pilar** de hierro (`dial`); la aguja se dibuja encima |
+| Caja blanca de un hueco por llenar | Una **zapata de hormigón** con pernos del tamaño del hueco (`footing-3x3`, `footing-2x1`) |
+| Rectángulo negro del pozo del Maestro | La **boca del pozo** con su brocal (`shaft`) |
+| Rayas de la caja de señales; círculo de la lámpara | Un **marco de palancas** (`leverframe-N`) con una palanca roja por señal (echada o atrás), una **lámpara** de hierro (`lamp`) con su cristal del color del estado, y una **chapa con el número** de cada señal a su lado (`numberplate`) |
+| Cinco puntos verdes del tablero de estaciones | Un **tablero** de esmalte con cinco cristales (`stationboard`); el título en su franja de arriba |
+| Raya del cable cortado | Un **rollo de cable** al pie (`coil`) |
+| Tren fantasma transparente | El tren parado de la historia, **oxidado y opaco** |
+
+- **Avisos que vuelven, sin cifras**: las chapas «Crude oil» y «Light oil» de los tanques del muelle (el juez no veía qué era cada tanque); el icono de Rocket fuel tachado sobre su hueco, ahora **también sin Alt** (es un aviso, como el de sin corriente del juego); la pista del aparato de testigo dice «averiado» en el título.
+- **Frases largas al hover**: «Line open to the viaduct» y el aviso del telégrafo pasan a un título corto («To the viaduct», «Company telegraph») y la frase entera al pasar el ratón.
+- **Iconos**: los letreros con icono tienen un disco crema para él; la puerta lleva el icono de la puerta, el telégrafo un poste.
+
+**Histórico (tercera pasada, `31d203b`, 19 dic 2026, sustituida el mismo día):** dos tamaños de letra (1 en chapa, 1,2 en tablón), letreros con 0,9 casillas de margen; los barcos, lámparas, barras de carga y huecos dibujados con primitivas (`draw_rectangle`, `draw_polygon`, `draw_circle`); el icono de Rocket fuel solo con Alt; las chapas de los tanques quitadas.
+
+### Medidas a escala real (19 dic 2026, Claude)
+
+Con el cliente de capturas a 1920×1080, sin el suavizado 2× (`--no-aa`, la pantalla no lo hace), en inglés, a zoom 1 y 0,5, con Alt y sin Alt (`tools/factorio/lettering_ref.py` y `screens --res --no-alt --locale --full`, ver [herramientas.md](herramientas.md#capturas)).
+
+- **Referencia del juego base** en un mapa liso (escenario `lettering-ref` del mod de pruebas `the-old-company-lettering`): [`art/screens/maptext-ref/measurements.json`](../art/screens/maptext-ref/measurements.json) (las capturas de referencia, en la historia de `maptext`, `915bf94`).
+  - El **rótulo del panel de texto** con Alt: letras de **6 px de alto** (la H), 7–8 px con los rasgos de abajo, «Halfway Loop» de 51 px de ancho, sobre una banda oscura. **Igual a zoom 1 que a 0,5**: va en píxeles de pantalla, no crece con el zoom. Una copia del panel de 2×1 o 3×1 (más ancha y con el dibujo escalado) **sigue mostrándolo**, del mismo tamaño y en el mismo sitio: el prototipo no tiene nada para agrandar la letra ([DisplayPanelPrototype](https://lua-api.factorio.com/latest/prototypes/DisplayPanelPrototype.html): solo `max_text_width`, `text_shift`, `text_color`, `background_color`).
+  - **Factorio 2.1 no pinta el nombre de una parada de tren en el mundo con Alt**: ni `take_screenshot` con `show_entity_info` ni la vista del jugador lo dibujan. El nombre de una parada sale en el mapa (ajuste de la vista del mapa «Train stop names») y al pasar el ratón. Así que «como el nombre de una parada» quiere decir: en el mapa, no en el suelo.
+  - «Mostrar en el mapa» (`display_panel_show_in_chart`) queda puesto en todos los paneles (también en las copias 2×1 y 3×1 y en `toc-sign`), leído de vuelta en el juego ([LuaEntity](https://lua-api.factorio.com/latest/classes/LuaEntity.html#display_panel_show_in_chart)). Una captura no lo puede enseñar: `take_screenshot` solo dibuja el mundo.
+  - Lo que sí pinta el juego base con Alt: iconos (receta, fluido, filtros) y el aviso de sin corriente, del tamaño de un icono, sobre la máquina.
+- **El estado de `cfd8e87` a esa escala**: los 21 encuadres de `maptext-after` en `art/screens/maptext-v1/` (`_z1_alt`, `_z1`, `_z05_alt`; en la historia de `maptext`, `915bf94`). Las letras de la casa (`lib.world_text`, `scale_with_zoom` apagado) miden unos **11 px de alto por cada punto de escala a zoom 1** (la N de un sitio a 2,2: 25 px; un aviso a 1,3: 16 px; una cifra de placa a 0,9: 11 px) y la mitad a zoom 0,5. El letrero `toc-sign` mide unos 40×14 px a zoom 1: el nombre pintado es de 4 a 7 veces más ancho que la chapa, y sin Alt solo queda un rectángulo oscuro de borde rojo.
+- El cliente de capturas de este Mac tiene la interfaz a 0,75 (pantalla de 1512×982 puntos): si el rótulo del panel sigue la escala de la interfaz, en un monitor de 1080p al 100 % mediría unos 8 px de alto. No se pudo comprobar: `custom-ui-scale` no se deja fijar desde el `config.ini`.
+
+**Histórico (segunda revisión de `maptext`, `cfd8e87`, 19 dic 2026, sustituida el mismo día por la tercera pasada):** un letrero de una casilla (`toc-sign`, chapa dibujada en código con `art/sprites/draw_sign.py`) con el nombre pintado encima con Alt a escala 2,2 (sitios principales) o 1,3, mucho más ancho que la chapa; el estado de la Compañía y las lecturas de los instrumentos también en el letrero («Number One gate (shut)», «(broken)», «Furnace control: Lit», «T = 9», «Levers in use: 4 of 4 · Waiting for the Company timetable», «Rocket fuel: not researched yet»); las placas de récord con dos líneas pintadas encima (la cadena y «Company: 60/min · year 12»); la jaula, el torno y los tres tanques con su letrero; el círculo del apeadero siempre en el suelo. A 1080p se leía como texto de depuración.
+
+**Histórico (sustituido en v0.14.5):** nombres en el aire con `draw_text` a escala 1 a 4 en blanco, gris, ámbar, verde y rojo, siempre a la vista; las tres líneas de texto de cada placa de récord; y el nombre de cada placa también escrito en el mapa.
+
+**Histórico (primer corte de `maptext`, 19 dic 2026, sustituido el mismo día tras la revisión a ciegas de las capturas):** el nombre solo en el rótulo del panel con Alt (ilegible: unos 6 píxeles a zoom 1); todo estado solo al pasar el ratón; y de lejos solo iconos sueltos (un punto naranja en el mando del horno, el icono gris de Rocket fuel, el objeto sobre cada placa), un rectángulo gris para el carbonero y cinco puntos verdes en el suelo para el tablero. El juez a ciegas los leyó como capas de depuración y echó en falta los nombres grandes, las cifras de la Compañía, los tanques, la puerta y la calzada rotas y el reloj.
+
 ## Fallos conocidos
 
 - Vertex convierte el tablón de la escombrera en rocas.
