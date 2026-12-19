@@ -46,14 +46,16 @@ local STAGES = {
    -- veteran had 14,000 Trust by 3:33 and the 1,500 bridge felt cheap). Stage 3 pays half per
    -- unit of every good, so a stocked village pays about twice what it paid at stage 2 a minute
    -- (140, or 210 by rail), not seven times.
-   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3},
+   -- Ebbwater's solid fuel too, at half (since 0.11.3, round 9: it burnt three times as much
+   -- from stage 3 and was paid in full)
+   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3, ["solid-fuel"] = 1.5},
    grow = {good = "toc-bread", used = 600, coast = true}},
   -- stage 4: parts (gears and engines), the last stage; stage 3's goods at stage 3's use and
   -- Trust, the parts at their own
   {goods = {"coal", "stone-brick", "toc-bread", "toc-tins", "iron-gear-wheel", "engine-unit"},
    rates = {coal = 60, ["stone-brick"] = 40, ["toc-bread"] = 20, ["toc-tins"] = 10,
      ["iron-gear-wheel"] = 20, ["engine-unit"] = 2},
-   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3}},
+   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3, ["solid-fuel"] = 1.5}},
 }
 -- Is the coast open (act III)? Stage 4 waits for it, and the coast's villages sleep until then.
 function V.coast_open() return storage.act3 ~= nil and storage.act3.opened ~= nil end
@@ -99,8 +101,9 @@ for _, d in ipairs(DEFS) do BY_ID[d.id] = d end
 V.ID = L.village.id
 
 -- A village's own view of a stage (slice 9, v0.11.1; apuesta, 18 Dec 2026, Claude): a village
--- with `fuel` (Ebbwater) wants that instead of coal at every stage, `fuel_rate` a minute (three
--- times as much from stage 3, like coal) and grows to stage 2 after `fuel_grow` of it.
+-- with `fuel` (Ebbwater) wants that instead of coal at every stage, `fuel_rate` a minute (twice
+-- as much from stage 3, like coal, at half the Trust; three times and full Trust before 0.11.3)
+-- and grows to stage 2 after `fuel_grow` of it.
 -- Thornfell (slice 10, v0.11.2): `coal_rate` is its coal a minute where the stage sets none
 -- (stages 1 and 2).
 local OWN = {}
@@ -121,7 +124,7 @@ local function stage_of(id, n)
   end
   for _, g in ipairs(st.goods) do o.goods[#o.goods + 1] = (g == "coal") and d.fuel or g end
   for g, r in pairs(st.rates or {}) do if g ~= "coal" then o.rates[g] = r end end
-  o.rates[d.fuel] = (d.fuel_rate or GOODS[d.fuel].rate) * (n >= 3 and 3 or 1)
+  o.rates[d.fuel] = (d.fuel_rate or GOODS[d.fuel].rate) * (n >= 3 and 2 or 1)
   if st.grow then
     o.grow = {good = st.grow.good, used = st.grow.used, coast = st.grow.coast}
     if st.grow.good == "coal" then o.grow.good, o.grow.used = d.fuel, d.fuel_grow or st.grow.used end

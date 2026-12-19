@@ -683,7 +683,7 @@ end
 -- playtests gave up about 12 min after the start guide ended).
 lib.HINT1_MINUTES, lib.HINT2_MINUTES = 10, 20
 -- opts (act III, since 0.11.1; docs/acto3.md «La pista no llega antes de tiempo»):
---   opts.needs  a technology: the clock only runs once it is researched (investigating is not
+--   opts.needs  a technology (or a list: any one): the clock only runs once it is researched (investigating is not
 --               being stuck), counting from when it was;
 --   opts.held   a function: while it returns true the clock does not run (a coast ruin before
 --               the act opens).
@@ -711,8 +711,13 @@ function lib.watch(id, centre, study_msg, hint1, hint2, after, opts)
   if opts then
     local ok = not (opts.held and opts.held())
     if ok and opts.needs then
-      local t = game.forces["player"].technologies[opts.needs]
-      ok = t ~= nil and t.researched
+      -- one technology, or a list of them: any one researched will do (since 0.11.3)
+      local list = type(opts.needs) == "table" and opts.needs or {opts.needs}
+      ok = false
+      for _, n in ipairs(list) do
+        local t = game.forces["player"].technologies[n]
+        if t ~= nil and t.researched then ok = true end
+      end
     end
     if not ok then
       R.solvable_tick = nil

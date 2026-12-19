@@ -1,4 +1,24 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.3
+Date: 2026-12-19
+  Features:
+    - La patente Pozos de la marisma, de los pozos de Ebbwater, trae ahora el craqueo de aceite ligero de la propia
+      Compañía: el muelle de Saint Orrin despierta con Oil processing y los pozos, sin Advanced oil processing (que
+      también vale). La meta del muelle lo dice desde el principio.
+    - Aviso de laboratorios: una nota y una alerta cuando laboratorios que estaban investigando se quedan sin packs de
+      ciencia, diciendo dónde.
+    - La ventana de metas del acto III tiene un botón «Otra meta >» para leer cualquier meta abierta, con su flecha y
+      su marca.
+  Changes:
+    - Halfway Loop: la prueba solo pasa si los trenes se cruzan en el apartadero; cada señal que ocupa una palanca
+      lleva su número al lado y la caseta dice dónde están. Al despertar, las señales de un solo sentido de los
+      extremos reciben otra para el sentido contrario, y los trenes pueden volver al oeste por el viaducto.
+    - Las metas obligatorias del acto III van antes que las opcionales en la ventana de metas.
+    - Ebbwater desde la etapa 3 quema 20 de combustible sólido por minuto (eran 30) a 1,5 de Confianza cada uno, como el
+      carbón en la etapa 3.
+    - La calzada de Thornfell cuesta 6.000 de Confianza (eran 1.000).
+    - La marca del mapa «To the coast» se quita al cruzar a Saltmouth.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.2
 Date: 2026-12-18
   Features:

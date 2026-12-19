@@ -188,6 +188,17 @@ function M.setup(surface)
     build_close(surface, s, fresh)
     s.version = 3
   end
+  if s.version < 4 then
+    -- 0.11.3: Halfway Loop already awake on an older save gets its end signals paired
+    local R = storage.sig and storage.sig.ruins and storage.sig.ruins[M.HL.id]
+    if R and R.state == "awake" then s.paired = M.pair_end_signals(surface) end
+    -- and the Company's light oil cracking, if the Marsh wells patent was already given
+    pcall(function()
+      local f = game.forces["player"]
+      if f.technologies["toc-patent-marsh-wells"].researched then f.recipes["toc-company-light-oil-cracking"].enabled = true end
+    end)
+    s.version = 4
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -239,9 +250,31 @@ end
 
 -- Halfway Loop wakes (the engine calls its reward): the missing 6 tiles between the viaduct's
 -- buffer and the loop's first rail, and the buffer comes away.
+-- The line both ways (since 0.11.3; apuesta, 19 Dec 2026, Claude, docs/acto3.md «Tras la novena
+-- ronda»): the Company's two end signals were one-way (eastbound in by the viaduct, westbound in
+-- at the east spur), so once the loop was the player's a train could not come back west over the
+-- viaduct, and nothing said why. Waking pairs each with a signal for the other way, on the other
+-- side of the same track. Idempotent: an older save with the loop awake gets them in setup.
+local geo = require("scripts.signals.geo")
+local END_PAIRS = {{-165, 1, "west"}, {165, -3, "east"}}
+function M.pair_end_signals(surface)
+  local o = M.HL.origin
+  local n = 0
+  for _, p in ipairs(END_PAIRS) do
+    local x, y, dir = geo.SIGNAL[p[3]](p[1], p[2])
+    local at = {o.x + x, o.y + y}
+    if surface.count_entities_filtered{position = at, radius = 0.3, type = {"rail-signal", "rail-chain-signal"}} == 0 then
+      local e = surface.create_entity{name = "rail-signal", position = at, direction = dir, force = "player", raise_built = false}
+      if e and geo.attached(e) then n = n + 1 elseif e then e.destroy() end
+    end
+  end
+  return n
+end
+
 sig_ruins.reward_hook = function(ctx)
   local s = st()
   local surface = ctx.surface
+  s.paired = M.pair_end_signals(surface)
   for _, w in pairs(s.buffer or {}) do if w.valid then w.destroy() end end
   s.buffer = nil
   local n = 0

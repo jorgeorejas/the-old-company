@@ -1,4 +1,21 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.3
+Date: 2026-12-19
+  Features:
+    - The Marsh wells patent from the Ebbwater Wells now brings back the Company's own light oil cracking: Saint Orrin
+      quay wakes with Oil processing and the wells, without Advanced oil processing (which still does it). The quay's
+      goal says so from the start.
+    - Labs reminder: a note and an alert when labs that were researching have run out of science packs, saying where.
+    - The act III goals window has a "Next goal >" button to read any open goal, with its arrow and its pin.
+  Changes:
+    - Halfway Loop: the test only passes if trains pass each other in the loop; each signal holding a lever has its
+      number beside it, and the signal box says where they are. Once awake, the Company's one-way end signals get a
+      partner for the other way, so trains can come back west over the viaduct.
+    - Required act III goals come before optional ones in the goals window.
+    - Ebbwater from stage 3 burns 20 solid fuel a minute (was 30) at 1.5 Trust each, like coal at stage 3.
+    - The Thornfell causeway costs 6,000 Trust (was 1,000).
+    - The "To the coast" map pin goes away once you cross to Saltmouth.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.2
 Date: 2026-12-18
   Features:

@@ -254,9 +254,11 @@ GO.PINS = {
     at = function() local r = ruin_at("maestro") return {x = r.x, y = r.y} end,
     done = function() return lib.is_awake("maestro") end},
   -- "The coast is open" (m26): the end of Tallyman's line, signed "To the coast"
+  -- gone once its goal is: the player has crossed to Saltmouth (since 0.11.3; round 9 still had
+  -- it on the map at the end of act III)
   coast = {icon = {type = "item", name = "rail"},
     at = function() local o = L.tallymans.origin return {x = o.x + 97, y = o.y - 3} end,
-    done = function() return false end},
+    done = function() return storage.act3 ~= nil and storage.act3.entered ~= nil end},
 }
 
 -- Called after a radio message is delivered (control.lua, lib.on_deliver).
@@ -323,7 +325,7 @@ local function frame(player)
   local f = screen.toc_goals
   local at
   if f and f.valid then
-    if f.inner and f.inner.news then return f end
+    if f.inner and f.inner.news and f.head and f.head.toc_goals_next then return f end
     -- a window from before v0.9.8's news line: rebuild it where it was
     at = f.location
     f.destroy()
@@ -339,6 +341,10 @@ local function frame(player)
     drag.drag_target = f
   end)
   lib.add_el(head, {type = "label", name = "count", caption = ""})
+  -- act III: show another open goal (since 0.11.3: every open goal's words can be read)
+  local nxt = lib.add_el(head, {type = "button", name = "toc_goals_next", caption = {"toc-goals.next"},
+    tooltip = {"toc-goals.next-tip"}})
+  pcall(function() nxt.visible = false nxt.style.left_margin = 8 nxt.style.height = 24 nxt.style.top_margin = 0 nxt.style.padding = {0, 8} end)
   local inner = lib.add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
   -- what the incline gave back, for a while after it wakes (the start guide closes then)
   local news = lib.add_el(inner, {type = "label", name = "news", caption = ""})
@@ -488,12 +494,21 @@ GO.ACT3 = {
   -- the wells and the quay: done when awake, or never built (an older save had built there)
   {id = "a3-wells", reveal = {"ebbwater-wells"}, nudge = "toc-goals.a3-nudge-gap",
    blocked = function() return needs("oil-gathering") end,
-   techs = {"oil-gathering"},
+   techs = {"oil-gathering"}, chain = true,
    target = gap_target(L3.wells),
    done = function() return ruin_awake(L3.wells.id) or not ruin_built(L3.wells.id) end},
+  -- since 0.11.3 (apuesta, 19 Dec 2026, Claude, docs/acto3.md «Tras la novena ronda»): the quay
+  -- needs the Ebbwater Wells' drawing (the Marsh wells patent brings back the Company's light oil
+  -- cracking) and Oil processing, not Advanced oil processing (all of blue science: round 9 met
+  -- it as a cliff, only visible on hover). Advanced oil processing still does it too.
   {id = "a3-quay", reveal = {"orrin-quay"}, nudge = "toc-goals.a3-nudge-gap",
-   blocked = function() return needs("advanced-oil-processing") end,
-   techs = {"advanced-oil-processing"},
+   blocked = function()
+     if not (researched("toc-patent-marsh-wells") or researched("advanced-oil-processing")) then
+       return {"toc-goals.a3-blocked-wells"}
+     end
+     return needs("oil-processing")
+   end,
+   techs = {"oil-processing", "toc-patent-marsh-wells"},
    target = gap_target(L3.quay),
    done = function() return ruin_awake(L3.quay.id) or not ruin_built(L3.quay.id) end},
   -- the act's close: three colliers loaded full at the ore staithe (the tide, not the clock)
@@ -544,6 +559,27 @@ GO.ACT3 = {
 
 local function a3_name(g) return {"toc-goals." .. g.id .. "-name"} end
 
+-- A goal's research with what it still needs first (the research chain to aim for, since 0.11.3):
+-- each technology after the ones it waits on, the researched prerequisites dropped, at most 8.
+function GO.chain(names)
+  local force = game.forces["player"]
+  local out, seen = {}, {}
+  local main = {}
+  for _, n in ipairs(names) do main[n] = true end
+  local function add(name)
+    if seen[name] or #out >= 8 then return end
+    seen[name] = true
+    local t = force.technologies[name]
+    if not t then return end
+    if not t.researched then
+      for pn in pairs(t.prerequisites) do add(pn) end
+    end
+    if not t.researched or main[name] then out[#out + 1] = name end
+  end
+  for _, n in ipairs(names) do add(n) end
+  return out
+end
+
 local function a3_blocked(g)
   if not g.blocked then return nil end
   local ok, why = pcall(g.blocked)
@@ -555,11 +591,21 @@ local function a3_done(g)
   return ok and d
 end
 
+local function a3_open(g) return not a3_done(g) and not a3_blocked(g) end
+local function a3_required_open()
+  for _, g in ipairs(GO.ACT3) do if not g.optional and a3_open(g) then return true end end
+  return false
+end
+
 -- The player's current act III goal: kept while it is open; otherwise the nearest open one,
--- required goals before optional ones. nil once every goal is done or blocked.
+-- required goals before optional ones. nil once every goal is done or blocked. An optional goal
+-- is only kept while no required goal is open (since 0.11.3: round 9 had Marrow Bank hold the
+-- window while "Wake the Ebbwater Wells" stood open), unless the player picked it with the
+-- window's "Next goal" button.
 local function a3_current(player, P)
   local keep = P.a3 and GO.ACT3[P.a3]
-  if keep and not a3_done(keep) and not a3_blocked(keep) then return P.a3, keep end
+  if keep and a3_open(keep) and (P.a3_chosen or not keep.optional or not a3_required_open()) then return P.a3, keep end
+  P.a3_chosen = nil
   local best, bd, bopt
   for i, g in ipairs(GO.ACT3) do
     if not a3_done(g) and not a3_blocked(g) then
@@ -633,6 +679,7 @@ GO.ACT4 = {
 local function show4(player, P)
   local f = frame(player)
   f.inner.news.visible = false
+  f.head.toc_goals_next.visible = false
   local goal = GO.ACT4[1]
   local done = goal.done()
   f.head.count.caption = {"toc-goals.count-a4", done and 1 or 0, #GO.ACT4}
@@ -660,10 +707,17 @@ local function show4(player, P)
   end
 end
 
+local function a3_open_count()
+  local n = 0
+  for _, g in ipairs(GO.ACT3) do if a3_open(g) then n = n + 1 end end
+  return n
+end
+
 local function show3(player, P, act2_open)
   local f = frame(player)
   f.inner.news.visible = false
   local idx, goal = a3_current(player, P)
+  f.head.toc_goals_next.visible = a3_open_count() > 1 and not a3_required_done()
   f.head.count.caption = {"toc-goals.count-a3", a3_count(), #GO.ACT3}
   f.inner.list.visible = true
   f.inner.list.caption = a3_list(idx)
@@ -679,7 +733,7 @@ local function show3(player, P, act2_open)
   for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
   f.inner.body.caption = body
   local lines = goal.lines and goal.lines() or {}
-  if goal.techs then lines[#lines + 1] = G.tech_list(goal) end
+  if goal.techs then lines[#lines + 1] = G.tech_list(goal.chain and {techs = GO.chain(goal.techs)} or goal) end
   local target = goal.target and goal.target(player)
   -- the 8-minute nudge: near the dormant ruin and nothing woke
   if goal.nudge and target then
@@ -717,6 +771,7 @@ end
 
 local function show(player, P, idx)
   local f = frame(player)
+  f.head.toc_goals_next.visible = false
   local news = G.news and G.news()
   f.inner.news.visible = news ~= nil
   if news then f.inner.news.caption = news end
@@ -857,6 +912,7 @@ function GO.tick()
       lib.note({"toc-msg.act3-end"})
     end
   end
+  S.act2_open = act2_open
   local act4 = coast and S.a3_ended ~= nil and game.tick - S.a3_ended > END_SECONDS * 60
   for _, player in pairs(game.players) do
     local P = S.players[player.index] or {}
@@ -879,6 +935,26 @@ function GO.tick()
       show(player, P, idx)
     end
   end
+end
+
+-- The window's "Next goal" button (act III): the next open goal in the list becomes the current
+-- one, with the arrow and the pin, and stays until it is done or the player picks another.
+function GO.on_gui_click(el, player)
+  if el.name ~= "toc_goals_next" then return false end
+  local S = state()
+  local P = S.players[player.index]
+  if not P or P.chapter ~= 3 then return true end
+  local n = #GO.ACT3
+  local from = P.a3 or 0
+  for k = 1, n do
+    local i = (from + k - 1) % n + 1
+    if i ~= from and a3_open(GO.ACT3[i]) then
+      P.a3, P.a3_chosen = i, true
+      break
+    end
+  end
+  show3(player, P, S.act2_open or 0)
+  return true
 end
 
 return GO

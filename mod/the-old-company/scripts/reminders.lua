@@ -9,6 +9,9 @@
 --  * The player's power (0.10.1): boilers out of fuel or water, steam engines with no steam,
 --    and machines running slow for want of power (round 8: a veteran's base went dark twice and
 --    nothing said so; he lost 8 minutes of science before he noticed).
+--  * Labs out of science packs (0.11.3): labs that were researching and have stood 2 minutes with
+--    none of the packs the research needs, naming where (round 9: the base's labs ran dry and
+--    research stood at 84 % for 10 minutes before anyone noticed).
 -- Checked every 10 s, cheaply. Off with the per-player setting toc-reminders.
 -- Words: locale/*/ui.cfg, section [toc-remind].
 local lib = require("scripts.lib")
@@ -131,6 +134,7 @@ local function check_fuel(s, surface)
   if s.fuel_n < M.FUEL_EVERY then return end
   s.fuel_n = 0
   if M.check_power then pcall(M.check_power, s, surface) end
+  if M.check_labs then pcall(M.check_labs, s, surface) end
   s.fuelled = s.fuelled or {} -- unit_number -> true (had fuel) or "said"
   local ok, list = pcall(surface.find_entities_filtered, {type = "mining-drill", force = "player"})
   if not ok then return end
@@ -260,6 +264,50 @@ local function check_power(s, surface)
   end)
 end
 M.check_power = check_power
+
+---------------------------------------------------------------------------
+-- Labs out of science packs (apuesta, 19 Dec 2026, Claude, after blind round 9). Looked at once a
+-- minute with the power: a lab that has worked and now has none of the packs the current
+-- research needs, for LABS_MIN minutes, is said once (all such labs in one note, naming where the
+-- first stands), and not again until it has worked again; at most one note every LABS_GAP min.
+---------------------------------------------------------------------------
+M.LABS_MIN, M.LABS_GAP = 2, 10
+
+local function check_labs(s, surface)
+  s.labs = s.labs or {}
+  local L = s.labs
+  local cur = game.forces["player"].current_research
+  local okl, labs = pcall(surface.find_entities_filtered, {type = "lab", force = "player"})
+  if not okl then return end
+  local starved, seen = {}, {}
+  for _, l in pairs(labs) do
+    local k = l.unit_number
+    seen[k] = true
+    local st = l.status
+    if st == defines.entity_status.working then
+      if L[k] == "said" then each_player(function(player) pcall(player.remove_alert, {entity = l}) end) end
+      L[k] = true
+    elseif cur and st == defines.entity_status.missing_science_packs then
+      if L[k] == true then
+        L[k] = game.tick
+      elseif type(L[k]) == "number" and game.tick - L[k] >= M.LABS_MIN * 3600 then
+        starved[#starved + 1] = l
+      end
+    end
+  end
+  for k in pairs(L) do if not seen[k] then L[k] = nil end end
+  if #starved == 0 or game.tick - (s.labs_said or -1e9) < M.LABS_GAP * 3600 then return end
+  s.labs_said = game.tick
+  for _, l in ipairs(starved) do L[l.unit_number] = "said" end
+  each_player(function(player)
+    local at = starved[1].position
+    note(player, {"toc-remind.labs-starved", #starved, cur.localised_name, where(player, at), gps(at)})
+    for i = 1, math.min(#starved, MAX_ALERTS) do
+      pcall(player.add_custom_alert, starved[i], {type = "item", name = "automation-science-pack"}, {"toc-remind.alert-labs"}, true)
+    end
+  end)
+end
+M.check_labs = check_labs
 
 ---------------------------------------------------------------------------
 -- A village's shed empty of a good it has been getting

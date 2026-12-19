@@ -99,7 +99,9 @@ stops after 10 minutes of game time.
        or train stop stands beside a rail, on the right-hand side of the way the trains it is for
        travel: its "dir" is that way of travel (dir north beside a north-south rail = on its east
        side); leave dir out and the game turns it to the side you put it on, and the build says
-       which way of travel it is for. If it doesn't fit you are told where it does.
+       which way of travel it is for. If it doesn't fit you are told why (what is in the way, or
+       the side it belongs on) and where it fits for that way of travel. A train stop's centre
+       stands 2 tiles from the rail's centre line, a signal's 1.5.
   {"do": "rail", "from": [x, y], "to": [x, y]}  drag the rail planner from one spot to another,
        as in the game: it plans the track (straight where it can, round bends with curved and
        half-diagonal pieces where it must, round water, cliffs and buildings), then you walk
@@ -107,7 +109,10 @@ stops after 10 minutes of game time.
        in real time. It takes the rail from your inventory (bends cost more: 3 a curve, 2 a
        half-diagonal), and is refused with the reason if you have too few, or if there is no way
        through. "from" by the free end of a track carries that track on ("from" left out: where
-       you stand); "to" by the free end of another joins them. Where "to" itself can't be reached
+       you stand); "to" by the free end of another joins them. "from" or "to" on the middle of a
+       track (within 3 tiles of it) branches off it or joins it there with a switch. If the track
+       laid does not join a track by "from" or "to", you are told so, with where it ends and
+       where the nearest rail of that track is. Where "to" itself can't be reached
        (water), the track goes as near as it can and says so. A long line: lay it in legs of a
        few hundred tiles (a turn is at most 10 minutes).
   {"do": "rotate", "at": [x, y]}               turn a building (add "reverse": true for the other way)
@@ -610,6 +615,19 @@ def _unchanged(out, prev, keep_research=False):
             res.append(l)
             i += 1
             continue
+        if (section == "On the screen:" and window and window.strip().startswith("(toc_radio,") and window in old_win
+                and l != window and l.startswith("    ") and "(button:" not in l):
+            # the radio window: only its new messages (round 9 read all twenty-odd on every
+            # screen with the window open); the ones from the last screen become one line
+            seen = set(old_win[window])
+            j = i
+            while j < len(lines) and lines[j].startswith("    ") and "(button:" not in lines[j] and lines[j] in seen:
+                j += 1
+            if j - i >= 2:
+                res.append(lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+                           + f"(… {j - i} lines of earlier messages, as on your last screen)")
+                i = j
+                continue
         if section == "On the screen:" and window and window in old_win and l != window:
             # the same line in the same place of the same window, line by line
             j = i

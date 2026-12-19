@@ -49,6 +49,14 @@ python3 -m tools.factorio.e2e_signals     # --keep deja el servidor abierto; o s
 
 Arranca el escenario `signal-ruins` (del mod de pruebas, ver abajo) y, en cada ruina, comprueba que se construye sin errores, que con las señales de la Compañía la prueba falla (choque, espera larga o atasco, y dónde), que la solución cabe en las palancas y que con ella la ruina despierta en menos de cinco minutos de juego. En Tallyman's (la especificación del Valle, con pasillos `dry`), además, que una señal fuera de los pasillos no gasta palanca y que la caseta dice qué señales admite. Como sin ventana no hay jugador cerca, activa `remote.call("toc_signals", "always_run", true)`, que solo existe para las pruebas.
 
+## Prueba del arnés de la partida a ciegas
+
+```sh
+python3 -m tools.factorio.e2e_harness
+```
+
+Una partida nueva con el kit `rail-geometry` y un turno: paradas y señales en cada lado de una vía E–O y una N–S (también el lado equivocado y sobre la vía), una parada sin `dir`, el planificador desde el medio de una vía y hasta el medio de otra (los dos con desvío), y la ventana de la radio plegada a lo nuevo. Desde v0.11.3 (novena ronda); detalle en [docs/herramientas.md](../../docs/herramientas.md).
+
 ## Prueba del personaje
 
 ```sh
