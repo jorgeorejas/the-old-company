@@ -59,7 +59,10 @@ local STAGES = {
 }
 -- Is the coast open (act III)? Stage 4 waits for it, and the coast's villages sleep until then.
 function V.coast_open() return storage.act3 ~= nil and storage.act3.opened ~= nil end
-local function can_grow(gr) return gr and (not gr.coast or V.coast_open()) end
+-- "Finish the work" at Number One's furnace (act IV, v0.12.2): the villages stay at their stage,
+-- still asking and paying Trust (storage.villages_frozen, scripts/act4/decision.lua)
+function V.frozen() return storage.villages_frozen ~= nil end
+local function can_grow(gr) return gr and not V.frozen() and (not gr.coast or V.coast_open()) end
 -- Trust one unit of good g pays at this stage (before freshness and the rail bonus).
 local function unit_trust(stage, g)
   local st = STAGES[stage]
@@ -463,9 +466,11 @@ function V.grow_text(id)
   local d = BY_ID[id or V.ID]
   if d and d.keep_min then
     local v = S(d.id)
+    if V.frozen() then return {"toc-village.grow-frozen", v.stage} end
     if v.stage >= #STAGES then return {"toc-village.grow-last"} end
     return {"toc-village.grow-keep", v.stage + 1, d.keep_min}
   end
+  if V.frozen() then return {"toc-village.grow-frozen", S(id).stage} end
   local g = V.growth(id)
   if not g then return {"toc-village.grow-last"} end
   return {"toc-village.grow-next", g.next, g.need, V.item_name(g.good), g.used, V.rates_text(g.next)}
@@ -1254,6 +1259,30 @@ local function tick_one(d)
   update_hover(v)
   warn_early(d, v, i)
   V.refresh_status(d.id)
+end
+
+-- "Give it to the villages" at Number One's furnace (act IV, v0.12.2; docs/acto4.md): every village
+-- that is lived in goes up a stage now; one already at its last stage gets `top` Trust instead.
+-- A village nobody lives in yet (Thornfell before its causeway) is left as it is. Returns how
+-- many went up and how many were paid.
+function V.raise_all(top)
+  local up, paid = 0, 0
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    if v.built and not asleep(d) then
+      if v.stage < #STAGES then
+        v.kept = 0
+        grow(d, v)
+        up = up + 1
+      else
+        add_trust(top or 0)
+        paid = paid + 1
+        lib.note({"toc-msg.village-top-trust", {PLACE[d.id]}, top or 0})
+      end
+      V.refresh_status(d.id)
+    end
+  end
+  return {up = up, paid = paid}
 end
 
 -- Every second: each village uses what it has, at its stage's rate.

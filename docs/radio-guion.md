@@ -198,6 +198,12 @@ En el juego desde v0.12.0 (m36–m41 y xN1). **Apuesta (19 dic 2026, Claude, v0.
 | m40 | Mi padre decía que el horno se lo comía todo menos su propia escoria, y que era lo único con lo que se atragantaba. Busca adónde va la escoria. |
 | m41 | El horno no aguanta el calor mientras sus desechos no tengan adónde ir. La Compañía los tiraba al río. Tendrás que hacerlo mejor, o por lo menos en otro sitio. |
 | xN1 | Los pueblos han pagado esa calzada con pan y ladrillos, y quieren que lo sepas. Grindle Row mandó a un hombre a contar las piedras. Dice que están todas. |
+| m42 | Estás en el horno. No voy a decirte qué hacer; este Valle no es más mío que tuyo. Pero dime una cosa. ¿Qué le debía la Compañía a esta gente? |
+| m43a | Entonces ya sabes lo que pienso. La mano en la palanca es la tuya, no la mía. |
+| m43b | Puede ser. Un trabajo también es una promesa, si lo miras de reojo. La mano en la palanca es la tuya, no la mía. |
+| m43c | Sin decir nada hasta el final. La mano en la palanca es la tuya, no la mía. |
+
+m42 y m43 están en el juego desde v0.12.2 (**apuesta, 19 dic 2026, Claude, tramo 12**): m42 al llegar al mando con el horno encendido, m43 al contestar o a los 90 s; las dos urgentes. Respuestas de la pregunta 5 en español: «Todo.» y «Nada. Era un trabajo.». El español de m42 y m43 es nuevo y Jorge no lo ha revisado.
 
 | # | Momento | Mensaje |
 | --- | --- | --- |

@@ -1,4 +1,23 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.12.2
+Date: 2026-12-19
+  Features:
+    - El mando del horno: con el horno encendido, acércate. Morwen hace una pregunta más y después el mando decide,
+      una sola vez, para qué es el horno: «Terminar la obra» o «Dárselo a los pueblos». Su ventana dice qué hace cada
+      uno antes de confirmar.
+    - Terminar la obra: el horno sigue ardiendo a pleno ritmo y los pueblos se quedan en su etapa (siguen pidiendo
+      mercancías y dando Confianza).
+    - Dárselo a los pueblos: cada pueblo sube una etapa al momento (el que ya está en la última recibe 500 de
+      Confianza) y una cuadrilla desmonta el horno y sus estufas en un minuto.
+    - Elijas lo que elijas vuelve la llave Quality module, y las últimas placas del muro de Number One empiezan a
+      contar, entre ellas las seis tapadas.
+  Changes:
+    - Las metas del acto IV siguen hasta el mando del horno.
+    - Con «Terminar la obra», las metas opcionales del acto III que piden que crezca un pueblo ya no cuentan como
+      pendientes.
+    - Una partida vieja sin horno (con cosas tuyas dentro de la tapia) recibe la llave Quality module y las últimas
+      placas al abrirse la puerta.
+---------------------------------------------------------------------------------------------------
 Version: 0.12.1
 Date: 2026-12-19
   Features:

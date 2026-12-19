@@ -13,6 +13,8 @@ local KEYS = {
   [3] = {a = "toc-ui.ask-3-a", b = "toc-ui.ask-3-b"},
   -- act IV: the furnace ledger (m37)
   [4] = {a = "toc-ui.ask-4-a", b = "toc-ui.ask-4-b"},
+  -- act IV: the furnace control, before the decision (m42)
+  [5] = {a = "toc-ui.ask-5-a", b = "toc-ui.ask-5-b"},
 }
 
 local function answers()

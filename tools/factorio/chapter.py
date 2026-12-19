@@ -53,6 +53,16 @@ What "act4" adds (v0.12.0), act III done the same way on top of "act3":
   labs stocked with blue packs as well.
 - The player's character stands outside Number One's gate with a bigger builder's inventory; the
   goals window is on act IV's chapter with "Go into Number One Works" current.
+
+What "act4-control" adds (v0.12.2), for the decision at the furnace control (slice 12):
+
+- On top of "act4": a player walked in through the gate (m36) and opened the furnace ledger (the
+  patent, m37, question 4 left unanswered). The furnace is then lit by the debug wake
+  (`furnace.force_wake`: the four stations and the board's lamps lit, as if its line had run a
+  minute with the slag mill in the gap). This is the shortcut, said here: the line itself is
+  e2e_act4's and e2e_playthrough's, and hours of trains for a blind player.
+- The player's character stands at the furnace offices' door, some 85 tiles from the furnace
+  control, with act IV's pockets; the goals window is on "Decide at the furnace control".
 """
 import hashlib
 import json
@@ -66,7 +76,7 @@ from .server import MOD_DIR, TEST_MOD_DIR, Factorio, FactorioError, data_dir
 
 HERE = Path(__file__).resolve()
 SCENARIO = "the-old-company-tests/blind-play"
-CHAPTERS = ("act3", "act4")
+CHAPTERS = ("act3", "act4", "act4-control")
 MINUTE = 3600
 
 V = "local V = package.loaded['__the-old-company__/scripts/act2/village.lua'] "
@@ -149,8 +159,10 @@ def build(name, save, meta):
         f = Factorio.start(SCENARIO)
         act1(f, log)
         act2(f, log)
-        if name == "act4":
+        if name.startswith("act4"):
             act3(f, log)
+        if name == "act4-control":
+            act4_control(f, log)
         finish(f, log, name)
         f.lua("game.tick_paused = false game.speed = 1")
         path, _ = f.save(f"chapter-{name}")
@@ -685,6 +697,29 @@ rcon.print(string.format('%d plants (%d engines); science block %s: %d labs, %d 
 """
 
 
+# act4-control: in through the gate, the ledger opened as a player opens it, the furnace lit by
+# the debug wake (the shortcut, in the docstring)
+CONTROL_LUA = """
+local P = '__the-old-company__/'
+local A4 = package.loaded[P .. 'scripts/act4/init.lua']
+local F = package.loaded[P .. 'scripts/act4/furnace.lua']
+local s = game.surfaces['toc-valley']
+storage.act4.entered = storage.act4.entered or game.tick
+local ledger = s.find_entities_filtered{name = 'toc-furnace-ledger', limit = 1}[1]
+if ledger then A4.on_gui_opened({entity = ledger}) end
+F.force_wake()
+local R = storage.ruins.furnace
+rcon.print('ledger ' .. tostring(storage.act4.ledger_read ~= nil) .. ', furnace ' .. tostring(R and R.state))
+"""
+
+
+def act4_control(f, log):
+    f.run_ticks(120)
+    log("act IV: in, the ledger, the furnace lit (debug wake)", f.lua(CONTROL_LUA, mod=True))
+    # Morwen's m36, m37 and m38 come ten minutes apart
+    f.run_ticks(15 * MINUTE, timeout=900)
+
+
 def finish(f, log, name="act3"):
     # vanilla research a player has by act III (with every prerequisite)
     techs = ", ".join(f"'{t}'" for t in RESEARCH)
@@ -702,13 +737,14 @@ rcon.print(n .. ' technologies')""")
     log("research granted", got)
     base = f.lua(BASE_LUA)
     log("the base by the capsule", base)
-    if name == "act4":
+    if name.startswith("act4"):
         log("the science by the capsule", f.lua(SCIENCE_LUA))
     # the player's character stands by the Maestro Pit (act III) or outside Number One's gate
     # (act IV), with a builder's pockets
-    items = ", ".join(f"{{'{k}', {v}}}" for k, v in (INVENTORY4 if name == "act4" else INVENTORY).items())
+    items = ", ".join(f"{{'{k}', {v}}}" for k, v in (INVENTORY4 if name.startswith("act4") else INVENTORY).items())
     where = ("local G = package.loaded['__the-old-company__/layout-act4.lua'].gate "
              "local w = {x = G.x - 14, y = (G.y1 + G.y2) / 2 - 8}") if name == "act4" else \
+        ("local w = {x = 2358, y = 500}") if name == "act4-control" else \
         "local w = storage.ruins.maestro.winder.position"
     stand = f.lua(f"""
 local s = game.surfaces['toc-valley']
@@ -726,7 +762,7 @@ rcon.print('at ' .. math.floor(pos.x) .. ',' .. math.floor(pos.y) .. (#missing >
                   mod=True)
     log("the player's character", stand)
     # what a player who did acts I and II has seen of the island (and, at act IV, the coast)
-    corner = "{2500, 1300}" if name == "act4" else "{1700, 1100}"
+    corner = "{2500, 1300}" if name.startswith("act4") else "{1700, 1100}"
     f.lua("""
 local s = game.surfaces['toc-valley']
 game.forces.player.chart(s, {{-1500, -900}, CORNER})

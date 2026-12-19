@@ -102,6 +102,13 @@ return {
   m39 = {n = 39},
   m40 = {n = 40, reveal = {"furnace"}, drop_if_awake = "furnace"},
   m41 = {n = 41, drop_if_awake = "furnace"},
+  -- the decision (slice 12, v0.12.2; scripts/act4/decision.lua): m42 (question 5) at the furnace
+  -- control with the furnace lit, m43 right after the answer or 90 s later; both urgent, so the
+  -- radio's gap between messages never holds the decision up
+  m42 = {n = 42, ask = 5, urgent = true},
+  m43a = {n = 43, urgent = true},
+  m43b = {n = 43, urgent = true},
+  m43c = {n = 43, urgent = true},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},

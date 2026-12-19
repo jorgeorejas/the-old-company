@@ -1240,7 +1240,7 @@ def close(f, row):
     out = f.lua(CLOSE_END, mod=True)
     row("close: act III ends with the staithe (its required goals done); a minute later the goals turn to act IV",
         "ended=true" in mid and "required=true" in mid and "act4=true" in out
-        and "a4goals=5" in out and "a4=a4-cross" in out and "a4done=false" in out and "a4target=2326,527" in out, f"{mid}; {out}")
+        and "a4goals=6" in out and "a4=a4-cross" in out and "a4done=false" in out and "a4target=2326,527" in out, f"{mid}; {out}")
     out = f.lua(CLOSE_GOTO, mod=True)
     row("close: /toc-goto staithe, tipple, thornfell, causeway and number-one", "nil" not in out, out)
 

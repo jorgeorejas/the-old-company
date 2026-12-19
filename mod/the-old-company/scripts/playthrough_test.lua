@@ -1,4 +1,4 @@
--- Playthrough of acts I and II, the way into act III, its oil and its ore staithe, act IV's furnace, with a real player, for `factorio --test-scenario
+-- Playthrough of acts I and II, the way into act III, its oil and its ore staithe, act IV's furnace and its decision, with a real player, for `factorio --test-scenario
 -- the-old-company-tests/playthrough` (headless; tools/factorio/e2e_playthrough.py runs it).
 -- Only loaded in that scenario, which runs the real game: no debug kit, 10-minute radio gaps.
 --
@@ -1621,13 +1621,88 @@ local FURNACE = {
       S.together or 0, S.crafts or 0, (game.tick - (data.mill_tick or game.tick)) / 60)
   end),
   function()
-    local i = GOALS.a4_current()
+    local _, g = GOALS.a4_current()
     local after = (game.tick - (data.mill_tick or game.tick)) / 60
-    rec("the furnace awake: a minute at least after the mill; the act IV goals of this version done",
-      after >= 60 and i == nil, string.format("%d s after the mill, current goal %s, %d gas brought (shortcut)",
-        after, tostring(i), data.gas))
+    rec("the furnace awake: a minute at least after the mill; the act IV goals go to the furnace control",
+      after >= 60 and g ~= nil and g.id == "a4-control", string.format("%d s after the mill, current goal %s, %d gas brought (shortcut)",
+        after, tostring(g and g.id), data.gas))
     return true
   end,
+  -- 0.12.2, the decision (slice 12): walk to the furnace control; Morwen's question 5 is answered by
+  -- clicking its button in the radio, then the control's window: "Finish the work", confirmed
+  function()
+    local C = F4.control
+    go(C.x - 3, C.y + 1)
+    data.at_control = game.tick
+    return true
+  end,
+  until_("at the furnace control: m42 asks question 5 and the control's window opens, its choices grey",
+    function()
+      local f = player().gui.screen.toc_furnace
+      local fin = f and f.valid and f.toc_furnace_finish
+      return storage.radio.sent.m42 and fin and fin.valid and not fin.enabled
+    end, 30, function()
+      local f = player().gui.screen.toc_furnace
+      return string.format("m42 %s, window %s", tostring(storage.radio.sent.m42), tostring(f and f.valid))
+    end),
+  function()
+    local p = player()
+    local box = p.gui.screen.toc_radio and p.gui.screen.toc_radio.inner.toc_ask
+    local b = box and box.valid and box.toc_ask_5_a
+    rec("question 5 shows its two answers in the radio", b and b.valid and box.toc_ask_5_b and true, "")
+    if not (b and b.valid) then return "stop" end
+    api.on_gui_click({element = b, player_index = p.index, button = defines.mouse_button_type.left,
+      alt = false, control = false, shift = false, name = defines.events.on_gui_click, tick = game.tick})
+    return true
+  end,
+  until_("answered \"Everything.\": m43a, and the control's two choices open", function()
+    local f = player().gui.screen.toc_furnace
+    local fin = f and f.valid and f.toc_furnace_finish
+    return storage.radio.sent.m43a and fin and fin.valid and fin.enabled
+  end, 30, function() return tostring(storage.answers and storage.answers[5]) end),
+  function()
+    local p = player()
+    local click = function(el)
+      api.on_gui_click({element = el, player_index = p.index, button = defines.mouse_button_type.left,
+        alt = false, control = false, shift = false, name = defines.events.on_gui_click, tick = game.tick})
+    end
+    local function find(el, name)
+      if el.name == name then return el end
+      for _, c in pairs(el.children) do local r = find(c, name) if r then return r end end
+    end
+    click(p.gui.screen.toc_furnace.toc_furnace_finish)
+    local confirm = find(p.gui.screen.toc_furnace, "toc_furnace_confirm")
+    local undo = confirm and find(p.gui.screen.toc_furnace, "toc_furnace_back")
+    rec("\"Finish the work.\" asks to confirm (it can't be undone) before anything happens",
+      confirm ~= nil and undo ~= nil and storage.act4.ending == nil, "")
+    if not confirm then return "stop" end
+    click(confirm)
+    return true
+  end,
+  function()
+    local f = player().force
+    local plates = 0
+    for _, id in ipairs({"adv-2", "lds-2", "iron-x", "steel-x", "circuit-x", "plastic-x", "adv-x", "lds-x"}) do
+      local pl = storage.records.plates[id]
+      if pl and pl.state == "counting" then plates = plates + 1 end
+    end
+    local _, g = GOALS.a4_current()
+    local ok = storage.act4.ending == "finish" and f.technologies["quality-module"].researched
+      and storage.villages_frozen ~= nil and plates == 8 and g == nil
+    rec("confirmed: Finish the work; the Quality module key back, the villages frozen, the last plates counting, the act IV goals done",
+      ok, string.format("ending %s, quality module %s, frozen %s, %d of 8 plates counting, goal %s", tostring(storage.act4.ending),
+        tostring(f.technologies["quality-module"].researched), tostring(storage.villages_frozen ~= nil), plates, tostring(g and g.id)))
+    data.decided_crafts = fur().furnace and fur().furnace.valid and fur().furnace.products_finished or -1
+    return true
+  end,
+  until_("the furnace burns on after the decision", function()
+    top_up()
+    local e = fur().furnace
+    return e and e.valid and e.products_finished >= (data.decided_crafts or 0) + 3
+  end, 3 * 60, function()
+    local e = fur().furnace
+    return tostring(e and e.valid and e.products_finished)
+  end),
 }
 
 -- 0.11.1: the oil steps run after the act III entry, before the summary (the last step)

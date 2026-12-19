@@ -60,7 +60,7 @@ Archivo nuevo `data-epilogue.lua`, cargado desde `data.lua` solo si está `space
 
 ## Paso 1: la decisión llega del acto IV
 
-La página del acto IV diseña el horno alto y su mando ([acto4.md](acto4.md#el-mando-del-horno-pregunta-5-y-la-decisión)). El epílogo solo necesita una llamada, que hace `scripts/act4/decision.lua` al confirmar: `epilogue.start(ending)` con `ending = "finish"` o `"villages"`, que:
+La página del acto IV diseña el horno alto y su mando ([acto4.md](acto4.md#el-mando-del-horno-pregunta-5-y-la-decisión)). **En el juego desde v0.12.2** (apuesta, 19 dic 2026, Claude): `scripts/act4/decision.lua` guarda `storage.act4.ending` y hace los efectos del acto IV (pueblos, horno, llave y placas), pero todavía no llama a `epilogue.start`, que llega con el tramo 13. Ese tramo tiene que arrancar el epílogo también al cargar una partida que ya decidió con v0.12.2. El epílogo solo necesita una llamada, que hace `scripts/act4/decision.lua` al confirmar: `epilogue.start(ending)` con `ending = "finish"` o `"villages"`, que:
 
 1. Guarda `storage.epilogue = {ending, start_tick, step = "pad"}`.
 2. Encola e1f o e1v (`urgent`), que revela la plataforma (`reveal = {"launchpad"}`).

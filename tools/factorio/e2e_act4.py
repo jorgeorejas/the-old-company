@@ -24,6 +24,20 @@ el juego»):
   * /toc-goto lands by each of the works' places; all of it survives a save and a load;
   * no Lua error.
 
+Decision section (slice 12, v0.12.2; docs/acto4.md «El mando del horno», checks 7-9 and 11), on two
+copies of the save with the furnace lit:
+
+  * the control "Cold" on hover until lit, then "Lit"; nothing can be chosen before Morwen; at the
+    control m42 (question 5, urgent) and the goal's "Morwen speaks first" line;
+  * answered: m43a right after; unanswered (the other copy): no m43 at a minute, m43c at 90 s;
+  * a choice asks to confirm, Back clears it, Confirm decides, and it can't be decided twice;
+  * in both endings the Quality module key comes back and adv-2, lds-2 and the six covered plates
+    start counting; the act IV goals are done;
+  * Finish the work: the furnace and stoves cast on, a village fed past its need stays at its stage
+    and says why; survives a save and a load; an older save (setup v1) gets the control's hover;
+  * Give it to the villages: every lived-in village up a stage at once, the furnace and stoves down
+    after the crew's minute (not before), the coke oven and converter left, rubble where they stood.
+
 Later slices add their sections here (docs/acto4.md, «Pruebas»).
 
     python -m tools.factorio.e2e_act4            # starts and stops its own server
@@ -96,6 +110,8 @@ for _, e in pairs({S.bunkers.ore, S.bunkers.coal, S.steel}) do
   if cs and type(cs.label) == 'table' and cs.label[1] == 'toc-hover.n1-bunker' then marked = marked + 1 end
 end
 o[#o + 1] = 'bunkers_marked=' .. marked .. ' signs=' .. #(S.bunker_signs or {})
+local ccs = S.control.custom_status
+o[#o + 1] = 'control_hover=' .. tostring(ccs and type(ccs.label) == 'table' and ccs.label[1])
 rcon.print(table.concat(o, ' '))
 """
 
@@ -248,6 +264,200 @@ end
 rcon.print(#o == 0 and 'ok' or table.concat(o, ' '))
 """
 
+# The decision (slice 12, v0.12.2; docs/acto4.md «El mando del horno»). No player on this server: the
+# control's "someone is here" is D.arrive(), what its tick calls for a player within 8 tiles, and
+# the window's clicks go to the same handler with a stand-in element (the window itself is driven
+# by a real player in e2e_playthrough).
+DMOD = MOD + """
+local D = package.loaded[P .. 'scripts/act4/decision.lua']
+local ASK = package.loaded[P .. 'scripts/act2/ask.lua']
+local V = package.loaded[P .. 'scripts/act2/village.lua']
+local A = storage.act4
+local NOBODY = {index = 1, valid = false, name = 'e2e'}
+local function click(name, ending) return D.on_gui_click({name = name, tags = {ending = ending}}, NOBODY) end
+local function stages()
+  local o = {}
+  for _, d in ipairs(V.DEFS) do
+    local v = V.state(d.id)
+    if v.built then o[#o + 1] = d.id .. ':' .. v.stage .. (V.asleep(d.id) and 'z' or '') end
+  end
+  return table.concat(o, ',')
+end
+local function plates()
+  local n, want = 0, {'adv-2', 'lds-2', 'iron-x', 'steel-x', 'circuit-x', 'plastic-x', 'adv-x', 'lds-x'}
+  for _, id in ipairs(want) do
+    local p = storage.records.plates[id]
+    if p and p.state == 'counting' then n = n + 1 end
+  end
+  return n .. '/' .. #want
+end
+local function hover()
+  local cs = S.control and S.control.valid and S.control.custom_status
+  return tostring(cs and type(cs.label) == 'table' and cs.label[1])
+end
+local function key()
+  return tostring(storage.keys.granted['quality-module'] == true) .. '/' .. tostring(game.forces.player.technologies['quality-module'].researched)
+end
+"""
+
+ARRIVE = DMOD + """
+local early = click('toc_furnace_finish', 'finish')
+local confirm_early = A.confirm and A.confirm[1]
+D.arrive()
+rcon.print('hover=' .. hover() .. ' m42_queued=' .. tostring(R.queued['m42'] == true or sent('m42'))
+  .. ' early_confirm=' .. tostring(confirm_early) .. ' goal=' .. goal() .. ' stages=' .. stages())
+"""
+
+Q5 = DMOD + """
+rcon.print('m42=' .. tostring(played('m42')) .. ' ask5=' .. tostring(storage.ask_since ~= nil and storage.ask_since[5] ~= nil)
+  .. ' m43=' .. tostring(D.m43_heard()) .. ' m43a=' .. tostring(played('m43a')) .. ' m43c=' .. tostring(played('m43c'))
+  .. ' answer=' .. tostring(ASK.answer(5)) .. ' wait_line=' .. tostring(#GO.ACT4[6].lines() > 0))
+"""
+
+ANSWER_A = DMOD + """
+ASK.on_gui_click({name = 'toc_ask_5_a'}, NOBODY)
+rcon.print('answer=' .. tostring(ASK.answer(5)))
+"""
+
+# a choice before m43 does nothing; after it, a choice asks to confirm; Back clears it; Confirm decides
+def choose(ending):
+    return DMOD + f"""
+click('toc_furnace_{ending}', '{ending}')
+local asked = A.confirm and A.confirm[1]
+click('toc_furnace_back')
+local back = A.confirm and A.confirm[1]
+click('toc_furnace_{ending}', '{ending}')
+click('toc_furnace_confirm', '{ending}')
+local g = storage.act2.village
+rcon.print('asked=' .. tostring(asked) .. ' back=' .. tostring(back) .. ' ending=' .. tostring(A.ending)
+  .. ' key=' .. key() .. ' plates=' .. plates() .. ' hover=' .. hover() .. ' frozen=' .. tostring(V.frozen())
+  .. ' stages=' .. stages() .. ' trust=' .. math.floor(V.trust()) .. ' goal=' .. goal() .. ' crew=' .. tostring(A.crew ~= nil))
+"""
+
+AFTER = DMOD + """
+local again = D.decide('villages')
+local n = function(name) return s.count_entities_filtered{name = name} end
+rcon.print('ending=' .. tostring(A.ending) .. ' again=' .. tostring(again) .. ' furnaces=' .. n('toc-blast-furnace')
+  .. ' stoves=' .. n('toc-hot-blast-stove') .. ' ovens=' .. n('toc-coke-oven') .. ' converters=' .. n('toc-converter')
+  .. ' crafts=' .. ((S.furnace and S.furnace.valid) and S.furnace.products_finished or -1)
+  .. ' rubble=' .. s.count_entities_filtered{name = {'big-remnants', 'medium-remnants'}, area = {{2390, 430}, {2430, 525}}}
+  .. ' slag_ground=' .. s.count_entities_filtered{name = 'item-on-ground', area = {{2410, 430}, {2430, 450}}}
+  .. ' down=' .. tostring(A.crew and A.crew.done_at ~= nil) .. ' stages=' .. stages() .. ' frozen=' .. tostring(V.frozen())
+  .. ' hover=' .. hover() .. ' goal=' .. goal() .. ' plates=' .. plates() .. ' key=' .. key())
+"""
+
+# finish: a village fed past its next stage's need stays where it is
+FROZEN_FEED = DMOD + """
+local v = V.state('grindle')
+storage.e2e_stage = v.stage
+local g = V.growth('grindle')
+v.used = v.used or {}
+for _, good in ipairs({'coal', 'stone-brick', 'toc-bread'}) do v.used[good] = 100000 end
+rcon.print('stage=' .. v.stage .. ' growth=' .. tostring(g ~= nil))
+"""
+FROZEN_CHECK = DMOD + """
+local v = V.state('grindle')
+local t = V.grow_text('grindle')
+local raw, grows = 0, 0
+for _, g in ipairs(GO.ACT3) do
+  local ok, d = pcall(g.done)
+  if g.optional and not (ok and d) then raw = raw + 1 if g.grows then grows = grows + 1 end end
+end
+local open3 = GO.a3_optional_open()
+rcon.print('stage=' .. storage.e2e_stage .. '->' .. v.stage .. ' text=' .. tostring(type(t) == 'table' and t[1])
+  .. ' open3=' .. open3 .. ' raw=' .. raw .. ' grows=' .. grows .. ' open3_ok=' .. tostring(open3 == raw - grows))
+"""
+
+# an older save (act IV setup version 1, from 0.12.0 or 0.12.1): the control gets its hover
+MIGRATE = DMOD + """
+A.version, A.hover = 1, nil
+pcall(function() S.control.custom_status = nil end)
+package.loaded[P .. 'scripts/act4/init.lua'].setup(s)
+rcon.print('v=' .. A.version .. ' hover=' .. hover())
+"""
+
+
+def decision_finish(f, row):
+    """Question 5 answered, then "Finish the work" (on a copy of the save with the furnace lit)."""
+    out = f.lua(ARRIVE, mod=True)
+    row("decision: the control lit on hover; nothing can be chosen before Morwen; at the control, m42 comes",
+        "hover=toc-hover.n1-control-lit" in out and "m42_queued=true" in out and "early_confirm=nil" in out
+        and "goal=a4-control" in out, out)
+    _, out = wait_for(f, Q5, "m42=true", 10 * 60, step=60)
+    row("m42 asks question 5 (urgent: no radio gap); the goal says Morwen speaks first",
+        "m42=true" in out and "ask5=true" in out and "m43=false" in out and "wait_line=true" in out, out)
+    f.lua(ANSWER_A, mod=True)
+    _, out = wait_for(f, Q5, "m43a=true", 10 * 60, step=60)
+    row("answered \"Everything.\": m43a right after, the choice opens", "m43a=true" in out and "answer=a" in out
+        and "m43=true" in out and "wait_line=false" in out, out)
+    out = f.lua(FROZEN_FEED, mod=True)
+    stage0 = out
+    out = f.lua(choose("finish"), mod=True)
+    row("Finish the work: a choice asks to confirm, Back clears it, Confirm decides",
+        "asked=finish" in out and "back=nil" in out and "ending=finish" in out, out)
+    row("Finish the work: the Quality module key back; adv-2, lds-2 and the six covered plates counting",
+        "key=true/true" in out and "plates=8/8" in out and "hover=toc-hover.n1-control-decided" in out, out)
+    row("Finish the work: the villages frozen; the act IV goals done", "frozen=true" in out and "goal=none" in out
+        and "crew=false" in out, out)
+    f.lua(FEED, mod=True)
+    f.run_ticks(70 * 60)
+    out = f.lua(AFTER, mod=True)
+    frozen = f.lua(FROZEN_CHECK, mod=True)
+    row("Finish the work: a minute later the furnace and stoves still stand and cast; it can't be decided twice",
+        "again=false" in out and "furnaces=1" in out and "stoves=2" in out and "ending=finish" in out
+        and "crafts=-1" not in out, f"{out}")
+    s0 = stage0.split("stage=")[1].split()[0]
+    row("Finish the work: a village fed past its next stage's need stays at its stage, and says why",
+        f"stage={s0}->{s0}" in frozen and "text=toc-village.grow-frozen" in frozen, f"{stage0}; {frozen}")
+    row("Finish the work: act III's optional goals that need a village to grow no longer count as open",
+        "open3_ok=true" in frozen, frozen)
+    out = f.lua(MIGRATE, mod=True)
+    row("an older save (act IV setup v1): the control gets its hover on load", "v=2" in out
+        and "hover=toc-hover.n1-control-decided" in out, out)
+
+
+def decision_villages(f, row):
+    """Question 5 left unanswered, then "Give it to the villages" (on another copy of the same save)."""
+    # Low Kessick as if already at its last stage: it is paid 500 Trust instead of growing
+    f.lua(DMOD + "storage.act2.trust = 0 V.state('lowkessick').stage = 4 rcon.print('ok')", mod=True)
+    out = f.lua(ARRIVE, mod=True)
+    before = out.split("stages=")[1].split()[0] if "stages=" in out else ""
+    _, out = wait_for(f, Q5, "m42=true", 10 * 60, step=60)
+    f.run_ticks(60 * 60)
+    mid = f.lua(Q5, mod=True)
+    _, out = wait_for(f, Q5, "m43c=true", 60 * 60, step=5 * 60)
+    row("question 5 left unanswered: no m43 at a minute, m43c at 90 s", "m43=false" in mid and "m43c=true" in out
+        and "answer=nil" in out, f"{mid}; {out}")
+    out = f.lua(choose("villages"), mod=True)
+    after = out.split("stages=")[1].split()[0] if "stages=" in out else ""
+
+    def bump(b, a):
+        bs = dict(x.split(":") for x in b.split(",") if x)
+        as_ = dict(x.split(":") for x in a.split(",") if x)
+        ok, n = True, 0
+        for k, v in bs.items():
+            if v.endswith("z"):
+                ok = ok and as_.get(k) == v
+            elif int(v) < 4:
+                ok = ok and as_.get(k) == str(int(v) + 1)
+                n += 1
+        return ok and n > 0
+    row("Give it to the villages: confirmed; the key and the plates as in the other ending",
+        "ending=villages" in out and "key=true/true" in out and "plates=8/8" in out and "crew=true" in out, out)
+    row("Give it to the villages: every lived-in village up a stage at once (empty ones left as they are); "
+        "one at its last stage gets 500 Trust", bump(before, after) and "frozen=false" in out
+        and "lowkessick:4" in after and "trust=500" in out, f"{before} -> {after}; {out}")
+    f.run_ticks(30 * 60)
+    mid = f.lua(AFTER, mod=True)
+    f.run_ticks(35 * 60)
+    out = f.lua(AFTER, mod=True)
+    row("Give it to the villages: the crew takes the furnace and stoves down in a minute, not before",
+        "furnaces=1" in mid and "stoves=2" in mid and "furnaces=0" in out and "stoves=0" in out and "down=true" in out,
+        f"{mid}; {out}")
+    row("Give it to the villages: the coke oven and converter stay; rubble where the furnace stood",
+        "ovens=1" in out and "converters=1" in out and "rubble=0" not in out and "again=false" in out
+        and "goal=none" in out, out)
+
 
 def wait_for(f, code, word, ticks, step=60 * 60, between=None):
     """Run in steps until `word` is in what `code` prints (or the ticks run out)."""
@@ -264,7 +474,7 @@ def wait_for(f, code, word, ticks, step=60 * 60, between=None):
 def furnace_section(f, row):
     out = f.lua(BUILT, mod=True)
     row("built asleep: the four stations, bunkers, tank, ledger and control (act IV setup v1)",
-        "act4 v1 state=dormant built=true" in out and "oven=true stoves=2 furnace=true converter=true tank=true ledger=true control=true" in out
+        "state=dormant built=true" in out and "oven=true stoves=2 furnace=true converter=true tank=true ledger=true control=true" in out
         and "bunkers=2" in out, out)
     row("built asleep: every Company inserter takes from and gives to a piece; the stoves and furnace piped",
         "inserters=11 bad=none" in out and "fluid_links=5" in out, out)
@@ -276,10 +486,12 @@ def furnace_section(f, row):
         "revealed=true" in out and "mill_place=true" in out, out)
     row("the ore, coal and steel bunkers say what they take (item on the lid, on hover)",
         "bunkers_marked=3 signs=3" in out, out)
+    row("the furnace control says on hover it is cold until the furnace is lit (act IV setup v2)",
+        "control_hover=toc-hover.n1-control-cold" in out and "act4 v2 " in out, out)
 
     out = f.lua(SKIPPED, mod=True)
     row("an older save with the player's things inside the wall: not built over (counted as skipped)",
-        "inside=1 " in out and "skipped=1 " in out and "v=1" in out and "furnaces=1->1" in out and "after=0" in out, out)
+        "inside=1 " in out and "skipped=1 " in out and "v=2" in out and "furnaces=1->1" in out and "after=0" in out, out)
 
     f.lua(FEED, mod=True)
     f.run_ticks(30 * 60)
@@ -364,8 +576,8 @@ def furnace_section(f, row):
     after = int(out.split("after=")[1].split()[0]) if "after=" in out else -1
     row("with the mill the furnace wakes after a minute of the whole line working, not before",
         "state=stirring" in early and "state=awake" in out and 60 <= after <= 240, f"{after} s; {early}; {out}")
-    row("awake: the control lit, the furnace the Company's again; all this slice's goals done; m41 not left queued",
-        "lamps=5" in out and "control_text=true" in out and "furnace_minable=false" in out and "goal=none" in out
+    row("awake: the control lit, the furnace the Company's again; the goals at the furnace control; m41 not left queued",
+        "lamps=5" in out and "control_text=true" in out and "furnace_minable=false" in out and "goal=a4-control" in out
         and "m41_left=false" in out, out)
 
     out = f.lua(GOTO, mod=True)
@@ -394,7 +606,26 @@ def main(argv):
         f.run_ticks(120)
         out = f.lua(AWAKE, mod=True)
         row("after a save and a load: still awake, the ledger read, the causeway done",
-            "state=awake" in out and "ledger=true" in out and "works=done" in out and "goal=none" in out, out)
+            "state=awake" in out and "ledger=true" in out and "works=done" in out and "goal=a4-control" in out, out)
+        decision_finish(f, row)
+        errs_before += "\n" + f.errors()
+        path2, _ = f.save("act4-finish")
+        time.sleep(3)
+        f.stop()
+        copy2 = str(Path(path2).with_name("act4-finish-copy.zip"))
+        shutil.copy(path2, copy2)
+        f = Factorio.start(save=copy2, timeout=400)
+        f.run_ticks(120)
+        out = f.lua(DMOD + "rcon.print('ending=' .. tostring(A.ending) .. ' frozen=' .. tostring(V.frozen()) .. ' key=' .. key() .. ' goal=' .. goal())", mod=True)
+        row("after a save and a load: still Finish the work, villages frozen, the key kept",
+            "ending=finish frozen=true key=true/true goal=none" in out, out)
+        errs_before += "\n" + f.errors()
+        f.stop()
+        copy3 = str(Path(path).with_name("act4-awake-copy2.zip"))
+        shutil.copy(path, copy3)
+        f = Factorio.start(save=copy3, timeout=400)
+        f.run_ticks(120)
+        decision_villages(f, row)
         errs = "\n".join(l for l in (errs_before + "\n" + f.errors()).splitlines()
                          if "[toc signals]" not in l and "furnace not built" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")

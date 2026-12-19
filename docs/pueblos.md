@@ -117,6 +117,13 @@ Un veterano llegó a la costa con 4.815 de Confianza y tenía 8.100 poco despué
 
 Código: `scripts/act2/village.lua` (`STAGES[3].trust` y `STAGES[4].trust` con `solid-fuel`, `stage_of`), `layout-act3.lua` (`thornfell_causeway.cost`).
 
+### La decisión del horno (apuesta, 19 dic 2026, Claude, v0.12.2)
+
+Lo que hace a los pueblos la decisión del acto IV ([acto4.md](acto4.md#la-decisión-en-el-juego-v0122), [epilogo.md](epilogo.md)):
+
+- **Finish the work:** los pueblos se quedan en su etapa (`storage.villages_frozen`). Siguen pidiendo mercancías y dando Confianza, y el tablón de obras sigue abierto, pero ya no crecen aunque gasten de sobra. El almacén lo dice: «It stays at stage N: the furnace's steel went to the work upstairs. It still asks for goods and pays Trust.».
+- **Give it to the villages:** cada pueblo con gente sube una etapa al momento, con su fila de casas y su nota, como si hubiera crecido. El que ya está en la etapa 4 recibe 500 de Confianza. Un pueblo vacío (Thornfell antes de rehacer su calzada) se queda como está. Después siguen creciendo con normalidad.
+
 ## Pendiente
 
 - **Apuesta (17 dic 2026, Claude, integración):** manías de Saint Orrin, Marrow Bank, Ebbwater y Thornfell, etapa 4 (engranajes y motores) y calzada de Thornfell en [acto3.md](acto3.md#pueblos); calzada de Number One (2.500; 6.000 desde v0.12.0, apuesta del 19 dic 2026) en [acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one); un pueblo en la etapa 4 que «sube» recibe 500 de Confianza.

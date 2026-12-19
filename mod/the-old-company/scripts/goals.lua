@@ -528,19 +528,19 @@ GO.ACT3 = {
      return {{"toc-goals.staithe-line", S.streak or 0, SL.wake_ships, ore, 2 * SL.hold, math.floor(S.spilled_total or 0)}}
    end,
    done = function() return ruin_awake(SL.id) or not ruin_built(SL.id) end},
-  {id = "a3-marrow", optional = true, reveal = {"marrow"},
+  {id = "a3-marrow", optional = true, grows = true, reveal = {"marrow"},
    params = function() return {MARROW.books.every_min, math.floor(MARROW.books.bonus * 100 + 0.5)} end,
    target = function() return shed(MARROW) end,
    lines = function() return a3_village_lines(MARROW) end,
    done = function() return vstate(MARROW.id).stage >= 2 end},
-  {id = "a3-ebbwater", optional = true, reveal = {"ebbwater"},
+  {id = "a3-ebbwater", optional = true, grows = true, reveal = {"ebbwater"},
    params = function() return {EBB.fuel_rate, EBB.fuel_grow} end,
    blocked = function() return needs("oil-processing") end,
    target = function() return shed(EBB) end,
    lines = function() return a3_village_lines(EBB) end,
    done = function() return vstate(EBB.id).stage >= 2 or not vstate(EBB.id).built end},
   -- Thornfell (optional): the causeway, then a reserve kept 30 minutes at a time, to stage 4
-  {id = "a3-thornfell", optional = true, reveal = {"thornfell", "thornfell-causeway"},
+  {id = "a3-thornfell", optional = true, grows = true, reveal = {"thornfell", "thornfell-causeway"},
    params = function() return {TC.cost, THORN.keep_min} end,
    blocked = function() if not heard("m31") then return {"toc-goals.a3-blocked-m31"} end end,
    target = function()
@@ -552,7 +552,7 @@ GO.ACT3 = {
      return a3_village_lines(THORN)
    end,
    done = function() return vstate(THORN.id).stage >= 4 or not vstate(THORN.id).built end},
-  {id = "a3-parts", optional = true, params = function() return {grow_need(3)} end,
+  {id = "a3-parts", optional = true, grows = true, params = function() return {grow_need(3)} end,
    blocked = function() if not any_stage(3) then return {"toc-goals.a3-blocked-stage3"} end end,
    done = function() return any_stage(4) end},
 }
@@ -654,11 +654,16 @@ local function a3_required_done()
 end
 GO.a3_required_done = a3_required_done
 
+-- (a goal that needs a village to grow no longer counts once "Finish the work" has frozen the
+-- villages, act IV, v0.12.2: it could never tick off)
 local function a3_optional_open()
   local n = 0
-  for _, g in ipairs(GO.ACT3) do if g.optional and not a3_done(g) then n = n + 1 end end
+  for _, g in ipairs(GO.ACT3) do
+    if g.optional and not a3_done(g) and not (g.grows and village.frozen()) then n = n + 1 end
+  end
   return n
 end
+GO.a3_optional_open = a3_optional_open
 
 ---------------------------------------------------------------------------
 -- Act IV (docs/acto4.md «La guía: capítulo del acto IV»). Slice 10 (v0.11.2) gave it its first
@@ -669,7 +674,8 @@ end
 -- line running (stations lit: N of 4), the furnace choked (after 8 minutes choked the arrow goes
 -- to the gap and the window says so), keep the line running a minute. Every goal from the
 -- third on shows the station board's lamps. It never names the gap's machine. Once the furnace
--- is lit the window says the furnace control waits for the next version (slice 12).
+-- is lit the window goes to the furnace control (slice 12, v0.12.2: a4-control, done with the
+-- decision); then it says what was decided and that the old launch pad is the next version's.
 ---------------------------------------------------------------------------
 local W4 = L4.works
 local function a4() return storage.act4 or {} end
@@ -739,6 +745,18 @@ GO.ACT4 = {
    end,
    target = function() return {x = W4.board.x, y = W4.board.y, r = 6} end,
    done = function() return fur_awake() or a4().skipped ~= nil end},
+  -- slice 12 (v0.12.2): the decision at the furnace control; done once it is taken
+  {id = "a4-control",
+   target = function() return {x = W4.control.x, y = W4.control.y, r = 5} end,
+   lines = function()
+     local D = storage.act4 or {}
+     if D.m42 and not (storage.radio and storage.radio.sent and (storage.radio.sent.m43a or storage.radio.sent.m43b
+       or storage.radio.sent.m43c)) then
+       return {{"toc-goals.a4-control-wait"}}
+     end
+     return {}
+   end,
+   done = function() return a4().ending ~= nil or a4().skipped ~= nil end},
 }
 
 local function a4_current()
@@ -769,7 +787,8 @@ local function show4(player, P)
   f.inner.list.caption = list
   local lines = {}
   if not goal then
-    f.inner.body.caption = {"toc-goals.a4-end"}
+    local e = a4().ending
+    f.inner.body.caption = e and {"toc-goals.a4-end-" .. e} or {"toc-goals.a4-end"}
   else
     local body = {"toc-goals." .. goal.id}
     for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end

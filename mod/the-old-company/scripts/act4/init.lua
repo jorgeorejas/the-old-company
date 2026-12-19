@@ -15,17 +15,21 @@
 --   * before the gate opens the postern lets anyone in on foot, but nothing stirs: the ledger
 --     says the offices are shut and m36 waits.
 --
--- The decision at the furnace control (question 5, the two endings, the Quality module key) is
--- slice 12; the old launch pad and the epilogue come after it.
+-- Slice 12 (v0.12.2; apuesta, 19 Dec 2026, Claude): the decision at the furnace control
+-- (scripts/act4/decision.lua): m42 (question 5) and m43, the window with the two endings, their
+-- effects, the Quality module key and the Number One wall's last plates. Setup version 2 gives
+-- the control its hover (cold, lit, decided) on a save from 0.12.0 or 0.12.1. The old launch pad
+-- and the epilogue come after it (slice 13).
 local lib = require("scripts.lib")
 local L = require("layout-act4")
 local ask = require("scripts.act2.ask")
 local works = require("scripts.act2.works")
 local wall = require("scripts.act4.wall")
 local furnace = require("scripts.act4.furnace")
+local decision = require("scripts.act4.decision")
 
 local M = {}
-M.wall, M.furnace = wall, furnace
+M.wall, M.furnace, M.decision = wall, furnace, decision
 M.LEDGER_PATENT = "toc-number-one-drawings"
 M.M38_WAIT = 20 * 60 -- seconds after m37 before m38 comes without a station lit
 
@@ -83,6 +87,12 @@ function M.setup(surface)
     lib.reveal({"furnace-landmark"})
     s.version = 1
   end
+  if s.version < 2 then
+    -- the decision (v0.12.2): the control says on hover whether it is cold, lit or decided
+    s.hover = nil
+    decision.mark()
+    s.version = 2
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -121,12 +131,16 @@ function M.tick()
   local s = st()
   if (s.version or 0) < 1 then return end
   furnace.tick()
+  decision.tick()
   works.pin_boards()
   -- an older save where the player had built inside the wall: the furnace never comes, so once
   -- the gate is open it counts as woken (its goals would otherwise never be done)
   if s.skipped and gate_open() then
     local R = lib.ruin(furnace.ID)
     if R.state ~= "awake" then R.state, R.awake_tick = "awake", game.tick end
+    -- no furnace, so no decision: the Quality module key and the wall's last plates come anyway
+    -- (v0.12.2), or that save's tree would stay locked for good
+    decision.skip()
   end
   -- m36: the first time inside the wall with the gate open (wall.tick keeps `entered`)
   if s.entered then
@@ -152,7 +166,7 @@ function M.status()
   local state, lit, choke, together = furnace.status()
   if s.skipped then state = "skipped" end
   return {"toc-act4.status-works", state, lit, #furnace.STATIONS, math.floor(choke / 60), together,
-    tostring(s.ledger_read ~= nil), {"toc-works.state-" .. works.state(L.causeway.id).state}}
+    tostring(s.ledger_read ~= nil), {"toc-works.state-" .. works.state(L.causeway.id).state}, decision.status()}
 end
 
 -- /toc-wake gate: the gate opened without the staithe (the ore staithe woken first if asleep).

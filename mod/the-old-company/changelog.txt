@@ -1,4 +1,22 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.12.2
+Date: 2026-12-19
+  Features:
+    - The furnace control: with the furnace lit, walk up to it. Morwen asks one more question, and then the control
+      decides what the furnace is for, once: "Finish the work" or "Give it to the villages". Its window says what
+      each one does before you confirm.
+    - Finish the work: the furnace burns on at full, and the villages stay at their stage (they still ask for goods
+      and pay Trust).
+    - Give it to the villages: every village grows a stage at once (one already at its last stage gets 500 Trust),
+      and a crew takes the furnace and its stoves down in a minute.
+    - Either way the Quality module key comes back, and the last plates on Number One's wall start counting,
+      the six covered ones among them.
+  Changes:
+    - Act IV's goals go on to the furnace control.
+    - With "Finish the work", act III's optional goals that need a village to grow no longer count as still open.
+    - An older save whose furnace never came (things of yours inside the wall) gets the Quality module key and the
+      last plates once the gate is open.
+---------------------------------------------------------------------------------------------------
 Version: 0.12.1
 Date: 2026-12-19
   Features:

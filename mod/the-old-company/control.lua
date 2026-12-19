@@ -469,6 +469,7 @@ local function on_gui_click(event)
   if act2.works.on_gui_click(el, player) then return end
   if records.on_gui_click(el, player) then return end
   if goals.on_gui_click(el, player) then return end
+  if act4.decision.on_gui_click(el, player) then return end
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then
@@ -607,6 +608,18 @@ if DEBUG then
     end
     if what == "beat" then records.beat(id) else records.uncover(id) end
     if player then player.print(records.status()) end
+  end)
+  -- /toc-decide finish|villages: the furnace lit (if it is not) and its decision taken, without the
+  -- control's window or Morwen's question 5
+  commands.add_command("toc-decide", {"toc-cmd.toc-decide"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local what = cmd.parameter or ""
+    if not act4.decision.ENDINGS[what] then
+      if player then player.print({"toc-msg.decide-usage"}) end
+      return
+    end
+    act4.decision.force(what)
+    if player then player.print(act4.status()) end
   end)
   -- /toc-tide <0-100> holds the staithe's tide there (testing); /toc-tide alone lets it run again
   commands.add_command("toc-tide", {"toc-cmd.toc-tide"}, function(cmd)

@@ -102,6 +102,21 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.12.2)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 12 del orden de construcción de [prototipo.md](prototipo.md), la decisión del acto IV.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la ventana del mando se abre sola a 8 casillas con el horno encendido, como el tablón de obras, y m42 llega la primera vez que alguien está ahí; el mando dice «Cold», «Lit» o lo decidido al pasar el ratón | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122) |
+| **Apuesta:** la ventana dice más que el plan: con «Finish the work» los pueblos siguen pidiendo y pagando Confianza; con «Give it to the villages», los 500 de Confianza del que está en la última etapa y que el horno de coque, el convertidor y el molino se quedan; y en los dos, que vuelve la llave Quality module | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122) |
+| **Apuesta:** con «Give it to the villages» solo suben los pueblos con gente; uno vacío (Thornfell antes de su calzada) se queda como está. Quedan escombros y la escoria del horno en el suelo; las lámparas del horno y las estufas pasan a rojo y el mando dice «Out» | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122), [pueblos.md](pueblos.md) |
+| **Apuesta:** la decisión no encola E1 (e1f/e1v) hasta que exista la plataforma (tramo 13), porque E1 la nombra; la partida guarda `ending` para que el tramo 13 arranque el epílogo al cargar | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122), [epilogo-impl.md](epilogo-impl.md) |
+| **Apuesta:** español de m42 y m43a/b/c y de las respuestas de la pregunta 5 («Todo.», «Nada. Era un trabajo.») | Rama `act4` | [radio-guion.md](radio-guion.md) |
+| **Apuesta (revisión):** con «Finish the work», las metas opcionales del acto III que piden que crezca un pueblo dejan de contar en «Act III: N optional goals still open (they tick off here too).», porque ya no se pueden cumplir; una partida vieja sin horno (`skipped`) recibe al abrirse la puerta la llave Quality module y las placas de la decisión, sin decisión; la línea de la meta mientras Morwen pregunta dice que hay que contestarle o callar | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122) |
+| Pruebas a ciegas de la decisión: capítulo `act4-control` del arnés (el horno encendido con `furnace.force_wake`, atajo declarado) | Rama `act4` | [herramientas.md](herramientas.md) |
+| Depuración: `/toc-decide finish|villages`; pruebas: la decisión en `e2e_act4` (dos copias, una por final) y en `e2e_playthrough` («Finish the work» con la ventana de verdad) | Rama `act4` | [herramientas.md](herramientas.md) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.12.1)
 
 De Claude, al juntar `polish9` (v0.11.3) con `act4` (v0.12.0).
@@ -231,6 +246,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).
+- La decisión del acto IV en el juego (19 dic, v0.12.2, Claude): la ventana por cercanía, lo que dice de más, que suban solo los pueblos con gente, E1 aplazado al tramo 13 y el español de m42–m43 ([acto4.md](acto4.md#la-decisión-en-el-juego-v0122)).
 - Tras la novena ronda (19 dic, v0.11.3, Claude): el craqueo de la Compañía con la patente Marsh wells en vez de la ciencia azul para el muelle, las señales del viaducto en los dos sentidos, los 3 cruces de Halfway Loop, la calzada de Thornfell a 6.000 ([acto3.md](acto3.md#tras-la-novena-ronda-v0113)).
 - Cierre del acto III en el juego (18 dic, v0.11.2, Claude): el cargadero sin cinta, el cable del reloj por postes con el último quitable, la puerta de Number One abierta ya con el acto IV sin construir, la manía de Thornfell, el paso al acto IV en la ventana de metas, el español de m31, m33–m35 y xTh ([acto3.md](acto3.md#el-cierre-en-el-juego-v0112)).
 - Petróleo del acto III en el juego (18 dic, v0.11.1, Claude): recetas propias de la Compañía, el anillo de tubo, el gas que quema Ebbwater, el muelle recolocado, xW2 sin nombrar la pieza, el combustible sólido de Ebbwater ([acto3.md](acto3.md#el-petróleo-en-el-juego-v0111)).
