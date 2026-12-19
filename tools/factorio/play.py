@@ -63,7 +63,8 @@ stops after 10 minutes of game time.
        and cliffs, heading part of the way first when it must; takes real time). If the spot is
        water you walk to the nearest land. Caught in a pocket (between trees or buildings), you go
        back the way you came to a spot with room and find another way. If you can't get there you
-       are told where you got to.
+       are told where you got to. Aboard a space platform your character waits in the hub: walk
+       moves your view straight there instead.
   {"do": "mine", "at": [x, y], "seconds": 20}  walk up and mine by hand what is there: ore, stone,
                                                coal, a tree, a rock, or one of your own buildings.
        or "count": 10 instead of seconds (stop after that many items). Ore with neither: 10 s.

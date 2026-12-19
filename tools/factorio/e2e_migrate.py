@@ -57,7 +57,11 @@ rcon.print(table.concat(t, ' '))
 OFFICE = """
 local R = storage.ruins and storage.ruins.launchpad or {}
 local t = game.forces.player.technologies['toc-company-rocket-fuel']
-rcon.print('pad=' .. tostring(R.state) .. ' office=' .. tostring(R.office ~= nil and R.office.valid) .. ' patent=' .. tostring(t ~= nil and t.enabled))
+-- the gap's "not researched yet" drawn by the old game named vanilla's Rocket fuel: now the patent
+local text = '-'
+pcall(function() if R.research_text and R.research_text.valid then text = serpent.line(R.research_text.text) end end)
+rcon.print('pad=' .. tostring(R.state) .. ' office=' .. tostring(R.office ~= nil and R.office.valid) .. ' patent=' .. tostring(t ~= nil and t.enabled)
+  .. ' names=' .. (text:find('toc-company-rocket-fuel', 1, true) and 'patent' or text))
 """
 
 AFTER = """
@@ -160,8 +164,8 @@ def main(argv):
                 row(f"{tag}: 10 min later, still no errors", not errs, errs[:300] or f.lua(SNAP, mod=True)[:200])
                 if kind == "debug" and ver in OLD_EXTRA:
                     out = f.lua(OFFICE, mod=True)
-                    row(f"{tag}: the pad stirring from the old game gets its drawing office and the Company's rocket fuel patent",
-                        "pad=stirring office=true patent=true" in out, out)
+                    row(f"{tag}: the pad stirring from the old game gets its drawing office and the Company's rocket fuel patent,"
+                        " and the gap's text names the patent", "pad=stirring office=true patent=true names=patent" in out, out)
                 if kind == "debug":
                     for w in NEW_WAKE:
                         f.command(f"/toc-wake {w}")

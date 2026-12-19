@@ -14,6 +14,10 @@ Date: 2026-12-19
     - El tiempo de juego de la victoria es el mismo reloj que el del chat y los récords.
     - La línea de Morwen sobre el plano da las baldosas que faltan (170), no la estación entera.
     - «Nunca dijiste gran cosa» cuenta solo las preguntas que Morwen hizo.
+    - En una partida decidida antes de la 0.14.3, el letrero «sin investigar» del hueco de la plataforma nombra la
+      patente de la Compañía, no el combustible de cohete de vainilla.
+    - La oficina de dibujo de la plataforma nunca se pone encima de algo que el jugador haya construido junto a la
+      casa del combustible.
 ---------------------------------------------------------------------------------------------------
 Version: 0.14.1
 Date: 2026-12-19

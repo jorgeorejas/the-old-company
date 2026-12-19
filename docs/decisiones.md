@@ -117,6 +117,8 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la und�
 | **Apuesta (19 dic 2026, Claude):** E7f dice «A hundred and seventy tiles to go» (decía «Eleven hundred tiles», el tamaño de toda la estación) | Rama `polish11` | [radio-guion.md](radio-guion.md) |
 | **Apuesta (19 dic 2026, Claude):** las metas opcionales del acto III que esperan a que crezca un pueblo siguen sin contar con «Finish the work» (revisión de v0.12.2), y la ventana lo dice con una línea en vez de quitarlas sin más. Las placas destapadas dicen cuál de su cadena son (marca del año, mejor año, último pedido) | Rama `polish11` | [acto4.md](acto4.md#tras-la-undécima-ronda-v0143) |
 | Arnés: mientras el personaje va en una cápsula de carga, todo menos mirar, esperar, los botones y la investigación espera a que aterrice y lo dice; una pregunta de Morwen para el turno; `build` acepta `recipe` y gira la máquina a su `dir` (sin receta, dice que no gira) | Rama `polish11` | [herramientas.md](herramientas.md) |
+| **Apuesta (19 dic 2026, Claude, revisión de v0.14.3):** la oficina de dibujo de la plataforma nunca se pone encima de lo que el jugador haya construido: sin sitio libre a 10 casillas de la casa del combustible no hay oficina (la patente sigue abierta y cualquier laboratorio del jugador sirve). En una partida ya removida, el letrero del hueco pasa a nombrar la patente | Rama `polish11` | [acto4.md](acto4.md#tras-la-undécima-ronda-v0143) |
+| Arnés (revisión de v0.14.3): a bordo de una plataforma `walk` mueve la vista derecha al sitio y lo dice (el personaje espera en el centro); antes la vista se iba al vacío aun con la cápsula en el suelo | Rama `polish11` | [herramientas.md](herramientas.md) |
 
 ## 19 dic 2026 (apuestas delegadas, v0.14.1)
 

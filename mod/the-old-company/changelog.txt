@@ -13,6 +13,9 @@ Date: 2026-12-19
     - The victory's time of play is the same clock as the chat and the records.
     - Morwen's line on the drawing gives the tiles left (170), not the whole station.
     - "You never said much" counts only the questions Morwen asked.
+    - A save decided before 0.14.3: the "not researched yet" text under the pad's gap names the Company's patent,
+      not vanilla Rocket fuel.
+    - The pad's drawing office is never placed on top of something the player built near the fuel house.
 ---------------------------------------------------------------------------------------------------
 Version: 0.14.1
 Date: 2026-12-19

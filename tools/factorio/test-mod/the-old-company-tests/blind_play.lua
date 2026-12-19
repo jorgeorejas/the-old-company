@@ -579,6 +579,34 @@ function ACT.walk(a)
   local goal = P(a.to)
   local within = a.within or 0.5
   if player().vehicle then return nil, "you are riding the " .. player().vehicle.name .. ": get off first (\"leave\")" end
+  -- Aboard a space platform (v0.14.3, review of round 11): the character waits in the hub and the
+  -- keys only move the view. The pathfinder found no way and the walk drifted 50 tiles off into
+  -- empty space even after the pod had landed; now the view goes straight there and says so.
+  do
+    local p = player()
+    local here
+    pcall(function() here = p.physical_surface end)
+    if here and here.platform and p.controller_type ~= defines.controllers.character then
+      local t0, from, best, still = game.tick, p.position, math.huge, 0
+      local function halt() p.walking_state = {walking = false, direction = defines.direction.north} end
+      return {step = function()
+        local pos = p.position
+        local d = dist(pos, goal)
+        if d <= math.max(within, 1) or still > 30 or game.tick - t0 > 60 * 60 then
+          halt()
+          local over = ""
+          pcall(function()
+            if p.surface.get_tile(pos.x, pos.y).name == "empty-space" then over = " (over empty space: the platform's foundation is elsewhere)" end
+          end)
+          ok(string.format("aboard the platform your character waits in the hub: your view moved from %s to %s (%.0f s)%s",
+            fmt(from), fmt(pos), (game.tick - t0) / 60, over))
+          return true
+        end
+        if d < best - 0.05 then best, still = d, 0 else still = still + 1 end
+        p.walking_state = {walking = true, direction = walk_dir(goal.x - pos.x, goal.y - pos.y)}
+      end, on_cap = halt}
+    end
+  end
   local W = walker(goal, within)
   local t0, from = game.tick, player().position
   if dist(from, W.goal) <= W.radius then

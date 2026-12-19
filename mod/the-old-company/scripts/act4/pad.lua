@@ -228,8 +228,13 @@ function M.open_office()
   if not t.researched then
     pcall(function() t.enabled = true; t.visible_when_disabled = true end)
   end
-  local pos = surface.find_non_colliding_position(M.OFFICE, M.OFFICE_AT, 10, 0.5, true) or M.OFFICE_AT
-  local e = lib.make(surface, M.OFFICE, pos)
+  -- an older save stirring before 0.14.3 drew "Rocket fuel: not researched yet" under the gap: from
+  -- here on it names the patent (M.mark draws it again)
+  lib.destroy_render(S.research_text); S.research_text = nil
+  -- never on top of what the player built there (create_entity does not check): with no room near
+  -- the fuel house, no office, and any lab of the player's does the patent
+  local pos = surface.find_non_colliding_position(M.OFFICE, M.OFFICE_AT, 10, 0.5, true)
+  local e = pos and lib.make(surface, M.OFFICE, pos)
   if e then
     lib.set(e, "minable_flag", false)
     lib.set(e, "destructible", false)
@@ -256,8 +261,7 @@ function M.stir()
     S.last_pf_tick = -1
   end
   S.silo_said = nil
-  -- the research text names the patent from here on
-  lib.destroy_render(S.research_text); S.research_text = nil
+  -- the research text names the patent from here on (open_office draws it again)
   M.open_office()
   M.mark()
 end
