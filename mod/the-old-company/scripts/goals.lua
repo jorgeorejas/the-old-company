@@ -20,6 +20,7 @@ local sig = require("scripts.signals.engine")
 local maestro = require("scripts.act2.maestro")
 local L3 = require("layout-act3")
 local L4 = require("layout-act4")
+local LE = require("layout-epilogue")
 
 local GO = {}
 
@@ -759,6 +760,100 @@ GO.ACT4 = {
    done = function() return a4().ending ~= nil or a4().skipped ~= nil end},
 }
 
+---------------------------------------------------------------------------
+-- The epilogue's first goals (slice 13, v0.13.0; apuesta, 19 Dec 2026, Claude), after the
+-- decision in the same window: go to the old launch pad, give it its fuel (8 minutes stuck with
+-- Rocket fuel researched: the arrow goes to the gap and the window says so), wait for the rocket
+-- and ride it up (after 10 s by a ready rocket the window says how, and names /toc-board), find
+-- out why Upcast's thrusters are dead (E6), and give them what they're missing (5 minutes after
+-- E6 the arrow goes to the gap). Never the name of either gap's machine. Without Space Age they
+-- count as done: the act ends at the decision.
+---------------------------------------------------------------------------
+local function ep() return storage.epilogue or {} end
+local function pad_r() return storage.ruins and storage.ruins.launchpad or {} end
+-- no epilogue: without Space Age, or an older save whose pad could not be built (pad.lua)
+local function ep_off()
+  return not (script.active_mods["space-age"] and prototypes.entity["toc-old-launch-pad"])
+    or (pad_r().built == nil and (pad_r().skipped ~= nil or ep().blocked ~= nil))
+end
+GO.ep_off = ep_off
+local function up_r() return storage.ruins and storage.ruins.upcast or {} end
+local function pad_awake() return pad_r().state == "awake" end
+local function up_surface()
+  local p = ep().platform
+  local s = p and p.valid and p.surface
+  if s and s.valid then return s end
+end
+local function pad_parts()
+  local R = pad_r()
+  local silo = R.silo
+  if not (silo and silo.valid) then return 0, 50, false end
+  local need, ready = 50, false
+  pcall(function() need = silo.prototype.rocket_parts_required end)
+  pcall(function() ready = silo.rocket_silo_status == defines.rocket_silo_status.rocket_ready end)
+  return ready and need or (silo.rocket_parts or 0), need, ready
+end
+local function parts_line()
+  local have, need, ready = pad_parts()
+  if ready then return {"toc-goals.ep-rocket-ready"} end
+  return {"toc-goals.ep-parts", have, need}
+end
+local function stuck_s()
+  local R = pad_r()
+  if R.state ~= "stirring" or not R.solvable_tick then return 0 end
+  return math.floor((game.tick - math.max(R.discovered_tick or game.tick, R.solvable_tick)) / 60)
+end
+local PADL = LE.pad
+local UPL = LE.upcast
+local function on_upcast(t)
+  local s = up_surface()
+  if not s then return nil end
+  t.surface = s
+  return t
+end
+
+local EPILOGUE = {
+  {id = "ep-pad", reveal = {"launchpad"},
+   target = function() return {x = PADL.silo.x, y = PADL.silo.y, r = 10} end,
+   done = function() return ep_off() or pad_r().seen ~= nil or pad_awake() or ep().arrived ~= nil end},
+  {id = "ep-fuel", nudge = "toc-goals.a4-nudge-gap",
+   nudge_when = function() return stuck_s() >= 8 * 60 end,
+   techs = {"rocket-fuel"}, chain = true,
+   target = function()
+     if stuck_s() >= 8 * 60 then return {x = PADL.gap.x, y = PADL.gap.y, r = 3} end
+     return {x = PADL.silo.x, y = PADL.silo.y, r = 10}
+   end,
+   lines = function() return {parts_line()} end,
+   done = function() return ep_off() or pad_awake() or ep().arrived ~= nil end},
+  {id = "ep-rocket",
+   target = function() return {x = PADL.silo.x, y = PADL.silo.y, r = 8} end,
+   lines = function()
+     local out = {parts_line()}
+     if pad_r().board_help then out[#out + 1] = {"toc-goals.ep-board-help"} end
+     return out
+   end,
+   done = function() return ep_off() or ep().arrived ~= nil or up_r().state == "awake" end},
+  {id = "ep-thrusters",
+   target = function() return on_upcast({x = UPL.thrusters[1][1], y = UPL.thrusters[1][2], r = 4}) end,
+   done = function() return ep_off() or ep().e6_tick ~= nil or up_r().state == "awake" end},
+  {id = "ep-oxidiser", nudge = "toc-goals.a4-nudge-gap",
+   nudge_when = function() local t = ep().e6_tick return t ~= nil and game.tick - t >= 5 * 3600 end,
+   target = function()
+     local t = ep().e6_tick
+     if t and game.tick - t >= 5 * 3600 then return on_upcast({x = UPL.gap.x, y = UPL.gap.y, r = 3}) end
+     return on_upcast({x = UPL.gap.x, y = UPL.gap.y + 6, r = 8})
+   end,
+   lines = function()
+     local R = up_r()
+     if R.state ~= "stirring" then return {} end
+     local h = R.hist
+     local cycles = h and #h > 0 and ((h[#h].pf or 0) - (h[1].pf or 0)) or 0
+     return {{"toc-goals.ep-oxidiser-line", math.min(R.seconds or 0, 60), 60, cycles, 10}}
+   end,
+   done = function() return ep_off() or up_r().state == "awake" end},
+}
+for _, g in ipairs(EPILOGUE) do g.epilogue = true; GO.ACT4[#GO.ACT4 + 1] = g end
+
 local function a4_current()
   for i, g in ipairs(GO.ACT4) do
     local ok, d = pcall(g.done)
@@ -775,27 +870,36 @@ local function show4(player, P)
   -- goals still open only as a line below it (since 0.12.1)
   f.head.toc_goals_next.visible = false
   local idx, goal = a4_current()
-  local n = #GO.ACT4
+  -- without the epilogue (no Space Age) its goals are not listed: the act ends at the decision
+  local off = ep_off()
+  local n = 0
+  for _, g in ipairs(GO.ACT4) do if not (off and g.epilogue) then n = n + 1 end end
   f.head.count.caption = {"toc-goals.count-a4", idx and (idx - 1) or n, n}
   local list = {""}
   for i, g in ipairs(GO.ACT4) do
-    if i > 1 then list[#list + 1] = "\n" end
-    list[#list + 1] = {(not idx or i < idx) and "toc-goals.a3-item-done" or (i == idx and "toc-goals.a3-item-now")
-      or "toc-goals.a3-item-open", {"toc-goals." .. g.id .. "-name"}}
+    if not (off and g.epilogue) then
+      -- each line with its newline in one piece: a localised string takes at most 20 parameters
+      local item = {(not idx or i < idx) and "toc-goals.a3-item-done" or (i == idx and "toc-goals.a3-item-now")
+        or "toc-goals.a3-item-open", {"toc-goals." .. g.id .. "-name"}}
+      list[#list + 1] = #list > 1 and {"", "\n", item} or item
+    end
   end
   f.inner.list.visible = true
   f.inner.list.caption = list
   local lines = {}
   if not goal then
     local e = a4().ending
-    f.inner.body.caption = e and {"toc-goals.a4-end-" .. e} or {"toc-goals.a4-end"}
+    local tail = off and "-ground" or ""
+    f.inner.body.caption = e and {"toc-goals.a4-end-" .. e .. tail} or {"toc-goals.a4-end" .. tail}
   else
     local body = {"toc-goals." .. goal.id}
     for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
     f.inner.body.caption = body
     for _, l in ipairs(goal.lines and goal.lines() or {}) do lines[#lines + 1] = l end
     if goal.techs then lines[#lines + 1] = G.tech_list(goal.chain and {techs = GO.chain(goal.techs)} or goal) end
-    if goal.nudge and (fur().choke_s or 0) >= 8 * 60 then lines[#lines + 1] = {goal.nudge} end
+    local nudge
+    if goal.nudge_when then nudge = goal.nudge_when() else nudge = (fur().choke_s or 0) >= 8 * 60 end
+    if goal.nudge and nudge then lines[#lines + 1] = {goal.nudge} end
   end
   local open3 = a3_optional_open()
   if open3 > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-open", open3} end
@@ -1033,7 +1137,7 @@ function GO.tick()
     S.players[player.index] = P
     if not player.connected or not wanted(player) then
       hide(player, P)
-    elseif act4 and (over or player.position.x >= COAST_X) then
+    elseif act4 and (over or player.position.x >= COAST_X or player.surface.name ~= lib.SURFACE) then
       if P.chapter ~= 4 then
         G.clear_marks(P); P.chapter = 4
         if not S.revealed["a4-cross"] then S.revealed["a4-cross"] = true; lib.reveal(GO.ACT4[1].reveal) end

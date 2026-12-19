@@ -10,7 +10,10 @@
 -- The one shortcut: ore, stone and coal appear in the inventory as if mined by hand (counted); in
 -- act IV, petroleum gas in the furnace's tank as if brought by fluid wagon (counted, data.gas), and
 -- the furnace ledger's open event handed to the mod's handler (no entity window opens for this
--- headless player, so the game never raises on_gui_opened).
+-- headless player, so the game never raises on_gui_opened). In the epilogue (0.13.0): the red,
+-- green and blue science packs for Rocket fuel's research appear as if made in the player's own
+-- lines (counted, data.packs; the labs still research them), and the console's /toc-board handed
+-- to the mod's handler as the console hands it (a headless test player types no commands).
 -- Plates, steel and bricks are smelted in the player's furnaces; everything else is handcrafted
 -- with the recipes the force has, after real research in labs on a steam engine the player built;
 -- washed coal comes out of the player's own washery.
@@ -24,6 +27,8 @@ local L3 = require("layout-act3")
 local L4 = require("layout-act4")
 local GOALS = require("scripts.goals")
 local ACT4 = require("scripts.act4.init")
+local LE = require("layout-epilogue")
+local EPI = require("scripts.epilogue.init")
 
 local api
 local results = {}
@@ -1687,9 +1692,10 @@ local FURNACE = {
       if pl and pl.state == "counting" then plates = plates + 1 end
     end
     local _, g = GOALS.a4_current()
+    -- 0.13.0: the act IV goals go on to the epilogue's, the old launch pad first
     local ok = storage.act4.ending == "finish" and f.technologies["quality-module"].researched
-      and storage.villages_frozen ~= nil and plates == 8 and g == nil
-    rec("confirmed: Finish the work; the Quality module key back, the villages frozen, the last plates counting, the act IV goals done",
+      and storage.villages_frozen ~= nil and plates == 8 and g ~= nil and g.id == "ep-pad"
+    rec("confirmed: Finish the work; the Quality module key back, the villages frozen, the last plates counting, the goals on to the old launch pad",
       ok, string.format("ending %s, quality module %s, frozen %s, %d of 8 plates counting, goal %s", tostring(storage.act4.ending),
         tostring(f.technologies["quality-module"].researched), tostring(storage.villages_frozen ~= nil), plates, tostring(g and g.id)))
     data.decided_crafts = fur().furnace and fur().furnace.valid and fur().furnace.products_finished or -1
@@ -1728,6 +1734,219 @@ steps[#steps + 1] = function()
   return true
 end
 steps[#steps + 1] = SUMMARY
+
+---------------------------------------------------------------------------
+-- 0.13.0, the epilogue's first slice (slice 13): after the summary of acts I to IV, the old launch
+-- pad and the step up to Upcast Station, as a player does it. Rocket fuel is researched for real in
+-- the labs; its packs (and the chain before it) appear as if made (counted, data.packs). The
+-- assembling machine for the gap and the chemical plant for Upcast are handcrafted from smelted
+-- plates. Getting in the ready rocket is the console's /toc-board, handed to its handler.
+---------------------------------------------------------------------------
+local PADL, UPL = LE.pad, LE.upcast
+local function pad() return R("launchpad") end
+local function upr() return R("upcast") end
+local function heard_e(id) for _, l in ipairs(storage.radio.log) do if l.id == id then return true end end return false end
+local function goal_id() local _, g = GOALS.a4_current() return g and g.id or "none" end
+local function upcast_surface() local p = storage.epilogue and storage.epilogue.platform return p and p.valid and p.surface end
+local CHAIN = {"sulfur-processing", "plastics", "advanced-circuit", "chemical-science-pack", "flammables",
+  "advanced-oil-processing", "rocket-fuel"}
+data.packs = {}
+local function click(el)
+  local p = player()
+  api.on_gui_click({element = el, player_index = p.index, button = defines.mouse_button_type.left,
+    alt = false, control = false, shift = false, name = defines.events.on_gui_click, tick = game.tick})
+end
+local EPILOGUE = {
+  function()
+    local ok = heard_e("e1f") and upcast_surface() ~= nil and pad().state == "stirring"
+    rec("E1 (e1f) on the decision; Upcast Station made in orbit; the old launch pad stirring", ok,
+      string.format("e1f %s, Upcast %s, pad %s", tostring(heard_e("e1f")), tostring(upcast_surface() ~= nil), tostring(pad().state)))
+    return ok and true or "stop"
+  end,
+  function()
+    go(PADL.silo.x, PADL.silo.y + 8)
+    return true
+  end,
+  until_("at the old launch pad the goal turns to fuelling the rocket; the gap says Rocket fuel is not researched",
+    function() return goal_id() == "ep-fuel" and pad().research_text ~= nil end, 10,
+    function() return goal_id() end),
+  -- the packs for Rocket fuel and the research before it, as if made in the player's lines (counted)
+  function()
+    local need = {}
+    local f = player().force
+    for _, tech in ipairs(CHAIN) do
+      if not f.technologies[tech].researched then
+        local t = prototypes.technology[tech]
+        for _, ing in pairs(t.research_unit_ingredients) do
+          need[ing.name] = (need[ing.name] or 0) + t.research_unit_count * ing.amount
+        end
+      end
+    end
+    -- and what the labs hold between two researches (the next research counts only what is in hand)
+    for item, n in pairs(need) do
+      local got = inv().insert{name = item, count = n + #data.labs * 20}
+      data.packs[item] = (data.packs[item] or 0) + got
+    end
+    return true
+  end,
+}
+for _, tech in ipairs(CHAIN) do
+  EPILOGUE[#EPILOGUE + 1] = lazy(function()
+    if player().force.technologies[tech].researched then return function() return true end end
+    return step_research(tech)
+  end)
+end
+local function addE(...) for _, fn in ipairs({...}) do EPILOGUE[#EPILOGUE + 1] = fn end end
+addE(
+  lazy(function() return step_smelt("iron-ore", "iron-plate", have("iron-plate") + 160, "iron for the fuel house's machine and the oxidiser plant") end),
+  lazy(function() return step_smelt("copper-ore", "copper-plate", have("copper-plate") + 60, "copper for their circuits") end),
+  lazy(function() return step_smelt("iron-plate", "steel-plate", have("steel-plate") + 8, "steel for them") end),
+  step_craft("assembling-machine-2", 1),
+  step_craft("chemical-plant", 1),
+  -- the machine in the fuel house's gap, on Rocket fuel (chosen in its window)
+  function()
+    local G = PADL.gap
+    go(G.x, G.y + 4)
+    local e, why = build("assembling-machine-2", G.x, G.y)
+    if e then e.set_recipe("rocket-fuel") end
+    data.fuel_machine = game.tick
+    rec("an assembling machine 2 built in the fuel house's gap, on Rocket fuel", e ~= nil and e.get_recipe() ~= nil, why)
+    return e and true or "stop"
+  end,
+  until_("the pad wakes a minute after its fuel reaches it: the Rocket silo key and the ride up come back", function()
+    return pad().state == "awake"
+  end, 5 * 60, function()
+    local P = pad()
+    return string.format("%s, %d s, parts %s", tostring(P.state), P.seconds or 0, tostring(P.silo and P.silo.valid and P.silo.rocket_parts))
+  end),
+  function()
+    local f = player().force
+    local ok = f.technologies["rocket-silo"].researched and f.technologies["toc-upcast-boarding"].researched
+      and goal_id() == "ep-rocket" and (game.tick - data.fuel_machine) / 60 >= 60
+    rec("awake: Rocket silo and the boarding permission researched, the goal is to ride the rocket up", ok,
+      string.format("rocket silo %s, boarding %s, goal %s, %d s after the machine", tostring(f.technologies["rocket-silo"].researched),
+        tostring(f.technologies["toc-upcast-boarding"].researched), goal_id(), (game.tick - data.fuel_machine) / 60))
+    return ok and true or "stop"
+  end,
+  until_("the silo finishes the Company's rocket", function()
+    local _, _, ready = EPI.pad.parts()
+    return ready
+  end, 15 * 60, function() local a, b = EPI.pad.parts() return a .. " of " .. b end),
+  -- by the silo for a while: the goal names /toc-board; then the player types it
+  function()
+    go(PADL.silo.x, PADL.silo.y + 6)
+    data.by_silo = data.by_silo or game.tick
+    if game.tick - data.by_silo < 12 * 60 then return end
+    -- the goal's lines as the act IV window shows them (this run's window is still on act III's
+    -- optional goals, so the goal itself is read)
+    local _, g = GOALS.a4_current()
+    local text = g and g.lines and serpent.line(g.lines()) or ""
+    rec("by the ready rocket the goal says how to get in, and names /toc-board", g ~= nil and g.id == "ep-rocket"
+      and text:find("ep-board-help", 1, true) ~= nil, text:sub(1, 200))
+    local key = EPI.board(player())
+    data.boarded = game.tick
+    rec("/toc-board by the ready rocket: going up", key == "toc-msg.board-ok", key)
+    return key == "toc-msg.board-ok" and true or "stop"
+  end,
+  until_("E3 as the rocket goes up with the player in it", function() return heard_e("e3") end, 30,
+    function() return tostring(storage.epilogue.launched) end),
+  until_("the player arrives aboard Upcast Station", function()
+    return upcast_surface() ~= nil and player().surface == upcast_surface()
+  end, 120, function() return player().surface.name end),
+  function()
+    local f = player().force
+    local title = serpent.line(lib.radio_title())
+    local ok = storage.epilogue.arrived ~= nil and f.technologies["toc-upcast-propellant"].researched
+      and f.technologies["space-platform"].researched and storage.keys.shown.planets == true
+      and title:find("radio-title-upcast", 1, true) ~= nil
+    rec("aboard: the station's patent and Space platform, the Planets key shown, the radio says LIVE · Upcast Station", ok,
+      string.format("propellant %s, space platform %s, planets key %s, title %s", tostring(f.technologies["toc-upcast-propellant"].researched),
+        tostring(f.technologies["space-platform"].researched), tostring(storage.keys.shown.planets), title))
+    return ok and true or "stop"
+  end,
+  until_("E4, then E5 ten seconds later with question 6's two answers in the radio", function()
+    local box = player().gui.screen.toc_radio and player().gui.screen.toc_radio.inner.toc_ask
+    return heard_e("e4") and heard_e("e5") and box and box.valid and box.toc_ask_6_a ~= nil
+  end, 60, function() return tostring(heard_e("e4")) .. "/" .. tostring(heard_e("e5")) end),
+  function()
+    local box = player().gui.screen.toc_radio.inner.toc_ask
+    click(box.toc_ask_6_a)
+    data.asked6 = game.tick
+    return true
+  end,
+  -- the thrusters hovered (the station's stern): E6 comes at once, the reaction to "Tell me." and the hint
+  function()
+    local thr = upr().thrusters[1]
+    local ok = pcall(function() player().selected = thr end)
+    data.hovered = ok and player().selected == thr
+    return true
+  end,
+  until_("a thruster hovered after the answer: E6 (e6a), and the goal turns to what they're missing", function()
+    return heard_e("e6a") and goal_id() == "ep-oxidiser"
+  end, 4 * 60, function() return string.format("hover set %s, answer %s, goal %s", tostring(data.hovered), tostring(storage.answers and storage.answers[6]), goal_id()) end),
+  -- a blueprint is refused on Upcast while it is the Company's: its ghosts go
+  function()
+    local p = player()
+    p.clear_cursor()
+    p.cursor_stack.set_stack{name = "blueprint"}
+    p.cursor_stack.set_blueprint_entities({{entity_number = 1, name = "pipe", position = {0.5, 0.5}}})
+    local at = {x = 4.5, y = -2.5}
+    pcall(p.build_from_cursor, {position = at})
+    local ghosts = upcast_surface().count_entities_filtered{type = "entity-ghost", position = at, radius = 1}
+    local said = upr().said_drawing and upr().said_drawing[p.index] ~= nil
+    p.clear_cursor()
+    rec("a blueprint on Upcast while it is the Company's: its ghost taken away, the floating text says why", ghosts == 0 and said,
+      ghosts .. " ghosts, said " .. tostring(said))
+    return true
+  end,
+  -- aboard a platform the player is in the hub (remote view; the character waits inside it, its
+  -- inventory beside the hub's): the chemical plant goes from the character's inventory into the
+  -- hub, as a player drags it across, and is placed in the gap as a ghost the hub builds from its stores
+  function()
+    local p = player()
+    local hub = storage.epilogue.platform.hub
+    local main = p.character and p.character.get_main_inventory()
+    local moved = 0
+    if main and main.get_item_count("chemical-plant") > 0 then
+      moved = hub.insert{name = "chemical-plant", count = 1}
+      if moved > 0 then main.remove{name = "chemical-plant", count = moved} end
+    end
+    p.clear_cursor()
+    pcall(function() p.cursor_ghost = "chemical-plant" end)
+    local spec = {position = {UPL.gap.x, UPL.gap.y}, direction = defines.direction.north}
+    local can = p.can_build_from_cursor(spec)
+    pcall(p.build_from_cursor, spec)
+    p.clear_cursor()
+    local ghost = upcast_surface().find_entities_filtered{ghost_name = "chemical-plant", position = {UPL.gap.x, UPL.gap.y}, radius = 0.6}[1]
+    data.plant_try = string.format("into the hub %d, can build %s, ghost %s", moved, tostring(can), tostring(ghost ~= nil))
+    rec("aboard: the chemical plant moved into the hub and placed in the gap (a ghost the hub builds)", moved == 1 and can,
+      data.plant_try)
+    return (moved == 1 and can) and true or "stop"
+  end,
+  until_("the chemical plant stands in Upcast's gap (the hub builds it)", function()
+    local e = upcast_surface().find_entities_filtered{name = "chemical-plant", position = {UPL.gap.x, UPL.gap.y}, radius = 0.6}[1]
+    if e and not data.plant then data.plant = e; pcall(e.set_recipe, "thruster-oxidizer") end
+    return e ~= nil
+  end, 120, function() return data.plant_try or "" end),
+  until_("on Thruster oxidiser it wakes Upcast after a minute running; the thrusters fill with oxidiser", function()
+    return upr().state == "awake"
+  end, 5 * 60, function()
+    local U = upr()
+    return string.format("%s, %d s, %d cycles in the minute, recipe %s", tostring(U.state), U.seconds or 0, EPI.upcast.cycles(),
+      tostring(data.plant and data.plant.valid and data.plant.get_recipe() and data.plant.get_recipe().name))
+  end),
+  function()
+    local ok = EPI.upcast.oxidiser() > 0 and goal_id() == "none"
+    local body = "a4-end-" .. tostring(storage.act4.ending)
+    local packs = {}
+    for k, n in pairs(data.packs) do packs[#packs + 1] = k .. " " .. n end
+    rec("Upcast awake: oxidiser in the thrusters, the goals done (the endings in orbit are the next version)", ok,
+      string.format("oxidiser %d, goal %s, end text %s; packs as if made (counted): %s", EPI.upcast.oxidiser(), goal_id(),
+        body, table.concat(packs, ", ")))
+    return true
+  end
+)
+for _, fn in ipairs(EPILOGUE) do steps[#steps + 1] = fn end
 
 function M.start(a)
   api = a

@@ -2088,6 +2088,30 @@ ACT.manual = function(a) return set_mode(a, true) end
 ACT.ride = function(a)
   local e, why = target_entity(a, "at")
   if not e then return nil, why end
+  if e.type ~= "rocket-silo" and not (ROLLING[e.type] or e.type == "car" or e.type == "spider-vehicle") then
+    -- the rocket and its shadow stand over the silo: the silo under them is what you get in
+    local silo = e.surface.find_entities_filtered{type = "rocket-silo", position = P(a.at), radius = 5, limit = 1}[1]
+    if silo then e = silo end
+  end
+  if e.type == "rocket-silo" then
+    -- Enter by a silo with its rocket ready, then Launch in the silo's window to the one space
+    -- platform of the force (v0.13.0: Upcast Station). The engine's own launch with the character
+    -- in it (LuaEntity.launch_rocket), as the window's button does; nothing of the mod's.
+    return approach_then(e, "reach", {step = function()
+      local p = player()
+      if not e.valid then return "it is gone" end
+      if e.rocket_silo_status ~= defines.rocket_silo_status.rocket_ready then return "the rocket isn't ready" end
+      local dest
+      for _, plat in pairs(p.force.platforms) do
+        if plat.valid and plat.hub and plat.hub.valid then dest = {type = defines.cargo_destination.station, station = plat.hub} end
+      end
+      if not dest then return "the silo's window offers nowhere to send it" end
+      local okl, went = pcall(e.launch_rocket, dest, p.character)
+      if not (okl and went) then return "the rocket did not go up" end
+      ok("you got in the rocket at " .. fmt(e.position) .. " and pressed Launch in the silo's window")
+      return true
+    end})
+  end
   if not (ROLLING[e.type] or e.type == "car" or e.type == "spider-vehicle") then return nil, "the " .. e.name .. " is not something you can ride" end
   return approach_then(e, "reach", {step = function()
     local p = player()
@@ -3849,7 +3873,9 @@ end
 local function fingerprint()
   local p = player()
   local n = 0
-  for _, it in pairs(inv().get_contents()) do n = n + it.count end
+  -- riding a rocket up, or aboard a platform, there is no character's inventory to count
+  local i = inv()
+  for _, it in pairs(i and i.get_contents() or {}) do n = n + it.count end
   return {tick = game.tick, x = round1(p.position.x), y = round1(p.position.y), items = n}
 end
 

@@ -371,8 +371,22 @@ lib.add_el = add_el
 -- The radio's header: "RELAY 7 · recording" until m28, then "RELAY 7 · LIVE" with a red dot,
 -- and never back (act III's turn, docs/acto3.md).
 function lib.radio_title()
+  -- aboard Upcast (the epilogue, v0.13.0): "RELAY 7 · LIVE · Upcast Station"
+  if storage.radio and storage.radio.where == "upcast" then return {"toc-ui.radio-title-upcast"} end
   if storage.radio and storage.radio.live then return {"toc-ui.radio-title-live"} end
   return {"toc-ui.radio-title"}
+end
+
+-- Where Morwen speaks from, once it is said (the epilogue: "upcast"); the open windows' headers too.
+function lib.set_where(where)
+  local R = storage.radio
+  if not R then return end
+  R.live = true
+  R.where = where
+  for _, player in pairs(game.players) do
+    local f = player.gui.screen.toc_radio
+    if f and f.valid and f.head and f.head.ch then pcall(function() f.head.ch.caption = lib.radio_title() end) end
+  end
 end
 
 function lib.set_live()

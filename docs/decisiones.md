@@ -102,6 +102,30 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.13.0)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 13 del orden de construcción de [prototipo.md](prototipo.md), la vieja plataforma de lanzamiento y el paso a Upcast. Rama `act4`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** el epílogo solo existe con Space Age; sin él la plataforma no se construye, sus metas cuentan como hechas y el acto acaba en la decisión | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** la plataforma lleva su propia corriente de la Compañía (2 MW, sin combustible), encendida desde la decisión, para que la máquina del hueco no pida tender corriente detrás de la casa del horno | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** el silo hace sus piezas con una copia oculta de la receta, activada por el escenario: el cohete de la Compañía no espera a la llave Rocket silo | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** la plataforma despierta con un minuto de la máquina del hueco trabajando y su combustible llegando (a la tolva, o una pieza de cohete en los últimos 30 s) | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** E2 y xE2 a los 10 y 20 min de atasco (no 20 y 40), como el resto del juego desde v0.12.0 | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** `/toc-board` en todos los escenarios, para subir si montar con Intro no lleva al jugador; la meta lo nombra a los 10 s junto al cohete listo | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** E3 en `on_rocket_launch_ordered` con un jugador o un pasajero en la cápsula; E6 la primera vez que se pasa el ratón por un propulsor tras E5, o a los 3 min | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** e1s, una E1 para la partida vieja sin horno («Number One's done with, one way or another.») | Rama `act4` | [radio-guion.md](radio-guion.md) |
+| **Apuesta:** Upcast con 930 baldosas y sin cinta de la trituradora, rompe-rocas ni armazones de ala hasta el tramo 14; la tolva de mena se sigue rellenando hasta entonces | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** la meta del oxidante dice que en una plataforma el hub construye con lo que tiene dentro, y a los 5 min de E6 señala el hueco; sin la línea de pedir cosas desde el hub | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** las metas del epílogo siguen en el capítulo del acto IV (cinco más tras `a4-control`), con flecha y marca en la superficie de Upcast | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** `setup` del acto IV versión 3 construye la plataforma salvo con cosas del jugador en su caja, y el del epílogo arranca el epílogo en las partidas decididas con 0.12.2 | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** un cohete que sube vacío antes de que nadie haya subido se rellena con los dos finales | Rama `act4`, revisión de v0.13.0 | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** sin plataforma (sin Space Age, o una partida vieja con cosas del jugador en su caja) no hay epílogo, sus metas no salen en la lista y la ventana acaba diciendo que lo de después necesita Space Age | Rama `act4`, revisión de v0.13.0 | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** la meta de subir avisa de que se sube con lo que se lleva encima, sin decir qué | Rama `act4`, revisión de v0.13.0 | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** la llegada a Upcast es la del personaje (`physical_surface`), no la vista remota; el recolector con su fila delantera sobre el vacío | Rama `act4`, revisión de v0.13.0 | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta (revisión):** capítulo `act4-pad` del arnés y `ride` sobre un silo con el cohete listo | Rama `act4`, revisión de v0.13.0 | [herramientas.md](herramientas.md) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.12.2)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 12 del orden de construcción de [prototipo.md](prototipo.md), la decisión del acto IV.

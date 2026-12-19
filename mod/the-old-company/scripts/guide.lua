@@ -279,7 +279,24 @@ end
 
 local function point(player, P, step, target)
   local surface = game.surfaces[lib.SURFACE]
+  -- a goal on another surface (Upcast, the epilogue): its pin and arrow on that surface
+  if target and target.surface then
+    surface = target.surface.valid and target.surface or nil
+    if not surface then clear_marks(P) return end
+  end
   if not (player.character and player.surface == surface) then
+    -- aboard a platform the character rides in the hub: no arrow, but the pin still goes on the map
+    if surface and target and target.surface and player.surface == surface then
+      if P.arrow then lib.destroy_render(P.arrow) P.arrow = nil end
+      if P.tag_step ~= step.id or not (P.tag and P.tag.valid) then
+        if P.tag and P.tag.valid then P.tag.destroy() end
+        P.tag = add_pin(player, surface, target)
+        P.tag_step = step.id
+      end
+      local p = player.position
+      local d = math.sqrt((target.x - p.x) ^ 2 + (target.y - p.y) ^ 2)
+      return d, d < (target.r or HERE_MIN)
+    end
     clear_marks(P)
     return
   end

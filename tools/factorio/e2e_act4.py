@@ -38,7 +38,8 @@ copies of the save with the furnace lit:
   * Give it to the villages: every lived-in village up a stage at once, the furnace and stoves down
     after the crew's minute (not before), the coke oven and converter left, rubble where they stood.
 
-Later slices add their sections here (docs/acto4.md, «Pruebas»).
+Since 0.13.0 the decision starts the epilogue: the act IV goals go on to the old launch pad
+(ep-pad); the pad and Upcast are checked in tools/factorio/e2e_epilogue.py.
 
     python -m tools.factorio.e2e_act4            # starts and stops its own server
     python -m tools.factorio.e2e_act4 --keep     # leave the server running afterwards
@@ -397,7 +398,7 @@ def decision_finish(f, row):
         "asked=finish" in out and "back=nil" in out and "ending=finish" in out, out)
     row("Finish the work: the Quality module key back; adv-2, lds-2 and the six covered plates counting",
         "key=true/true" in out and "plates=8/8" in out and "hover=toc-hover.n1-control-decided" in out, out)
-    row("Finish the work: the villages frozen; the act IV goals done", "frozen=true" in out and "goal=none" in out
+    row("Finish the work: the villages frozen; the act IV goals go on to the old launch pad (0.13.0)", "frozen=true" in out and "goal=ep-pad" in out
         and "crew=false" in out, out)
     f.lua(FEED, mod=True)
     f.run_ticks(70 * 60)
@@ -412,7 +413,7 @@ def decision_finish(f, row):
     row("Finish the work: act III's optional goals that need a village to grow no longer count as open",
         "open3_ok=true" in frozen, frozen)
     out = f.lua(MIGRATE, mod=True)
-    row("an older save (act IV setup v1): the control gets its hover on load", "v=2" in out
+    row("an older save (act IV setup v1): the control gets its hover on load", "v=3" in out
         and "hover=toc-hover.n1-control-decided" in out, out)
 
 
@@ -456,7 +457,7 @@ def decision_villages(f, row):
         f"{mid}; {out}")
     row("Give it to the villages: the coke oven and converter stay; rubble where the furnace stood",
         "ovens=1" in out and "converters=1" in out and "rubble=0" not in out and "again=false" in out
-        and "goal=none" in out, out)
+        and "goal=ep-pad" in out, out)
 
 
 def wait_for(f, code, word, ticks, step=60 * 60, between=None):
@@ -487,11 +488,11 @@ def furnace_section(f, row):
     row("the ore, coal and steel bunkers say what they take (item on the lid, on hover)",
         "bunkers_marked=3 signs=3" in out, out)
     row("the furnace control says on hover it is cold until the furnace is lit (act IV setup v2)",
-        "control_hover=toc-hover.n1-control-cold" in out and "act4 v2 " in out, out)
+        "control_hover=toc-hover.n1-control-cold" in out and "act4 v3 " in out, out)
 
     out = f.lua(SKIPPED, mod=True)
     row("an older save with the player's things inside the wall: not built over (counted as skipped)",
-        "inside=1 " in out and "skipped=1 " in out and "v=2" in out and "furnaces=1->1" in out and "after=0" in out, out)
+        "inside=1 " in out and "skipped=1 " in out and "v=3" in out and "furnaces=1->1" in out and "after=0" in out, out)
 
     f.lua(FEED, mod=True)
     f.run_ticks(30 * 60)
@@ -618,7 +619,7 @@ def main(argv):
         f.run_ticks(120)
         out = f.lua(DMOD + "rcon.print('ending=' .. tostring(A.ending) .. ' frozen=' .. tostring(V.frozen()) .. ' key=' .. key() .. ' goal=' .. goal())", mod=True)
         row("after a save and a load: still Finish the work, villages frozen, the key kept",
-            "ending=finish frozen=true key=true/true goal=none" in out, out)
+            "ending=finish frozen=true key=true/true goal=ep-pad" in out, out)
         errs_before += "\n" + f.errors()
         f.stop()
         copy3 = str(Path(path).with_name("act4-awake-copy2.zip"))

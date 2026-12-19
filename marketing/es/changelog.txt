@@ -1,4 +1,25 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.13.0
+Date: 2026-12-19
+  Features:
+    - La vieja plataforma de lanzamiento, detrás de la casa del horno, la última ruina de Number One: un cohete de la
+      Compañía a medio hacer, con 30 de sus 50 piezas, y la casa del combustible vacía. Despierta cuando se decide
+      el horno. Pasa el ratón por sus piezas.
+    - Al despertarla vuelve la llave del silo de cohetes y el cohete te sube. Si al subirte no despega, /toc-board
+      junto al cohete listo lo hace.
+    - Upcast Station, la nave a medio hacer de la Compañía, en órbita sobre el valle. Morwen está a bordo y tiene una
+      pregunta más. Los propulsores tienen combustible y nada con qué quemarlo.
+    - Radio: los primeros mensajes del epílogo, de E1 a E6, y pistas nuevas en la plataforma y en la estación.
+    - Las metas del acto IV siguen hasta la plataforma y Upcast Station.
+    - Hace falta Space Age. Sin él el acto acaba en la decisión, como antes.
+  Changes:
+    - Con «Terminar la obra», la Compañía rellena los depósitos de la plataforma tras cada lanzamiento, hasta seis
+      cohetes.
+    - Una partida decidida con la 0.12.2 empieza el epílogo al cargarla.
+    - Un cohete que sale de la plataforma sin nadie dentro, antes de que nadie haya subido, se rellena con los dos finales.
+    - La meta de subir en el cohete avisa de que subes con lo que lleves encima.
+    - Sin Space Age, las metas del epílogo no salen en la lista.
+---------------------------------------------------------------------------------------------------
 Version: 0.12.2
 Date: 2026-12-19
   Features:

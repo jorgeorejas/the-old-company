@@ -5,6 +5,7 @@ what a player would see (an AI agent, usually).
     python3 -m tools.factorio.play new GAME --chapter act3   # starts at act III (acts I-II done by script)
     python3 -m tools.factorio.play new GAME --chapter act4   # starts at act IV (acts I-III done by script)
     python3 -m tools.factorio.play new GAME --chapter act4-control   # at the furnace offices, the furnace lit
+    python3 -m tools.factorio.play new GAME --chapter act4-pad   # by the furnace control, decided: the old launch pad next
     python3 -m tools.factorio.play act GAME 'ACTIONS'  # ACTIONS: a JSON list (see `help`)
     python3 -m tools.factorio.play look GAME           # the last observation again
     python3 -m tools.factorio.play undo GAME           # forget the last turn
@@ -185,7 +186,8 @@ stops after 10 minutes of game time.
        passenger_not_present; "and": true joins a condition to the one before it.
   {"do": "auto", "at": [x, y]} / {"do": "manual", "at": [x, y]}   set the train going on its
        schedule (it needs fuel in a locomotive: "insert" coal), or stop it taking orders.
-  {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger);
+  {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger; a rocket silo
+       with its rocket ready: you get in and press Launch in its window, to your space platform);
   {"do": "drive", "seconds": 5, "dir": "forward" | "reverse" | "brake", "turn": "left" | "right"}
        drive the train you are driving in manual mode; {"do": "leave"} get off. While you ride you
        can't walk; a train on its schedule takes you with it ("wait").

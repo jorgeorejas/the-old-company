@@ -14,6 +14,7 @@
 
     python -m tools.factorio.e2e_soak
 """
+import re
 import sys
 import time
 
@@ -49,8 +50,16 @@ t[#t + 1] = 'staithe=' .. (st and st.state or 'nil') .. ' gate=' .. tostring(sto
 local fu = storage.ruins['furnace']
 local nc = storage.act2 and storage.act2.works and storage.act2.works['number-one-causeway']
 t[#t + 1] = 'furnace=' .. (fu and fu.state or 'nil') .. ' nocauseway=' .. (nc and nc.state or 'nil')
+-- 0.13.0: the old launch pad and Upcast Station (with Space Age)
+local lp, up = storage.ruins['launchpad'], storage.ruins['upcast']
+t[#t + 1] = 'launchpad=' .. (lp and lp.state or 'nil') .. ' upcast=' .. (up and up.state or 'nil')
 rcon.print(table.concat(t, ' '))
 """
+
+
+def grindle(snap):
+    m = re.search(r"grindle=(\d+)", snap)
+    return int(m.group(1)) if m else 0
 
 
 def ups(f, ticks):
@@ -85,15 +94,21 @@ def main(argv):
         f.command("/toc-wake causeway")
         f.command("/toc-wake furnace")
         f.command("/toc-wake nocauseway")
+        # 0.13.0: the decision taken, the old launch pad and Upcast Station awake. "Give it to the
+        # villages", so the villages still grow (with "Finish the work" they stay at their stage)
+        f.command("/toc-decide villages")
+        f.command("/toc-wake launchpad")
+        f.command("/toc-wake upcast")
         f.run_ticks(5 * MINUTE)
         f.command("/toc-feed 2000")
         f.command("/toc-feed act4")
         u = ups(f, 30 * MINUTE)
         before = f.lua(SNAP, mod=True)
         errs = f.errors()
-        row("acts I-III and the act IV furnace awake: 30 min", not errs.strip() and "maestro=awake" in before and "grindle=2" in before
+        row("acts I-III, the act IV furnace, the old launch pad and Upcast awake: 30 min", not errs.strip() and "maestro=awake" in before and grindle(before) >= 2
             and "act3=true" in before and "halfway=awake" in before and "wells=awake quay=awake" in before
-            and "staithe=awake gate=true causeway=done" in before and "furnace=awake nocauseway=done" in before,
+            and "staithe=awake gate=true causeway=done" in before and "furnace=awake nocauseway=done" in before
+            and "launchpad=awake upcast=awake" in before,
             (errs.strip()[:300] or before))
         row("all awake: speed", u >= MIN_UPS, f"{u:.0f} UPS")
         path, _ = f.save("soak")

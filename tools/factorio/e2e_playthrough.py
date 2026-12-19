@@ -19,7 +19,7 @@ import time
 from .server import TEST_MOD_NAME, _prepare, binary, data_dir
 
 SCENARIO = f"{TEST_MOD_NAME}/playthrough"
-TICKS = 60 * 60 * 600
+TICKS = 60 * 60 * 900
 
 
 def main(argv):

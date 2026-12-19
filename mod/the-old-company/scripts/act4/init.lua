@@ -18,8 +18,10 @@
 -- Slice 12 (v0.12.2; apuesta, 19 Dec 2026, Claude): the decision at the furnace control
 -- (scripts/act4/decision.lua): m42 (question 5) and m43, the window with the two endings, their
 -- effects, the Quality module key and the Number One wall's last plates. Setup version 2 gives
--- the control its hover (cold, lit, decided) on a save from 0.12.0 or 0.12.1. The old launch pad
--- and the epilogue come after it (slice 13).
+-- the control its hover (cold, lit, decided) on a save from 0.12.0 or 0.12.1.
+--
+-- Slice 13 (v0.13.0): setup version 3 builds the old launch pad (scripts/act4/pad.lua), the act's
+-- last ruin; the decision starts the epilogue (scripts/epilogue/init.lua).
 local lib = require("scripts.lib")
 local L = require("layout-act4")
 local ask = require("scripts.act2.ask")
@@ -27,9 +29,10 @@ local works = require("scripts.act2.works")
 local wall = require("scripts.act4.wall")
 local furnace = require("scripts.act4.furnace")
 local decision = require("scripts.act4.decision")
+local pad = require("scripts.act4.pad")
 
 local M = {}
-M.wall, M.furnace, M.decision = wall, furnace, decision
+M.wall, M.furnace, M.decision, M.pad = wall, furnace, decision, pad
 M.LEDGER_PATENT = "toc-number-one-drawings"
 M.M38_WAIT = 20 * 60 -- seconds after m37 before m38 comes without a station lit
 
@@ -92,6 +95,12 @@ function M.setup(surface)
     s.hover = nil
     decision.mark()
     s.version = 2
+  end
+  if s.version < 3 then
+    -- the old launch pad behind the furnace house (v0.13.0), asleep until the decision; on an older
+    -- save, only if nothing of the player's stands in its box (pad.lua)
+    pad.build(surface)
+    s.version = 3
   end
 end
 
@@ -192,6 +201,7 @@ function M.goto_target(where)
   elseif where == "plates-n1" then
     return {x = 2420, y = 418}
   end
+  return pad.goto_target(where)
 end
 
 return M

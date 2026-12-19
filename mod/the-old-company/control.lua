@@ -38,8 +38,11 @@ local guide = require("scripts.guide")
 local goals = require("scripts.goals")
 local reminders = require("scripts.reminders")
 local records = require("scripts.records")
+local epilogue = require("scripts.epilogue.init")
 lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
 lib.records = records -- the act goals show the plates found (scripts/goals.lua)
+lib.epilogue = epilogue -- the decision at the furnace starts the epilogue (scripts/act4/decision.lua)
+lib.act4 = act4 -- /toc-epilogue takes the decision first (scripts/epilogue/init.lua)
 local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
@@ -169,6 +172,7 @@ local function setup_valley()
   act2.setup(surface)
   act3.setup(surface)
   act4.setup(surface)
+  epilogue.setup()
   local force = game.forces["player"]
   pcall(force.set_spawn_position, {CAPSULE.x + 2, CAPSULE.y + 2}, surface)
   pcall(force.chart, surface, {{CAPSULE.x - 256, CAPSULE.y - 256}, {CAPSULE.x + 256, CAPSULE.y + 256}})
@@ -223,6 +227,10 @@ keys.finders = {
   -- the blast furnace (act IV, v0.12.0): found on going in through the open gate (m36); walking
   -- in by the postern before the gate is worked does not count
   furnace = function() return storage.act4 ~= nil and storage.act4.entered ~= nil end,
+  -- the old launch pad (v0.13.0): found once the decision has started the epilogue (E1 names it)
+  launchpad = function() return epilogue.started() end,
+  -- Upcast Station: the Planets key shows on arriving there (it is given at Nauvis, slice 14)
+  upcast = function() return epilogue.arrived() end,
 }
 
 local function unlock_for_scenario()
@@ -297,6 +305,7 @@ script.on_configuration_changed(function()
       act2.setup(surface)
       act3.setup(surface)
       act4.setup(surface)
+      epilogue.setup()
     end
   end
   -- a save that heard m28 before the LIVE header existed gets it now
@@ -375,6 +384,11 @@ local function on_built(event)
   if e.type == "rail-signal" or e.type == "rail-chain-signal" then sig.on_built(event) return end
   if e.type == "locomotive" then lib.enqueue("m7") return end
   if e.type == "train-stop" then act2.village.on_built_stop(e) return end
+  if e.type == "entity-ghost" then epilogue.upcast.on_ghost(event) return end
+  if e.type == "assembling-machine" or e.type == "furnace" then
+    epilogue.pad.on_built(e)
+    epilogue.upcast.on_built(e)
+  end
   washery.on_built(e)
   pumphouse.on_built(e)
   limekilns.on_built(e)
@@ -388,19 +402,35 @@ local build_filters = {
   {filter = "type", type = "mining-drill"},
   {filter = "type", type = "rail-signal"},
   {filter = "type", type = "rail-chain-signal"},
+  -- the old launch pad's fuel house and Upcast's oxidiser plant (v0.13.0), and ghosts on Upcast
+  {filter = "type", type = "assembling-machine"},
+  {filter = "type", type = "entity-ghost"},
 }
 for _, ev in pairs({
   defines.events.on_built_entity,
   defines.events.on_robot_built_entity,
+  defines.events.on_space_platform_built_entity,
   defines.events.script_raised_built,
   defines.events.script_raised_revive,
 }) do
-  script.on_event(ev, on_built, build_filters)
+  if ev then script.on_event(ev, on_built, build_filters) end
 end
+
+-- The epilogue (v0.13.0): a rocket ordered up from the old pad, a player arriving on Upcast
+script.on_event(defines.events.on_rocket_launch_ordered, function(event)
+  if BAKE then return end
+  epilogue.on_rocket_launch_ordered(event)
+end)
+script.on_event(defines.events.on_player_changed_surface, function(event)
+  if BAKE then return end
+  epilogue.on_player_changed_surface(event)
+end)
 
 script.on_event(defines.events.on_object_destroyed, function()
   washery.on_destroyed()
   pumphouse.on_destroyed()
+  epilogue.pad.on_destroyed()
+  epilogue.upcast.on_destroyed()
 end)
 
 local function on_gui_opened(event)
@@ -436,6 +466,7 @@ script.on_nth_tick(60, function()
   act2.tick()
   act3.tick()
   act4.tick()
+  epilogue.tick()
   keys.tick()
   sig.on_second()
   lib.radio_pump()
@@ -446,6 +477,7 @@ end)
 script.on_nth_tick(600, function()
   if BAKE then return end
   for _, mod in pairs(RUINS) do mod.upkeep() end
+  epilogue.upkeep()
   reminders.tick()
   records.tick()
 end)
@@ -505,7 +537,10 @@ script.on_event(defines.events.on_player_fast_transferred, function(event)
 end)
 script.on_event(defines.events.on_selected_entity_changed, function(event)
   local player = game.get_player(event.player_index)
-  if player and player.selected then act2.village.refresh_entity(player.selected) end
+  if player and player.selected then
+    act2.village.refresh_entity(player.selected)
+    epilogue.on_selected(player)
+  end
 end)
 
 ---------------------------------------------------------------------------
@@ -529,6 +564,13 @@ local function goto_place(player, where)
   local yard_id = yard and yard.pick(where)
   if yard_id and yard.has(yard_id) then
     yard.goto_ruin(player, yard_id)
+    return
+  end
+  if where == "upcast" then -- Upcast Station: onto its hub (the character rides in it)
+    local plat = epilogue.upcast.platform()
+    local s = plat and plat.surface
+    if not s then player.print({"toc-msg.unknown-place"}) return end
+    pcall(player.teleport, {0, 4}, s)
     return
   end
   local target
@@ -563,6 +605,13 @@ commands.add_command("toc-goto", {"toc-cmd.toc-goto"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), cmd.parameter)
 end)
 
+-- The way up when Enter by the ready rocket does not take the player (v0.13.0; docs/epilogo-spike.md):
+-- in every scenario, since it only works by the woken pad with its rocket ready.
+commands.add_command("toc-board", {"toc-cmd.toc-board"}, function(cmd)
+  local player = game.get_player(cmd.player_index)
+  if player then epilogue.board(player) end
+end)
+
 commands.add_command("toc-goto-washery", {"toc-cmd.toc-goto-washery"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), "washery")
 end)
@@ -574,6 +623,7 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   for _, line in pairs(act2.status()) do player.print(line) end
   player.print(act3.status())
   player.print(act4.status())
+  player.print(epilogue.status())
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
   player.print("keys: " .. keys.status())
   player.print(records.status())
@@ -631,7 +681,16 @@ if DEBUG then
     if player then player.print({"toc-msg.tide-now", S.debug_tide and tostring(S.debug_tide) or "-"}) end
   end)
   local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro,
-    wells = act3.wells, quay = act3.quay, staithe = act3.staithe, furnace = act4.furnace}
+    wells = act3.wells, quay = act3.quay, staithe = act3.staithe, furnace = act4.furnace,
+    launchpad = epilogue.pad, upcast = epilogue.upcast}
+  -- /toc-epilogue [finish|villages]: the decision taken (the furnace lit first) and the epilogue started
+  commands.add_command("toc-epilogue", {"toc-cmd.toc-epilogue"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local what = cmd.parameter
+    if what ~= "villages" then what = "finish" end
+    epilogue.force_start(what)
+    if player then player.print(epilogue.status()) end
+  end)
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""
@@ -664,6 +723,9 @@ if DEBUG then
       act2.works.force("number-one-causeway")
       if player then player.print({"toc-msg.woken", what}) end
       return
+    elseif (what == "launchpad" or what == "upcast") and not epilogue.started() then
+      epilogue.force_start("finish")
+      list = {BY_NAME[what]}
     elseif BY_NAME[what] then
       list = {BY_NAME[what]}
     end

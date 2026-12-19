@@ -109,6 +109,25 @@ return {
   m43a = {n = 43, urgent = true},
   m43b = {n = 43, urgent = true},
   m43c = {n = 43, urgent = true},
+  -- the epilogue (slice 13, v0.13.0; scripts/epilogue/init.lua, scripts/act4/pad.lua): E1 when the
+  -- decision is taken (f = Finish the work, v = Give it to the villages), naming the launch pad;
+  -- E2 and xE2 at 10 and 20 minutes stuck at the pad with Rocket fuel researched; E3 when a rocket
+  -- goes up with the player; E4 aboard Upcast, E5 ten seconds later (question 6); E6 (its
+  -- reaction and the thrusters' hint) at the first hover of a thruster or 3 minutes after E5;
+  -- xU1 and xU2 at 10 and 20 minutes after E6
+  e1f = {n = "E1", urgent = true, reveal = {"launchpad"}},
+  e1v = {n = "E1", urgent = true, reveal = {"launchpad"}},
+  e1s = {n = "E1", urgent = true, reveal = {"launchpad"}}, -- a save whose furnace never came
+  e2 = {n = "E2", drop_if_awake = "launchpad"},
+  xE2 = {n = "new", drop_if_awake = "launchpad"},
+  e3 = {n = "E3", urgent = true},
+  e4 = {n = "E4", urgent = true},
+  e5 = {n = "E5", urgent = true, ask = 6},
+  e6a = {n = "E6", urgent = true},
+  e6b = {n = "E6", urgent = true},
+  e6c = {n = "E6", urgent = true},
+  xU1 = {n = "new", drop_if_awake = "upcast"},
+  xU2 = {n = "new", drop_if_awake = "upcast"},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},

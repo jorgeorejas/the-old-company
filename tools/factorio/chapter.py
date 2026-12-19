@@ -63,6 +63,16 @@ What "act4-control" adds (v0.12.2), for the decision at the furnace control (sli
   e2e_act4's and e2e_playthrough's, and hours of trains for a blind player.
 - The player's character stands at the furnace offices' door, some 85 tiles from the furnace
   control, with act IV's pockets; the goals window is on "Decide at the furnace control".
+
+What "act4-pad" adds (v0.13.0), for the old launch pad and the step up to Upcast (slice 13):
+
+- On top of "act4-control": the decision taken, "Finish the work", by the debug decision
+  (`decision.force`; the window and its buttons are e2e_act4's), so the epilogue starts: E1, the
+  pad stirring, Upcast Station in orbit. Rocket fuel's prerequisites are researched (a player who
+  has run oil and blue science through act IV has them), Rocket fuel itself is not: the goal
+  lists it and the labs by the capsule have blue packs for it.
+- The player's character stands by the furnace control, with act IV's pockets and the chemical
+  plants a player running oil carries; the goals window is on "Go to the old launch pad".
 """
 import hashlib
 import json
@@ -76,7 +86,7 @@ from .server import MOD_DIR, TEST_MOD_DIR, Factorio, FactorioError, data_dir
 
 HERE = Path(__file__).resolve()
 SCENARIO = "the-old-company-tests/blind-play"
-CHAPTERS = ("act3", "act4", "act4-control")
+CHAPTERS = ("act3", "act4", "act4-control", "act4-pad")
 MINUTE = 3600
 
 V = "local V = package.loaded['__the-old-company__/scripts/act2/village.lua'] "
@@ -161,8 +171,10 @@ def build(name, save, meta):
         act2(f, log)
         if name.startswith("act4"):
             act3(f, log)
-        if name == "act4-control":
+        if name in ("act4-control", "act4-pad"):
             act4_control(f, log)
+        if name == "act4-pad":
+            act4_pad(f, log)
         finish(f, log, name)
         f.lua("game.tick_paused = false game.speed = 1")
         path, _ = f.save(f"chapter-{name}")
@@ -720,6 +732,31 @@ def act4_control(f, log):
     f.run_ticks(15 * MINUTE, timeout=900)
 
 
+# act4-pad: the decision taken by the debug decision, Rocket fuel's prerequisites researched
+PAD_LUA = """
+local P = '__the-old-company__/'
+local D = package.loaded[P .. 'scripts/act4/decision.lua']
+D.force('finish')
+local t = game.forces.player.technologies
+local n = 0
+local function res(tech)
+  if not tech or tech.researched then return end
+  for _, pre in pairs(tech.prerequisites) do res(pre) end
+  tech.researched = true
+  n = n + 1
+end
+for _, pre in pairs(t['rocket-fuel'].prerequisites) do res(pre) end
+local s = storage.epilogue or {}
+rcon.print('ending ' .. tostring(storage.act4.ending) .. ', epilogue ' .. tostring(s.start_tick ~= nil) .. ', pad '
+  .. tostring(storage.ruins.launchpad and storage.ruins.launchpad.state) .. ', ' .. n .. ' technologies for Rocket fuel')
+"""
+
+
+def act4_pad(f, log):
+    f.run_ticks(120)
+    log("act IV: decided (debug), the epilogue started", f.lua(PAD_LUA, mod=True))
+
+
 def finish(f, log, name="act3"):
     # vanilla research a player has by act III (with every prerequisite)
     techs = ", ".join(f"'{t}'" for t in RESEARCH)
@@ -741,10 +778,14 @@ rcon.print(n .. ' technologies')""")
         log("the science by the capsule", f.lua(SCIENCE_LUA))
     # the player's character stands by the Maestro Pit (act III) or outside Number One's gate
     # (act IV), with a builder's pockets
-    items = ", ".join(f"{{'{k}', {v}}}" for k, v in (INVENTORY4 if name.startswith("act4") else INVENTORY).items())
+    pockets = INVENTORY4 if name.startswith("act4") else INVENTORY
+    if name == "act4-pad":
+        pockets = dict(INVENTORY4, **{"chemical-plant": 4})
+    items = ", ".join(f"{{'{k}', {v}}}" for k, v in pockets.items())
     where = ("local G = package.loaded['__the-old-company__/layout-act4.lua'].gate "
              "local w = {x = G.x - 14, y = (G.y1 + G.y2) / 2 - 8}") if name == "act4" else \
         ("local w = {x = 2358, y = 500}") if name == "act4-control" else \
+        ("local w = package.loaded['__the-old-company__/layout-act4.lua'].works.control") if name == "act4-pad" else \
         "local w = storage.ruins.maestro.winder.position"
     stand = f.lua(f"""
 local s = game.surfaces['toc-valley']

@@ -1,4 +1,23 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.13.0
+Date: 2026-12-19
+  Features:
+    - The old launch pad behind the furnace house, Number One's last ruin: a Company rocket half built, 30 of its
+      50 parts in, and its fuel house empty. It stirs once the furnace is decided. Hover its pieces.
+    - Wake it and the Rocket silo key comes back, and the rocket takes you up. If getting in doesn't take you,
+      /toc-board by the ready rocket does.
+    - Upcast Station, the Company's half-built ship in orbit over the Valley. Morwen is aboard, and she has one more
+      question. The thrusters have fuel, and nothing to burn it with.
+    - Radio: the epilogue's first messages, E1 to E6, and new hints at the pad and aboard the station.
+    - The act IV goals go on to the launch pad and Upcast Station.
+    - Needs Space Age. Without it the act ends at the decision, as before.
+  Changes:
+    - With "Finish the work" the Company refills the pad's bays after each launch, up to six rockets.
+    - A save decided with 0.12.2 starts the epilogue when it loads.
+    - A rocket sent up from the pad with nobody in it, before anyone has ridden one, is refilled with either ending.
+    - The goal to ride the rocket up says you go up with what you carry.
+    - Without Space Age the epilogue's goals are not listed.
+---------------------------------------------------------------------------------------------------
 Version: 0.12.2
 Date: 2026-12-19
   Features:

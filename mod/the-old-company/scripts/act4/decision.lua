@@ -15,8 +15,8 @@
 --     instead), and a crew puts the furnace and its stoves out and takes them down in 60 s,
 --     leaving rubble and the slag; the coke oven, the converter and the slag mill stay.
 --
--- E1 (e1f / e1v), the old launch pad and the epilogue are slice 13 (`epilogue.start(ending)`):
--- a save decided with this version keeps `ending` for it.
+-- Slice 13 (v0.13.0): the decision starts the epilogue (`lib.epilogue.start(ending)`, E1 e1f / e1v,
+-- Upcast in orbit, the old launch pad stirring); a save decided with 0.12.2 starts it at setup.
 local lib = require("scripts.lib")
 local L4 = require("layout-act4")
 local ask = require("scripts.act2.ask")
@@ -275,6 +275,9 @@ function D.decide(ending)
   end
   D.mark()
   lib.siren()
+  -- the epilogue (slice 13, v0.13.0): E1, Upcast made in orbit, the old launch pad stirs
+  -- (control.lua sets lib.epilogue at load: no require at run time)
+  if lib.epilogue then pcall(lib.epilogue.start, ending) end
   return true
 end
 
@@ -352,6 +355,8 @@ function D.skip()
     pcall(lib.records.set_flag, D.FLAG)
     pcall(lib.records.tick)
   end
+  -- and the epilogue, with no ending (v0.13.0)
+  if lib.epilogue then pcall(lib.epilogue.start, nil) end
 end
 
 -- Debug (/toc-decide finish|villages): the furnace lit if it is not, m43 counted as heard, decided.

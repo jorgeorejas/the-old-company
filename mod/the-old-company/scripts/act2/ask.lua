@@ -15,6 +15,8 @@ local KEYS = {
   [4] = {a = "toc-ui.ask-4-a", b = "toc-ui.ask-4-b"},
   -- act IV: the furnace control, before the decision (m42)
   [5] = {a = "toc-ui.ask-5-a", b = "toc-ui.ask-5-b"},
+  -- the epilogue: Morwen aboard Upcast (E5)
+  [6] = {a = "toc-ui.ask-6-a", b = "toc-ui.ask-6-b"},
 }
 
 local function answers()
