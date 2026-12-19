@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.12.0
+Date: 2026-12-19
+  Features:
+    - Empieza el acto IV: Number One Works, tras su tapia. Con la puerta abierta se ponen los apartaderos de la
+      Compañía y su línea del horno alto se remueve: un horno de coque, dos estufas de viento caliente, el horno y un
+      convertidor, con un tablero de lámparas junto al mando del horno que se enciende estación a estación. Tráele
+      carbón lavado, mineral de hierro y gas de petróleo.
+    - El horno saca escoria además de hierro, y la escoria no tiene adónde ir. Averigua qué dejó a medias la Compañía.
+    - Las oficinas del horno y su libro de cuentas: una patente con los planos de la Compañía y una pregunta de Morwen.
+    - Los pueblos pueden rehacer la vieja calzada de Number One por 6.000 de Confianza, con su vía.
+    - Las metas del acto IV en la ventana de metas, hasta el horno encendido. Seis mensajes nuevos de Morwen y uno más.
+  Changes:
+    - Las partidas viejas reciben el recinto, salvo si has construido dentro de la tapia.
+    - La llave Quality module dice ahora que llega al decidir en el horno alto.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.2
 Date: 2026-12-18
   Features:

@@ -32,6 +32,7 @@ local act2 = require("scripts.act2.init")
 local act3_terrain = require("scripts.act3.terrain")
 local act3 = require("scripts.act3.init")
 local act4_terrain = require("scripts.act4.terrain")
+local act4 = require("scripts.act4.init")
 local keys = require("scripts.keys")
 local guide = require("scripts.guide")
 local goals = require("scripts.goals")
@@ -167,6 +168,7 @@ local function setup_valley()
   end
   act2.setup(surface)
   act3.setup(surface)
+  act4.setup(surface)
   local force = game.forces["player"]
   pcall(force.set_spawn_position, {CAPSULE.x + 2, CAPSULE.y + 2}, surface)
   pcall(force.chart, surface, {{CAPSULE.x - 256, CAPSULE.y - 256}, {CAPSULE.x + 256, CAPSULE.y + 256}})
@@ -218,6 +220,9 @@ keys.finders = {
   staithe = function()
     return lib.ruin("staithe").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
   end,
+  -- the blast furnace (act IV, v0.12.0): found on going in through the open gate (m36); walking
+  -- in by the postern before the gate is worked does not count
+  furnace = function() return storage.act4 ~= nil and storage.act4.entered ~= nil end,
 }
 
 local function unlock_for_scenario()
@@ -291,6 +296,7 @@ script.on_configuration_changed(function()
       for _, mod in pairs(RUINS) do if mod.notes then pcall(mod.notes, surface) end end
       act2.setup(surface)
       act3.setup(surface)
+      act4.setup(surface)
     end
   end
   -- a save that heard m28 before the LIVE header existed gets it now
@@ -397,10 +403,12 @@ script.on_event(defines.events.on_object_destroyed, function()
   pumphouse.on_destroyed()
 end)
 
-script.on_event(defines.events.on_gui_opened, function(event)
+local function on_gui_opened(event)
   if records.on_gui_opened(event) then return end
+  if act4.on_gui_opened(event) then return end
   minor.on_gui_opened(event)
-end)
+end
+script.on_event(defines.events.on_gui_opened, on_gui_opened)
 
 -- Signal ruins (Hollow Cross in act II): the engine in scripts/signals.
 local sig_filter = {{filter = "type", type = "rail-signal"}, {filter = "type", type = "rail-chain-signal"}}
@@ -427,6 +435,7 @@ script.on_nth_tick(60, function()
   end
   act2.tick()
   act3.tick()
+  act4.tick()
   keys.tick()
   sig.on_second()
   lib.radio_pump()
@@ -529,6 +538,8 @@ local function goto_place(player, where)
     target = act2.goto_target(where)
   elseif act3.goto_target(where) then
     target = act3.goto_target(where)
+  elseif act4.goto_target(where) then
+    target = act4.goto_target(where)
   else
     local r = lib.find_ruin(where or "washery")
     if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
@@ -560,6 +571,7 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
   for _, line in pairs(act2.status()) do player.print(line) end
   player.print(act3.status())
+  player.print(act4.status())
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
   player.print("keys: " .. keys.status())
   player.print(records.status())
@@ -568,6 +580,13 @@ end)
 if DEBUG then
   yard.add_commands()
   commands.add_command("toc-feed", {"toc-cmd.toc-feed"}, function(cmd)
+    -- /toc-feed act4: Number One's bunkers and gas tank full
+    if cmd.parameter == "act4" then
+      local player = cmd.player_index and game.get_player(cmd.player_index)
+      act4.furnace.feed()
+      if player then player.print(act4.status()) end
+      return
+    end
     act2.village.debug_feed(tonumber(cmd.parameter or "") or 200)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     if player then for _, l in pairs(act2.village.status_all()) do player.print(l) end end
@@ -598,7 +617,7 @@ if DEBUG then
     if player then player.print({"toc-msg.tide-now", S.debug_tide and tostring(S.debug_tide) or "-"}) end
   end)
   local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro,
-    wells = act3.wells, quay = act3.quay, staithe = act3.staithe}
+    wells = act3.wells, quay = act3.quay, staithe = act3.staithe, furnace = act4.furnace}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""
@@ -617,6 +636,18 @@ if DEBUG then
       if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
       act3.open()
       act2.works.force("thornfell-causeway")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif what == "gate" then
+      -- Number One's gate opened by its ore staithe: act III opened and the staithe woken first
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      if not lib.is_awake("staithe") then pcall(act3.staithe.force_wake) end
+      act4.open_gate()
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif what == "nocauseway" or what == "number-one-causeway" then
+      act2.works.force("number-one-causeway")
       if player then player.print({"toc-msg.woken", what}) end
       return
     elseif BY_NAME[what] then
@@ -641,8 +672,10 @@ end
 
 -- "blind-play" (test-only mod): the real game played one turn at a time by an agent that sees
 -- only what a player sees (tools/factorio/play.py; its driver is the test mod's control.lua, in
--- its own Lua state). Two doors, and nothing else: a click on one of our buttons goes to the
--- same handler a real click does, and the chat lines we print are handed over.
+-- its own Lua state). Three doors, and nothing else: a click on one of our buttons goes to the
+-- same handler a real click does, the chat lines we print are handed over, and opening an entity
+-- goes to the same handler the game's on_gui_opened does (a headless test player gets no entity
+-- windows, so the game never raises it: the furnace ledger, the archive boxes).
 if level.level_name == "blind-play" then
   local heard = {}
   lib.on_print = function(player, msg) heard[#heard + 1] = {tick = game.tick, player = player.index, msg = msg} end
@@ -650,6 +683,10 @@ if level.level_name == "blind-play" then
     click = function(player_index, element, button)
       on_gui_click({element = element, player_index = player_index, name = defines.events.on_gui_click, tick = game.tick,
         button = button or defines.mouse_button_type.left, alt = false, control = false, shift = false})
+    end,
+    opened = function(player_index, entity)
+      on_gui_opened({entity = entity, player_index = player_index, gui_type = defines.gui_type.entity,
+        name = defines.events.on_gui_opened, tick = game.tick})
     end,
     heard_since = function(player_index, tick)
       local out = {}

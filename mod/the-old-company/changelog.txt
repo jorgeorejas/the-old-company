@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.12.0
+Date: 2026-12-19
+  Features:
+    - Act IV opens: Number One Works, behind its wall. Once the gate is open, the Company's sidings are laid, and its
+      blast furnace line stirs: a coke oven, two hot blast stoves, the furnace and a converter, with a board of lamps
+      by the furnace control that lights station by station. Bring it washed coal, iron ore and petroleum gas.
+    - The furnace makes slag as well as iron, and the slag has nowhere to go. Find out what the Company left undone.
+    - The furnace offices and their ledger: a patent of the Company's drawings, and a question from Morwen.
+    - The villages can rebuild the old causeway to Number One for 6,000 Trust, track included.
+    - Act IV's goals in the goals window, up to the furnace lit. Six new messages from Morwen and one more.
+  Changes:
+    - Older saves get the works inside the wall, except where you have built inside it.
+    - The Quality module key now says it comes from deciding at the blast furnace.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.2
 Date: 2026-12-18
   Features:

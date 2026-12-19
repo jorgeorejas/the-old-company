@@ -90,6 +90,18 @@ return {
   m33 = {n = 33, reveal = {"staithe"}, drop_if_awake = "staithe"},
   m34 = {n = 34, reveal = {"staithe"}, drop_if_awake = "staithe"},
   m35 = {n = 35, urgent = true, reveal = {"works-gate", "nocauseway", "gate"}},
+  -- Act IV, Number One Works (slice 11, v0.12.0; scripts/act4/init.lua, furnace.lua): m36 on going
+  -- in with the gate open, m37 (question 4) on opening the furnace ledger, m38 at the next
+  -- milestone, m39 with the Number One iron plate (record iron-2, scripts/records.lua), the
+  -- furnace's stuck hints at 10 and 20 minutes choked on its slag
+  m36 = {n = 36, reveal = {"furnace", "offices"}},
+  m37 = {n = 37, ask = 4, reveal = {"furnace"}},
+  m38a = {n = 38},
+  m38b = {n = 38},
+  m38c = {n = 38},
+  m39 = {n = 39},
+  m40 = {n = 40, reveal = {"furnace"}, drop_if_awake = "furnace"},
+  m41 = {n = 41, drop_if_awake = "furnace"},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},
@@ -132,4 +144,6 @@ return {
   xQ = {n = "new"},
   -- Thornfell's first family back (slice 10, v0.11.2; scripts/act3/init.lua)
   xTh = {n = "new"},
+  -- the villages rebuild the Number One causeway (slice 11, v0.12.0; scripts/act2/works.lua)
+  xN1 = {n = "new", urgent = true},
 }

@@ -1,4 +1,4 @@
--- Playthrough of acts I and II, the way into act III, its oil and its ore staithe, with a real player, for `factorio --test-scenario
+-- Playthrough of acts I and II, the way into act III, its oil and its ore staithe, act IV's furnace, with a real player, for `factorio --test-scenario
 -- the-old-company-tests/playthrough` (headless; tools/factorio/e2e_playthrough.py runs it).
 -- Only loaded in that scenario, which runs the real game: no debug kit, 10-minute radio gaps.
 --
@@ -7,7 +7,10 @@
 -- into entities that are operable and within reach, connects a wire, and clicks the works button.
 -- It never wakes a ruin, edits the mod's storage, grants a technology or feeds a village by command.
 -- It reads storage only to find entities and to watch the state, as a player watches the screen.
--- The one shortcut: ore, stone and coal appear in the inventory as if mined by hand (counted).
+-- The one shortcut: ore, stone and coal appear in the inventory as if mined by hand (counted); in
+-- act IV, petroleum gas in the furnace's tank as if brought by fluid wagon (counted, data.gas), and
+-- the furnace ledger's open event handed to the mod's handler (no entity window opens for this
+-- headless player, so the game never raises on_gui_opened).
 -- Plates, steel and bricks are smelted in the player's furnaces; everything else is handcrafted
 -- with the recipes the force has, after real research in labs on a steam engine the player built;
 -- washed coal comes out of the player's own washery.
@@ -19,6 +22,8 @@ local LAYOUT_RUIN = require("scripts.lib").find_ruin
 local lib = require("scripts.lib")
 local L3 = require("layout-act3")
 local L4 = require("layout-act4")
+local GOALS = require("scripts.goals")
+local ACT4 = require("scripts.act4.init")
 
 local api
 local results = {}
@@ -1465,6 +1470,166 @@ local CLOSE = {
   function() go(1500, 880) return true end,
 }
 
+-- 0.12.0, ACT IV · the compound and the furnace (slice 11): inside the gate, the ledger in the
+-- offices (the patent), a slag mill handcrafted from it, the Company's bunkers filled by hand
+-- (ore mined by hand, washed coal from the player's own washery), the line run until it chokes on
+-- its slag, then the mill built in the gap. The one more shortcut, counted like the hand-mined
+-- ore: the petroleum gas in the Company's tank, as if a fluid wagon of the player's had brought
+-- it from the quay (a train of fluid wagons is beyond this driver).
+local F4 = L4.works
+local function fur() return R("furnace") end
+local function lit4() local n = 0 for _, id in ipairs(F4.stations) do if fur().lit and fur().lit[id] then n = n + 1 end end return n end
+data.gas = 0
+local function top_up()
+  local S = fur()
+  if game.tick % 1800 ~= 0 then return end
+  local ore, coal = S.bunkers and S.bunkers.ore, S.bunkers and S.bunkers.coal
+  if ore and ore.valid and ore.get_item_count("iron-ore") < 400 then
+    if have("iron-ore") < 400 then mine("iron-ore", 600) end
+    go(ore.position.x, ore.position.y + 3)
+    hand(ore, "iron-ore", 600)
+  end
+  if coal and coal.valid and coal.get_item_count("toc-washed-coal") < 150 and have("toc-washed-coal") > 0 then
+    go(coal.position.x, coal.position.y + 3)
+    hand(coal, "toc-washed-coal", have("toc-washed-coal"))
+  end
+  if S.tank and S.tank.valid and S.tank.get_fluid_count("petroleum-gas") < 5000 then
+    local got = S.tank.insert_fluid{name = "petroleum-gas", amount = 20000}
+    data.gas = data.gas + got
+  end
+end
+local FURNACE = {
+  function()
+    local S = fur()
+    local heard = storage.radio.queued.m36 or storage.radio.sent.m36
+    rec("Number One's furnace stands inside the wall, stirring since the gate opened; m36 on going in",
+      S.built and S.state == "stirring" and heard and S.stop and S.stop.valid,
+      string.format("%s, m36 %s, sidings stop %s", tostring(S.state), tostring(heard), tostring(S.stop and S.stop.valid)))
+    return (S.built and S.state == "stirring") and true or "stop"
+  end,
+  -- the ledger, opened as a player opens a chest
+  -- whatever window is open first goes (Esc), as a player closes it before opening the ledger
+  function()
+    local p = player()
+    data.was_open = p.opened and (p.opened.name or tostring(p.opened)) or "nothing"
+    p.opened = nil
+    return true
+  end,
+  function()
+    local S, p = fur(), player()
+    go(F4.ledger.x, F4.ledger.y + 2)
+    data.ledger_reach = p.can_reach_entity(S.ledger)
+    p.opened = S.ledger
+    data.ledger_opened = p.opened ~= nil and (p.opened.name or tostring(p.opened)) or "nothing"
+    if p.opened == nil and S.ledger.operable and data.ledger_reach then
+      -- the headless test player gets no entity windows (no chest opens for it, the Company's or
+      -- its own), so the game's on_gui_opened never comes: the click is handed to the mod as the
+      -- game hands it, for the ledger the player stands at and can reach
+      ACT4.on_gui_opened({entity = S.ledger, player_index = p.index, gui_type = defines.gui_type.entity})
+      data.ledger_opened = "the open event, by hand (no entity windows headless)"
+    end
+    return true
+  end,
+  function()
+    local p = player()
+    p.opened = nil
+    local reach = data.ledger_reach
+    local f = p.force
+    local ok = storage.act4.ledger_read ~= nil and f.technologies["toc-number-one-drawings"].researched
+      and f.recipes["toc-slag-mill"].enabled
+    rec("the furnace ledger, opened by hand: the patent Number One drawings; m37 asks question 4", ok and reach
+      and (storage.radio.queued.m37 or storage.radio.sent.m37),
+      string.format("closed first %s; reach %s, opened %s, read %s, slag mill recipe %s", data.was_open, tostring(reach), data.ledger_opened, tostring(storage.act4.ledger_read),
+        tostring(f.recipes["toc-slag-mill"].enabled)))
+    return ok and true or "stop"
+  end,
+  lazy(function() return step_smelt("iron-ore", "iron-plate", have("iron-plate") + 120, "iron for the slag mill") end),
+  lazy(function() return step_smelt("iron-plate", "steel-plate", have("steel-plate") + 10, "steel for the slag mill") end),
+  lazy(function() return step_smelt("stone", "stone-brick", have("stone-brick") + 10, "bricks for the slag mill") end),
+  step_craft("toc-slag-mill", 1),
+  -- washed coal for the coke oven, out of the player's own washery fed with hand-mined coal
+  function()
+    if t_step == 0 then t_step = game.tick end
+    if game.tick % 120 ~= 0 then return end
+    local w = data.washery
+    if not (w and w.valid) then rec("washed coal for the coke oven", false, "no washery") return "stop" end
+    go(w.position.x, w.position.y + 4)
+    take(w, "toc-washed-coal", 500)
+    if have("toc-washed-coal") >= 400 then
+      rec("washed coal for the coke oven from the washery", true, string.format("%d in hand (%d s of game time)",
+        have("toc-washed-coal"), (game.tick - t_step) / 60))
+      t_step = 0
+      return true
+    end
+    local input = w.get_inventory(defines.inventory.crafter_input)
+    if input.get_item_count("coal") < 20 then
+      if have("coal") < 100 then mine("coal", 200) end
+      hand(w, "coal", 100, defines.inventory.crafter_input)
+    end
+    if w.get_fuel_inventory and w.get_fuel_inventory() and w.get_fuel_inventory().get_item_count("coal") < 10 then
+      hand(w, "coal", 20, defines.inventory.fuel)
+    end
+    if game.tick - t_step > 20 * 3600 then
+      rec("washed coal for the coke oven from the washery", false, have("toc-washed-coal") .. " in hand") t_step = 0 return "stop"
+    end
+  end,
+  -- the Company's bunkers by the sidings, by hand; then the line runs on what reaches it
+  function()
+    local S = fur()
+    mine("iron-ore", 1000)
+    go(S.bunkers.ore.position.x, S.bunkers.ore.position.y + 3)
+    local ore = hand(S.bunkers.ore, "iron-ore", 1000)
+    go(S.bunkers.coal.position.x, S.bunkers.coal.position.y + 3)
+    local coal = hand(S.bunkers.coal, "toc-washed-coal", have("toc-washed-coal"))
+    data.gas = data.gas + S.tank.insert_fluid{name = "petroleum-gas", amount = 25000}
+    rec("the bunkers filled by hand (ore, washed coal); gas in the Company's tank", ore > 0 and coal > 0 and data.gas > 0,
+      string.format("%d ore, %d washed coal, %d gas", ore, coal, data.gas))
+    return (ore > 0 and coal > 0) and true or "stop"
+  end,
+  until_("the four stations light on the board, one by one", function()
+    top_up()
+    return lit4() == #F4.stations
+  end, 10 * 60, function() return serpent.line(fur().lit) end),
+  until_("left alone the furnace chokes on its slag", function()
+    top_up()
+    return fur().choke_start ~= nil
+  end, 10 * 60, function()
+    local f = fur().furnace
+    local slag = f and f.valid and f.get_inventory(defines.inventory.crafter_output).get_item_count("toc-slag") or -1
+    return string.format("%d slag in the furnace, %s", slag, tostring(fur().state))
+  end),
+  -- the slag mill in the gap, fuelled with coal
+  function()
+    local G = F4.gap
+    go(G.x - 3, G.y + 3)
+    local e, why = build("toc-slag-mill", G.x, G.y)
+    local fuel = 0
+    if e then
+      if have("coal") < 20 then mine("coal", 50) end
+      fuel = hand(e, "coal", 20, defines.inventory.fuel)
+    end
+    data.mill_tick = game.tick
+    rec("a slag mill built in the gap and fuelled", e ~= nil and fuel > 0, why)
+    return e and true or "stop"
+  end,
+  until_("with the mill in the gap the furnace wakes after a minute of the whole line working", function()
+    top_up()
+    return fur().state == "awake"
+  end, 8 * 60, function()
+    local S = fur()
+    return string.format("%s, %d s together, %d furnace crafts in the minute, %d s since the mill", tostring(S.state),
+      S.together or 0, S.crafts or 0, (game.tick - (data.mill_tick or game.tick)) / 60)
+  end),
+  function()
+    local i = GOALS.a4_current()
+    local after = (game.tick - (data.mill_tick or game.tick)) / 60
+    rec("the furnace awake: a minute at least after the mill; the act IV goals of this version done",
+      after >= 60 and i == nil, string.format("%d s after the mill, current goal %s, %d gas brought (shortcut)",
+        after, tostring(i), data.gas))
+    return true
+  end,
+}
+
 -- 0.11.1: the oil steps run after the act III entry, before the summary (the last step)
 local SUMMARY = table.remove(steps)
 OIL = (function()
@@ -1476,8 +1641,17 @@ OIL = (function()
   return out
 end)()
 for _, f in ipairs(OIL) do steps[#steps + 1] = f end
--- 0.11.2: the close after the oil
-for _, f in ipairs(CLOSE) do steps[#steps + 1] = f end
+-- 0.11.2: the close after the oil; 0.12.0: act IV's furnace once inside the gate (before the
+-- walk back across the viaduct, CLOSE's last step)
+for i = 1, #CLOSE - 1 do steps[#steps + 1] = CLOSE[i] end
+for _, f in ipairs(FURNACE) do steps[#steps + 1] = f end
+steps[#steps + 1] = CLOSE[#CLOSE]
+-- two seconds on the Valley side, so the goals window (once a second) has turned back to act II
+steps[#steps + 1] = function()
+  data.back_at = data.back_at or game.tick
+  if game.tick - data.back_at < 120 then return end
+  return true
+end
 steps[#steps + 1] = SUMMARY
 
 function M.start(a)

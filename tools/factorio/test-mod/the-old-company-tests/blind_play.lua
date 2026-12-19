@@ -1347,6 +1347,11 @@ function ACT.open(a)
   return approach_then(e, "reach", {step = function()
     if not e.valid then return "it is gone" end
     if e.operable then player().opened = e end
+    if e.operable and player().opened ~= e then
+      -- a headless test player gets no entity windows: what opening it does in the mod still
+      -- happens (the mod's own on_gui_opened handler, by its blind-play door)
+      pcall(remote.call, "toc_blind_play", "opened", player().index, e)
+    end
     if not e.operable or player().opened ~= e then
       -- nothing opens: you see its info box, as the mouse over it shows
       if final then local d = describe(e) d.tick = game.tick hovers[#hovers + 1] = d end

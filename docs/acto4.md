@@ -62,6 +62,47 @@ Comprobado en el terreno: todo lo que va dentro de la tapia queda en tierra; la 
 
 **Apuesta (18 dic 2026, Claude, tramo 10 de [prototipo.md](prototipo.md)).** La tapia, el postigo y la puerta se construyen con el cierre del acto III, para que Number One Works se vea desde el final del cargadero (`scripts/act4/wall.lua`; ver [acto3.md](acto3.md#el-cierre-en-el-juego-v0112)): 831 piezas de muro de piedra bloqueadas en el anillo x 2330–2490, y 290–550, el postigo abierto en (2330, 510) y la puerta como 8 piezas de 1 × 1 (`toc-works-gate`, «Worked from the ore staithe.»), no 4 de 1 × 2. El cargadero, al despertar, llama a `act4.open_gate()`: se quitan las piezas y queda `storage.act4.gate_open`. La vía que entra por y = 528, el horno, las oficinas y la plataforma llegan con el tramo 11. La ventana de metas pasa al acto IV un minuto después del final del acto III, con solo `a4-cross` («Go into Number One Works»), que se cumple al entrar en el recinto con la puerta abierta (`storage.act4.entered`) y deja dicho que hasta ahí llega esta versión. Partidas viejas: no se pone donde el jugador tenga algo suyo en la línea de la tapia.
 
+### El recinto y el horno en el juego (v0.12.0)
+
+**Apuesta (19 dic 2026, Claude, tramo 11 de [prototipo.md](prototipo.md)).** Lo que hay en el juego desde v0.12.0. Donde no coincide con el plan de más abajo, manda esta sección; lo sustituido está en [Histórico](#histórico).
+
+- **Cuándo se construye:** al crear el mundo, dormido (`scripts/act4/init.lua`, `setup` versión 1; el horno en `scripts/act4/furnace.lua`). Al crear el mundo se cartografía `furnace-landmark`. Partidas viejas: se construye al actualizar el mod, salvo que el jugador tenga algo suyo (que se pueda minar) dentro de la tapia. En ese caso no se construye (`storage.act4.skipped`, con una línea en el log) y, al abrirse la puerta, el horno cuenta como despierto para que las metas no se queden colgadas.
+- **Plano real.** Con una sola fila de piezas, la línea cabe entre la vía y la casa del horno sin cruzar cintas:
+
+  | Pieza | Dónde | Notas |
+  | --- | --- | --- |
+  | Vía de los apartaderos | y = 527, x 2331–2441, tope de muro en 2442,5 | Se pone al abrirse la puerta, sobre una explanada de piedra (x 2331–2446, y 522–532). Bloqueada |
+  | Parada | (2437, 529) | Se llama «Number One»: el nombre de una parada no se puede traducir, y el nombre de la obra es el mismo en los dos idiomas |
+  | Tolvas | mineral (2418, 524), carbón lavado (2422, 524) | Con filtro, abiertas al jugador. Llevan su objeto dibujado en la tapa y lo dicen al pasar el ratón («Takes [mineral] Iron ore only.», `toc-hover.n1-bunker`), igual que la tolva del acero: en una partida a ciegas no se distinguía la de mineral de la de carbón, porque el filtro solo se ve en la ventana de la tolva |
+  | Tanque de gas | (2397,5; 522,5) | Con filtro de gas de petróleo, cuatro bocas. Las bombas desde el vagón las pone el jugador |
+  | Horno de coque | **uno**, (2421,5; 520,5) | Encima de la tolva de carbón; su coque sube por una cinta en x 2421,5 |
+  | Estufas | (2394,5; 515,5) y (2400,5; 515,5) | Gas del tanque por y 517,5; el viento caliente sube por x 2397,5 hasta y 436,5 y entra por la cara oeste del horno |
+  | Horno alto | F (2420,5; 440,5) | Mineral y coque por la cara sur; fundente y escoria por la cara oeste; arrabio por la cara este. La Compañía dejó **50** de piedra de fundente |
+  | Hueco | (2408,5; 440,5), 3 × 3 | Entra escoria por el este (cinta y 440,5) y sale piedra por el sur, que vuelve por y 443,5 al horno. El insertador que lo alimenta espera a que haya algo en el hueco |
+  | Convertidor | **uno**, (2428,5; 440,5) | Su acero va a una tolva abierta en (2433, 441) |
+  | Cinta vieja y vertedero | y 440,5 al oeste hasta la tapia, falta una pieza de cada tres; vertedero en (2300, 440) | |
+  | Mando y tablero | mando (2433, 451); tablero en (2433, 447,5) | Cinco lámparas: cuatro estaciones y el hueco |
+  | Oficinas y libro | muros x 2344–2359, y 494–505, puerta al sur; libro (2352,5; 500,5) | |
+  | Muro de placas | x 2402–2437, y 414,5, con su nombre en el suelo | Las placas son las de [records-impl.md](records-impl.md) (y = 416) |
+
+- **Recetas:** las de [Recetas y ritmos](#recetas-y-ritmos), salvo el coque: **5 de carbón lavado → 4 de coque en 8 s** (30 por minuto, lo que come el horno). Con un solo horno de coque y la receta del plan, el horno alto se paraba cada pocos ciclos. El script le pone coque al horno de coque cuando le queda poco: el jugador le trae carbón lavado, nunca combustible.
+- **Estados:**
+  - Dormida: insertadores parados, máquinas en gris con su nota al pasar el ratón (`toc-hover.n1-*`). Aunque las tolvas estén llenas, no se mueve nada.
+  - Removiéndose: desde que se abre la puerta. Se ponen los apartaderos y las máquinas funcionan con lo que les llega.
+  - Una estación se enciende tras 10 s trabajando. Cuenta como trabajando la que terminó una receta en los últimos 12 s. El horno de coque, las estufas y el convertidor cuentan también si esperan con la salida llena después de haber trabajado: van por delante del horno, no están parados. El horno alto con la salida llena no cuenta: eso es el atasco.
+  - Despierta: 60 s seguidos con las cuatro estaciones y el molino trabajando y 6 recetas del horno en ese minuto. Al despertar, todas las lámparas en verde, «Lit» sobre el mando, y las máquinas pasan a ser del jugador sin poder minarse.
+- **Atasco y pistas:** el reloj cuenta los segundos con al menos **2** de escoria en la salida del horno y la salida llena (o el horno sin trabajar). La salida del horno se llena con 6 de escoria, así que con 10, como decía el plan, el reloj no arrancaba nunca. A los 8 min la meta señala el hueco. **m40 a los 10 min y m41 a los 20**, los tiempos de las demás pistas del juego (`lib.HINT1_MINUTES`, `HINT2_MINUTES`), con `drop_if_awake`.
+- **El hueco:** solo cuenta un `toc-slag-mill` a menos de 0,6 casillas del centro. Un fantasma (el molino solo planeado), un cadáver o una cinta que lo cruce no cuentan como nada puesto. Con un cofre o con otra máquina, el insertador saca la escoria y el horno deja de ahogarse, pero la lámpara del hueco sigue apagada y el horno no despierta. Si se quita el molino, la cuenta vuelve a 0.
+- **Con la puerta cerrada:** se entra a pie por el postigo y se ve todo, pero el libro dice «The offices are shut until the gate is worked.», no hay m36 y el tablón de la calzada dice que espera a la puerta.
+- **El libro:** al abrirlo, la patente «Number One drawings» (las tres recetas), m37 con la pregunta 4 y sus botones. m38 (a, b o c) llega con la primera estación encendida, con el horno despierto o a los 20 min.
+- **Metas (capítulo del acto IV):** `a4-cross`, `a4-ledger`, `a4-supply` (estaciones N de 4; pide Fluid wagon y Number One drawings; marcas en la parada, en los campos de hierro del acto II y en el pozo de gas de Ebbwater; la línea del tablero), `a4-choke` (el horno; a los 8 min, el hueco y el empujón) y `a4-wake` (la línea entera: segundos seguidos de 60 y recetas de 6). Con todo hecho: «The furnace is lit. The furnace control and what it decides come in the next version of the prototype.». `a4-control` llega con el tramo 12.
+- **Calzada de Number One:** **6.000 de Confianza** ([Obra de Confianza](#obra-de-confianza-la-calzada-de-number-one)), un minuto de obra, terraplén en toda la línea y vía en el tramo recto (y = 527, x 2187–2329, que sigue en los apartaderos). Llega xN1.
+- **Radio:** m36–m41 y xN1 con los textos del guion. m36 destapa las placas del acto IV.
+- **Llave:** `quality-module` pasa a `ruin = "furnace"` (se muestra al entrar con la puerta abierta) y su texto dice «Decide at the blast furnace». La concesión llega con la decisión (tramo 12).
+- **Depuración:** `/toc-goto works|sidings|furnace|offices|ledger|gap|control|nocauseway|plates-n1`, `/toc-wake gate|furnace|nocauseway`, `/toc-feed act4` (tolvas y tanque llenos) y `/toc-status`.
+- **Pruebas:** `e2e_act4` (26 comprobaciones; ver [Pruebas](#pruebas)), el horno en `e2e_playthrough` y el capítulo `act4` del arnés de partidas a ciegas ([herramientas.md](herramientas.md)).
+- **Sin hacer en este tramo:** la decisión y la llave Quality module (tramo 12), la plataforma, la activación de las placas tapadas, los sprites (las máquinas usan dibujos vainilla teñidos), las lámparas muertas y la penumbra, la prohibición de planos en la caja de la ruina, `test/act4_test.lua` y la ampliación de `e2e_progress`. `e2e_soak` ya tiene el horno despierto y sus tolvas llenas en la media hora con todo despierto.
+
 ## El recorrido
 
 **Apuesta (17 dic 2026, Claude, acto4.md).**
@@ -215,9 +256,9 @@ Si algo falla un segundo, la cuenta vuelve a 0. Al despertar vuelve el color, su
 
 ### Pistas
 
-- El **reloj de atasco** del horno empieza la primera vez que se ahoga en escoria: estado `full_output` con al menos 10 de escoria en su salida. Cuenta los segundos acumulados en ese estado, no el tiempo desde que se encontró el horno.
+- El **reloj de atasco** del horno empieza la primera vez que se ahoga en escoria: estado `full_output` con al menos 2 de escoria en su salida (10 en el plan; ver [Histórico](#histórico)). Cuenta los segundos acumulados en ese estado, no el tiempo desde que se encontró el horno.
 - A los **8 min** de atasco, la guía señala el hueco (meta 4).
-- A los **20 min**, **m40**. A los **40 min**, **m41**. Las dos llevan `drop_if_awake = "furnace"`.
+- A los **10 min**, **m40**. A los **20 min**, **m41** (cambiado en v0.12.0; antes 20 y 40, ver [Histórico](#histórico)). Las dos llevan `drop_if_awake = "furnace"`.
 - No hay pistas por falta de suministro. Traer las mercancías no es el acertijo, y eso ya lo cubren el tablero y la guía.
 
 ### Recompensas
@@ -328,8 +369,8 @@ E1 y lo que viene después son del epílogo ([epilogo.md](epilogo.md)); este act
 | m37 | Al abrir el libro de cuentas | `ask = 4`, `reveal = {"furnace"}` |
 | m38a/b/c | Primera estación encendida tras m37, o 20 min después | — |
 | m39 | Se bate `iron-2` (mejor año del hierro, 900/min), ver [Récords](#récords) | — |
-| m40 | 20 min de atasco por escoria | `drop_if_awake = "furnace"` |
-| m41 | 40 min de atasco por escoria | `drop_if_awake = "furnace"` |
+| m40 | 10 min de atasco por escoria | `reveal = {"furnace"}`, `drop_if_awake = "furnace"` |
+| m41 | 20 min de atasco por escoria | `drop_if_awake = "furnace"` |
 | m42 | Horno despierto y jugador a menos de 8 casillas del mando | `ask = 5`, `urgent = true` |
 | m43a/b/c | Al contestar la pregunta 5, o a los 90 s | `urgent = true` |
 | e1f/e1v | Al confirmar la decisión (f = Finish, v = Villages); lo encola `epilogue.start` | `urgent = true`, `reveal = {"launchpad"}` |
@@ -363,7 +404,7 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
   - `furnace`: se cumple al cruzar la tapia con la puerta ya abierta (m36; `discovered_tick` del horno). Entrar antes por el postigo no cuenta.
   - `launchpad`: se cumple al tomar la decisión.
 - Quality module se concede en la decisión (`lib.grant_tech("quality-module")`). Rocket silo se concede al completar el cohete.
-- **Pendiente (cambio de texto, PR del acto IV):** el texto del disparador de Quality module dice «Wake the blast furnace». Hay que cambiarlo a «Decide at the blast furnace» para que no mienta.
+- **Hecho en v0.12.0 (cambio de texto):** el texto del disparador de Quality module decía «Wake the blast furnace»; ahora dice «Decide at the blast furnace» («Decide en el horno alto»), para que no mienta.
 - Patente nueva: `toc-number-one-drawings`, al leer el libro.
 
 ## Obra de Confianza: la calzada de Number One
@@ -371,7 +412,7 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
 **Apuesta (17 dic 2026, Claude, acto4.md).** Es una obra más del tablón de obras ([pueblos.md](pueblos.md)), con el mismo código: `scripts/act2/works.lua`, lista `WORKS`.
 
 - El tablón está en el islote, en (2172, 560).
-- Cuesta **2.500 de Confianza**.
+- Cuesta **6.000 de Confianza** (**apuesta, 19 dic 2026, Claude, v0.12.0**). Un pueblo en la etapa 3 da unos 140 por minuto (210 en tren) y la etapa 4 unos 40 más; en el acto IV hay seis pueblos que dan entre todos varios cientos por minuto, y 2.500 se juntaban sin notarlo. Con 6.000 es una obra, como el puente de Emsbach en el acto II. Sigue siendo opcional: el estrecho se vadea y el relleno está abierto para la vía propia.
 - Al rehacerla queda terraplén y vía en los dos tramos (de (2100, 645) a (2186, 528) y de (2186, 528) a (2330, 528)), y llega xN1.
 - Es el atajo de la vía vieja. Sin ella, el estrecho se vadea a pie y el jugador puede tender su vía con relleno propio.
 
@@ -432,6 +473,8 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
 
 **Apuesta (17 dic 2026, Claude, acto4.md).**
 
+**Hecho en v0.12.0 (tramo 11):** `python3 -m tools.factorio.e2e_act4` cubre los puntos 1–6 y 12 (24 comprobaciones), con m40 y m41 a los 10 y 20 min; el horno está en `e2e_playthrough`. Lo demás llega con los tramos siguientes.
+
 Una prueba nueva, `python3 -m tools.factorio.e2e_act4`, en el escenario `act-1-debug`, como `e2e_act2`. Comprueba:
 
 1. Todas las entidades del recinto existen (cuenta por nombre, porque `create_entity` falla en silencio sobre agua) y todo está en tierra.
@@ -479,6 +522,13 @@ Además:
 - **La marca del hueco como entidad:** hay que comprobar en 2.1 que se puede seleccionar y construir encima, y que las descripciones con iconos (`[item=…]`, `[technology=…]`) salen en la ventana que aparece al pasar el ratón.
 - **Prohibir planos dentro de las ruinas:** no consta que esté hecho en el mod. Esta página solo marca la caja.
 - **Cola de la radio:** m42, m43 y e1f/e1v van como urgentes. Si coinciden con otros urgentes (xN1, mensajes del acto III), el orden puede liarse.
+
+## Histórico
+
+- **Calzada de Number One a 2.500 de Confianza** (17 dic 2026): sustituido en v0.12.0 por 6.000 (ver [Obra de Confianza](#obra-de-confianza-la-calzada-de-number-one)).
+- **m40 a los 20 min y m41 a los 40 de atasco** (17 dic 2026): sustituido en v0.12.0 por 10 y 20, los tiempos del resto del juego.
+- **Reloj de atasco desde 10 de escoria en la salida** (17 dic 2026): la salida del horno se llena con 6, así que el reloj nunca arrancaba; desde v0.12.0, 2.
+- **Tres hornos de coque y dos convertidores, con la receta de 10 carbón lavado → 8 coque** (plano del 17 dic 2026): en el juego hay uno de cada, y el coque sale a 5 → 4 en 8 s ([El recinto y el horno en el juego](#el-recinto-y-el-horno-en-el-juego-v0120)). Las posiciones del plano también cambiaron: manda la tabla de esa sección.
 
 ## Descartado
 

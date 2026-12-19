@@ -185,6 +185,20 @@ xW2 cambia respecto a [acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion): dec�
 
 Cierra con la decisión del horno alto. Morwen nunca dice qué elegir.
 
+En el juego desde v0.12.0 (m36–m41 y xN1). **Apuesta (19 dic 2026, Claude, v0.12.0):** m40 y m41 salen a los 10 y 20 min de atasco, como las demás pistas, no a los 20 y 40 de la tabla. m39 se oye al batir la placa `iron-2`. Español en `locale/es-ES/act4.cfg`:
+
+| # | Español |
+| --- | --- |
+| m36 | Number One Works. En los libros de la Compañía todo lo de aquí dentro es «la obra», como si nunca hubiera habido otra. Casi nada de lo que hay en estas naves se hizo pensando en el Valle. |
+| m37 | El libro de cuentas del horno dice que su acero era para «la obra de arriba». Sé lo que quiere decir. ¿Quieres que te lo cuente, o prefieres descubrirlo tú? |
+| m38a | Una estación. En órbita, encima del Valle. La Compañía estaba construyendo una salida para la gente que le importaba, y la pagaba con carbón. Para eso era todo esto. |
+| m38b | Entonces mira hacia arriba por las noches. No se esconde; es que nunca le hizo falta que la vieran desde aquí abajo. |
+| m38c | Lo tomaré como un «todavía no». Ha esperado treinta años. Puede esperarte a ti. |
+| m39 | Esa era la cifra del horno. Novecientas placas por minuto, año treinta y uno. La última placa que llegaron a poner. Le has ganado a la Compañía en su propio juego; aún estoy decidiendo qué me parece. |
+| m40 | Mi padre decía que el horno se lo comía todo menos su propia escoria, y que era lo único con lo que se atragantaba. Busca adónde va la escoria. |
+| m41 | El horno no aguanta el calor mientras sus desechos no tengan adónde ir. La Compañía los tiraba al río. Tendrás que hacerlo mejor, o por lo menos en otro sitio. |
+| xN1 | Los pueblos han pagado esa calzada con pan y ladrillos, y quieren que lo sepas. Grindle Row mandó a un hombre a contar las piedras. Dice que están todas. |
+
 | # | Momento | Mensaje |
 | --- | --- | --- |
 | 36 | Cruzas la tapia de Number One Works | Number One Works. The Company's ledgers call everything in here "the work", as if there was only ever one. Most of what's on these floors was never meant for the Valley. |

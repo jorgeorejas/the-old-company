@@ -29,6 +29,20 @@ by acting on the world (what e2e_act1 and e2e_act2 do), not by setting the ruins
   when the blind player joins (the mod, blind-play only: storage.chapter).
 - Act III is open at the start: the Maestro waking rebuilt the estuary viaduct, and the goals
   window is on act III's chapter with "Cross to Saltmouth" current.
+
+What "act4" adds (v0.12.0), act III done the same way on top of "act3":
+
+- Halfway Loop's signals put right (the engine's own solution); a pumpjack on the Ebbwater
+  Wells' footing and light oil cracking on Saint Orrin quay's, each on a solar field of the
+  player's (its own power, as the ruins ask); the ore staithe's tide gauge wired to its tipple with
+  the last Company pole taken down, its bunkers kept full of ore until three colliers sail full.
+  The staithe's waking opens Number One's gate.
+- More shortcuts, as above: Saltmouth and Saint Orrin's yard marked as visited (a player walked
+  and drove there), the research of a player at act IV granted (oil, plastics, blue science, the
+  fluid wagon the quay gives back), and next to the capsule base assemblers making red, green
+  and blue science with their inputs stocked, the labs stocked with all three packs.
+- The player's character stands outside Number One's gate with a bigger builder's inventory; the
+  goals window is on act IV's chapter with "Go into Number One Works" current.
 """
 import hashlib
 import json
@@ -42,7 +56,7 @@ from .server import MOD_DIR, TEST_MOD_DIR, Factorio, FactorioError, data_dir
 
 HERE = Path(__file__).resolve()
 SCENARIO = "the-old-company-tests/blind-play"
-CHAPTERS = ("act3",)
+CHAPTERS = ("act3", "act4")
 MINUTE = 3600
 
 V = "local V = package.loaded['__the-old-company__/scripts/act2/village.lua'] "
@@ -77,7 +91,7 @@ def _hash():
             if p.is_file() and p.suffix in (".lua", ".cfg", ".json"):
                 h.update(str(p.relative_to(root)).encode())
                 h.update(p.read_bytes())
-    for p in (HERE, HERE.parent / "e2e_act1.py", HERE.parent / "e2e_act2.py"):
+    for p in (HERE, HERE.parent / "e2e_act1.py", HERE.parent / "e2e_act2.py", HERE.parent / "e2e_act3.py"):
         h.update(p.read_bytes())
     return h.hexdigest()[:12]
 
@@ -125,7 +139,9 @@ def build(name, save, meta):
         f = Factorio.start(SCENARIO)
         act1(f, log)
         act2(f, log)
-        finish(f, log)
+        if name == "act4":
+            act3(f, log)
+        finish(f, log, name)
         f.lua("game.tick_paused = false game.speed = 1")
         path, _ = f.save(f"chapter-{name}")
         tick = int(f.lua("rcon.print(game.tick)"))
@@ -276,6 +292,151 @@ rcon.print('ok')""", mod=True)
     if not ok:
         raise FactorioError("chapter: the Maestro Pit did not wake")
 
+# Act IV's research on top of act III's (with every prerequisite)
+RESEARCH4 = RESEARCH + ["circuit-network", "oil-gathering", "oil-processing", "advanced-oil-processing", "plastics",
+                        "advanced-circuit", "sulfur-processing", "chemical-science-pack", "concrete", "solar-energy",
+                        "electric-energy-accumulators", "fluid-wagon", "railway", "electric-energy-distribution-2",
+                        "fast-inserter", "logistics-2", "automation-2", "toolbelt"]
+
+INVENTORY4 = dict(INVENTORY, **{
+    "steel-plate": 300, "stone-brick": 400, "concrete": 200, "rail": 400, "fluid-wagon": 2, "cargo-wagon": 3,
+    "locomotive": 2, "pump": 4, "storage-tank": 4, "pipe": 200, "pipe-to-ground": 40, "plastic-bar": 100,
+    "advanced-circuit": 50, "chemical-science-pack": 100, "solar-panel": 10, "accumulator": 5,
+    "big-electric-pole": 20,
+})
+
+# A solar field of the player's by a footing: blocks of 2 x 2 panels round a medium pole, a pole
+# line to the machine. FIELD_AT and TARGET are filled in.
+SOLAR_LUA = """
+local s = game.surfaces['toc-valley']
+local force = game.forces.player
+local at, target = FIELD_AT, TARGET
+local made = 0
+local function put(name, pos)
+  if not s.can_place_entity{name = name, position = pos, force = force, build_check_type = defines.build_check_type.manual} then return nil end
+  return s.create_entity{name = name, position = pos, force = force, raise_built = true}
+end
+local poles = {}
+-- a block: the pole on tile (cx, cy), the four panels round it, all inside its 7 x 7 supply area
+for bx = 0, 2 do for by = 0, 1 do
+  local cx, cy = math.floor(at.x) + bx * 8, math.floor(at.y) + by * 8
+  local p = put('medium-electric-pole', {cx + 0.5, cy + 0.5})
+  if p then
+    poles[#poles + 1] = p
+    for _, d in pairs({{-1.5, -1.5}, {2.5, -1.5}, {-1.5, 2.5}, {2.5, 2.5}}) do
+      if put('solar-panel', {cx + d[1], cy + d[2]}) then made = made + 1 end
+    end
+  end
+end end
+-- the pole line to the machine
+local from = poles[1] and poles[1].position or at
+local n = math.ceil(math.sqrt((target.x - from.x) ^ 2 + (target.y - from.y) ^ 2) / 7)
+for i = 1, n do
+  local x, y = from.x + (target.x - from.x) * i / n, from.y + (target.y - from.y) * i / n
+  local p = put('medium-electric-pole', {x, y}) or put('medium-electric-pole', {x + 1, y}) or put('medium-electric-pole', {x, y + 1})
+end
+rcon.print(made .. ' panels, ' .. #poles .. ' field poles')
+"""
+
+
+def _solar(f, field, target):
+    code = SOLAR_LUA.replace("FIELD_AT", "{x = %s, y = %s}" % field).replace("TARGET", "{x = %s, y = %s}" % target)
+    return f.lua(code)
+
+
+def act3(f, log):
+    """Act III the way a player does it (e2e_act3's player actions), on top of acts I and II."""
+    from . import e2e_act3 as A3
+    techs = ", ".join(f"'{t}'" for t in RESEARCH4)
+    f.lua(f"""
+local t = game.forces.player.technologies
+local function res(tech)
+  if not tech or tech.researched then return end
+  for _, pre in pairs(tech.prerequisites) do res(pre) end
+  tech.researched = true
+end
+for _, name in pairs({{{techs}}}) do if t[name] and name ~= 'fluid-wagon' then res(t[name]) end end
+rcon.print('ok')""")
+    # Saltmouth crossed, Saint Orrin's Halt reached by train (a player drove there)
+    f.lua("storage.act3.entered = storage.act3.entered or game.tick "
+          "storage.act3.first_orrin_train = storage.act3.first_orrin_train or game.tick "
+          "for id, R in pairs(storage.ruins) do R.discovered_tick = R.discovered_tick or game.tick end rcon.print('ok')", mod=True)
+    # Halfway Loop: its signals put right
+    f.lua("storage.sig.always_run = true", mod=True)
+    placed = f.lua(A3.MOD + "rcon.print(tostring(E.apply_solution('halfway-loop')))", mod=True)
+    ok, used = _wait(f, "rcon.print(tostring(storage.sig.ruins['halfway-loop'].state == 'awake'))", 10 * MINUTE)
+    f.lua("storage.sig.always_run = nil", mod=True)
+    log(f"act III: Halfway Loop {'awake' if ok else 'NOT AWAKE'}", f"solution placed={placed}; {used // 60} s")
+    if not ok:
+        raise FactorioError("chapter: Halfway Loop did not wake")
+    # the Ebbwater Wells: a pumpjack on the footing, on a solar field of the player's
+    g = f.lua(A3.MOD + "rcon.print(L3.wells.gap.x .. ' ' .. L3.wells.gap.y)", mod=True).split()
+    gx, gy = float(g[0]), float(g[1])
+    pj = f.lua(A3.MOD + f"local pj = s.create_entity{{name = 'pumpjack', position = {{{gx}, {gy}}}, direction = defines.direction.west, "
+               "force = 'player', raise_built = true} rcon.print(tostring(pj ~= nil))", mod=True)
+    field = _solar(f, (gx + 8, gy - 12), (gx + 2, gy - 2))
+    ok, used = _wait(f, _state("ebbwater-wells"), 8 * MINUTE)
+    log(f"act III: Ebbwater Wells {'awake' if ok else 'NOT AWAKE'}", f"pumpjack {pj}, solar: {field}; {used // 60} s")
+    if not ok:
+        raise FactorioError("chapter: the Ebbwater Wells did not wake")
+    # Saint Orrin quay: light oil cracking on the footing, on its own solar field
+    q = f.lua(A3.MOD + "rcon.print(L3.quay.gap.x .. ' ' .. L3.quay.gap.y)", mod=True).split()
+    qx, qy = float(q[0]), float(q[1])
+    cp = f.lua(A3.MOD + f"local cp = s.create_entity{{name = 'chemical-plant', position = {{{qx}, {qy}}}, direction = defines.direction.south, "
+               "force = 'player', raise_built = true} local ok = cp and pcall(cp.set_recipe, 'light-oil-cracking') rcon.print(tostring(ok))", mod=True)
+    field = _solar(f, (qx - 30, qy - 6), (qx - 2, qy))
+    ok, used = _wait(f, _state("orrin-quay"), 10 * MINUTE)
+    log(f"act III: Saint Orrin quay {'awake' if ok else 'NOT AWAKE'}", f"cracking {cp}, solar: {field}; {used // 60} s")
+    if not ok:
+        raise FactorioError("chapter: the quay did not wake")
+    # the ore staithe: the gauge wired to the tipple, the last Company pole down, the bunkers kept full
+    out = f.lua(A3.CLOSE_REWIRE, mod=True)
+    used = 0
+    while f.lua(_state("staithe"), mod=True) != "true" and used < 30 * MINUTE:
+        f.lua(A3.CLOSE_FILL, mod=True)
+        f.run_ticks(MINUTE, timeout=600)
+        used += MINUTE
+    ok = f.lua(_state("staithe"), mod=True) == "true"
+    log(f"act III: ore staithe {'awake' if ok else 'NOT AWAKE'}", f"{out}; {used // MINUTE} min on the tide")
+    if not ok:
+        raise FactorioError("chapter: the ore staithe did not wake")
+    gate = f.lua("rcon.print(tostring(storage.act4 and storage.act4.gate_open))", mod=True)
+    log("act III: Number One's gate", gate)
+
+
+# Assemblers by the capsule base making red, green and blue science, inputs stocked for a while
+SCIENCE_LUA = """
+local s = game.surfaces['toc-valley']
+local force = game.forces.player
+local CAP = {x = -880, y = -360}
+local out = {}
+local stock = {
+  ['automation-science-pack'] = {{'copper-plate', 200}, {'iron-gear-wheel', 200}},
+  ['logistic-science-pack'] = {{'inserter', 100}, {'transport-belt', 100}},
+  ['chemical-science-pack'] = {{'engine-unit', 60}, {'advanced-circuit', 90}, {'sulfur', 30}},
+}
+local i = 0
+for recipe, items in pairs(stock) do
+  for k = 1, 2 do
+    i = i + 1
+    local pos = s.find_non_colliding_position('assembling-machine-2', {CAP.x + i * 5, CAP.y}, 30, 1)
+    local am = pos and s.create_entity{name = 'assembling-machine-2', position = pos, force = force, raise_built = true}
+    if am then
+      am.set_recipe(recipe)
+      for _, it in pairs(items) do am.get_inventory(defines.inventory.crafter_input).insert{name = it[1], count = it[2]} end
+      local p = s.find_non_colliding_position('medium-electric-pole', {pos.x + 2, pos.y + 2}, 4, 1)
+      if p then s.create_entity{name = 'medium-electric-pole', position = p, force = force} end
+      out[#out + 1] = recipe
+    end
+  end
+end
+for _, lab in pairs(s.find_entities_filtered{name = 'lab', force = force}) do
+  local li = lab.get_inventory(defines.inventory.lab_input)
+  for _, n in pairs({'automation-science-pack', 'logistic-science-pack', 'chemical-science-pack'}) do li.insert{name = n, count = 100} end
+end
+rcon.print(#out .. ' science assemblers')
+"""
+
 
 BASE_LUA = """
 local s = game.surfaces['toc-valley']
@@ -362,7 +523,7 @@ rcon.print('pump at ' .. math.floor(pump.position.x) .. ',' .. math.floor(pump.p
 """
 
 
-def finish(f, log):
+def finish(f, log, name="act3"):
     # vanilla research a player has by act III (with every prerequisite)
     techs = ", ".join(f"'{t}'" for t in RESEARCH)
     got = f.lua(f"""
@@ -379,11 +540,17 @@ rcon.print(n .. ' technologies')""")
     log("research granted", got)
     base = f.lua(BASE_LUA)
     log("the base by the capsule", base)
-    # the player's character stands by the Maestro Pit, with a builder's pockets
-    items = ", ".join(f"{{'{k}', {v}}}" for k, v in INVENTORY.items())
+    if name == "act4":
+        log("the science by the capsule", f.lua(SCIENCE_LUA))
+    # the player's character stands by the Maestro Pit (act III) or outside Number One's gate
+    # (act IV), with a builder's pockets
+    items = ", ".join(f"{{'{k}', {v}}}" for k, v in (INVENTORY4 if name == "act4" else INVENTORY).items())
+    where = ("local G = package.loaded['__the-old-company__/layout-act4.lua'].gate "
+             "local w = {x = G.x - 14, y = (G.y1 + G.y2) / 2 - 8}") if name == "act4" else \
+        "local w = storage.ruins.maestro.winder.position"
     stand = f.lua(f"""
 local s = game.surfaces['toc-valley']
-local w = storage.ruins.maestro.winder.position
+{where}
 local pos = s.find_non_colliding_position('character', {{w.x - 6, w.y + 8}}, 20, 0.5)
 local c = s.create_entity{{name = 'character', position = pos, force = 'player'}}
 local inv = c.get_main_inventory()
@@ -392,15 +559,16 @@ for _, it in pairs({{{items}}}) do
   local ok, got = pcall(inv.insert, {{name = it[1], count = it[2]}})
   if not ok or got < it[2] then missing[#missing + 1] = it[1] end
 end
-storage.chapter = {{name = 'act3', stand_in = c, tick = game.tick}}
+storage.chapter = {{name = '{name}', stand_in = c, tick = game.tick}}
 rcon.print('at ' .. math.floor(pos.x) .. ',' .. math.floor(pos.y) .. (#missing > 0 and (' (not carried: ' .. table.concat(missing, ', ') .. ')') or ''))""",
                   mod=True)
     log("the player's character", stand)
-    # what a player who did acts I and II has seen of the island
+    # what a player who did acts I and II has seen of the island (and, at act IV, the coast)
+    corner = "{2500, 1300}" if name == "act4" else "{1700, 1100}"
     f.lua("""
 local s = game.surfaces['toc-valley']
-game.forces.player.chart(s, {{-1500, -900}, {1700, 1100}})
-rcon.print('ok')""")
+game.forces.player.chart(s, {{-1500, -900}, CORNER})
+rcon.print('ok')""".replace("CORNER", corner))
     # the radio and the goals catch up (Morwen's beats come minutes apart)
     f.run_ticks(20 * MINUTE, timeout=900)
     state = f.lua("""
@@ -410,7 +578,9 @@ for id, R in pairs(storage.sig and storage.sig.ruins or {}) do o[#o + 1] = id ..
 table.sort(o)
 local V = package.loaded['__the-old-company__/scripts/act2/village.lua']
 rcon.print(table.concat(o, ' ') .. ' | grindle stage ' .. V.state('grindle').stage .. ', lowkessick stage ' .. V.state('lowkessick').stage
-  .. ' | trust ' .. math.floor(storage.act2.trust) .. ' | radio ' .. #storage.radio.log .. ' heard, ' .. #storage.radio.queue .. ' queued')""",
+  .. ' | trust ' .. math.floor(storage.act2.trust) .. ' | radio ' .. #storage.radio.log .. ' heard, ' .. #storage.radio.queue .. ' queued'
+  .. ' | gate open ' .. tostring(storage.act4 and storage.act4.gate_open ~= nil and storage.act4.gate_open ~= false)
+  .. ' | act IV goals ' .. tostring(storage.goals and storage.goals.a3_ended ~= nil))""",
                   mod=True)
     log("at the chapter's start", state)
 

@@ -615,40 +615,132 @@ local function a3_optional_open()
 end
 
 ---------------------------------------------------------------------------
--- Act IV, seen from afar (slice 10, v0.11.2; apuesta, 18 Dec 2026, Claude, docs/acto3.md «El
--- cierre en el juego»): a minute after act III's end note the window turns to act IV. Its one goal
--- (a4-cross of docs/acto4.md) points at Number One's gate, opened by the ore staithe, across the
--- strait from the end of the bar; done on going in. What is inside comes with act IV: the window
--- then says so.
+-- Act IV (docs/acto4.md «La guía: capítulo del acto IV»). Slice 10 (v0.11.2) gave it its first
+-- goal, a4-cross: a minute after act III's end note the window turns to act IV and points at
+-- Number One's gate, opened by the ore staithe, across the strait from the end of the bar.
+-- Slice 11 (v0.12.0; apuesta, 19 Dec 2026, Claude): the compound and the furnace, one goal at a
+-- time as act II's chapter (a goal already done is skipped): cross, read the ledger, get the
+-- line running (stations lit: N of 4), the furnace choked (after 8 minutes choked the arrow goes
+-- to the gap and the window says so), keep the line running a minute. Every goal from the
+-- third on shows the station board's lamps. It never names the gap's machine. Once the furnace
+-- is lit the window says the furnace control waits for the next version (slice 12).
 ---------------------------------------------------------------------------
+local W4 = L4.works
+local function a4() return storage.act4 or {} end
+local function fur() return storage.ruins and storage.ruins.furnace or {} end
+local function fur_awake() local R = fur() return R.state == "awake" end
+local BOARD = {"coke", "stoves", "furnace", "converter", "gap"}
+-- the station board, as a line: which lamps are lit now (a lit station stays lit)
+local function board_line()
+  local R = fur()
+  local out = {"", {"toc-goals.a4-board"}}
+  for _, id in ipairs(BOARD) do
+    local on
+    if id == "gap" then on = R.gap_on or fur_awake() else on = (R.lit and R.lit[id]) or fur_awake() end
+    out[#out + 1] = {on and "toc-goals.a4-lamp-on" or "toc-goals.a4-lamp-off", {"toc-act4.station-" .. id}}
+  end
+  return out
+end
+local function lit_count()
+  local R = fur()
+  local n = 0
+  for _, id in ipairs(W4.stations) do if R.lit and R.lit[id] then n = n + 1 end end
+  return n
+end
+local function choked() return fur().choke_start ~= nil end
+local function in_gap()
+  local R = fur()
+  return R.gap_machine == true
+end
+local function iron_pins()
+  local out = {{x = W4.stop.x, y = W4.stop.y, icon = RAIL}}
+  for _, r in ipairs(L.resources) do
+    if r.name == "iron-ore" then out[#out + 1] = {x = r.x, y = r.y, icon = {type = "item", name = "iron-ore"}} end
+  end
+  local w = L3.wells and L3.wells.gap
+  if w then out[#out + 1] = {x = w.x, y = w.y, icon = {type = "fluid", name = "petroleum-gas"}} end
+  return out
+end
+
 GO.ACT4 = {
   {id = "a4-cross", reveal = {"works-gate", "nocauseway", "gate"},
    target = function() return {x = L4.gate.x - 4, y = (L4.gate.y1 + L4.gate.y2) / 2, r = 10} end,
    pins = function()
      return {{x = 2100, y = 645, icon = RAIL}, {x = L4.postern.x - 1, y = L4.postern.y}}
    end,
-   done = function() return storage.act4 ~= nil and storage.act4.entered ~= nil end},
+   done = function() return a4().entered ~= nil end},
+  {id = "a4-ledger", reveal = {"offices"},
+   target = function() return {x = W4.ledger.x, y = W4.ledger.y, r = 4} end,
+   done = function() return a4().ledger_read ~= nil or a4().skipped ~= nil end},
+  {id = "a4-supply", reveal = {"furnace"},
+   params = function() return {lit_count(), #W4.stations} end,
+   techs = {"fluid-wagon", "toc-number-one-drawings"},
+   target = function() return {x = W4.stop.x - 8, y = W4.stop.y, r = 12} end,
+   pins = iron_pins,
+   lines = function() return {board_line()} end,
+   done = function() return lit_count() >= #W4.stations or choked() or fur_awake() or a4().skipped ~= nil end},
+  {id = "a4-choke", nudge = "toc-goals.a4-nudge-gap",
+   target = function()
+     if (fur().choke_s or 0) >= 8 * 60 then return {x = W4.gap.x, y = W4.gap.y, r = 3} end
+     return {x = L4.furnace.x, y = L4.furnace.y, r = 7}
+   end,
+   lines = function() return {board_line()} end,
+   done = function() return in_gap() or fur_awake() or a4().skipped ~= nil end},
+  {id = "a4-wake",
+   lines = function()
+     local R = fur()
+     return {board_line(), {"toc-goals.a4-wake-line", math.min(R.together or 0, 60), 60, R.crafts or 0, 6}}
+   end,
+   target = function() return {x = W4.board.x, y = W4.board.y, r = 6} end,
+   done = function() return fur_awake() or a4().skipped ~= nil end},
 }
+
+local function a4_current()
+  for i, g in ipairs(GO.ACT4) do
+    local ok, d = pcall(g.done)
+    if not (ok and d) then return i, g end
+  end
+end
+GO.a4_current = a4_current
 
 local function show4(player, P)
   local f = frame(player)
   f.inner.news.visible = false
-  local goal = GO.ACT4[1]
-  local done = goal.done()
-  f.head.count.caption = {"toc-goals.count-a4", done and 1 or 0, #GO.ACT4}
+  local idx, goal = a4_current()
+  local n = #GO.ACT4
+  f.head.count.caption = {"toc-goals.count-a4", idx and (idx - 1) or n, n}
+  local list = {""}
+  for i, g in ipairs(GO.ACT4) do
+    if i > 1 then list[#list + 1] = "\n" end
+    list[#list + 1] = {(not idx or i < idx) and "toc-goals.a3-item-done" or (i == idx and "toc-goals.a3-item-now")
+      or "toc-goals.a3-item-open", {"toc-goals." .. g.id .. "-name"}}
+  end
   f.inner.list.visible = true
-  f.inner.list.caption = {"", {done and "toc-goals.a3-item-done" or "toc-goals.a3-item-now", {"toc-goals.a4-cross-name"}}}
-  f.inner.body.caption = {done and "toc-goals.a4-end" or "toc-goals.a4-cross"}
+  f.inner.list.caption = list
   local lines = {}
-  local n = a3_optional_open()
-  if n > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-open", n} end
+  if not goal then
+    f.inner.body.caption = {"toc-goals.a4-end"}
+  else
+    local body = {"toc-goals." .. goal.id}
+    for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
+    f.inner.body.caption = body
+    for _, l in ipairs(goal.lines and goal.lines() or {}) do lines[#lines + 1] = l end
+    if goal.techs then lines[#lines + 1] = G.tech_list(goal) end
+    if goal.nudge and (fur().choke_s or 0) >= 8 * 60 then lines[#lines + 1] = {goal.nudge} end
+  end
+  local open3 = a3_optional_open()
+  if open3 > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-open", open3} end
   f.inner.lines.visible = #lines > 0
   if #lines > 0 then f.inner.lines.caption = nl(lines) end
-  if done then
+  if not goal or not goal.target then
     G.clear_marks(P)
     f.inner.where.caption = ""
     return
   end
+  -- a new goal: the old goal's arrow and pins go
+  if P.a4 ~= goal.id then G.clear_marks(P); P.a4 = goal.id end
+  local S = state()
+  if goal.reveal and not S.revealed[goal.id] then S.revealed[goal.id] = true; lib.reveal(goal.reveal) end
   local target = goal.target(player)
   local d, here = G.point(player, P, goal, target)
   if here then

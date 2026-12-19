@@ -6,8 +6,9 @@
    act I and act II is ticking at once; since 0.11.0 also act III's entry (open, Halfway Loop
    awake, the coast's villages and their habits), since 0.11.1 the Ebbwater Wells and Saint
    Orrin quay awake (the tanker, the gas burnt), since 0.11.2 the ore staithe awake (its tide,
-   clock and colliers), Number One's gate open and the Thornfell causeway rebuilt; 30 more
-   minutes, then UPS again.
+   clock and colliers), Number One's gate open and the Thornfell causeway rebuilt, since 0.12.0
+   Number One's blast furnace awake and its bunkers and gas tank full (/toc-feed act4), the
+   Number One causeway rebuilt; 30 more minutes, then UPS again.
 3. Save, stop, load the save, 10 more minutes: ruin states, radio and villages survive,
    and still no errors (catches state kept outside `storage`).
 
@@ -44,6 +45,10 @@ local st = storage.ruins['staithe']
 local cw = storage.act2 and storage.act2.works and storage.act2.works['thornfell-causeway']
 t[#t + 1] = 'staithe=' .. (st and st.state or 'nil') .. ' gate=' .. tostring(storage.act4 and storage.act4.gate_open ~= nil and storage.act4.gate_open ~= false)
   .. ' causeway=' .. (cw and cw.state or 'nil')
+-- 0.12.0: Number One's furnace
+local fu = storage.ruins['furnace']
+local nc = storage.act2 and storage.act2.works and storage.act2.works['number-one-causeway']
+t[#t + 1] = 'furnace=' .. (fu and fu.state or 'nil') .. ' nocauseway=' .. (nc and nc.state or 'nil')
 rcon.print(table.concat(t, ' '))
 """
 
@@ -78,14 +83,17 @@ def main(argv):
         f.command("/toc-wake quay")
         f.command("/toc-wake staithe")
         f.command("/toc-wake causeway")
+        f.command("/toc-wake furnace")
+        f.command("/toc-wake nocauseway")
         f.run_ticks(5 * MINUTE)
         f.command("/toc-feed 2000")
+        f.command("/toc-feed act4")
         u = ups(f, 30 * MINUTE)
         before = f.lua(SNAP, mod=True)
         errs = f.errors()
-        row("acts I and II and the act III entry awake: 30 min", not errs.strip() and "maestro=awake" in before and "grindle=2" in before
+        row("acts I-III and the act IV furnace awake: 30 min", not errs.strip() and "maestro=awake" in before and "grindle=2" in before
             and "act3=true" in before and "halfway=awake" in before and "wells=awake quay=awake" in before
-            and "staithe=awake gate=true causeway=done" in before,
+            and "staithe=awake gate=true causeway=done" in before and "furnace=awake nocauseway=done" in before,
             (errs.strip()[:300] or before))
         row("all awake: speed", u >= MIN_UPS, f"{u:.0f} UPS")
         path, _ = f.save("soak")

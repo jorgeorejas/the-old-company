@@ -102,6 +102,23 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.12.0)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 11 del orden de construcción de [prototipo.md](prototipo.md), el recinto y el horno del acto IV.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la línea del horno en una sola fila entre la vía y la casa del horno, con un horno de coque y un convertidor (no tres y dos); el coque a 5 de carbón lavado → 4 en 8 s, lo que come el horno; el script le pone coque al horno de coque | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** los apartaderos (vía, explanada y parada) se ponen al abrirse la puerta; la parada se llama «Number One», el nombre de la obra, igual en los dos idiomas, porque el nombre de una parada no se traduce | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** una estación también cuenta como trabajando si espera con la salida llena después de haber trabajado (va por delante del horno); el horno alto, no: eso es el atasco | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** el reloj de atasco arranca con 2 de escoria en la salida llena (no 10: la salida se llena con 6); m40 y m41 a los 10 y 20 min, como las demás pistas | Rama `act4` | [acto4.md](acto4.md#pistas) |
+| **Apuesta:** un cofre u otra máquina en el hueco se lleva la escoria y quita el atasco, pero no enciende la lámpara del hueco ni despierta el horno; el insertador del hueco espera a que haya algo puesto | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** la calzada de Number One cuesta 6.000 de Confianza (antes 2.500): con seis pueblos 2.500 se juntaba sin notarlo | Rama `act4` | [acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one), [pueblos.md](pueblos.md) |
+| **Apuesta:** partidas viejas: el recinto no se construye si el jugador tiene algo suyo dentro de la tapia; entonces el horno cuenta como despierto al abrirse la puerta | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** la meta `a4-supply` marca la parada, los campos de hierro del acto II y el pozo de gas de Ebbwater, y lista Fluid wagon y Number One drawings; `a4-wake` dice los segundos seguidos y las recetas del horno | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta (revisión):** las tolvas de la Compañía llevan su objeto dibujado en la tapa y lo dicen al pasar el ratón; un fantasma, un cadáver o una cinta en el hueco no cuentan como algo puesto | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| Arnés: capítulo `act4` (el acto III hecho por guion, campos solares del jugador para la bomba de crudo y el craqueo, ciencia roja, verde y azul junto a la Cápsula, el jugador a la puerta); en `e2e_playthrough`, el gas del tanque del horno como segundo atajo declarado | Rama `act4` | [herramientas.md](herramientas.md) |
+
 ## 18 dic 2026 (apuestas delegadas, v0.11.2)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 10 del orden de construcción de [prototipo.md](prototipo.md), el cierre del acto III.

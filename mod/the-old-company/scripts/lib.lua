@@ -565,6 +565,20 @@ local function place_area(id)
     return {{x1 - 64, y1 - 64}, {x2 + 64, y2 + 64}}
   end
   if L4 and id == "gate" then return around(L4.gate.x, (L4.gate.y1 + L4.gate.y2) / 2, 32) end
+  -- act IV (slice 11, v0.12.0): the furnace from afar, the compound, the offices, the launch pad
+  if L4 and id == "furnace-landmark" then return around(L4.furnace.x, L4.furnace.y, 48) end
+  if L4 and id == "furnace" then
+    local w = L4.wall
+    return {{w.left_top.x - 8, w.left_top.y - 8}, {w.right_bottom.x + 8, w.right_bottom.y + 8}}
+  end
+  if L4 then
+    for _, st in ipairs(L4.sites or {}) do
+      if st.id == id and st.land then
+        local b = st.land
+        return {{b.left_top.x - 16, b.left_top.y - 16}, {b.right_bottom.x + 16, b.right_bottom.y + 16}}
+      end
+    end
+  end
   if L3.halfway and id == L3.halfway.id then
     local o = L3.halfway.origin
     return {{o.x - 210, o.y - 40}, {o.x + 210, o.y + 40}}

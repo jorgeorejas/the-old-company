@@ -11,6 +11,8 @@ local KEYS = {
   [2] = {a = "toc-ui.ask-2-a", b = "toc-ui.ask-2-b"},
   -- act III: Saint Orrin's harbourmaster (m29)
   [3] = {a = "toc-ui.ask-3-a", b = "toc-ui.ask-3-b"},
+  -- act IV: the furnace ledger (m37)
+  [4] = {a = "toc-ui.ask-4-a", b = "toc-ui.ask-4-b"},
 }
 
 local function answers()

@@ -1,6 +1,6 @@
 # Diario de creación de The Old Company
 
-Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (18 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (19 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
 
 Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
 
@@ -381,3 +381,30 @@ No lo jugué a ciegas con `tools.factorio.play` por lo mismo que arriba. Leído 
 Se juntó la rama `polish8` (v0.10.1, la octava ronda) con `act3`, que queda en v0.11.2 con un solo apunte en los changelogs. Lo único que había que decidir: la etapa 4 de `act3` copiaba las cifras viejas de la etapa 3 (90 de carbón y 60 ladrillos, Confianza entera); ahora sigue las nuevas (60 y 40, media Confianza por carbón, ladrillo, pan y conservas; engranajes y motores pagan lo suyo). El inicio por capítulos sirve ya para el acto III de verdad: `play new PARTIDA --chapter act3` empieza con el viaducto rehecho y la meta «Cross to Saltmouth», y al cruzarlo a pie pasa a «Clear Halfway Loop».
 
 Pruebas: `locale_check` sin problemas (714 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6.
+
+## 19 dic: el recinto y el horno del acto IV (v0.12.0)
+
+Tramo 11, en la rama `act4` desde `act3`: los apartaderos, las tolvas y el tanque, la línea del horno alto con sus cuatro estaciones y su tablero, el hueco de la escoria, las oficinas con el libro y la pregunta 4, la calzada de Number One como obra de Confianza, m36–m41 y xN1, y el capítulo de metas del acto IV hasta el horno despierto ([acto4.md](../acto4.md#el-recinto-y-el-horno-en-el-juego-v0120)). Un intento anterior había dejado trabajo a medias sin commit (los datos, el horno, la calzada, las metas); se revisó, se quedó lo que se sostenía y se terminó.
+
+Lo que cambió al verlo en el juego:
+
+- **La línea no arrancaba en el servidor:** el mando del horno, copia del combinador constante, perdía claves que el juego exige. Arreglado en los datos.
+- **Con un solo horno de coque, el horno alto se paraba cada pocos ciclos:** la receta del plan (10 → 8 en 8 s) daba 60 de coque por minuto en tres hornos. En una sola fila cabe uno, así que el coque pasa a 5 → 4 en 8 s: 30 por minuto, lo que come el horno.
+- **Las estaciones se apagaban por ir adelantadas:** el horno de coque con la salida llena no terminaba recetas y la cuenta del minuto volvía a cero. Ahora cuenta como trabajando una estación que espera con la salida llena después de haber trabajado. El horno alto, no, porque eso es justo el atasco.
+- **El reloj de atasco no arrancaba nunca:** la salida del horno se llena con 6 de escoria y el plan pedía 10. Arranca con 2. m40 y m41 a los 10 y 20 min, como las demás pistas.
+- **La calzada a 2.500 se juntaba sin notarlo** con seis pueblos: sube a 6.000: una obra de verdad, como el puente de Emsbach (4.000) en el acto II.
+- **En `e2e_playthrough` el jugador no consigue abrir ninguna entidad** (ni el libro ni una tolva de la Compañía), así que el evento de abrir nunca llega. El guion entrega ese evento al mismo manejador del mod, solo para el libro al que llega. El arnés de partidas a ciegas sí abre la ventana; si alguna vez no se abre, hace lo mismo por una puerta de solo prueba (`toc_blind_play.opened`). En una partida a ciegas desde el capítulo `act4`, abrir el libro da la patente y la meta avanza.
+- **La parada de los apartaderos:** el nombre de una parada no se traduce. Se llama «Number One», el nombre de la obra, igual en los dos idiomas.
+
+Pruebas: `locale_check` sin problemas (807 claves); `control_test2`, `data_test` y `keys_test` bien (`control_test` ya fallaba antes de este tramo, en la línea 16 de su propio arranque); `e2e_act4` 24/24 (unos 45 s); `e2e_act3` 53/54 con la fila del cierre esperando una sola meta del acto IV, corregida a cinco, y `e2e_act3 --close` 15/15 después; `e2e_playthrough` 167/167: tras entrar por la puerta abre el libro, funde acero y ladrillos, fabrica a mano el molino, saca carbón lavado de su propio lavadero, llena las tolvas a mano, ve encenderse las cuatro estaciones y ahogarse el horno, pone el molino en el hueco y el horno despierta al minuto. El gas del tanque es el segundo atajo declarado, contado: un tren cisterna está fuera del alcance del guion. El capítulo `act4` se construye en unos 3 min y una partida a ciegas desde él empieza fuera de la puerta con «Go into Number One Works».
+
+No lo jugué a ciegas entero: llevar mineral, carbón lavado y gas en tren hasta los apartaderos son horas de partida. Sin hacer en este tramo: la decisión (tramo 12), la plataforma, la activación de las placas tapadas, los sprites, las lámparas muertas y la penumbra, la prohibición de planos en la caja de la ruina, `test/act4_test.lua` y las ampliaciones de `e2e_progress` y `e2e_soak`.
+
+**Revisión del tramo (el mismo día, otra sesión de Claude).** Se leyó el cambio entero buscando fallos y se jugó. Una partida guardada de verdad con v0.11.2 (el acto III entero de `e2e_act3`, con la puerta abierta) carga con v0.12.0 sin errores: el recinto se construye, se remueve y pone los apartaderos con su parada. La misma partida con un cofre del jugador dentro de la tapia no se pisa (`skipped`, con su línea en el log) y el horno cuenta como despierto. En una partida a ciegas desde el capítulo `act4` se entra por la puerta, se abre el libro (patente y meta siguiente) y se pasa el ratón por cada pieza. Lo que salió:
+
+- **Las dos tolvas de los apartaderos eran iguales:** el filtro solo se ve en la ventana de la tolva, y al pasar el ratón decían «Takes one thing only, what it is filtered to.» sin decir cuál. Ahora llevan su objeto dibujado en la tapa y lo dicen al pasar el ratón («Takes [mineral] Iron ore only.»); la tolva del acero también.
+- **Un molino solo planeado (un fantasma) en el hueco contaba como algo puesto:** encendía el insertador del hueco y daba por hecha la meta del atasco. Ahora un fantasma, un cadáver o una cinta no cuentan.
+- La meta del suministro decía «Nothing grows inside the wall»; ahora «There is nothing to mine inside the wall», que es lo que quiere decir (el español ya lo decía así).
+- `e2e_act4` comprueba las dos cosas (26 filas) y `e2e_soak` tiene ahora el horno despierto con sus tolvas y su tanque llenos y la calzada de Number One en la media hora con todo despierto: 3.397 UPS.
+
+Pruebas tras la revisión: `locale_check` sin problemas (808 claves); `control_test2`, `data_test` y `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_act4` 26/26, `e2e_signals` 23/23, `e2e_records` 9/9, `e2e_progress` 39/39, `e2e_gui` 24/24, `e2e_playthrough` 167/167, `e2e_soak` 6/6 (8.007 UPS el escenario real, 3.397 con todo despierto). Capturas con cliente en `art/screens/act4-0.12.0/`: la línea entera, el horno con el tablero encendido y los apartaderos con las tolvas marcadas.

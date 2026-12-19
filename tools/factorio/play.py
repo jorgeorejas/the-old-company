@@ -3,6 +3,7 @@ what a player would see (an AI agent, usually).
 
     python3 -m tools.factorio.play new GAME            # a fresh game; prints the first observation
     python3 -m tools.factorio.play new GAME --chapter act3   # starts at act III (acts I-II done by script)
+    python3 -m tools.factorio.play new GAME --chapter act4   # starts at act IV (acts I-III done by script)
     python3 -m tools.factorio.play act GAME 'ACTIONS'  # ACTIONS: a JSON list (see `help`)
     python3 -m tools.factorio.play look GAME           # the last observation again
     python3 -m tools.factorio.play undo GAME           # forget the last turn
