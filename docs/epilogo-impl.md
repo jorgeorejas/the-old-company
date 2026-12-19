@@ -11,6 +11,17 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 - Si algo depende de una investigación, se dice ahí mismo.
 - Las pistas no llegan cuando el jugador ya se ha rendido.
 
+## En el juego (v0.14.3)
+
+**Apuesta (19 dic 2026, Claude, tras la undécima ronda de partidas a ciegas, [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141)).** Un veterano llegó a Nauvis con «Finish the work» (14 de 14 metas, diversión 7/10). Lo que cambia en el epílogo:
+
+- **La patente de combustible de cohete en la oficina de dibujo de la plataforma** (roja y verde, 50 × 15 s, sin corriente), que la decisión abre; la meta `ep-fuel` dice dónde está y qué cuesta. Rocket fuel de vainilla sigue valiendo. Detalle en [acto4.md](acto4.md#tras-la-undécima-ronda-v0143).
+- **Qué llevar arriba** (`ep-packing`, en `ep-rocket` hasta llegar a Upcast): «up there the thrusters are missing a machine of the Company's, a 3 × 3 one that works with fluids; the station has the water, the ore and the power for it. Bring one or two of yours. It is not a one-way trip: …"Drop to a planet" brings you back down by the pad, and the pad keeps rockets ready to go up again.» La regla de no nombrar la máquina del hueco se mantiene: se dice su tamaño y que trabaja con fluidos (una máquina de ensamblaje 2 también lo es, así que no regala la respuesta), y que el viaje tiene vuelta, que era lo que hacía llevar de todo «por si acaso».
+- **Cada pregunta tiene al menos un minuto** antes de que su reacción tome el silencio por respuesta (`ask.ready`): la 4 se cerraba al segundo si m37 llegaba con el horno ya encendido. La 6 tampoco se decide al pasar el ratón por un propulsor nada más oír E5: se recuerda y E6 llega cuando la pregunta cumple su minuto.
+- **«You never said much» (e9q)** cuenta solo las preguntas que la radio llegó a hacer (`victory.silences`). Con la 4 cerrada al segundo, el veterano tenía cuatro silencios: las tres que el guion del capítulo dejó sin contestar y esa.
+- **Un solo reloj.** La placa «First ship to Nauvis», su línea en el chat, el Ledger y la viñeta de la pantalla de victoria usan el tiempo del mapa (`game.tick`), el mismo que el chat y los récords. Hasta ahora usaban `game.ticks_played`, que también cuenta los ticks con el juego parado por un guion o un servidor: en la partida del capítulo decía 3:26 con el reloj en 3:08:45. En una partida normal los dos coinciden.
+- **E7 con «Finish the work»** dice «A hundred and seventy tiles to go, and every one on the Company's drawing.» (decía «Eleven hundred tiles», el tamaño de toda la estación, y se leía como el del plano).
+
 ## En el juego (v0.14.1)
 
 **Apuesta (19 dic 2026, Claude, tras la décima ronda de partidas a ciegas, [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-10-un-veterano-en-el-acto-iv-y-el-epílogo-v0140)).** Un veterano eligió «Finish the work», subió con 394 de acero y supo arriba que el plano pedía 170 baldosas (20 de acero y 20 de cable cada una: unos 3.200 de acero). No tenía cómo bajar. Lo que cambia:
@@ -128,7 +139,7 @@ Lo que añade el epílogo:
 
 - **Al despertar** se marca `toc-upcast-boarding` (permiso para subir) además de devolver la llave Rocket silo.
 - **Con «Finish the work»** la Compañía vuelve a llenar las tolvas de estructuras y procesadores tras cada lanzamiento, hasta **6 cohetes** (lo que cuesta el plano de Upcast). El jugador pone el combustible y la carga. Con «Give it to the villages» no hay relleno.
-- **Pistas:** E2 a los 20 min (aprobada) y xE2 a los 40 (nueva). El reloj empieza con la decisión y solo corre con Rocket fuel investigado:
+- **Pistas:** E2 a los 20 min (aprobada) y xE2 a los 40 (nueva). El reloj empieza con la decisión y solo corre con Rocket fuel investigado (desde v0.14.3, o la patente de la Compañía):
 
 > **xE2:** The fuel house by the pad had one machine in it, and it went up on the Company's last shuttle. Oil from the tank, solid fuel from the bin, and out the other side the only thing that ever lifted anything off this Valley.
 
@@ -390,6 +401,12 @@ Sin el juego: `test/epilogue_test.lua` (fengari) para el estado de los pasos, el
 11. **Recetas antes de tiempo.** La patente da las recetas de combustible y oxidante antes de `space-platform-thruster`. Construir propulsores nuevos sigue pidiendo la investigación, pero cambia un poco el ritmo vainilla.
 12. **Pistas a 10 y 20 min.** En órbita se aparta de la regla común de 20 y 40 ([ruinas.md](ruinas.md)). Jorge puede preferir la regla.
 13. **Space Age obligatorio** en `info.json`: las partidas sin la expansión dejan de cargar el mod.
+
+## Histórico
+
+- **El tiempo de juego de la victoria con `game.ticks_played`** (v0.13.1, para coincidir con el «Time played» de la pantalla del juego): sustituido en v0.14.3 por el reloj del mapa (`game.tick`) en la placa, el chat, el Ledger y la viñeta, el mismo que el resto del juego.
+- **E7f «Eleven hundred tiles»** (guion aprobado, [radio-guion.md](radio-guion.md)): sustituido en v0.14.3 por «A hundred and seventy tiles to go», lo que de verdad queda del plano.
+- **e9q con 4 silencios de 6, contando las preguntas que no llegaron a hacerse** (v0.13.1): sustituido en v0.14.3 por contar solo las que la radio hizo.
 
 ## Fuentes
 

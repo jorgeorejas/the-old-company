@@ -604,8 +604,54 @@ for _, c in pairs(t.carriages) do c.destroy() end""", mod=True)
         "lamps=5" in out and "control_text=true" in out and "furnace_minable=false" in out and "goal=a4-control" in out
         and "m41_left=false" in out, out)
 
+    late_question(f, row)
+
     out = f.lua(GOTO, mod=True)
     row("/toc-goto works, sidings, furnace, offices, ledger, gap, control, nocauseway, plates-n1", out == "ok", out)
+
+
+# v0.14.3 (eleventh blind round): question 4 heard with its milestone already behind it (the furnace
+# awake) was decided one second later. Every question now has at least a minute (ask.ready).
+LATE_RESET = MOD + """
+local lib = package.loaded[P .. 'scripts/lib.lua']
+storage.answers = storage.answers or {}
+storage.answers[4] = nil
+storage.act4.reacted4, storage.act4.m37_tick = nil, nil
+for _, id in pairs({'m37', 'm38a', 'm38b', 'm38c'}) do R.sent[id] = nil; R.queued[id] = nil end
+for i = #R.queue, 1, -1 do if R.queue[i]:match('^m3[78]') then table.remove(R.queue, i) end end
+-- the radio's gap just used by another line: m37 is urgent, so it plays anyway
+R.last_tick = game.tick
+storage.radio_gap_ticks = nil
+lib.enqueue('m37')
+rcon.print('ok')
+"""
+LATE = MOD + """
+local ASK = package.loaded[P .. 'scripts/act2/ask.lua']
+local function q(id) return tostring(R.sent[id] == true or R.queued[id] == true) end
+rcon.print('m37=' .. q('m37') .. ' m38a=' .. q('m38a') .. ' m38c=' .. q('m38c') .. ' open=' .. tostring(storage.asks_open and storage.asks_open[4] == true)
+  .. ' ready=' .. tostring(ASK.ready(4)) .. ' awake=' .. tostring(S.state == 'awake'))
+"""
+
+
+def late_question(f, row):
+    f.lua(LATE_RESET, mod=True)
+    f.run_ticks(2 * 60)
+    out = f.lua(LATE, mod=True)
+    row("question 4 heard with the furnace already awake: m37 plays at once (urgent), the question stays open",
+        "m37=true m38a=false m38c=false open=true ready=false awake=true" in out, out)
+    f.run_ticks(50 * 60)
+    out = f.lua(LATE, mod=True)
+    row("52 s later the question is still open: no reaction before its minute", "m38c=false open=true ready=false" in out, out)
+    f.run_ticks(10 * 60)
+    out = f.lua(LATE, mod=True)
+    row("after its minute with no answer: m38c (silence), the question closed", "m38c=true open=false" in out, out)
+    # answered within the minute: the reaction comes with the answer, not later
+    f.lua(LATE_RESET, mod=True)
+    f.run_ticks(2 * 60)
+    f.lua(MOD + "storage.answers[4] = 'a' package.loaded[P .. 'scripts/act2/ask.lua'].close(4) rcon.print('ok')", mod=True)
+    f.run_ticks(2 * 60)
+    out = f.lua(LATE, mod=True)
+    row("answered within its minute: m38a at once", "m38a=true m38c=false open=false" in out, out)
 
 
 def main(argv):

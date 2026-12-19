@@ -272,11 +272,13 @@ Nueve mensajes, de la hora 32 a la 36. Donde hay dos textos, el primero es para 
 
 | # | Momento | Finish the work | Give it to the villages |
 | --- | --- | --- | --- |
-| E7 | 34:30, empiezas la obra o el reparto | Eleven hundred tiles, every one on the Company's drawing. Build it the way they meant it. Someone should keep the books, and I suppose that's me. | Strip the wings and drop them to the villages. Saint Orrin first; they'll know what to do with steel. I'm going down in the last pod. Tell Saint Orrin to put the kettle on. |
+| E7 | 34:30, empiezas la obra o el reparto | A hundred and seventy tiles to go, and every one on the Company's drawing. Build it the way they meant it. Someone should keep the books, and I suppose that's me. | Strip the wings and drop them to the villages. Saint Orrin first; they'll know what to do with steel. I'm going down in the last pod. Tell Saint Orrin to put the kettle on. |
 | E8 | 35:30, programas la salida hacia Nauvis | Set it like a timetable. The rock-breakers will keep the path clear. I'll be on the bridge, pretending I'm not nervous. | (Desde Saint Orrin, por radio.) Set it like a timetable. I can see your thrusters from the harbour wall. Half the town's out watching. |
 | E9 | 36:00, órbita de Nauvis | Nauvis. Smaller than I thought. We've got a whole station and a ledger full of Company debts. Let's see what they're worth out here. | Nauvis. Saint Orrin says you're the brightest thing in the sky tonight. The kettle's on, if you ever come back down. |
 
-**Coletilla de E9 si callaste en 4 o más preguntas:** You never said much. That's all right. Neither did the Valley, and it turned out fine.
+**Cambio (19 dic 2026, Claude, v0.14.3, apuesta):** E7 con «Finish the work» empezaba «Eleven hundred tiles, every one on the Company's drawing», el tamaño de toda la estación; en la undécima ronda se leyó como el del plano, que son 170. Ahora: «A hundred and seventy tiles to go, and every one on the Company's drawing.»
+
+**Coletilla de E9 si callaste en 4 o más preguntas** (desde v0.14.3, de las que la radio llegó a hacer): You never said much. That's all right. Neither did the Valley, and it turned out fine.
 
 ## Postales después del final
 

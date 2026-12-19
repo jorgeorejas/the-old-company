@@ -148,6 +148,31 @@ extend[#extend + 1] = {
   order = "a-toc-u",
 }
 
+-- The Company's rocket fuel patent (v0.14.3; apuesta, 19 Dec 2026, Claude, after blind round 11:
+-- Rocket fuel's 300 units with blue packs were a wall at the pad, with no ore near it). The decision
+-- at the furnace shows it, and the pad's drawing office (a lab that needs no power, as the villages')
+-- stands by the fuel house to research it: 50 units of red and green packs, 15 s each, as the
+-- villages' patents. It unlocks only the rocket fuel recipe; the vanilla research still does too.
+local office = raw.lab and raw.lab["toc-drawing-office"]
+if office then
+  local o = deepcopy(office)
+  o.name = "toc-pad-office"
+  extend[#extend + 1] = o
+end
+local rf = raw.technology["rocket-fuel"]
+if raw.recipe["rocket-fuel"] then
+  extend[#extend + 1] = {
+    type = "technology",
+    name = "toc-company-rocket-fuel",
+    icons = rf and tinted_icons(rf, {r = 0.9, g = 0.82, b = 0.7, a = 1}, 256) or sp_icons,
+    effects = {{type = "unlock-recipe", recipe = "rocket-fuel"}},
+    unit = {count = 50, ingredients = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}}, time = 15},
+    enabled = false,
+    visible_when_disabled = false, -- the decision at the furnace shows it (scripts/act4/pad.lua)
+    order = "a-toc-t",
+  }
+end
+
 -- The patent from Upcast: the station's propellant recipes, not the thruster itself
 local thr = raw.technology["space-platform-thruster"]
 local effects = {}

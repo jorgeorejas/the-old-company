@@ -283,6 +283,25 @@ Una sola partida, `vet10`, desde la puerta de Number One con el capítulo `act4`
 | Cada turno en la plataforma tardaba de 3 a 10 min de tiempo real. | Ver [herramientas.md](../herramientas.md): medido y recortado en v0.14.1. |
 | Ebbwater pedía combustible sólido y Thornfell estaba vacío: viajes en balde. | Sin cambio: el almacén de cada pueblo ya dice lo que pide, y Thornfell vacío es su historia hasta la calzada. |
 
+## Ronda 11: un veterano desde el mando del horno hasta Nauvis (v0.14.1)
+
+Una sola partida, `vet11`, con el capítulo `act4-control` (el horno encendido, la decisión por tomar). Un veterano de cohetes y construcciones grandes, nuevo en el mod. Ganó: 14 de 14 metas del acto IV en unos 90 turnos, Nauvis a las 3:08:45 de juego, con «Finish the work» (diversión 7/10; seguiría jugando). Usó deshacer una vez, para salir de un fallo del arnés. Lo mejor para él: la secuencia del final (elegir el horno, el hueco de la plataforma, subir, Morwen en el relé 7, el oxidante, el vuelo). Lo que le bajó la nota: la investigación de combustible de cohete.
+
+| Hallazgo | Qué cambió (v0.14.3) |
+| --- | --- |
+| Rocket fuel costaba 300 × (roja, verde y azul), 45 s; empezó con 100 azules, junto a la plataforma no hay mineral y el petróleo del muelle estaba seco. Tardó 43 min y tres viajes por el mapa; un jugador corriente se rendiría ahí. | La decisión abre la oficina de dibujo de la plataforma (sin corriente) con la patente «Company rocket fuel»: 50 × 15 s, roja y verde. Las metas dicen antes que la habrá y después dónde está y qué cuesta. Rocket fuel de vainilla sigue valiendo. |
+| Morwen preguntó a las 2:33:17 y tomó el silencio a las 2:33:18, en mitad de un paseo; el epílogo dijo luego «You never said much». | Era la pregunta 4: m37 se quedó media hora en la cola de la radio y llegó con el horno ya encendido, que era su «siguiente hito». Ahora ninguna pregunta se decide antes de un minuto abierta; m36 y m37 son urgentes. e9q cuenta solo las preguntas hechas. Arnés: una pregunta para el turno. `e2e_act4` lo comprueba. |
+| Arnés: andar con la cápsula de carga aún bajando lo llevó al vacío ([53, 0]); cinco deshacer. | Arnés: con el personaje en la cápsula, todo menos mirar, esperar, los botones y la investigación espera a que aterrice, y lo dice. |
+| Cohete de una sola ida sin lista de qué llevar: subió barriles, cuatro plantas químicas y de todo «por si acaso»; hacía falta una planta. | `ep-rocket` dice qué llevar sin nombrar la máquina (una de 3 × 3 que trabaja con fluidos; arriba hay agua, mineral y corriente) y que el viaje tiene vuelta. |
+| La corriente propia de la plataforma movía los laboratorios que quisiera (10). | Se acepta: con la patente en una oficina sin corriente ya no compensa. |
+| Arnés: `dir` no se aplicó a una máquina de ensamblaje 2 sin receta. | Arnés: `build` acepta `recipe` y luego la gira a su `dir`; sin receta dice que no gira. |
+| «First ship to Nauvis, at 3:26 of play» con el reloj en 3:08:45. | Un solo reloj, el del mapa. La diferencia venía de los ticks con el juego parado mientras el guion del capítulo lo montaba. |
+| Morwen dijo «Eleven hundred tiles» de un plano de 170. | «A hundred and seventy tiles to go». |
+| La línea «Number One Works…» de Morwen sonó en el muelle. | Era m36, que esperó media hora en la cola de la radio; ahora es urgente y se descarta si el horno ya despertó. |
+| «Company plates uncovered» repetido. | Eran placas distintas de la misma cadena (marca del año, mejor año, último pedido) con el mismo nombre; ahora la línea dice cuál es cada una. |
+| «Act III: 4 optional goals still open» desapareció tras la decisión. | Es lo decidido en la revisión de v0.12.2 (con «Finish the work» los pueblos no crecen); ahora la ventana lo dice con una línea. |
+| Arnés: las cajas del ratón y la lista «Around you» salían dos veces en la plataforma. | No se reprodujo: en el diario de la partida ningún turno tiene dos «Around you» ni dos cajas iguales. Lo que más se le parece: dos `hover` en un turno dan dos cajas (una por acción), y el hueco del oxidante sale en la lista junto a la planta química que el jugador puso encima, en la misma casilla. Sin cambiar. |
+
 ## Límites
 
 - **Una IA no es una persona.** El «novato» sabe Factorio: en la ronda 2 los dos adivinaron la ruta hasta Fluid handling de memoria de vainilla, así que la prueba no ve lo que le pasaría a alguien que nunca ha jugado. No se cansa ni se aburre como una persona (aunque lo apunte: «Boredom high»), no se distrae y lee todo el texto. Lo que mide es si la información está y se entiende, no si un humano la leería.

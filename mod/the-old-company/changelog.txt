@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.3
+Date: 2026-12-19
+  Changes:
+    - Deciding at the furnace opens the old launch pad's drawing office, with the Company's own rocket fuel patent:
+      red and green packs only, no power needed. Vanilla Rocket fuel still works. The goals say where it is.
+    - Before the launch, the goals say what to bring up (without naming it) and that the trip goes both ways.
+    - Morwen's questions always wait at least a minute for an answer before she takes the silence as one.
+    - The furnace gate and ledger messages play at once instead of waiting behind the radio's queue.
+    - Uncovered Company plates say which of their chain they are (year's mark, best year, last order).
+    - With "Finish the work", the act III goals that waited for a village to grow say why they closed.
+  Bugfixes:
+    - The victory's time of play is the same clock as the chat and the records.
+    - Morwen's line on the drawing gives the tiles left (170), not the whole station.
+    - "You never said much" counts only the questions Morwen asked.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.1
 Date: 2026-12-19
   Changes:

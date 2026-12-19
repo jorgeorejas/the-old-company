@@ -483,6 +483,20 @@ rcon.print('e1f=' .. tostring(heard('e1f')) .. ' revealed=' .. tostring(storage.
   .. ' key_shown=' .. tostring(storage.keys.shown['rocket-silo']) .. ' goal=' .. goal() .. ' silo_hover=' .. label(PR.silo))""", mod=True)
     row("E1 (e1f) heard, the launch pad charted, the Rocket silo key shown, the goal at the pad, the silo stirring",
         "e1f=true revealed=true key_shown=true" in out and "goal=ep-pad" in out and "pad-silo-stirring" in out, out)
+    # v0.14.3: the decision opens the pad's drawing office with the Company's rocket fuel patent
+    out = f.lua(MOD + """
+local t = f.technologies['toc-company-rocket-fuel']
+local o = PR.office
+local cost = t and (t.research_unit_count .. 'x' .. #t.research_unit_ingredients .. '@' .. t.research_unit_energy / 60)
+rcon.print('patent=' .. tostring(t and t.enabled) .. '/' .. tostring(t and t.researched) .. ' cost=' .. tostring(cost)
+  .. ' office=' .. tostring(o and o.valid and o.name) .. ' lab=' .. tostring(o and o.valid and o.type)
+  .. ' powerless=' .. tostring(o and o.valid and o.prototype.electric_energy_source_prototype == nil)
+  .. ' at=' .. tostring(o and o.valid and (o.position.x .. ',' .. o.position.y))
+  .. ' recipe=' .. tostring(f.recipes['rocket-fuel'].enabled) .. ' text=' .. tostring(PR.research_text ~= nil and PR.research_text.valid)
+  .. ' known=' .. tostring(PAD.fuel_known()))""", mod=True)
+    row("the decision opens the pad's drawing office (a lab with no power) with the Company's rocket fuel patent: 50 units of red and green, 15 s, shown, not researched",
+        "patent=true/false cost=50x2@15" in out and "office=toc-pad-office lab=lab powerless=true" in out
+        and "recipe=false" in out and "text=true" in out and "known=false" in out, out)
     out = f.lua(UPCAST, mod=True)
     row("Upcast Station over the Valley: paused, the hub indestructible, 930 tiles, asleep, fuel in both thrusters, no oxidiser",
         "paused=true hub_destructible=false" in out and "tiles=930" in out and "state=dormant panels=12 thrusters=2" in out
@@ -494,13 +508,18 @@ rcon.print('e1f=' .. tostring(heard('e1f')) .. ' revealed=' .. tostring(storage.
     out = f.lua(MOD + "rcon.print('e2=' .. tostring(sent('e2') or R.queued.e2 == true) .. ' goal=' .. goal())", mod=True)
     row("no E2 at 11 minutes while Rocket fuel is not researched; the goal is to fuel the rocket",
         "e2=false" in out and "goal=ep-fuel" in out, out)
-    f.lua(MOD + "f.technologies['rocket-fuel'].researched = true rcon.print('ok')", mod=True)
+    out = f.lua(MOD + """
+local ep_lines = serpent.line(GO.ACT4[select(1, GO.a4_current())].lines())
+f.technologies['toc-company-rocket-fuel'].researched = true
+rcon.print('lines=' .. ep_lines .. ' recipe=' .. tostring(f.recipes['rocket-fuel'].enabled) .. ' known=' .. tostring(PAD.fuel_known()))""", mod=True)
+    row("the fuel goal says where the patent is (ep-fuel-patent) until it is known; the patent researched unlocks rocket fuel",
+        "toc-goals.ep-fuel-patent" in out and "recipe=true known=true" in out, out)
     f.run_ticks(8 * MINUTE + 120)
     out = f.lua(MOD + """
 local i, g = GO.a4_current()
 local t = g.target()
 rcon.print('e2=' .. tostring(sent('e2') or R.queued.e2 == true) .. ' target=' .. t.x .. ',' .. t.y .. ' nudge=' .. tostring(g.nudge_when()))""", mod=True)
-    row("8 minutes stuck with Rocket fuel researched: the goal's arrow goes to the gap; no E2 yet",
+    row("8 minutes stuck with the Company's patent researched: the goal's arrow goes to the gap; no E2 yet",
         "e2=false" in out and "target=2430.5,330.5 nudge=true" in out, out)
     f.run_ticks(2 * MINUTE + 120)
     out = f.lua(MOD + "rcon.print('e2=' .. tostring(sent('e2') or R.queued.e2 == true) .. ' xE2=' .. tostring(sent('xE2') or R.queued.xE2 == true))", mod=True)
@@ -595,7 +614,9 @@ rcon.print('pad=' .. tostring(PR.state) .. ' upcast=' .. tostring(UR.state) .. '
         f.run_ticks(120)
         out = f.lua(FLIGHT, mod=True)
         row("a save and a load in mid-flight: still on its way to Nauvis", "state=2" in out and "goal=ep-flight" in out, out)
-        # four of the six questions left unanswered (a test game answered none): e9q follows E9
+        # four of the six questions asked and left unanswered: e9q follows E9 (since 0.14.3 only the
+        # questions the radio asked count, so a test game that never heard them says they were asked)
+        f.lua(MOD + "for _, id in pairs({'m9', 'm21', 'm29', 'm37'}) do R.sent[id] = true end rcon.print('ok')", mod=True)
         out = flight_to_victory(f, row, "Finish")
         row("at Nauvis: E9 (e9f) and e9q, the Planets key, the plate by the hub, the hub breakable, the victory screen, the game goes on",
             "won=true at=nauvis e9f=true" in out and "e9q=true" in out and "planets=true plate=true hub_destructible=true screen=true continuing=true" in out

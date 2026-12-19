@@ -1814,8 +1814,9 @@ steps[#steps + 1] = SUMMARY
 
 ---------------------------------------------------------------------------
 -- 0.13.0, the epilogue's first slice (slice 13): after the summary of acts I to IV, the old launch
--- pad and the step up to Upcast Station, as a player does it. Rocket fuel is researched for real in
--- the labs; its packs (and the chain before it) appear as if made (counted, data.packs). The
+-- pad and the step up to Upcast Station, as a player does it. The Company's rocket fuel patent
+-- (v0.14.3) is researched for real in the pad's drawing office; its red and green packs appear as if
+-- made (counted, data.packs). The
 -- assembling machine for the gap and the chemical plant for Upcast are handcrafted from smelted
 -- plates. Getting in the ready rocket is the console's /toc-board, handed to its handler.
 ---------------------------------------------------------------------------
@@ -1825,8 +1826,7 @@ local function upr() return R("upcast") end
 local function heard_e(id) for _, l in ipairs(storage.radio.log) do if l.id == id then return true end end return false end
 local function goal_id() local _, g = GOALS.a4_current() return g and g.id or "none" end
 local function upcast_surface() local p = storage.epilogue and storage.epilogue.platform return p and p.valid and p.surface end
-local CHAIN = {"sulfur-processing", "plastics", "advanced-circuit", "chemical-science-pack", "flammables",
-  "advanced-oil-processing", "rocket-fuel"}
+local CHAIN = {"toc-company-rocket-fuel"}
 data.packs = {}
 local function click(el)
   local p = player()
@@ -1844,9 +1844,23 @@ local EPILOGUE = {
     go(PADL.silo.x, PADL.silo.y + 8)
     return true
   end,
-  until_("at the old launch pad the goal turns to fuelling the rocket; the gap says Rocket fuel is not researched",
+  until_("at the old launch pad the goal turns to fuelling the rocket; the gap says the Company's patent is not researched",
     function() return goal_id() == "ep-fuel" and pad().research_text ~= nil end, 10,
     function() return goal_id() end),
+  -- v0.14.3: the pad's drawing office, a lab with no power, holds the patent; the goal says where
+  function()
+    local o = pad().office
+    local t = player().force.technologies["toc-company-rocket-fuel"]
+    local _, g = GOALS.a4_current()
+    local lines = g and g.lines and serpent.line(g.lines(player())) or ""
+    local ok = o ~= nil and o.valid and t.enabled and not t.researched and lines:find("ep-fuel-patent", 1, true) ~= nil
+    rec("the pad's drawing office stands by the fuel house with the Company's rocket fuel patent; the goal says where", ok,
+      string.format("office %s, patent %s/%s", tostring(o and o.valid), tostring(t.enabled), tostring(t.researched)))
+    -- researched there, not in the labs by the capsule
+    data.labs_kept = data.labs
+    data.labs = {o}
+    return ok and true or "stop"
+  end,
   -- the packs for Rocket fuel and the research before it, as if made in the player's lines (counted)
   function()
     local need = {}
@@ -1872,6 +1886,10 @@ for _, tech in ipairs(CHAIN) do
     if player().force.technologies[tech].researched then return function() return true end end
     return step_research(tech)
   end)
+end
+EPILOGUE[#EPILOGUE + 1] = function()
+  data.labs = data.labs_kept or data.labs
+  return true
 end
 local function addE(...) for _, fn in ipairs({...}) do EPILOGUE[#EPILOGUE + 1] = fn end end
 addE(

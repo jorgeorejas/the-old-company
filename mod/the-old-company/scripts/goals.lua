@@ -665,6 +665,17 @@ local function a3_optional_open()
   return n
 end
 GO.a3_optional_open = a3_optional_open
+-- act III's optional goals that wait for a village to grow, closed by "Finish the work" (the villages
+-- stay at their stage): said in the window (v0.14.3) rather than dropped without a word
+local function a3_optional_frozen()
+  if not village.frozen() then return 0 end
+  local n = 0
+  for _, g in ipairs(GO.ACT3) do
+    if g.optional and g.grows and not a3_done(g) then n = n + 1 end
+  end
+  return n
+end
+GO.a3_optional_frozen = a3_optional_frozen
 
 ---------------------------------------------------------------------------
 -- Act IV (docs/acto4.md «La guía: capítulo del acto IV»). Slice 10 (v0.11.2) gave it its first
@@ -805,6 +816,18 @@ local function stuck_s()
 end
 local PADL = LE.pad
 local UPL = LE.upcast
+local PATENT = "toc-company-rocket-fuel"
+-- the rocket fuel recipe is known (the Company's patent, or vanilla's Rocket fuel)
+local function fuel_known()
+  local f = game.forces["player"]
+  local r = f.recipes["rocket-fuel"]
+  if r and r.enabled then return true end
+  for _, n in ipairs({PATENT, "rocket-fuel"}) do
+    local t = f.technologies[n]
+    if t and t.researched then return true end
+  end
+  return false
+end
 -- v0.14.1 (tenth blind round): before the launch, what "Finish the work" asks upstairs, so nobody
 -- goes up without it. The Company sends the foundation by its own rockets; panels and turrets are
 -- the player's to bring.
@@ -835,13 +858,18 @@ local EPILOGUE = {
    done = function() return ep_off() or pad_r().seen ~= nil or pad_awake() or ep().arrived ~= nil end},
   {id = "ep-fuel", nudge = "toc-goals.a4-nudge-gap",
    nudge_when = function() return stuck_s() >= 8 * 60 end,
-   techs = {"rocket-fuel"}, chain = true,
    target = function()
      if stuck_s() >= 8 * 60 then return {x = PADL.gap.x, y = PADL.gap.y, r = 3} end
      return {x = PADL.silo.x, y = PADL.silo.y, r = 10}
    end,
    lines = function()
      local out = {parts_line()}
+     -- v0.14.3: where the rocket fuel recipe comes from, plainly (the Company's patent in the pad's
+     -- drawing office, red and green packs), until it is known
+     if not fuel_known() then
+       out[#out + 1] = {"toc-goals.ep-fuel-patent", {"technology-name." .. PATENT}}
+       out[#out + 1] = G.tech_list({techs = {PATENT}})
+     end
      local c = drawing_cost()
      if c then out[#out + 1] = c end
      return out
@@ -854,6 +882,9 @@ local EPILOGUE = {
      local c = drawing_cost()
      if c then out[#out + 1] = c end
      if pad_r().board_help then out[#out + 1] = {"toc-goals.ep-board-help"} end
+     -- v0.14.3 (eleventh blind round, "a one-shot rocket with no packing list"): what to carry up for
+     -- the thrusters, without naming the gap's machine, and that the way back down and up is there
+     if not ep().arrived then out[#out + 1] = {"toc-goals.ep-packing"} end
      return out
    end,
    done = function() return ep_off() or ep().arrived ~= nil or up_r().state == "awake" end},
@@ -1002,12 +1033,14 @@ local function show4(player, P)
     f.inner.body.caption = body
     for _, l in ipairs(goal.lines and goal.lines(player) or {}) do lines[#lines + 1] = l end
     if goal.techs then lines[#lines + 1] = G.tech_list(goal.chain and {techs = GO.chain(goal.techs)} or goal) end
-    -- v0.14.1: the research the old launch pad will want, from the furnace line on (it is long)
-    if goal.ahead and not off then
-      local t = game.forces["player"].technologies["rocket-fuel"]
-      if t and not t.researched then
+    -- v0.14.1: the research the old launch pad will want, from the furnace line on; since 0.14.3 it is
+    -- the Company's own patent, short, in the pad's drawing office after the decision, and the line
+    -- says only that (no research to start ahead)
+    if goal.ahead and not off and not fuel_known() then
+      if pad_r().office_opened then
+        lines[#lines + 1] = {"toc-goals.ep-fuel-patent", {"technology-name." .. PATENT}}
+      else
         lines[#lines + 1] = {"toc-goals.a4-ahead"}
-        lines[#lines + 1] = G.tech_list({techs = GO.chain({"rocket-fuel"})})
       end
     end
     local nudge
@@ -1016,6 +1049,8 @@ local function show4(player, P)
   end
   local open3 = a3_optional_open()
   if open3 > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-open", open3} end
+  local frozen3 = a3_optional_frozen()
+  if frozen3 > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-frozen", frozen3} end
   f.inner.lines.visible = #lines > 0
   if #lines > 0 then f.inner.lines.caption = nl(lines) end
   if not goal or not goal.target then

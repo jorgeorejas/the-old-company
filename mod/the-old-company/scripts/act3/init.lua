@@ -376,7 +376,7 @@ function M.tick()
   local R = storage.radio
   if R.sent.m29 and not s.reacted3 then
     s.base3 = s.base3 or (o.used["stone-brick"] or 0)
-    if (o.used["stone-brick"] or 0) - s.base3 >= 300 then
+    if (o.used["stone-brick"] or 0) - s.base3 >= 300 and ask.ready(3) then
       s.reacted3 = true
       ask.reaction(3, "m30")
     end

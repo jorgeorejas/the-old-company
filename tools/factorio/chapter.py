@@ -69,8 +69,9 @@ What "act4-pad" adds (v0.13.0), for the old launch pad and the step up to Upcast
 - On top of "act4-control": the decision taken, "Finish the work", by the debug decision
   (`decision.force`; the window and its buttons are e2e_act4's), so the epilogue starts: E1, the
   pad stirring, Upcast Station in orbit. Rocket fuel's prerequisites are researched (a player who
-  has run oil and blue science through act IV has them), Rocket fuel itself is not: the goal
-  lists it and the labs by the capsule have blue packs for it.
+  has run oil and blue science through act IV has them), Rocket fuel itself is not. Since 0.14.3
+  the decision opens the pad's drawing office with the Company's rocket fuel patent (red and green
+  packs, no power): the goal says so.
 - The player's character stands by the furnace control, with act IV's pockets and the chemical
   plants a player running oil carries; the goals window is on "Go to the old launch pad".
 

@@ -94,8 +94,11 @@ return {
   -- in with the gate open, m37 (question 4) on opening the furnace ledger, m38 at the next
   -- milestone, m39 with the Number One iron plate (record iron-2, scripts/records.lua), the
   -- furnace's stuck hints at 10 and 20 minutes choked on its slag
-  m36 = {n = 36, reveal = {"furnace", "offices"}},
-  m37 = {n = 37, ask = 4, reveal = {"furnace"}},
+  -- since 0.14.3 both urgent (eleventh blind round): they answer what the player just did (walking in,
+  -- opening the ledger), and behind the radio's gap they played half an hour later, at the quay; m36
+  -- still waiting once the furnace is awake no longer fits, and is dropped
+  m36 = {n = 36, urgent = true, reveal = {"furnace", "offices"}, drop_if_awake = "furnace"},
+  m37 = {n = 37, ask = 4, urgent = true, reveal = {"furnace"}},
   m38a = {n = 38},
   m38b = {n = 38},
   m38c = {n = 38},
