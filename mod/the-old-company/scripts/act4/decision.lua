@@ -135,6 +135,7 @@ local function fill(player, f, v)
     local ending = v:sub(9)
     label(f, {"toc-act4.end-" .. ending}, nil, true)
     label(f, {"toc-act4.end-" .. ending .. "-what"})
+    if prototypes.entity["toc-old-launch-pad"] then label(f, {"toc-act4.rocket-both"}, GREY) end
     label(f, {"toc-act4.cant-undo"}, {1, 0.6, 0.5}, true)
     local row = f.add{type = "flow", direction = "horizontal"}
     row.add{type = "button", name = "toc_furnace_confirm", caption = {"toc-act4.confirm"}, tags = {ending = ending}}
@@ -151,6 +152,9 @@ local function fill(player, f, v)
     label(f, {"toc-act4.end-" .. ending .. "-what"}, GREY)
   end
   label(f, {"toc-act4.key-both"}, GREY)
+  -- v0.14.4 (blind round 12: a typical player feared "Give it to the villages" cut off the station):
+  -- either ending reaches the rocket and Upcast. Without Space Age there is no pad (data-epilogue.lua).
+  if prototypes.entity["toc-old-launch-pad"] then label(f, {"toc-act4.rocket-both"}, GREY) end
   if waiting then label(f, {"toc-act4.still-on-line"}, {0.75, 0.85, 1}) end
 end
 

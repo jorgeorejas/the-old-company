@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.4
+Date: 2026-12-19
+  Changes:
+    - Una máquina puesta en un hueco de la Compañía que no puede hacer lo que salía de él se pone en rojo y dice
+      dónde se hace su receta (el combustible de cohete de la plataforma, el oxidante de Upcast). El hueco sigue
+      sin nombrar su pieza.
+    - La ventana del horno dice que, elijas lo que elijas, el cohete de la vieja plataforma de lanzamiento y Upcast
+      siguen siendo tuyos.
+    - La última frase de Morwen depende de tus respuestas: si le contestaste en el horno y a bordo, lo dice.
+    - Las placas de la Compañía tienen una marca y un rótulo en el mapa por sitio, y la marca se quita cuando has
+      estado allí. La marca de la meta queda encima.
+  Bugfixes:
+    - Pasar el ratón por un propulsor nada más llegar a bordo, antes de la primera frase de Morwen allí, ya cuenta.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.3
 Date: 2026-12-19
   Changes:

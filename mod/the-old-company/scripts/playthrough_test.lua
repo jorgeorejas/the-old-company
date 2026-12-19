@@ -1959,6 +1959,16 @@ addE(
         tostring(f.technologies["space-platform"].researched), tostring(storage.keys.shown.planets), title))
     return ok and true or "stop"
   end,
+  -- v0.14.4 (blind round 12): a thruster hovered at once, before E5, as the typical player did; that
+  -- hover is remembered and no second one is needed
+  function()
+    local thr = upr().thrusters[1]
+    local ok = pcall(function() player().selected = thr end)
+    data.hovered = ok and player().selected == thr
+    data.hovered_early = storage.epilogue.thruster_seen
+    data.e5_before_hover = heard_e("e5")
+    return true
+  end,
   until_("E4, then E5 ten seconds later with question 6's two answers in the radio", function()
     local box = player().gui.screen.toc_radio and player().gui.screen.toc_radio.inner.toc_ask
     return heard_e("e4") and heard_e("e5") and box and box.valid and box.toc_ask_6_a ~= nil
@@ -1969,16 +1979,12 @@ addE(
     data.asked6 = game.tick
     return true
   end,
-  -- the thrusters hovered (the station's stern): E6 comes at once, the reaction to "Tell me." and the hint
-  function()
-    local thr = upr().thrusters[1]
-    local ok = pcall(function() player().selected = thr end)
-    data.hovered = ok and player().selected == thr
-    return true
-  end,
-  until_("a thruster hovered after the answer: E6 (e6a), and the goal turns to what they're missing", function()
-    return heard_e("e6a") and goal_id() == "ep-oxidiser"
-  end, 4 * 60, function() return string.format("hover set %s, answer %s, goal %s", tostring(data.hovered), tostring(storage.answers and storage.answers[6]), goal_id()) end),
+  -- the thrusters were hovered before E5: E6 comes once "Tell me." is said, with no second hover
+  until_("a thruster hovered before E5, the answer given: E6 (e6a) without another hover, and the goal turns to what they're missing", function()
+    return heard_e("e6a") and goal_id() == "ep-oxidiser" and game.tick - data.asked6 < 30 * 60
+      and storage.epilogue.thruster_seen ~= nil and data.e5_before_hover == false
+  end, 4 * 60, function() return string.format("hover set %s (seen %s, E5 before it %s), answer %s, goal %s", tostring(data.hovered),
+    tostring(data.hovered_early), tostring(data.e5_before_hover), tostring(storage.answers and storage.answers[6]), goal_id()) end),
   -- a blueprint is refused on Upcast while it is the Company's: its ghosts go
   function()
     local p = player()
@@ -2278,16 +2284,18 @@ addE(
       tostring(EPI.endings.km_left()), t, pn, g)
   end),
   until_("the victory screen, and the game goes on (free play)", function()
-    return storage.epilogue.screen ~= nil and game.finished_but_continuing
-  end, 30, function() return tostring(storage.epilogue.screen) .. " " .. tostring(game.finished_but_continuing) end),
+    return storage.epilogue.screen ~= nil and storage.epilogue.screen_ok == true and game.finished_but_continuing
+  end, 30, function() return tostring(storage.epilogue.screen) .. " ok " .. tostring(storage.epilogue.screen_ok) .. " "
+    .. tostring(game.finished_but_continuing) end),
   function()
     local silent = EPI.victory.silences()
-    local ok = (silent >= 4) == heard_e("e9q")
+    local last = EPI.victory.last_word()
+    local ok = (last == "e9q") == heard_e("e9q") and (last == "e9r") == heard_e("e9r") and (silent >= 4) == (last ~= nil)
     local drew = {}
     for k, n in pairs(data.drawing or {}) do drew[#drew + 1] = k .. " " .. n end
-    rec("Morwen's last word: e9q only if four or more of the six questions met silence", ok,
-      string.format("%d silences, e9q %s; goal %s; drawing pieces as if made (counted): %s", silent, tostring(heard_e("e9q")),
-        goal_id(), table.concat(drew, ", ")))
+    rec("Morwen's last word: with four or more silences e9q, or e9r if questions 5 and 6 were answered; none with fewer", ok,
+      string.format("%d silences, last word %s, e9q %s, e9r %s; goal %s; drawing pieces as if made (counted): %s", silent, tostring(last),
+        tostring(heard_e("e9q")), tostring(heard_e("e9r")), goal_id(), table.concat(drew, ", ")))
     return true
   end
 )

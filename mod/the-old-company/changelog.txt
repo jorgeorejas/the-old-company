@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.4
+Date: 2026-12-19
+  Changes:
+    - A machine placed in a Company gap that can't make what the gap made turns red and says where its recipe is
+      made (the pad's rocket fuel, Upcast's oxidiser). The gap itself still doesn't name its piece.
+    - The furnace window says that with either choice the old launch pad's rocket and Upcast stay yours.
+    - Morwen's last word depends on your answers: if you answered her at the furnace and aboard, she says so.
+    - The Company plates have one map pin and one label per site, and the pin goes once you have been there.
+      The goal's pin stays on top.
+  Bugfixes:
+    - Hovering over a thruster as soon as you arrive aboard, before Morwen's first line there, now counts.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.3
 Date: 2026-12-19
   Changes:

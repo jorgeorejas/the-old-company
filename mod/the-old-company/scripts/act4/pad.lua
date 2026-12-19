@@ -274,6 +274,8 @@ end
 function M.on_built(e)
   local S = R()
   if not S.built or S.state == "awake" or not in_gap(e) then return end
+  -- a machine that can't make rocket fuel (a chemical plant, round 12) says which ones do
+  lib.gap_wrong(e, "rocket-fuel", "item", "rocket-fuel")
   S.machine = e
   S.last_pf = e.products_finished or 0
   S.last_pf_tick = -1

@@ -290,6 +290,78 @@ function lib.gap_marker(surface, R, name, pos)
   return e
 end
 
+-- The buildings a player can make that craft `recipe`, as the game's own recipe tooltip lists them
+-- ("Made in"): crafting machines whose categories take one of the recipe's. The Company's own
+-- (toc-*) are left out. A list of entity names, sorted.
+local function names_of(t)
+  local out = {}
+  for k, v in pairs(t or {}) do
+    if type(k) == "number" then out[type(v) == "string" and v or v.name] = true else out[k] = true end
+  end
+  return out
+end
+
+function lib.machines_for(recipe)
+  local rp = prototypes.recipe[recipe]
+  if not rp then return {} end
+  local want = {}
+  local ok, cats = pcall(function() return rp.categories end)
+  if ok and cats then want = names_of(cats) end
+  if not next(want) then pcall(function() want[rp.category] = true end) end
+  local out = {}
+  for name, ep in pairs(prototypes.get_entity_filtered{{filter = "crafting-machine"}}) do
+    if name:sub(1, 4) ~= "toc-" and ep.type ~= "character" then
+      local placeable = false
+      pcall(function() placeable = ep.items_to_place_this ~= nil and #ep.items_to_place_this > 0 end)
+      if placeable and not ep.hidden then
+        for c in pairs(names_of(ep.crafting_categories)) do
+          if want[c] then out[#out + 1] = name break end
+        end
+      end
+    end
+  end
+  table.sort(out)
+  return out
+end
+
+-- A machine built in a gap that cannot make what the gap's piece made (v0.14.4, apuesta, 19 Dec
+-- 2026, Claude, after blind rounds 10 and 12: a chemical plant in the pad's fuel gap). The gap
+-- still never names its piece; the wrong machine, once there, says what the game's own recipe
+-- tooltip says: which machines make the product (kind "item" or "fluid", what: its name).
+-- True if `e` was the wrong machine.
+function lib.gap_wrong(e, recipe, kind, what)
+  if not (e and e.valid) then return false end
+  local proto = (kind == "fluid" and prototypes.fluid or prototypes.item)[what]
+  local product = {"", "[" .. kind .. "=" .. what .. "] ", proto and proto.localised_name or what}
+  local can = true
+  pcall(function()
+    local cats = names_of(e.prototype.crafting_categories)
+    local rp = prototypes.recipe[recipe]
+    if not rp then return end
+    local want = {}
+    local ok, rc = pcall(function() return rp.categories end)
+    if ok and rc then want = names_of(rc) end
+    if not next(want) then pcall(function() want[rp.category] = true end) end
+    can = false
+    for c in pairs(want) do if cats[c] then can = true end end
+  end)
+  if can then return false end
+  local list = {""}
+  for i, n in ipairs(lib.machines_for(recipe)) do
+    if i > 1 then list[#list + 1] = ", " end
+    list[#list + 1] = {"", "[entity=" .. n .. "] ", prototypes.entity[n].localised_name}
+    if #list > 16 then break end
+  end
+  local label = {"toc-hover.gap-wrong", product, list}
+  set(e, "custom_status", {diode = defines.entity_status_diode.red, label = label})
+  for _, p in pairs(game.connected_players) do
+    if p.surface == e.surface and lib.dist(p.position, e.position) < 60 then
+      pcall(p.create_local_flying_text, {text = label, position = e.position})
+    end
+  end
+  return true, label
+end
+
 function lib.wake(e)
   set(e, "disabled_by_script", false)
   set(e, "operable", true)

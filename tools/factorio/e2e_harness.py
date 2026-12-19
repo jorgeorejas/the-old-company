@@ -116,6 +116,16 @@ def main(argv):
           m(2).startswith("FAIL") and "can't make" in m(2), m(2))
     check("a chemical plant built with a recipe and dir south faces south",
           m(3).startswith("ok") and "facing south" in m(3) and "it makes solid-fuel-from-petroleum-gas" in m(3), m(3))
+    # v0.14.4 (round 12): a small group lists where each one is; the same building hovered twice
+    # in a turn shows its box once, then only what changed
+    chests = [{"do": "build", "item": "iron-chest", "at": [-924.5 + k, -301.5], "stop_on_fail": False} for k in range(7)]
+    text = play.play_turn(name2, chests + [{"do": "hover", "at": [-918.5, -305.5]}, {"do": "hover", "at": [-918.5, -305.5]}])
+    grp = re.search(r"7 × Iron chest[^\n]*\n\s+at (\[[^\n]*)", text)
+    check("a group of 7 iron chests lists every position",
+          grp is not None and grp.group(1).count("[") == 7, (grp.group(0) if grp else text[-1500:]))
+    boxes = text.count("Under your mouse")
+    check("the same machine hovered twice, nothing changed: its box once",
+          boxes == 1 or (boxes == 2 and "again, unchanged." in text), f"{boxes} boxes")
     bad = [w for w, ok in checks if not ok]
     print(f"\n{len(checks) - len(bad)} of {len(checks)} checks passed (game {name})")
     return 1 if bad else 0

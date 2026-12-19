@@ -135,15 +135,22 @@ function E.arrive()
 end
 
 -- Hovering a thruster on Upcast, before E6: E6 comes now.
+-- From the arrival on (v0.14.4, blind round 12: a thruster hovered in the seconds between E4 and E5
+-- was forgotten, and "Find out why the thrusters are dead" waited for a second hover). The hover is
+-- remembered; E6 comes once E5 has been delivered and question 6 has had its minute or its answer.
+local function e6_due(s)
+  return s.e5_tick ~= nil and not s.e6_tick and heard("e5") and ask.ready(6)
+end
+
 function E.on_selected(player)
   local s = st()
-  if not s.e5_tick or s.e6_tick then return end
+  if not s.arrived or s.e6_tick then return end
   local e = player.selected
   if e and e.valid and e.name == "thruster" and upcast.is_on(e) then
     -- not before question 6 has had its minute (ask.ready, v0.14.3): a thruster hovered right after
     -- E5 would take silence for its answer; it is remembered, and E6 comes once the minute is up
     s.thruster_seen = s.thruster_seen or game.tick
-    if ask.ready(6) then E.e6() end
+    if e6_due(s) then E.e6() end
   end
 end
 
@@ -173,7 +180,7 @@ function E.tick()
     if s.e5_tick and not s.e6_tick then
       storage.ask_since = storage.ask_since or {}
       local since = storage.ask_since[6] or s.e5_tick
-      if (game.tick - since >= E.E6_WAIT * 60 or s.thruster_seen) and ask.ready(6) then E.e6() end
+      if (game.tick - since >= E.E6_WAIT * 60 or s.thruster_seen) and e6_due(s) then E.e6() end
     end
     if s.e6_tick and not lib.is_awake(upcast.ID) then
       local t = game.tick - s.e6_tick

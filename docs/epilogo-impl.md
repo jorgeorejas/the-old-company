@@ -11,6 +11,16 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 - Si algo depende de una investigación, se dice ahí mismo.
 - Las pistas no llegan cuando el jugador ya se ha rendido.
 
+## En el juego (v0.14.4)
+
+**Apuesta (19 dic 2026, Claude, tras la duodécima ronda de partidas a ciegas, [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-12-un-jugador-típico-desde-el-mando-del-horno-hasta-nauvis-v0143)).** Un jugador típico llegó a Nauvis con «Give it to the villages» en 17 min de juego (diversión 8/10). Lo que cambia en el epílogo:
+
+- **El hueco del combustible y la máquina equivocada.** La receta de la Compañía es la de vainilla: en Factorio 2.1 con Space Age, `rocket-fuel` (aceite ligero + combustible sólido) es de la categoría `crafting-with-fluid` (máquina de ensamblaje 2 y 3) y `organic` (biocámara); nunca de la planta química (`data/base/prototypes/recipe.lua`, `data/space-age/base-data-updates.lua`). El hueco ya acepta lo que un jugador de vainilla construiría, así que la receta no se toca. Lo que cambia: una máquina de 3 × 3 puesta en el hueco que no puede hacer el producto (una planta química en el de la plataforma, rondas 10 y 12) se pone en rojo y dice, al pasar el ratón y en un texto flotante, lo mismo que la receta del juego: «This machine can't make [item=rocket-fuel] rocket fuel. Its recipe is made in: assembling machine 2, assembling machine 3, biochamber.» (`lib.gap_wrong`, `toc-hover.gap-wrong`; la lista sale de los prototipos, `lib.machines_for`). Igual en el hueco del oxidante de Upcast. La regla de no nombrar la pieza se mantiene antes de probar: el hueco sigue diciendo solo qué entra y qué sale ([acto4.md](acto4.md#tras-la-duodécima-ronda-v0144)).
+- **La ventana del horno** dice en las dos vistas (elegir y confirmar), con Space Age: «Either way, the old launch pad's rocket and Upcast, the station upstairs, stay yours.» El jugador típico dudó si «Give it to the villages» le cortaba el final.
+- **La última frase de Morwen depende de las respuestas** (`victory.last_word`): con 4 o más silencios, e9q («You never said much…») solo si no contestó las dos últimas preguntas; si contestó la 5 (en el horno) y la 6 (a bordo), **e9r**: «You didn't say much on the way here. You said it when it counted, at the end. That's how the Valley talks too.» Con menos de 4 silencios, nada. Por qué salía e9q en la ronda 12 aunque la 0.14.3 ya contaba solo preguntas hechas: el capítulo `act4-control` deja la 4 sin contestar (el libro lo abre el guion) y las tres de los actos II y III las hizo la radio del guion sin respuesta; eran cuatro silencios de verdad para el contador, y el jugador acababa de contestar la 5 y la 6.
+- **El ratón por un propulsor antes de E5 cuenta** (`epilogue.on_selected` desde la llegada, no desde E5): en la ronda 12 el primer paso del ratón llegó entre E4 y E5 y se perdía, y «Find out why the thrusters are dead» esperaba a un segundo. Se recuerda (`thruster_seen`) y E6 sale en cuanto E5 se ha oído y la pregunta 6 tiene respuesta o su minuto (`e6_due`). E6 ya no puede salir antes de que E5 llegue a sonar.
+- **La pantalla de victoria** se comprobó en los dos finales: `set_win_ending_info` y `set_game_state` se llaman y devuelven bien (`storage.epilogue.screen_ok`, en `/toc-status` y en `e2e_epilogue`). Lo que el jugador típico echó de menos era del arnés: no la contaba. Ahora el mod guarda sus textos (`screen_info`) y el arnés los enseña el turno en que sale ([herramientas.md](herramientas.md)).
+
 ## En el juego (v0.14.3)
 
 **Apuesta (19 dic 2026, Claude, tras la undécima ronda de partidas a ciegas, [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141)).** Un veterano llegó a Nauvis con «Finish the work» (14 de 14 metas, diversión 7/10). Lo que cambia en el epílogo:
@@ -209,7 +219,7 @@ Las tuberías se tienden leyendo las conexiones reales de cada prototipo (`fluid
 
 **Mensajes.**
 
-- E6 = reacción a la pregunta 6 + la pista del guion, todo en un mensaje: `e6a`, `e6b` o `e6c`. Sale la primera vez que el jugador pasa el ratón por un propulsor (`on_selected_entity_changed`) o 3 min después de E5, lo que llegue antes.
+- E6 = reacción a la pregunta 6 + la pista del guion, todo en un mensaje: `e6a`, `e6b` o `e6c`. Sale la primera vez que el jugador pasa el ratón por un propulsor (`on_selected_entity_changed`; desde v0.14.4 también si fue antes de E5, desde la llegada) o 3 min después de E5, lo que llegue antes, y nunca antes de que E5 haya sonado ni de que la pregunta 6 tenga respuesta o su minuto.
 - Pistas de atasco a los **10 y 20 min** desde E6 (no a los 20 y 40 de la regla común: en órbita no hay nada más que hacer y las pruebas del 17 dic mostraron que una pista tardía llega cuando ya te has rendido). Textos nuevos:
 
 > **xU1:** Tomos liked machines you could see both ends of. This station's one of them, if you look at it long enough. Water on one side, ore on the other, and nothing coming out where the thrusters drink.
@@ -323,7 +333,7 @@ Textos de E1–E9 y P1–P3 en [radio-guion.md](radio-guion.md) (aprobados). Van
 | `xU1`, `xU2` | 10 y 20 min desde E6 | `drop_if_awake = "upcast"` |
 | `e7f`, `e7v` | Despierta Upcast | `urgent` |
 | `e8f`, `e8v` | Upcast sale hacia Nauvis | `urgent` |
-| `e9f`, `e9v` (+ `e9q`) | Llegada a Nauvis | `urgent`; `e9q` justo después si calló en ≥ 4 |
+| `e9f`, `e9v` (+ `e9q` o `e9r`) | Llegada a Nauvis | `urgent`; justo después, si calló en ≥ 4, `e9q`, o `e9r` si contestó la 5 y la 6 (v0.14.4) |
 | `p1f/p1v`, `p2f/p2v`, `p3f/p3v` | Ver [Después del final](#después-del-final) | Separadas 2 h |
 
 `scripts/act2/ask.lua` necesita las claves de la pregunta 6 (`toc-ui.ask-6-a` «Tell me.», `-b` «You don't owe me that.»).
@@ -407,6 +417,8 @@ Sin el juego: `test/epilogue_test.lua` (fengari) para el estado de los pasos, el
 - **El tiempo de juego de la victoria con `game.ticks_played`** (v0.13.1, para coincidir con el «Time played» de la pantalla del juego): sustituido en v0.14.3 por el reloj del mapa (`game.tick`) en la placa, el chat, el Ledger y la viñeta, el mismo que el resto del juego.
 - **E7f «Eleven hundred tiles»** (guion aprobado, [radio-guion.md](radio-guion.md)): sustituido en v0.14.3 por «A hundred and seventy tiles to go», lo que de verdad queda del plano.
 - **e9q con 4 silencios de 6, contando las preguntas que no llegaron a hacerse** (v0.13.1): sustituido en v0.14.3 por contar solo las que la radio hizo.
+- **e9q con 4 silencios o más, contestara lo que contestara al final** (v0.13.1–v0.14.3): sustituido en v0.14.4 por `victory.last_word`, con e9r si contestó las preguntas 5 y 6.
+- **E6 solo con el ratón por un propulsor después de E5** (v0.13.0): sustituido en v0.14.4; cuenta desde la llegada a bordo.
 
 ## Fuentes
 

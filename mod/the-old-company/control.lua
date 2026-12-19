@@ -794,6 +794,13 @@ if level.level_name == "blind-play" then
       on_gui_opened({entity = entity, player_index = player_index, gui_type = defines.gui_type.entity,
         name = defines.events.on_gui_opened, tick = game.tick})
     end,
+    -- the victory screen as the game showed it (v0.14.4): its texts, and whether play goes on
+    ending = function()
+      local s = storage.epilogue
+      if not (s and s.screen) then return nil end
+      return {tick = s.screen, info = s.screen_info, ok = s.screen_ok, finished = game.finished,
+        continuing = game.finished_but_continuing}
+    end,
     heard_since = function(player_index, tick)
       local out = {}
       for _, h in ipairs(heard) do

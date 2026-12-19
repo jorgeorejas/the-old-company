@@ -225,7 +225,7 @@ Se cuentan 24 placas de cadena (12 × 2) y 6 ocultas: las 30 de [records.md](rec
 
 ### Al destaparse
 
-- Etiqueta en el mapa (`force.add_chart_tag`) con el icono del ítem y «Company plate: 60/min»; al batirla, «Company plate: beaten». Se cartografía el sitio (`lib.reveal` con un lugar nuevo por placa).
+- **Una marca en el mapa por sitio, no por placa** (v0.14.4; apuesta, 19 dic 2026, Claude, tras la duodécima ronda de partidas a ciegas: las quince placas de Number One Works hacían treinta marcas y rótulos alrededor del horno y tapaban la marca de la meta). La marca (`force.add_chart_tag`, con el icono de la primera placa encontrada) va en el centro de las placas del sitio, y debajo un rótulo del mapa: con una placa, «Company plate: 60/min» o «Company plate: beaten»; con varias, «Company plates: 7 (0 beaten)». **La marca se quita** cuando un jugador pasa a 40 casillas o menos de una placa del sitio (ya las ha encontrado); el rótulo se queda. La marca de la meta se vuelve a poner cada vez que sale una marca de placas, para quedar encima (`storage.pin_serial`, `guide.point`). Las partidas viejas pasan de una marca y un rótulo por placa a uno por sitio al cargar (`records.sites_migrate`). Se cartografía el sitio.
 - Aviso en el chat: «Company plates uncovered: iron plate, copper plate (Ermita Halt), coal (washery). The Ledger in the radio window lists them.»
 - **El aviso espera a la guía:** las placas del lavadero se destapan justo cuando la guía de inicio pasa a montar el vapor. Para no meter más de tres cosas nuevas a la vez (Hodent, en la investigación del 17 dic), el aviso y las etiquetas esperan a que la guía termine; si la guía está apagada, 5 min. Las placas sí aparecen en el mundo en el momento.
 
@@ -403,6 +403,10 @@ Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra ap
 - **Placas que distraen.** Que una placa aparezca junto a una ruina recién despierta, en plena guía de inicio, puede despistar al novato. Por eso se retrasa el aviso; aun así, conviene mirarlo en la próxima partida de prueba.
 - **`act-1-debug` viejo** con Tallyman's en el patio: allí no aparece en el Valle. Solo afecta a partidas de depuración.
 - **Placas de los actos III y IV:** alineadas con [acto3.md](acto3.md) y [acto4.md](acto4.md) el 17 dic; si cambian esas páginas, cambia la tabla de la sección 2.
+
+## Histórico
+
+- **Una etiqueta en el mapa y un rótulo por placa** (hasta v0.14.3): sustituido en v0.14.4 por una marca y un rótulo por sitio, y la marca fuera cuando el jugador ha estado allí ([Al destaparse](#al-destaparse)).
 
 ## Cambios a páginas cerradas
 

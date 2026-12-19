@@ -307,11 +307,13 @@ local function point(player, P, step, target)
     P.tag, P.tag_step = nil, nil
     return
   end
-  -- the map pin
-  if P.tag_step ~= step.id or not (P.tag and P.tag.valid) then
+  -- the map pin; made again when another pin came after it (storage.pin_serial: the plates' site
+  -- pins, v0.14.4), so the goal's pin is drawn over the others
+  if P.tag_step ~= step.id or not (P.tag and P.tag.valid) or P.tag_serial ~= (storage.pin_serial or 0) then
     if P.tag and P.tag.valid then P.tag.destroy() end
     P.tag = add_pin(player, surface, target)
     P.tag_step = step.id
+    P.tag_serial = storage.pin_serial or 0
   elseif P.tag.position.x ~= target.x or P.tag.position.y ~= target.y then
     pcall(function() P.tag.position = {target.x, target.y} end)
   end

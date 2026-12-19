@@ -140,6 +140,8 @@ return {
   e9f = {n = "E9", urgent = true, after_end = true},
   e9v = {n = "E9", urgent = true, after_end = true},
   e9q = {n = "E9", urgent = true, after_end = true},
+  -- v0.14.4: quiet most of the way, but both last questions answered (victory.last_word)
+  e9r = {n = "E9", urgent = true, after_end = true},
   p1f = {n = "P1", after_end = true, postcard = "toc-postcard-1f"},
   p1v = {n = "P1", after_end = true, postcard = "toc-postcard-1v"},
   p2f = {n = "P2", after_end = true, postcard = "toc-postcard-2f"},

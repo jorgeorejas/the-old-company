@@ -98,6 +98,14 @@ Empieza donde empieza el acto III: los actos I y II hechos por un guion (`tools/
 - **Las cajas del ratón y «Around you» dobles en la plataforma** no se reprodujeron en el diario de la partida: dos `hover` en un turno dan dos cajas, y un hueco sale en la lista junto a la máquina puesta encima (ver [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141)).
 - `e2e_harness` comprueba `recipe` y `dir`.
 
+**Tras la duodécima ronda** (v0.14.4, apuesta, 19 dic 2026, Claude, aquí; un jugador típico desde el capítulo `act4-control` hasta Nauvis):
+
+- **La pantalla de victoria** sale entera el turno en que aparece («THE VICTORY SCREEN, over everything»: título, mensaje, cifras, la línea final y el botón «Continue»), y después una línea («You won at …; playing on»). El mod la guarda al ponerla (`storage.epilogue.screen_info`, `screen_ok`) y el `remote` de `blind-play` la da con `ending`. El jugador de la ronda 12 creyó que no había pantalla de victoria: el arnés no la contaba.
+- **Grupos con sitio:** un grupo de 16 o menos de lo mismo («9 × Wing frame») lista cada posición, de la más cercana a la más lejana, en una línea «at [..], [..]». Antes solo daba el rectángulo y había que adivinar.
+- **El mismo edificio dos veces:** el segundo `hover` del mismo edificio en un turno ya no repite la caja: dice «the same … at … again, and only this changed:» con las líneas que cambiaron (o «unchanged»). Era lo que la ronda 12 vio como «hover printed twice» en la plataforma.
+- **El mapa dibujado** (`render.py`, estilo `map`) pinta las marcas del mapa (con su icono o la marca de hecho) y los rótulos del mod (`rendering` en modo mapa), para comprobar marcas como las de las placas sin cliente.
+- `e2e_harness` comprueba la lista de posiciones de un grupo de siete cofres y que el mismo edificio dos veces sale una vez; `e2e_records`, una marca y un rótulo para las quince placas de Number One; `e2e_epilogue`, la máquina equivocada en el hueco, e9r y e9q y la pantalla de victoria; `e2e_migrate`, una partida de 0.14.3 (e23b956) con una marca por placa que pasa a una por sitio; `e2e_playthrough`, el ratón por un propulsor antes de E5.
+
 Servidor de pruebas por RCON: `python3 -m tools.factorio start|status|lua|mod-lua|tick|save|log|stop`. `.mcp.json` registra el servidor MCP `factorio` para Claude Code.
 
 ## Capturas
