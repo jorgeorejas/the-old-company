@@ -484,7 +484,7 @@ E1 y lo que viene después son del epílogo ([epilogo.md](epilogo.md)); este act
 | xE2 | 40 min, en las mismas condiciones | `drop_if_awake = "launchpad"` (nuevo; texto en [epilogo-impl.md](epilogo-impl.md)) |
 | xN1 | Los pueblos rehacen la calzada de Number One | `urgent = true` (nuevo) |
 
-**Mensajes nuevos, fuera del guion aprobado.** Son apuesta: Jorge no los ha revisado.
+**Mensajes nuevos, fuera del guion aprobado.** Son apuesta: Jorge no los ha revisado. Se quedan, con su español en castellano: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 
 | Id | Texto (en) | Texto (es-ES) |
 | --- | --- | --- |

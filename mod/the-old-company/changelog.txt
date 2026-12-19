@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.6
+Date: 2026-12-19
+  Locale:
+    - Spanish: every text is now peninsular Castilian, with the game terms of Factorio's own Spanish (petróleo
+      pesado and ligero, motor de vapor, bomba costera, paquetes de ciencia, torreta ametralladora, Configuración de
+      mods) and the present perfect for what has just happened.
+  Changes:
+    - Morwen's line on the first Company plate beaten no longer says the plate is on "that wall": it may be the
+      washery's or the limekilns'.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.5
 Date: 2026-12-19
   Changes:

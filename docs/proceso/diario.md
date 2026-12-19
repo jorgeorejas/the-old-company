@@ -210,7 +210,7 @@ Líneas 5 y 6 del orden de construcción ([prototipo.md](../prototipo.md)), en l
 - **Una pieza que faltaba:** Tallyman's Crossing aún no está en el Valle en esta rama, así que la placa de Emsbach espera a que el jugador llegue a Emsbach (m18) en vez de a la ruina (apuesta, [records-impl.md](../records-impl.md#la-placa-de-emsbach-m23)).
 - **Pruebas:** prueba nueva `e2e_records` (9/9), el libro en `e2e_gui` (22/22), las placas del acto I en la partida completa automática (118/118), y `e2e_act1` 14/14, `e2e_act2` 24/24, `e2e_progress` 39/39, `e2e_soak` 6/6.
 - **Revisión antes del commit** (otro agente, mismo día): una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas) cargada con el mod nuevo, sin errores, con y sin un cofre del jugador en el sitio del muro. Cambios: el libro abierto ya no se rehacía cada 10 s volviendo arriba la lista (ahora cambia las cifras en su sitio y solo se rehace cuando una placa cambia de estado); `setup()` vuelve a poner una placa que falte en el mundo; la primera captura con un cliente de verdad ([art/screens/records/](../../art/screens/records/)) enseñó que los textos de las dos placas del muro se pisaban, así que ahora son tres líneas cortas y las placas están a 6 casillas; el libro sale delante de la guía de inicio; en español, «Receta de la Compañía» en vez de «Company grade», «tras 1:23:45 de partida» en vez de «a las 1:23:45» (es tiempo de partida, no la hora) y «Tapada hasta que vuelva a funcionar: …».
-- **Pendiente de mirar jugando:** m12 dice «There's a bronze plate on that wall», pero suena con la primera placa del acto I batida, que puede ser la del lavadero o la de las caleras, que no están en el muro. Y si el texto al pasar el ratón y «Ver en el mapa» se ven bien en una partida con ventana.
+- **Pendiente de mirar jugando:** m12 dice «There's a bronze plate on that wall», pero suena con la primera placa del acto I batida, que puede ser la del lavadero o la de las caleras, que no están en el muro (resuelto en v0.14.6: m12 ya no nombra la pared). Y si el texto al pasar el ratón y «Ver en el mapa» se ven bien en una partida con ventana.
 
 ## 18 dic: Tallyman's Crossing en Emsbach
 
@@ -677,3 +677,19 @@ Lo que chocaba:
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111 (nueve versiones), `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 (7.951 UPS el escenario real, 3.387 todo despierto).
 
+
+## 19 dic: castellano y decisiones abiertas (v0.14.6)
+
+Jorge, en el chat: «Los textos deben ser en castellano no en español latino». Una auditoría de todo el español (el locale es-ES, las líneas en español de [radio-guion.md](../radio-guion.md) y `marketing/es/`) encontró que ya era castellano casi del todo: ni un latinismo grueso (computadora, carro, ustedes, ahorita). Lo que quedaba eran tres cosas, y las tres están arregladas en la rama `castellano`:
+
+- **Términos que no eran los de Factorio en español.** Cada uno se comprobó contra el es-ES de la instalación del juego: petróleo pesado y ligero (no «aceite»), motor de vapor, bomba costera, perforadora a combustión, paquetes de ciencia, torreta ametralladora, vía, barra de acero, Vulcano, centro de mando, los nombres de las tecnologías en español y «Ajustes > Configuración de mods».
+- **Pretérito indefinido donde en España se dice perfecto**, sobre todo en Morwen y en las notas del sistema: «la baliza de tu cápsula ha encontrado nuestro viejo relé», «les he dicho», «no le has contestado a Morwen».
+- **Calcos y errores sueltos:** «media Valle», «Yo también lo estuve», «Rompe-rocas», «Eso es sincero», «las señales parecen cuidado», «chisme», «en vivo», «vainilla», «overhauls soportados».
+
+Las citas enlazadas siguen iguales (la respuesta 1 y m28a; m1 y el portal de mods). La placa de la pista de Halfway Loop pasa a «Bastón piloto: averiado», más corta, para que quepa en su placa sin encoger la letra; los anchos de los letreros se han vuelto a medir. `marketing/es/` dice ya que se juegan los actos III y IV, los récords y el epílogo. La regla queda en [README.md](../README.md#idioma).
+
+Jorge también dijo «Las decisiones abiertas decídelas tú», así que Claude ha tomado las que esperaban en [decisiones.md](../decisiones.md#sin-confirmar-que-conviene-llevar-a-jorge): m12 ya no dice «en esa pared» (la primera placa batida puede no estar en el muro); se quedan la llave Trenes a la vista, los textos al pasar el ratón (también el «No tiene nada cableado» del mareógrafo, que dice lo que se ve y no la solución), los mensajes de radio fuera del guion y las ruinas de señales 3 y 4. Publicar sigue siendo de Jorge. Y el estilo de los letreros pasa a confirmado: «El board está bien y el rótulo también».
+
+![Radio, metas y letreros en castellano](../../art/screens/castellano/act4-pad-radio-metas.png)
+
+*El capítulo `act4-pad` con el cliente en español: la radio con su historial, las metas («paquetes de ciencia») y el letrero «Mando del horno» (v0.14.6).*

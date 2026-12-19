@@ -20,6 +20,8 @@ node test/run.js test/data_test.lua      # también control_test2 y gate_freepla
 python3 test/locale_check.py             # misma clave en en y es-ES
 ```
 
+El español de `locale/es-ES` es castellano peninsular, con los términos del es-ES oficial de Factorio: ver la regla [Idioma](README.md#idioma).
+
 Harness Lua (fengari) con mocks de las etapas data y control. Desde v0.14.5, `control_test2` y `debug_test` traen un `serpent.line` de juguete (los letreros lo usan para su clave).
 
 ## Pruebas con el juego (sin ventana)

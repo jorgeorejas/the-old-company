@@ -25,7 +25,7 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 | # | Momento | Mensaje |
 | --- | --- | --- |
 | 11 | Pista: 40 min en el lavadero | Tomos never wired the washery to the mains. Said a machine that needs the engines to start can't be the thing that starts the engines. He was talking about the Company. He was also talking about the washery. |
-| 12 | Primer récord de la Compañía batido | There's a bronze plate on that wall with a number on it. The Company put it there so the men would chase it. You just did, without anyone telling you to. I'm not sure if that's good news. |
+| 12 | Primer récord de la Compañía batido | That bronze plate with a number on it: the Company put it there so the men would chase the number. You just did, without anyone telling you to. I'm not sure if that's good news. |
 | 13 | Pista: 20 min en el plano inclinado | The incline never had an engine. Full wagons went down, empties came up, and the rope did the rest. My mother called it the only honest machine in the Valley: nothing in, nothing out, just weight. |
 | 14 | Pista: 40 min en el plano inclinado | If the empties won't climb, look at what's coming down. The Company ran it heavy at the top and light at the bottom, always. Load the top. |
 | 15 | Se despierta el plano inclinado | That's the gorge open. First time anything's gone down that rope in thirty years. The three basins are past it. Mind the weather; it rains down there like it's being paid. |
@@ -160,7 +160,7 @@ Fuera del guion aprobado ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)).
 
 | Id | Inglés | Español |
 | --- | --- | --- |
-| xH1 | The coast line was single track, with a loop halfway for two trains to pass. The drivers carried a brass token, and whoever held it owned the line. The question was always where you waited for it. | La línea de la costa era de vía única, con un apartadero a medio camino para que se cruzaran dos trenes. Los maquinistas llevaban un bastón de latón, y quien lo tenía era el dueño de la línea. La cuestión era siempre dónde esperabas a que te lo dieran. |
+| xH1 | The coast line was single track, with a loop halfway for two trains to pass. The drivers carried a brass token, and whoever held it owned the line. The question was always where you waited for it. | La línea de la costa era de vía única, con un apartadero a medio camino para que se cruzaran dos trenes. Los maquinistas llevaban un bastón piloto de latón, y quien lo tenía era el dueño de la línea. La cuestión era siempre dónde esperabas a que te lo dieran. |
 | xH2 | Nobody waited in the middle of the single line at Halfway. You waited at the ends of the loop, where there was room. The Company put its signals where the line was cheapest. | En Halfway nadie esperaba en mitad de la vía única. Se esperaba en los extremos del apartadero, donde había sitio. La Compañía puso sus señales donde la línea salía más barata. |
 
 m27–m30 y la respuesta a la pregunta 3 están en el juego desde v0.11.0, con su español en `locale/es-ES/act3.cfg`.
@@ -177,7 +177,7 @@ xW2 cambia respecto a [acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion): dec�
 | xW2 | The still never ran on three wells. The fourth footing in the reeds is still empty, and whatever stands on it needs its own power; the Company's poles out there have been dead for years. | El alambique nunca anduvo con tres pozos. La cuarta base entre los juncos sigue vacía, y lo que se ponga encima necesita su propia corriente; los postes de la Compañía por allí llevan años muertos. |
 | xW | That's the still breathing again. Ebbwater used to say you could read by its flare at midnight. Don't let them read by it. Just let them cook. | Eso es el alambique respirando otra vez. En Ebbwater decían que a medianoche se podía leer a la luz de su llama. Que no lean con ella. Que cocinen, y ya está. |
 | xQ1 | Saint Orrin's refinery made three things out of every barrel and sold one of them. The harbourmaster said the other two were the Company's problem, until the day they weren't. | La refinería de Saint Orrin sacaba tres cosas de cada barril y vendía una. El capitán del puerto decía que las otras dos eran problema de la Compañía, hasta el día en que dejaron de serlo. |
-| xQ2 | The light oil tank on the quay has been full since the Company left, and the refinery won't turn while one of its tanks has nowhere to go. The empty footing beside it is where the Company meant to use it up. | El tanque de aceite ligero del muelle está lleno desde que se fue la Compañía, y la refinería no gira mientras uno de sus tanques no tenga adónde ir. La base vacía de al lado es donde la Compañía pensaba gastarlo. |
+| xQ2 | The light oil tank on the quay has been full since the Company left, and the refinery won't turn while one of its tanks has nowhere to go. The empty footing beside it is where the Company meant to use it up. | El tanque de petróleo ligero del muelle está lleno desde que se fue la Compañía, y la refinería no gira mientras uno de sus tanques no tenga adónde ir. La base vacía de al lado es donde la Compañía pensaba gastarlo. |
 | xQ | Tankers at Saint Orrin again, or near enough. The quay men called the tank wagons "the black train". You've just given it back to them. | Petroleros en Saint Orrin otra vez, o casi. Los del muelle llamaban a los vagones cisterna «el tren negro». Se lo acabas de devolver. |
 | 32 | The oil plate. They hit that number the month before the marsh caught fire. Nobody put up a plate for that. | La placa del petróleo. Llegaron a esa cifra el mes antes de que ardiera la marisma. Para eso nadie puso placa. |
 
@@ -203,7 +203,7 @@ En el juego desde v0.12.0 (m36–m41 y xN1). **Apuesta (19 dic 2026, Claude, v0.
 | m43b | Puede ser. Un trabajo también es una promesa, si lo miras de reojo. La mano en la palanca es la tuya, no la mía. |
 | m43c | Sin decir nada hasta el final. La mano en la palanca es la tuya, no la mía. |
 
-m42 y m43 están en el juego desde v0.12.2 (**apuesta, 19 dic 2026, Claude, tramo 12**): m42 al llegar al mando con el horno encendido, m43 al contestar o a los 90 s; las dos urgentes. Respuestas de la pregunta 5 en español: «Todo.» y «Nada. Era un trabajo.». El español de m42 y m43 es nuevo y Jorge no lo ha revisado.
+m42 y m43 están en el juego desde v0.12.2 (**apuesta, 19 dic 2026, Claude, tramo 12**): m42 al llegar al mando con el horno encendido, m43 al contestar o a los 90 s; las dos urgentes. Respuestas de la pregunta 5 en español: «Todo.» y «Nada. Era un trabajo.». El español de m42 y m43 es nuevo y Jorge no lo ha revisado; se queda, pasado a castellano: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 
 | # | Momento | Mensaje |
 | --- | --- | --- |

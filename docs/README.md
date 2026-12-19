@@ -15,6 +15,18 @@ Marcas que se usan en todas las páginas:
 - **Pendiente:** sin decidir o sin hacer.
 - **Histórico:** se decidió y luego se sustituyó; se deja para entender el código y las capturas antiguas.
 
+## Idioma
+
+**Decidido (19 dic 2026, Jorge en el chat, «Los textos deben ser en castellano no en español latino»).** El español del juego (`locale/es-ES`), el de la radio en [radio-guion.md](radio-guion.md) y el de `marketing/es/` es castellano peninsular:
+
+- **Los términos del juego, los del es-ES oficial de Factorio** (`data/*/locale/es-ES/` de la instalación, solo para leer): petróleo crudo, pesado y ligero (no «aceite»), motor de vapor, bomba costera, perforadora a combustión, paquete de ciencia, torreta ametralladora, vía, barra de acero, Vulcano, centro de mando; los nombres de las tecnologías, en español (Trenes, Procesamiento de petróleo, Módulo de calidad…); los menús, como los dice el juego (Ajustes > Configuración de mods, el modo libre). Los nombres propios del Valle y de la Compañía (Grindle Row, Upcast Station…) y «Space Age» se quedan en inglés, igual que las cabeceras del changelog (`Features:`, `Bugfixes:`…), que el portal exige así.
+- **Pretérito perfecto para lo reciente** o de hoy («la baliza ha encontrado», «les he dicho»); el indefinido, para el pasado cerrado (los tiempos de la Compañía, la abuela de Morwen).
+- **Comillas «»**, con “ ” dentro si hace falta; número con punto de millar (1.200) y espacio antes del % (10 %).
+- **Vosotros** para varios y **tú** para el jugador, con el género neutro («te doy la bienvenida», «llevar 10 minutos sin avanzar», no «bienvenido» ni «atascado»).
+- **Léxico de España:** cotilleo, en directo, de media, del juego base, cierre inesperado, gráficos; nada de calcos del inglés («Eso es sincero», «parecen cuidado»). Morwen habla un castellano llano de mayor de pueblo.
+
+La auditoría que aplicó la regla a todo el texto (v0.14.6) está resumida en [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
+
 ## Índice
 
 | Página | Qué cubre | Estado |

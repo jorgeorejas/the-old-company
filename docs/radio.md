@@ -40,7 +40,7 @@ Nombres inventados del lore: relé 7, Tomos (el del lavadero), Saint Orrin.
 - Botón con icono (`relay-radio.png`) en el `mod_gui` button flow, arriba a la izquierda, junto a Informatron. Jorge pidió que no fuera un botón de texto.
 - Historial: botón «Historial» y clic derecho en el botón de radio; mensajes numerados por llegada con hora h:mm:ss.
 - Textos en `locale/<idioma>/radio.cfg` (sección `[toc-radio]`), nunca en Lua.
-- **Apuesta:** mensajes inventados fuera del guion para cosas que el guion no cubría: xL, xP (acto I) y xS2–xS4 (ruinas de señales 2–4, en `scripts/signals/radio.lua`). Jorge no los ha revisado.
+- **Apuesta:** mensajes inventados fuera del guion para cosas que el guion no cubría: xL, xP (acto I) y xS2–xS4 (ruinas de señales 2–4, en `scripts/signals/radio.lua`). Jorge no los ha revisado; se quedan, con su español en castellano: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 - En el escenario de pruebas la radio espera 1 min entre mensajes en vez de 10.
 - **Apuesta (18 dic 2026, Claude, v0.10.1, tras la octava ronda de partidas a ciegas):** un sitio que Morwen nombra lleva una marca en el mapa (icono, sin texto) la primera vez: Hollow Cross (m19), Tallyman's Crossing (m18, xT1, xT2, xB), el pozo Maestro (m24, m25) y la costa, en el rótulo «To the coast» (m26). La marca se quita al despertar su ruina. Campo `pin` de cada mensaje (`scripts/radio-messages.lua`, `scripts/signals/radio.lua`); las marcas en `scripts/goals.lua` (`GO.PINS`). El veterano oyó esos nombres mucho antes de que una meta los marcara. Las preguntas abren la radio y lo dicen en el chat ([radio-guion.md](radio-guion.md)).
 

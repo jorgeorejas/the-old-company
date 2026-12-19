@@ -81,6 +81,6 @@ Vía única con apartadero. La Compañía partió la vía única con señales en
 - **Apuesta (18 dic 2026, Claude, v0.11.0):** Halfway Loop acortada en `geo.halfway_loop_spec`, en el patio y en la costa: línea de −199 a 199, `W_JOIN = −161`, `E_SWITCH = 141`, señales fijas en ±165, señales de la Compañía en −89 (los dos sentidos), trenes fantasma desde ±181, `area` ±170 × ±40, `footprint` y `dry` −205..205 × −9..7. Falla como la dejó la Compañía y despierta con la solución de siempre (`e2e_signals` 7/7). En la costa se construye dormida (campo `held`) hasta que se abre el acto III ([acto3.md](acto3.md#la-entrada-en-el-juego-v0110)).
 
 - Nombres definitivos (todos provisionales).
-- Que Jorge confirme las ruinas 3 y 4, y dónde van en el mapa.
+- ~~Que Jorge confirme las ruinas 3 y 4, y dónde van en el mapa.~~ Se quedan como están en el mod: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 - 2 cruces sin señalizar como misión secundaria (acto II).
 - En 2.1 las señales vienen con `automated-rail-transportation`; `rail-signals` ya no existe y el patio de pruebas la pide en vano.
