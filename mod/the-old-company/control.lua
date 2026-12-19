@@ -380,6 +380,9 @@ script.on_configuration_changed(function()
     pcall(sig.refresh_all)
   end
   storage.world_text = 3
+  -- a lit house's window glows (review of v0.14.5; it was a flat square, also in the signs
+  -- branch's own saves at world_text 3)
+  if storage.world_built then pcall(act2.village.lights_again) end
   -- every sign lettered as this version letters it (on its face, not the panel's caption)
   lib.signs_refresh()
   lib.signs_joined()

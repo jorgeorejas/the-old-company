@@ -26,6 +26,10 @@ Date: 2026-12-19
   Bugfixes:
     - Un letrero de la Compañía ya no queda sobre una vía tendida después (el de la puerta de Number One estaba sobre
       la vía de su calzada): se mueve a la casilla libre más cercana.
+    - Al pasar el ratón por un letrero de la Compañía, su nombre es «Letrero de la Compañía», no una clave
+      desconocida.
+    - Las ventanas encendidas de las casas de los pueblos brillan como las lámparas de la Compañía en vez de enseñar
+      un cuadrado naranja plano.
   Info:
     - Las partidas de versiones anteriores pasan a los letreros al cargarlas.
 ---------------------------------------------------------------------------------------------------

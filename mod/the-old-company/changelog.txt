@@ -24,6 +24,8 @@ Date: 2026-12-19
   Bugfixes:
     - A Company sign no longer stands on track laid after it (the Number One gate's sign was on its causeway's track):
       it moves to the nearest free spot.
+    - Hovering over a Company sign shows "Company sign" as its name, not an unknown key.
+    - The lit windows of the village houses glow like the Company's lamps instead of showing a flat orange square.
   Info:
     - Saves from older versions switch to the signs when loaded.
 ---------------------------------------------------------------------------------------------------

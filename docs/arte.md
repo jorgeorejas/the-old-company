@@ -84,10 +84,12 @@ Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt
 | Cinco puntos verdes del tablero de estaciones | Un **tablero** de esmalte con cinco cristales (`stationboard`); el título en su franja de arriba |
 | Raya del cable cortado | Un **rollo de cable** al pie (`coil`) |
 | Tren fantasma transparente | El tren parado de la historia, **oxidado y opaco** |
+| Cuadrado naranja de la ventana de cada casa encendida (Grindle Row, Low Kessick) | El **brillo del cristal** de las lámparas (`glow`), redondo y suave (revisión de v0.14.5) |
 
 - **Avisos que vuelven, sin cifras**: las chapas «Crude oil» y «Light oil» de los tanques del muelle (el juez no veía qué era cada tanque); el icono de Rocket fuel tachado sobre su hueco, ahora **también sin Alt** (es un aviso, como el de sin corriente del juego); la pista del aparato de testigo dice «averiado» en el título.
 - **Frases largas al hover**: «Line open to the viaduct» y el aviso del telégrafo pasan a un título corto («To the viaduct», «Company telegraph») y la frase entera al pasar el ratón.
 - **Iconos**: los letreros con icono tienen un disco crema para él; la puerta lleva el icono de la puerta, el telégrafo un poste.
+- **Al pasar el ratón** (revisión de v0.14.5): todo letrero, del ancho y la clase que sea, se llama «Company sign» («Letrero de la Compañía») en el título de la caja; los prototipos generados (`toc-sign-board-6-i`…) no tenían nombre y la caja decía «Unknown key».
 
 **Histórico (tercera pasada, `31d203b`, 19 dic 2026, sustituida el mismo día):** dos tamaños de letra (1 en chapa, 1,2 en tablón), letreros con 0,9 casillas de margen; los barcos, lámparas, barras de carga y huecos dibujados con primitivas (`draw_rectangle`, `draw_polygon`, `draw_circle`); el icono de Rocket fuel solo con Alt; las chapas de los tanques quitadas.
 

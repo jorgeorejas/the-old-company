@@ -225,9 +225,27 @@ local function light_house(h, dim)
   h.dim = dim or nil
   h.light = lib.draw("draw_light", {sprite = "utility/light_small", surface = surface, target = {h.x, h.y},
     scale = dim and 1.0 or 1.6, intensity = dim and 0.45 or 0.85, color = {1, 0.78, 0.45}, minimum_darkness = 0.2})
-  h.glow = lib.draw("draw_rectangle", {surface = surface, filled = true,
-    color = dim and {0.7, 0.5, 0.2, 0.35} or {0.9, 0.65, 0.25, 0.55},
-    left_top = {h.x - 0.4, h.y - 0.4}, right_bottom = {h.x + 0.4, h.y + 0.4}})
+  -- the lit window: the lamps' soft glass glow, tinted (review of v0.14.5, 19 dic 2026, Claude: it
+  -- was a hard orange square, the last flat shape in the world after the fourth pass)
+  h.glow = lib.lamp_glass(surface, {h.x, h.y}, dim and {0.7, 0.5, 0.2, 0.35} or {0.9, 0.65, 0.25, 0.55},
+    dim and 0.8 or 1.0)
+end
+
+-- Older saves (any before this review, the signs branch's own too): each lit house's square goes,
+-- its glow comes. On every mod update; a house already glowing is left as it is.
+function V.lights_again()
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    for _, h in ipairs(v.houses or {}) do
+      local glowing = false
+      pcall(function() glowing = h.glow and h.glow.valid and h.glow.type == "sprite" end)
+      if (h.light or h.glow) and not glowing then
+        lib.destroy_render(h.glow)
+        h.glow = lib.lamp_glass(lib.surface(), {h.x, h.y},
+          h.dim and {0.7, 0.5, 0.2, 0.35} or {0.9, 0.65, 0.25, 0.55}, h.dim and 0.8 or 1.0)
+      end
+    end
+  end
 end
 
 local function build_row(surface, d, v, r)
