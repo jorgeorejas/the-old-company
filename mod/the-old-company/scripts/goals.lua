@@ -815,6 +815,13 @@ local function drawing_cost()
   for _, z in ipairs(D.zones) do tiles = tiles + (z[3] - z[1]) * (z[4] - z[2]) end
   return {"toc-goals.ep-drawing-cost", tiles, #D.panels, #D.turrets}
 end
+-- the player is down in the Valley (dropped from Upcast to fetch something: v0.14.1)
+local function in_valley(player)
+  if not (player and player.valid) then return false end
+  local ok, here = pcall(function() return player.physical_surface end)
+  if not (ok and here) then here = player.surface end
+  return here.name == lib.SURFACE
+end
 local function on_upcast(t)
   local s = up_surface()
   if not s then return nil end
@@ -871,7 +878,9 @@ local EPILOGUE = {
   -- slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): the ending's work in orbit (one of the two,
   -- the other one not listed), the schedule to Nauvis and the flight
   {id = "ep-finish", hide = function() return ep().ending ~= "finish" end,
-   target = function()
+   target = function(player)
+     -- down in the Valley: the way back up is the old launch pad's rocket
+     if in_valley(player) then return {x = PADL.silo.x, y = PADL.silo.y, r = 8} end
      local s = up_surface()
      if not s then return nil end
      -- the wing tip with more still to lay
@@ -883,7 +892,7 @@ local EPILOGUE = {
      local x = left(zs[1]) >= left(zs[2]) and -23.5 or 23.5
      return on_upcast({x = x, y = 0.5, r = 6})
    end,
-   lines = function()
+   lines = function(player)
      local EN = lib.epilogue and lib.epilogue.endings
      if not EN then return {} end
      local t, p, g = EN.drawing()
@@ -891,7 +900,7 @@ local EPILOGUE = {
      local nxt = EN.supply_next_s and EN.supply_next_s()
      local sent = ep().supply and ep().supply.sent or 0
      if nxt then out[#out + 1] = {"toc-goals.ep-supply", sent, nxt} end
-     out[#out + 1] = {"toc-goals.ep-way-down"}
+     out[#out + 1] = in_valley(player) and {"toc-goals.ep-way-up"} or {"toc-goals.ep-way-down"}
      local held = ep().held
      if held and game.tick - held < 30 * 60 then out[#out + 1] = {"toc-goals.ep-wont-leave"} end
      return out
@@ -991,7 +1000,7 @@ local function show4(player, P)
     local body = {"toc-goals." .. goal.id}
     for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
     f.inner.body.caption = body
-    for _, l in ipairs(goal.lines and goal.lines() or {}) do lines[#lines + 1] = l end
+    for _, l in ipairs(goal.lines and goal.lines(player) or {}) do lines[#lines + 1] = l end
     if goal.techs then lines[#lines + 1] = G.tech_list(goal.chain and {techs = GO.chain(goal.techs)} or goal) end
     -- v0.14.1: the research the old launch pad will want, from the furnace line on (it is long)
     if goal.ahead and not off then

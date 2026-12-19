@@ -15,8 +15,11 @@ Date: 2026-12-19
     - Las tolvas de Number One y la meta del suministro dicen qué vagón queda junto a las dos: el segundo tras la locomotora.
     - Un tablón de obras cuenta la Confianza de las cuentas de Marrow Bank y las salda al pedir la obra.
     - El aviso de investigación parada dice dónde están tus laboratorios.
+    - Abajo en el Valle con el plano aún abierto, la meta señala el cohete de la vieja plataforma para volver a subir.
   Bugfixes:
     - Las casillas de la calzada hundida tienen nombre (Bajío).
+    - Una segunda muerte ya no le quita la chincheta de la calavera al primer cadáver: cada cadáver tiene la suya.
+    - Una partida de 0.14.0 que ya estaba con el plano oye el plan de los cohetes de suministro antes del primero.
 ---------------------------------------------------------------------------------------------------
 Version: 0.14.0
 Date: 2026-12-19

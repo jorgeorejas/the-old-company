@@ -7,6 +7,7 @@
 local M = {}
 local MESSAGES = require("scripts.radio-messages")
 local LAYOUT = require("layout")
+local DEATH = require("scripts.death")
 
 local api
 local results = {}
@@ -251,6 +252,64 @@ steps = {
       rec("first radio message arrives", false, "none by 150 s")
       return true
     end
+  end,
+  function() -- a death is never silent (v0.14.1, scripts/death.lua): run over by a locomotive
+    local p = player()
+    local s = game.surfaces[api.surface]
+    if not data.died then
+      local c = p.character
+      if not (c and c.valid) then
+        rec("a death says what and where", false, "no character to kill")
+        return true
+      end
+      -- a locomotive on a rail a few tiles east, as the cause
+      local x, y = 2 * math.floor(c.position.x / 2) + 9, 2 * math.floor(c.position.y / 2) + 1
+      local loco
+      for dy = -6, 6, 2 do
+        s.create_entity{name = "straight-rail", position = {x, y + dy}, direction = defines.direction.north, force = p.force}
+      end
+      loco = s.create_entity{name = "locomotive", position = {x, y}, direction = defines.direction.north, force = p.force}
+      local said = {}
+      local real = api.lib.print
+      api.lib.print = function(who, msg, ...) said[#said + 1] = msg return real(who, msg, ...) end
+      data.at = {x = c.position.x, y = c.position.y}
+      local ok, err = pcall(function() c.die(p.force, loco) end)
+      api.lib.print = real
+      data.died = game.tick
+      data.loco = loco ~= nil
+      -- the line in the chat: {"", colour, {"toc-msg.died", cause, gps}, "[/color]"}
+      local line = said[1]
+      local died = type(line) == "table" and line[3]
+      local cause = type(died) == "table" and died[2]
+      local key = type(cause) == "table" and cause[1] or "none"
+      data.line = type(died) == "table" and died[1] == "toc-msg.died"
+      data.cause = key
+      data.gps = type(died) == "table" and type(died[3]) == "string" and died[3]:match("^%[gps=") ~= nil
+      data.err = not ok and tostring(err) or nil
+      return
+    end
+    if game.tick < data.died + 30 then return end
+    local D = DEATH
+    local d = storage.deaths and storage.deaths[p.index] or {}
+    local pin = d.pins and d.pins[#d.pins] or {}
+    local tag = pin.tag
+    local pinned = tag and tag.valid and tag.icon and tag.icon.name == "signal-skull"
+    local corpse = pin.corpse and pin.corpse.valid and pin.corpse
+    local near = pinned and corpse and dist(tag.position, corpse.position) < 1
+    local want = "toc-msg.died-cause-train" -- the locomotive placed above
+    rec("a death says what and where", data.line and data.gps and data.cause == want and not data.err,
+      string.format("chat line %s, cause %s (want %s), gps %s%s", tostring(data.line), tostring(data.cause), want,
+        tostring(data.gps), data.err and (", error " .. data.err) or ""))
+    rec("a skull pin marks the corpse", pinned and near, string.format("pin %s, corpse %s", tostring(pinned),
+      corpse and string.format("at %.1f,%.1f", corpse.position.x, corpse.position.y) or "not found"))
+    D.upkeep()
+    local kept = tag and tag.valid
+    if corpse then corpse.destroy() end
+    D.upkeep()
+    local gone = not (tag and tag.valid)
+    rec("the pin stays with the corpse and goes with it", kept and gone,
+      string.format("after upkeep %s, after the corpse went %s", kept and "kept" or "gone", gone and "gone" or "still there"))
+    return true
   end,
 }
 

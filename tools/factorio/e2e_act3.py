@@ -1096,9 +1096,13 @@ CLOSE_ASK = CLOSE_MOD + """
 local books = V.settle_books()
 storage.act2.trust = 5999
 local short = WK.ask('thornfell-causeway')
-storage.act2.trust = 6200
+-- with 15.4 Trust in Marrow Bank's books, 5,990 is enough: the whole books are settled first
+storage.act2.trust = 5990
+local MB = V.state('marrow')
+MB.book = 15.4
 local ok = WK.ask('thornfell-causeway')
-rcon.print('short=' .. tostring(short) .. ' ok=' .. tostring(ok) .. ' trust=' .. V.trust() .. ' state=' .. WK.state('thornfell-causeway').state)
+rcon.print('short=' .. tostring(short) .. ' ok=' .. tostring(ok) .. ' trust=' .. V.trust() .. ' book=' .. string.format('%.1f', MB.book)
+  .. ' state=' .. WK.state('thornfell-causeway').state)
 """
 CLOSE_BUILT = CLOSE_MOD + """
 local c = L3.thornfell_causeway
@@ -1219,8 +1223,8 @@ def close(f, row):
     out = f.lua(CLOSE_ASK, mod=True)
     f.run_ticks(62 * 60)
     built = f.lua(CLOSE_BUILT, mod=True)
-    row("close: the causeway costs 6,000 Trust and is rebuilt in a minute, track across",
-        "short=false" in out and "ok=true" in out and "trust=200" in out and "state=done" in built
+    row("close: the causeway costs 6,000 Trust (Marrow Bank's books count, settled whole) and is rebuilt in a minute, track across",
+        "short=false" in out and "ok=true" in out and "trust=5 book=0.4" in out and "state=done" in built
         and "rails=0" not in built and "shoal=0" in built and "thboard=toc-village.empty" not in built, f"{out}; {built}")
     f.lua(CLOSE_TH_FEED, mod=True)
     f.run_ticks(65 * 60)

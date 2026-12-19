@@ -13,8 +13,11 @@ Date: 2026-12-19
     - The Number One bunkers and the supply goal say which wagon stands beside both: the second behind the locomotive.
     - A notice board counts the Trust in Marrow Bank's books, and settles them when you ask for the work.
     - The note about stalled research says where your labs are.
+    - Down in the Valley with the drawing still open, the goal points to the old launch pad's rocket to go back up.
   Bugfixes:
     - The sunk causeway's tiles have a name (Shoal).
+    - A second death no longer takes the skull pin off the first corpse: each corpse keeps its own.
+    - A game from 0.14.0 already at work on the drawing hears the supply rockets' plan before the first one.
 ---------------------------------------------------------------------------------------------------
 Version: 0.14.0
 Date: 2026-12-19

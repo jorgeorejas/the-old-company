@@ -124,6 +124,16 @@ Lo que hace a los pueblos la decisión del acto IV ([acto4.md](acto4.md#la-decis
 - **Finish the work:** los pueblos se quedan en su etapa (`storage.villages_frozen`). Siguen pidiendo mercancías y dando Confianza, y el tablón de obras sigue abierto, pero ya no crecen aunque gasten de sobra. El almacén lo dice: «It stays at stage N: the furnace's steel went to the work upstairs. It still asks for goods and pays Trust.».
 - **Give it to the villages:** cada pueblo con gente sube una etapa al momento, con su fila de casas y su nota, como si hubiera crecido. El que ya está en la etapa 4 recibe 500 de Confianza. Un pueblo vacío (Thornfell antes de rehacer su calzada) se queda como está. Después siguen creciendo con normalidad.
 
+### Las cuentas de Marrow Bank cuentan para las obras (apuesta, 19 dic 2026, Claude, v0.14.1)
+
+En la décima ronda la Confianza se quedó en 5.999 de 6.000 cuatro minutos con la calzada de Number One por pedir: lo que faltaba estaba apuntado en las cuentas de Marrow Bank, que aún no las había pagado. No era redondeo (la Confianza siempre es un número entero). Desde v0.14.1:
+
+- El tablón de obras enseña junto al precio lo apuntado en las cuentas («and N in Marrow Bank's books, settled when you ask»), y el botón se puede pulsar si la Confianza más lo apuntado llega al precio; la chincheta del tablón sale con la misma cuenta.
+- Al pedir la obra con lo apuntado, las cuentas se saldan en ese momento, enteras y **sin** el 10 % de más (`village.settle_books`), con una nota en el chat; lo que sobra queda como Confianza. Si la Confianza sola llega, las cuentas no se tocan y siguen pagando a su hora con su 10 %.
+- Prueba: `e2e_act3` pide la calzada de Thornfell con 5.990 de Confianza y 15,4 apuntados (quedan 5 de Confianza y 0,4 apuntado).
+
+Código: `scripts/act2/village.lua` (`books_owed`, `settle_books`), `scripts/act2/works.lua` (`open`, `ask`, `pin_boards`).
+
 ## Pendiente
 
 - **Apuesta (17 dic 2026, Claude, integración):** manías de Saint Orrin, Marrow Bank, Ebbwater y Thornfell, etapa 4 (engranajes y motores) y calzada de Thornfell en [acto3.md](acto3.md#pueblos); calzada de Number One (2.500; 6.000 desde v0.12.0, apuesta del 19 dic 2026) en [acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one); un pueblo en la etapa 4 que «sube» recibe 500 de Confianza.

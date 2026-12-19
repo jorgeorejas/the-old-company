@@ -147,6 +147,11 @@ N.supply = supply
 -- From N.tick, while the drawing is open.
 local function send_supply()
   local S = supply()
+  -- a save from 0.14.0 already at work on the drawing hears the plan once, before the first rocket
+  if not S.told then
+    S.told = game.tick
+    lib.note({"toc-msg.supply-plan", N.SUPPLY_N, N.SUPPLY_S, N.DRAW.panels, N.DRAW.turrets})
+  end
   if game.tick < S.next then return end
   local short = N.foundation_short()
   if short <= 0 then S.next = game.tick + N.SUPPLY_S * 60 return end
@@ -455,7 +460,7 @@ function N.begin()
   lib.enqueue(tag("e7"))
   if N.ending() == "finish" then
     N.place_drawing()
-    supply()
+    supply().told = game.tick
     lib.note({"toc-msg.drawing-out", N.DRAW.tiles, N.DRAW.panels, N.DRAW.turrets})
     lib.note({"toc-msg.supply-plan", N.SUPPLY_N, N.SUPPLY_S, N.DRAW.panels, N.DRAW.turrets})
   else
