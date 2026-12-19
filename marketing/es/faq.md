@@ -30,7 +30,7 @@ Pasa el ratón por sus máquinas: muestran qué entra, qué sale y qué admite c
 Para empezar, no. Las primeras cargas de un pueblo pueden ir a pie. Desde la etapa 3 un pueblo gasta casi una mochila cada media hora, y el tren es lo cómodo: pon una parada a menos de 30 casillas del cartel del apeadero del pueblo (necesita Transporte ferroviario automatizado; un círculo en el suelo marca la zona) y otra donde cargue el tren. Un tren que ha cargado en otra parada lo descargan los vecinos en el almacén, y lo que llega en tren da la mitad más de Confianza. Basta una línea corta desde las menas de al lado; al pasar el ratón por una parada sabes si cuenta.
 
 **¿Puedo quitar la ayuda?**
-Sí, cada parte por separado, en Ajustes > Configuración de mods: la guía de inicio, la ventana de metas y los avisos (perforadoras sin mena o sin combustible, un almacén vacío, investigación parada).
+Sí, cada parte por separado, en Ajustes > Configuración de mods: la guía de inicio, la ventana de metas y los avisos (perforadoras sin mineral o sin combustible, un almacén vacío, investigación parada).
 
 **¿En qué idiomas está?**
 En inglés y en español.

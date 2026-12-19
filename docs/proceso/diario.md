@@ -693,3 +693,5 @@ Jorge también dijo «Las decisiones abiertas decídelas tú», así que Claude 
 ![Radio, metas y letreros en castellano](../../art/screens/castellano/act4-pad-radio-metas.png)
 
 *El capítulo `act4-pad` con el cliente en español: la radio con su historial, las metas («paquetes de ciencia») y el letrero «Mando del horno» (v0.14.6).*
+
+Una segunda lectura de todo el es-ES, como jugador de España, encontró aún unos cuantos calcos: «para dar ejemplo» por *to make a point* (dice lo contrario; ahora «como escarmiento»), «Bobinando» por *Winding* (ahora «Izando»), «Ponlo como un horario» (ahora «Ponle un horario, como a un tren»), «Es de quemador», «una caja de las cuentas» y «a medio parar» en el portal. También «Ese eres tú subiendo», que tenía género (ahora «Ahí vas tú, subiendo»), «el valle» en minúscula en el epílogo, «Hollow Cross Junction» en el letrero de la ruina cuando las metas y el Ledger dicen «Nudo de Hollow Cross», y «__1__ de cimiento enviadas» sin «baldosas».

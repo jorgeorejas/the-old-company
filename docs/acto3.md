@@ -401,7 +401,7 @@ Zarpan tres barcos seguidos con la bodega llena (1.000) y sin una sola unidad ti
 
 **Apuesta (17 dic 2026, Claude, acto3.md):**
 
-- **Dónde:** en la loma del islote frente a Saint Orrin, (2240, 1175). La Compañía cortó los trenes de carbón de la calzada «para dar ejemplo» (m31), y la calzada se hundió después.
+- **Dónde:** en la loma del islote frente a Saint Orrin, (2240, 1175). La Compañía cortó los trenes de carbón de la calzada «como escarmiento» (m31), y la calzada se hundió después.
 - **Cómo se abre:** m31 salta cuando el jugador está en Saltmouth a menos de 200 casillas de Thornfell (desde el muelle de Saint Orrin se ve). Cartografía el islote y el tablón. Desde ese momento la guía muestra la secundaria «Thornfell (optional)».
 - **La obra:** tablón de obras en (2096, 1126), «Thornfell causeway», **1.000 de Confianza** (6.000 desde v0.11.3), mismo código que el puente de Emsbach (`works.lua`). Rehace la calzada con vía recta de (2104, 1132) a (2206, 1132).
 - **El pueblo:** 4 filas de casas vacías con las ventanas oscuras (x 2215–2270, y 1150–1210), almacén y tablón como los demás.

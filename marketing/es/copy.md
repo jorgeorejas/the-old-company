@@ -8,7 +8,7 @@ Aterrizas en un valle que una compañía minera abandonó hace treinta años y d
 
 ## Pitch corto (50 palabras)
 
-The Old Company es un escenario con historia para Factorio 2.1. Sus ruinas son acertijos sin texto: lees cada línea de producción muerta, fabricas la pieza que falta y despierta. Morwen Hale te acompaña por radio y los pueblos pagan en Confianza el carbón, el ladrillo y el pan. Cuatro actos y un epílogo, jugables.
+The Old Company es un escenario con historia para Factorio 2.1. Sus ruinas son acertijos sin texto: lees cada línea de producción muerta, fabricas la pieza que falta y la ruina despierta. Morwen Hale te acompaña por radio y los pueblos pagan en Confianza el carbón, el ladrillo y el pan. Cuatro actos y un epílogo, jugables.
 
 ## Puntos fuertes
 

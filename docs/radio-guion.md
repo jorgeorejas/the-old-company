@@ -147,7 +147,7 @@ En el juego desde v0.11.2 (m31, m33–m35; m32 desde v0.11.1). **Apuesta (18 dic
 
 | # | Español |
 | --- | --- |
-| 31 | Thornfell, allá arriba en la loma. Vacío desde el invierno en que la Compañía cortó los trenes de carbón para dar ejemplo. Si alguna vez te apetece demostrar que la Compañía se equivocaba, yo empezaría por ahí. |
+| 31 | Thornfell, allá arriba en la loma. Vacío desde el invierno en que la Compañía cortó los trenes de carbón como escarmiento. Si alguna vez te apetece demostrar que la Compañía se equivocaba, yo empezaría por ahí. |
 | 33 | El cargadero de mineral volcaba directamente en las bodegas de los barcos. El horario lo ponía la marea, no la Compañía, y eso los volvía locos. |
 | 34 | En el cargadero no se carga nada hasta que lo dice el agua. Fíjate en qué tiene cableado el mareógrafo. La Compañía intentó pelearse con el mar a golpe de reloj y perdió todas las veces. |
 | 35 | Mineral saliendo otra vez por encima del agua. Desde el final del cargadero se ve Number One Works. La puerta está abierta. Yo iría con cuidado; la Compañía guardaba sus mejores secretos detrás de esa tapia. |

@@ -1,4 +1,4 @@
-**The Old Company** es un escenario con historia para Factorio 2.1. Aterrizas en el Valle, donde una compañía minera tuvo sus explotaciones de carbón hasta que se fue, de golpe, hace treinta años. Todo lo que dejó sigue ahí, a medio parar.
+**The Old Company** es un escenario con historia para Factorio 2.1. Aterrizas en el Valle, donde una compañía minera tuvo sus explotaciones de carbón hasta que se fue, de golpe, hace treinta años. Todo lo que dejó sigue ahí, parado a medias.
 
 > «...relé siete, grabando. Si oyes esto, la baliza de tu cápsula ha encontrado nuestro viejo relé, y el relé te ha encontrado a ti. Te doy la bienvenida al Valle. No te fíes de los mapas de las paredes; la Compañía los dibujó para los accionistas.»
 

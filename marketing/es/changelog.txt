@@ -5,6 +5,9 @@ Date: 2026-12-19
     - Español: todos los textos están ahora en castellano peninsular, con los términos del español de Factorio
       (petróleo pesado y ligero, motor de vapor, bomba costera, paquetes de ciencia, torreta ametralladora,
       Configuración de mods) y el pretérito perfecto para lo que acaba de pasar.
+    - Español, segunda lectura: unos cuantos calcos menos («como escarmiento», «Izando», «Ponle un horario, como a
+      un tren»), «el Valle» con mayúscula en el epílogo, y la ruina de señales de Hollow Cross es «Nudo de Hollow Cross»
+      en todas partes.
   Changes:
     - La frase de Morwen con la primera placa de la Compañía batida ya no dice que la placa está «en esa pared»: puede
       ser la del lavadero o la de las caleras.
@@ -17,7 +20,7 @@ Date: 2026-12-19
       leer el nombre en el letrero, o pasa el ratón. Los principales salen también en el mapa.
     - Un letrero lleva solo nombres y avisos fijos. Una puerta cerrada o abierta, una obra rota, el mando del horno
       encendido o apagado se ven al pasar el ratón por el letrero; el mareógrafo y el reloj del telégrafo tienen una
-      esfera; una caja de señales, una lámpara junto a su marco de palancas; tus cifras (ritmos, Confianza, lo que hay
+      esfera; una caseta de señales, una lámpara junto a su marco de palancas; tus cifras (ritmos, Confianza, lo que hay
       en un almacén), al pasar el ratón por la pieza.
     - Los barcos, las esferas, las lámparas, los marcos de palancas, el tablero de estaciones del horno, el pozo del
       Maestro y las zapatas vacías son ahora objetos dibujados, no formas planas; el carbonero enseña el mineral en sus
@@ -127,7 +130,7 @@ Date: 2026-12-19
       el horno. Pasa el ratón por sus piezas.
     - Al despertarla vuelve la llave del silo de cohetes y el cohete te sube. Si al subirte no despega, /toc-board
       junto al cohete listo lo hace.
-    - Upcast Station, la nave a medio hacer de la Compañía, en órbita sobre el valle. Morwen está a bordo y tiene una
+    - Upcast Station, la nave a medio hacer de la Compañía, en órbita sobre el Valle. Morwen está a bordo y tiene una
       pregunta más. Los propulsores tienen combustible y nada con qué quemarlo.
     - Radio: los primeros mensajes del epílogo, de E1 a E6, y pistas nuevas en la plataforma y en la estación.
     - Las metas del acto IV siguen hasta la plataforma y Upcast Station.

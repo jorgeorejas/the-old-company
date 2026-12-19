@@ -5,6 +5,8 @@ Date: 2026-12-19
     - Spanish: every text is now peninsular Castilian, with the game terms of Factorio's own Spanish (petróleo
       pesado and ligero, motor de vapor, bomba costera, paquetes de ciencia, torreta ametralladora, Configuración de
       mods) and the present perfect for what has just happened.
+    - Spanish, second reading: a few calques fixed ("como escarmiento", "Izando", "Ponle un horario, como a un tren"),
+      "el Valle" capitalised in the epilogue, and the Hollow Cross signal ruin is "Nudo de Hollow Cross" everywhere.
   Changes:
     - Morwen's line on the first Company plate beaten no longer says the plate is on "that wall": it may be the
       washery's or the limekilns'.

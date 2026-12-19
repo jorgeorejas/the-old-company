@@ -74,7 +74,7 @@ return {
   ["toc-place.halfway-loop"] = 3.05,
   ["toc-place.halt"] = 4.36,
   ["toc-place.halt-of"] = 2.91,
-  ["toc-place.hollow-cross"] = 4.85,
+  ["toc-place.hollow-cross"] = 4.91,
   ["toc-place.hollowcross"] = 4.91,
   ["toc-place.incline"] = 5.64,
   ["toc-place.incline-foot"] = 1.19,
