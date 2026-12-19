@@ -10,7 +10,10 @@
 -- The one shortcut: ore, stone and coal appear in the inventory as if mined by hand (counted); in
 -- act IV, petroleum gas in the furnace's tank as if brought by fluid wagon (counted, data.gas), and
 -- the furnace ledger's open event handed to the mod's handler (no entity window opens for this
--- headless player, so the game never raises on_gui_opened). In the epilogue (0.13.0): the red,
+-- headless player, so the game never raises on_gui_opened). In orbit (0.13.1): the Company drawing's
+-- pieces (170 foundation, 12 solar panels, 4 gun turrets) appear as if made below and sent up by
+-- the pad's rocket (counted, data.drawing), and the hub's schedule is set as its window sets it.
+-- In the epilogue (0.13.0): the red,
 -- green and blue science packs for Rocket fuel's research appear as if made in the player's own
 -- lines (counted, data.packs; the labs still research them), and the console's /toc-board handed
 -- to the mod's handler as the console hands it (a headless test player types no commands).
@@ -1935,14 +1938,128 @@ addE(
     return string.format("%s, %d s, %d cycles in the minute, recipe %s", tostring(U.state), U.seconds or 0, EPI.upcast.cycles(),
       tostring(data.plant and data.plant.valid and data.plant.get_recipe() and data.plant.get_recipe().name))
   end),
-  function()
-    local ok = EPI.upcast.oxidiser() > 0 and goal_id() == "none"
-    local body = "a4-end-" .. tostring(storage.act4.ending)
+  until_("Upcast awake: oxidiser in the thrusters; E7 (e7f) and the goal turns to the Company's drawing", function()
+    return EPI.upcast.oxidiser() > 0 and heard_e("e7f") and goal_id() == "ep-finish"
+  end, 60, function()
     local packs = {}
     for k, n in pairs(data.packs) do packs[#packs + 1] = k .. " " .. n end
-    rec("Upcast awake: oxidiser in the thrusters, the goals done (the endings in orbit are the next version)", ok,
-      string.format("oxidiser %d, goal %s, end text %s; packs as if made (counted): %s", EPI.upcast.oxidiser(), goal_id(),
-        body, table.concat(packs, ", ")))
+    return string.format("oxidiser %d, e7f %s, goal %s; packs as if made (counted): %s", EPI.upcast.oxidiser(),
+      tostring(heard_e("e7f")), goal_id(), table.concat(packs, ", "))
+  end),
+  -- 0.13.1 (slice 14): "Finish the work" in orbit, the flight and Nauvis
+  function()
+    local us = upcast_surface()
+    local ghosts = us.count_entities_filtered{name = "entity-ghost"}
+    local t = EPI.endings.drawing()
+    local tiles = t + us.count_entities_filtered{name = "tile-ghost"}
+    local ok = ghosts == EPI.endings.DRAW.panels + EPI.endings.DRAW.turrets and tiles == EPI.endings.DRAW.tiles
+    rec("the Company's drawing marked out on the wing tips: 170 tiles, 12 panels and 4 turrets to build", ok,
+      string.format("%d entity ghosts, %d tiles laid or marked", ghosts, tiles))
+    return ok and true or "stop"
+  end,
+  -- with Finish, the player's own blueprints are still refused once Upcast is awake (until Nauvis)
+  function()
+    local p = player()
+    p.clear_cursor()
+    p.cursor_stack.set_stack{name = "blueprint"}
+    p.cursor_stack.set_blueprint_entities({{entity_number = 1, name = "pipe", position = {0.5, 0.5}}})
+    local at = {x = 4.5, y = -3.5}
+    upr().said_drawing = nil
+    pcall(p.build_from_cursor, {position = at})
+    local ghosts = upcast_surface().count_entities_filtered{type = "entity-ghost", position = at, radius = 1}
+    local said = upr().said_drawing and upr().said_drawing[p.index] ~= nil
+    p.clear_cursor()
+    rec("Finish the work: a blueprint on the awake station is still refused (the Company's drawing only, until Nauvis)",
+      ghosts == 0 and said, ghosts .. " ghosts, said " .. tostring(said))
+    return true
+  end,
+  -- a schedule before the drawing is done: the hub's schedule set as its window sets it; Upcast stays
+  function()
+    local plat = storage.epilogue.platform
+    plat.schedule = {current = 1, records = {{station = "nauvis"}}}
+    plat.paused = false
+    data.early_schedule = game.tick
+    return true
+  end,
+  until_("a schedule before the drawing is done: Upcast stays in the Valley's orbit and the goal says it won't leave", function()
+    if game.tick - data.early_schedule < 3 * 60 then return false end
+    local plat = storage.epilogue.platform
+    local _, g = GOALS.a4_current()
+    local lines = g and g.lines and serpent.line(g.lines()) or ""
+    return plat.paused and plat.space_location ~= nil and plat.space_location.name == "toc-valley"
+      and lines:find("ep-wont-leave", 1, true) ~= nil
+  end, 30, function()
+    local plat = storage.epilogue.platform
+    return string.format("paused %s, at %s, state %d", tostring(plat.paused), tostring(plat.space_location and plat.space_location.name), plat.state)
+  end),
+  -- the drawing's pieces come up from the ground as if made in the player's lines and sent up by the
+  -- pad's rocket (counted, data.drawing); the player moves them into the hub as the chemical plant
+  function()
+    local p = player()
+    local main = p.character and p.character.get_main_inventory()
+    data.drawing = {}
+    local hub = storage.epilogue.platform.hub
+    local moved = {}
+    for _, it in ipairs({{"space-platform-foundation", 170}, {"solar-panel", 12}, {"gun-turret", 4}}) do
+      local got = main.insert{name = it[1], count = it[2]}
+      data.drawing[it[1]] = got
+      local n = hub.insert{name = it[1], count = got}
+      if n > 0 then main.remove{name = it[1], count = n} end
+      moved[#moved + 1] = it[1] .. " " .. n
+    end
+    rec("the drawing's pieces moved from the character into the hub", true, table.concat(moved, ", ")
+      .. " (as if made below and sent up by rocket, counted)")
+    return true
+  end,
+  -- the schedule set too early is still there: done, Upcast leaves on it at once
+  until_("the hub builds the Company's drawing; done, Upcast leaves on the schedule it has", function()
+    return storage.epilogue.work_done ~= nil and (goal_id() == "ep-schedule" or storage.epilogue.departed ~= nil)
+  end, 5 * 60, function()
+    local t, pn, g = EPI.endings.drawing()
+    local s = storage.epilogue
+    local plat = s.platform
+    local us = upcast_surface()
+    local inv = plat.hub.get_inventory(defines.inventory.hub_main)
+    return string.format("%d tiles, %d panels, %d turrets, goal %s; phase %s, won %s, departed %s, state %d, at %s, paused %s; tile ghosts %d, ghosts %d; hub has %d foundation, %d panels, %d turrets",
+      t, pn, g, goal_id(), tostring(s.phase), tostring(s.won), tostring(s.departed), plat.state,
+      tostring(plat.space_location and plat.space_location.name), tostring(plat.paused),
+      us.count_entities_filtered{name = "tile-ghost"}, us.count_entities_filtered{name = "entity-ghost"},
+      inv.get_item_count("space-platform-foundation"), inv.get_item_count("solar-panel"), inv.get_item_count("gun-turret"))
+  end),
+  function()
+    local plat = storage.epilogue.platform
+    plat.schedule = {current = 1, records = {{station = "nauvis"}}}
+    data.scheduled = game.tick
+    return true
+  end,
+  until_("a schedule to Nauvis: Upcast sets off, E8 (e8f), the goal counts the km to Nauvis", function()
+    local _, g = GOALS.a4_current()
+    local lines = g and g.lines and serpent.line(g.lines()) or ""
+    return heard_e("e8f") and goal_id() == "ep-flight" and lines:find("ep-km", 1, true) ~= nil
+  end, 60, function() return string.format("state %d, goal %s", storage.epilogue.platform.state, goal_id()) end),
+  until_("Upcast reaches Nauvis: E9 (e9f), the Planets key, the plate by the hub; the drawing came through the rocks (a panel or a turret may go)", function()
+    local f = player().force
+    local _, pn, g = EPI.endings.drawing()
+    return storage.epilogue.won ~= nil and heard_e("e9f") and f.technologies["planet-discovery-vulcanus"].researched
+      and storage.epilogue.plate ~= nil and storage.epilogue.plate.valid and pn >= EPI.endings.DRAW.panels - 1
+      and g >= EPI.endings.DRAW.turrets - 1
+  end, 8 * 60, function()
+    local plat = storage.epilogue.platform
+    local t, pn, g = EPI.endings.drawing()
+    return string.format("state %d, km %s, drawing at the end %d tiles, %d panels, %d turrets", plat.state,
+      tostring(EPI.endings.km_left()), t, pn, g)
+  end),
+  until_("the victory screen, and the game goes on (free play)", function()
+    return storage.epilogue.screen ~= nil and game.finished_but_continuing
+  end, 30, function() return tostring(storage.epilogue.screen) .. " " .. tostring(game.finished_but_continuing) end),
+  function()
+    local silent = EPI.victory.silences()
+    local ok = (silent >= 4) == heard_e("e9q")
+    local drew = {}
+    for k, n in pairs(data.drawing or {}) do drew[#drew + 1] = k .. " " .. n end
+    rec("Morwen's last word: e9q only if four or more of the six questions met silence", ok,
+      string.format("%d silences, e9q %s; goal %s; drawing pieces as if made (counted): %s", silent, tostring(heard_e("e9q")),
+        goal_id(), table.concat(drew, ", ")))
     return true
   end
 )

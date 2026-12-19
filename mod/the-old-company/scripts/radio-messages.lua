@@ -128,6 +128,21 @@ return {
   e6c = {n = "E6", urgent = true},
   xU1 = {n = "new", drop_if_awake = "upcast"},
   xU2 = {n = "new", drop_if_awake = "upcast"},
+  -- slice 14 (v0.13.1): the endings in orbit, the flight and Nauvis (scripts/epilogue/endings.lua,
+  -- victory.lua); after the victory only the postcards (`after_end`), each with its picture
+  e7f = {n = "E7", urgent = true},
+  e7v = {n = "E7", urgent = true},
+  e8f = {n = "E8", urgent = true},
+  e8v = {n = "E8", urgent = true},
+  e9f = {n = "E9", urgent = true, after_end = true},
+  e9v = {n = "E9", urgent = true, after_end = true},
+  e9q = {n = "E9", urgent = true, after_end = true},
+  p1f = {n = "P1", after_end = true, postcard = "toc-postcard-1f"},
+  p1v = {n = "P1", after_end = true, postcard = "toc-postcard-1v"},
+  p2f = {n = "P2", after_end = true, postcard = "toc-postcard-2f"},
+  p2v = {n = "P2", after_end = true, postcard = "toc-postcard-2v"},
+  p3f = {n = "P3", after_end = true, postcard = "toc-postcard-3f"},
+  p3v = {n = "P3", after_end = true, postcard = "toc-postcard-3v"},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},

@@ -14,14 +14,23 @@
 --     Planets key shown;
 --   * E6, the answer's reaction and the thrusters' hint, when a player first hovers a thruster or
 --     3 minutes after E5; xU1 and xU2 at 10 and 20 minutes after E6, unless Upcast wakes first;
---   * Upcast wakes with the oxidiser plant running; the endings in orbit are slice 14.
+--   * Upcast wakes with the oxidiser plant running.
+--
+-- Slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): once Upcast is awake, E7 and the ending's work in
+-- orbit (scripts/epilogue/endings.lua: the Company's drawing, or the wings dropped to the villages),
+-- held in the Valley's orbit until it is done; the schedule to Nauvis and E8; at Nauvis the victory
+-- (scripts/epilogue/victory.lua: E9, the Planets key, the plate, the victory screen); after it the
+-- postcards (scripts/epilogue/postcards.lua). Nauvis is calmed at the start (no enemies).
 local lib = require("scripts.lib")
 local ask = require("scripts.act2.ask")
 local pad = require("scripts.act4.pad")
 local upcast = require("scripts.epilogue.upcast")
+local endings = require("scripts.epilogue.endings")
+local victory = require("scripts.epilogue.victory")
+local postcards = require("scripts.epilogue.postcards")
 
 local E = {}
-E.pad, E.upcast = pad, upcast
+E.pad, E.upcast, E.endings, E.victory, E.postcards = pad, upcast, endings, victory, postcards
 E.E5_WAIT = 10        -- seconds after E4
 E.E6_WAIT = 3 * 60    -- seconds after E5 with no thruster hovered
 E.PATENTS = {"space-platform", "toc-upcast-propellant"}
@@ -72,6 +81,7 @@ function E.start(ending)
     pcall(remote.call, "space_finish_script", "set_no_victory", true)
   end
   upcast.create()
+  victory.calm_nauvis()
   pad.stir()
   lib.enqueue(ending == "finish" and "e1f" or (ending == "villages" and "e1v" or "e1s"))
   return true
@@ -103,10 +113,16 @@ end
 function E.on_player_changed_surface(event)
   local player = game.get_player(event.player_index)
   if not (player and player.valid) then return end
+  postcards.on_player_changed_surface(player)
   local ok, here = pcall(function() return player.physical_surface end)
   if not ok then here = player.surface end
   local s = upcast.surface()
   if not (s and here == s) then return end
+  E.arrive()
+end
+
+-- Aboard for the first time (also the epilogue chapter's start, tools/factorio/chapter.py).
+function E.arrive()
   local s = st()
   if s.arrived then return end
   s.arrived = game.tick
@@ -159,12 +175,27 @@ function E.tick()
       if t >= lib.HINT2_MINUTES * 3600 then lib.enqueue("xU2") end
     end
   end
+  -- slice 14: the ending's work once Upcast is awake, the hold, the flight, the victory
+  if lib.is_awake(upcast.ID) and not s.phase then endings.begin() end
+  endings.tick()
+  victory.tick()
 end
 
 -- Every 10 s.
 function E.upkeep()
   pad.upkeep()
-  if E.started() then upcast.upkeep() end
+  if E.started() then
+    upcast.upkeep()
+    endings.upkeep()
+    postcards.upkeep()
+  end
+end
+
+-- Upcast's state changed (on_space_platform_changed_state): held, on its way, at Nauvis.
+function E.on_platform_state(event)
+  if not E.started() then return end
+  endings.on_state(event)
+  victory.on_state(event)
 end
 
 ---------------------------------------------------------------------------
@@ -181,6 +212,16 @@ function E.setup()
     end
     s.version = 1
   end
+  -- 0.13.1 (slice 14): a station made by 0.13.0 gets its rock-breakers and wing frames; Nauvis is
+  -- calmed; a station already awake starts its ending's work on the next second (E.tick)
+  if s.version < 2 then
+    if s.start_tick then
+      local us = upcast.surface()
+      if us then upcast.extras(us) end
+      victory.calm_nauvis()
+    end
+    s.version = 2
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -194,8 +235,8 @@ end
 
 function E.status()
   local s = storage.epilogue or {}
-  return {"toc-epilogue.status", s.start_tick and (s.ending or "skipped") or "-", pad.status(), upcast.status(),
-    tostring(s.arrived ~= nil)}
+  return {"", {"toc-epilogue.status", s.start_tick and (s.ending or "skipped") or "-", pad.status(), upcast.status(),
+    tostring(s.arrived ~= nil)}, " · ", endings.status(), " · ", victory.status(), " · ", postcards.status()}
 end
 
 -- /toc-epilogue (debug): the decision taken if it was not ("finish"), so the epilogue starts.

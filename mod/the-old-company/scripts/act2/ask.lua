@@ -98,6 +98,9 @@ end
 function A.reaction(q, base)
   local a = answers()[q]
   A.close(q)
+  -- after the first ship reached Nauvis (v0.13.1) the radio says only the postcards: a question
+  -- still open closes without a word (its reaction would never play)
+  if storage.epilogue and storage.epilogue.won then return end
   if not a then lib.note({"toc-ui.ask-decided-silence"}) end
   lib.enqueue(base .. (a or "c"))
 end

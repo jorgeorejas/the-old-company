@@ -851,13 +851,78 @@ local EPILOGUE = {
      return {{"toc-goals.ep-oxidiser-line", math.min(R.seconds or 0, 60), 60, cycles, 10}}
    end,
    done = function() return ep_off() or up_r().state == "awake" end},
+  -- slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): the ending's work in orbit (one of the two,
+  -- the other one not listed), the schedule to Nauvis and the flight
+  {id = "ep-finish", hide = function() return ep().ending ~= "finish" end,
+   target = function()
+     local s = up_surface()
+     if not s then return nil end
+     -- the wing tip with more still to lay
+     local function left(z)
+       local ok, c = pcall(s.count_tiles_filtered, {area = {{z[1], z[2]}, {z[3], z[4]}}, name = "space-platform-foundation"})
+       return (z[3] - z[1]) * (z[4] - z[2]) - (ok and c or 0)
+     end
+     local zs = UPL.drawing.zones
+     local x = left(zs[1]) >= left(zs[2]) and -23.5 or 23.5
+     return on_upcast({x = x, y = 0.5, r = 6})
+   end,
+   lines = function()
+     local EN = lib.epilogue and lib.epilogue.endings
+     if not EN then return {} end
+     local t, p, g = EN.drawing()
+     local out = {{"toc-goals.ep-drawing", t, EN.DRAW.tiles, p, EN.DRAW.panels, g, EN.DRAW.turrets}}
+     local held = ep().held
+     if held and game.tick - held < 30 * 60 then out[#out + 1] = {"toc-goals.ep-wont-leave"} end
+     return out
+   end,
+   done = function() return ep_off() or ep().work_done ~= nil or ep().won ~= nil end},
+  {id = "ep-villages", hide = function() return ep().ending == "finish" end,
+   target = function()
+     local R = up_r()
+     for _, f in pairs(R.frames or {}) do
+       if f.valid then return on_upcast({x = f.position.x, y = f.position.y, r = 3}) end
+     end
+     return on_upcast({x = 0, y = 0, r = 3})
+   end,
+   lines = function()
+     local EN = lib.epilogue and lib.epilogue.endings
+     if not EN then return {} end
+     local out = {{"toc-goals.ep-pods", EN.landed(), EN.pods_needed(), EN.sections()}}
+     local held = ep().held
+     if held and game.tick - held < 30 * 60 then out[#out + 1] = {"toc-goals.ep-wont-leave"} end
+     if ep().morwen and not ep().morwen.landed then out[#out + 1] = {"toc-goals.ep-morwen"} end
+     return out
+   end,
+   done = function() return ep_off() or ep().work_done ~= nil or ep().won ~= nil end},
+  {id = "ep-schedule",
+   target = function() return on_upcast({x = 0, y = 0, r = 3}) end,
+   done = function() return ep_off() or ep().departed ~= nil or ep().won ~= nil end},
+  {id = "ep-flight",
+   lines = function()
+     local EN = lib.epilogue and lib.epilogue.endings
+     local km = EN and EN.km_left()
+     if km then return {{"toc-goals.ep-km", km}} end
+     return {}
+   end,
+   done = function() return ep_off() or ep().won ~= nil end},
 }
 for _, g in ipairs(EPILOGUE) do g.epilogue = true; GO.ACT4[#GO.ACT4 + 1] = g end
+local function hidden(g, off)
+  if off and g.epilogue then return true end
+  if g.hide then
+    local ok, h = pcall(g.hide)
+    return ok and h
+  end
+  return false
+end
+GO.hidden = hidden
 
 local function a4_current()
   for i, g in ipairs(GO.ACT4) do
-    local ok, d = pcall(g.done)
-    if not (ok and d) then return i, g end
+    if not (g.hide and hidden(g, false)) then
+      local ok, d = pcall(g.done)
+      if not (ok and d) then return i, g end
+    end
   end
 end
 GO.a4_current = a4_current
@@ -872,12 +937,17 @@ local function show4(player, P)
   local idx, goal = a4_current()
   -- without the epilogue (no Space Age) its goals are not listed: the act ends at the decision
   local off = ep_off()
-  local n = 0
-  for _, g in ipairs(GO.ACT4) do if not (off and g.epilogue) then n = n + 1 end end
-  f.head.count.caption = {"toc-goals.count-a4", idx and (idx - 1) or n, n}
+  local n, before = 0, 0
+  for i, g in ipairs(GO.ACT4) do
+    if not hidden(g, off) then
+      n = n + 1
+      if idx and i < idx then before = before + 1 end
+    end
+  end
+  f.head.count.caption = {"toc-goals.count-a4", idx and before or n, n}
   local list = {""}
   for i, g in ipairs(GO.ACT4) do
-    if not (off and g.epilogue) then
+    if not hidden(g, off) then
       -- each line with its newline in one piece: a localised string takes at most 20 parameters
       local item = {(not idx or i < idx) and "toc-goals.a3-item-done" or (i == idx and "toc-goals.a3-item-now")
         or "toc-goals.a3-item-open", {"toc-goals." .. g.id .. "-name"}}
@@ -890,7 +960,12 @@ local function show4(player, P)
   if not goal then
     local e = a4().ending
     local tail = off and "-ground" or ""
-    f.inner.body.caption = e and {"toc-goals.a4-end-" .. e .. tail} or {"toc-goals.a4-end" .. tail}
+    if ep().won then
+      -- after Nauvis (v0.13.1): free play
+      f.inner.body.caption = {"toc-goals.ep-end"}
+    else
+      f.inner.body.caption = e and {"toc-goals.a4-end-" .. e .. tail} or {"toc-goals.a4-end" .. tail}
+    end
   else
     local body = {"toc-goals." .. goal.id}
     for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end

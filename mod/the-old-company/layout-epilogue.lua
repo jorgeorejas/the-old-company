@@ -85,5 +85,38 @@ return {
     -- "no path" and raises an alert on the ground before anyone has been up)
     collector = {x = -0.5, y = -17.5},
     crusher = {x = -3, y = -14.5},
+
+    -- Slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): the rest of the Company's plan.
+    -- Four rock-breakers, two at the bow and two at the stern, asleep with a hundred magazines
+    -- each until Upcast wakes (2 x 2, centres on whole numbers; clear of the collector, the crusher,
+    -- the thrusters and their pipes).
+    rock_breakers = {{-4, -17}, {4, -17}, {-7, 13}, {7, 13}},
+    breaker_ammo = 100,
+    -- Ten wing frames, half built (4 x 4), on the laid part of each wing: what "Give it to the
+    -- villages" strips and drops in pods, two sections a pod.
+    frames = {{-13, 0}, {-18, -6}, {-18, -2}, {-18, 2}, {-18, 6}, {13, 0}, {18, -6}, {18, -2}, {18, 2}, {18, 6}},
+    sections_per_pod = 2,
+    -- "Finish the work": the Company's drawing, the wing tips still to lay (x -26..-21 and
+    -- 21..26, y -8..9: 170 tiles), twelve solar panels and four gun turrets on them.
+    drawing = {
+      zones = {{-26, -8, -21, 9}, {21, -8, 26, 9}},
+      panels = {{-24.5, -6.5}, {-24.5, -0.5}, {-24.5, 5.5}, {-21.5, -6.5}, {-21.5, -0.5}, {-21.5, 5.5},
+        {24.5, -6.5}, {24.5, -0.5}, {24.5, 5.5}, {21.5, -6.5}, {21.5, -0.5}, {21.5, 5.5}},
+      turrets = {{-25, -3}, {-25, 3}, {25, -3}, {25, 3}},
+      -- where the counts are read: both wing tips with their edges
+      areas = {{{-26, -8}, {-20, 9}}, {{20, -8}, {26, 9}}},
+    },
+    -- the "First ship to Nauvis" plate, by the hub
+    plate = {x = 3.5, y = 3.5},
   },
+
+  -- "Give it to the villages": where each village's pod lands (Valley tiles; act III's from
+  -- layout-act3.lua drops), and Morwen's own pod after the last, at Saint Orrin's harbour.
+  drops = {
+    grindle = {x = 720, y = -10},
+    lowkessick = {x = 1030, y = 752},
+  },
+  morwen_drop = {x = 2026, y = 1094},
+  -- the route to Nauvis (data-epilogue.lua): about two minutes with the two thrusters
+  route_km = 6000,
 }

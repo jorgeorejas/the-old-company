@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.13.1
+Date: 2026-12-19
+  Features:
+    - Los finales en órbita. «Terminar la obra»: construye Upcast Station como la dibujó la Compañía, con lo que
+      metas en el centro. «Dárselo a los pueblos»: desmonta las alas y bájaselas a los pueblos en cápsulas.
+    - Las rompe-rocas de Upcast mantienen el camino despejado. Dale un horario a Nauvis cuando acabe su trabajo.
+    - Primera nave a Nauvis: la llave de los planetas, una placa junto al centro, una línea en el libro de cuentas
+      y la pantalla de victoria. Puedes seguir jugando.
+    - Después del final, Morwen manda tres postales, con imagen.
+    - Nauvis y los demás planetas son tranquilos.
+---------------------------------------------------------------------------------------------------
 Version: 0.13.0
 Date: 2026-12-19
   Features:

@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.13.1
+Date: 2026-12-19
+  Features:
+    - The endings in orbit. "Finish the work": build Upcast Station as the Company drew it, from what you put
+      into the hub. "Give it to the villages": take the wings down and drop them to the villages in cargo pods.
+    - Upcast's rock-breakers keep the path clear. Give it a schedule to Nauvis once its work is done.
+    - First ship to Nauvis: the Planets key, a plate by the hub, a line in the Ledger and the victory screen.
+      You can keep playing.
+    - After the end, Morwen sends three postcards, with pictures.
+    - Nauvis and the other planets are peaceful.
+---------------------------------------------------------------------------------------------------
 Version: 0.13.0
 Date: 2026-12-19
   Features:

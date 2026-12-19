@@ -6,6 +6,7 @@ what a player would see (an AI agent, usually).
     python3 -m tools.factorio.play new GAME --chapter act4   # starts at act IV (acts I-III done by script)
     python3 -m tools.factorio.play new GAME --chapter act4-control   # at the furnace offices, the furnace lit
     python3 -m tools.factorio.play new GAME --chapter act4-pad   # by the furnace control, decided: the old launch pad next
+    python3 -m tools.factorio.play new GAME --chapter epilogue   # by the ready rocket, Upcast awake: the endings in orbit next
     python3 -m tools.factorio.play act GAME 'ACTIONS'  # ACTIONS: a JSON list (see `help`)
     python3 -m tools.factorio.play look GAME           # the last observation again
     python3 -m tools.factorio.play undo GAME           # forget the last turn
@@ -184,6 +185,8 @@ stops after 10 minutes of game time.
        locomotive's window (in reach). Wait types: time and inactivity ("seconds"), full, empty,
        item_count / fluid_count / circuit (with "signal", "op", "value"), passenger_present,
        passenger_not_present; "and": true joins a condition to the one before it.
+       "at" a space platform's hub: the platform's schedule, as its hub window sets it; the stops
+       are planets (e.g. {"station": "nauvis"}).
   {"do": "auto", "at": [x, y]} / {"do": "manual", "at": [x, y]}   set the train going on its
        schedule (it needs fuel in a locomotive: "insert" coal), or stop it taking orders.
   {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger; a rocket silo
@@ -993,6 +996,8 @@ def _view(V, w, nm):
         w(f"  Trees: {t['n']}; nearest at " + ", ".join(_p(p) for p in t["nearest"]))
     if V.get("rocks"):
         w("  Rocks and the like: " + ", ".join(f"{nm('entity', r['name'])} {_p(r['pos'])}" for r in V["rocks"]))
+    if V.get("space"):
+        w(f"  Empty space around the platform's foundation: {V['space']} tiles (nothing stands there until foundation is laid)")
     if V.get("water"):
         x = V["water"]
         w(f"  Water: {x['tiles']} tiles, from {_p(x['from'])} to {_p(x['to'])}; nearest {_p(x['nearest'])}")

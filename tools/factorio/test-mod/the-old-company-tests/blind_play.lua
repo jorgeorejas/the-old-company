@@ -80,7 +80,14 @@ local function ok(msg) results[#results + 1] = {ok = true, text = msg} end
 local function fail(msg) results[#results + 1] = {ok = false, text = msg} end
 local function warn(msg) results[#results + 1] = {ok = true, warn = true, text = msg} end
 
-local function inv() return player().get_main_inventory() end
+-- Aboard a space platform the player looks on from the hub and the character waits inside it: its
+-- inventory is what the inventory window shows (v0.13.1)
+local function inv()
+  local p = player()
+  local c = p.character
+  if c and c.valid and p.controller_type ~= defines.controllers.character then return c.get_main_inventory() end
+  return p.get_main_inventory()
+end
 local function count(item) local i = inv() return i and i.get_item_count(item) or 0 end
 
 local function item_name(name)
@@ -2040,6 +2047,24 @@ ACT.schedule = function(a)
     recs[#recs + 1] = {station = st.station, wait_conditions = conds}
   end
   if #recs == 0 then return nil, "schedule needs \"stops\": [{\"station\": NAME, \"wait\": [{\"type\": \"full\"}]}]" end
+  -- a space platform's hub (v0.13.1): its window's schedule, planets for stations
+  local hub = target_entity(a, "at")
+  if hub and hub.valid and hub.type == "space-platform-hub" then
+    return approach_then(hub, "reach", {step = function()
+      local plat = hub.valid and hub.surface.platform
+      if not plat then return "it is gone" end
+      local names, bad = {}, {}
+      for _, r in ipairs(recs) do
+        names[#names + 1] = r.station
+        if not prototypes.space_location[r.station] then bad[#bad + 1] = r.station end
+      end
+      if #bad > 0 then return "the hub's schedule lists planets and space locations; there is none called " .. table.concat(bad, ", ") end
+      local oks, err = pcall(function() plat.schedule = {current = 1, records = recs} end)
+      if not oks then return "the hub won't take that schedule (" .. tostring(err) .. ")" end
+      ok("the platform's schedule is now: " .. table.concat(names, " → ") .. (plat.paused and " (the platform is paused)" or ""))
+      return true
+    end})
+  end
   local e, why = train_of(a)
   if not e then return nil, why end
   return approach_then(e, "reach", {step = function()
@@ -3486,8 +3511,11 @@ local function view(p)
   end
   table.sort(V.things, function(x, y) return x.d < y.d end)
   for _, b in pairs(V.things) do b.d = nil end
-  -- water
-  local water = s.count_tiles_filtered{area = area, collision_mask = "water_tile"}
+  -- water (a space platform's empty space is no water: v0.13.1)
+  local water = s.platform and 0 or s.count_tiles_filtered{area = area, collision_mask = "water_tile"}
+  if s.platform then
+    V.space = s.count_tiles_filtered{area = area, name = "empty-space"}
+  end
   if water > 0 then
     local best, bd
     local x1, y1, x2, y2 = 1e9, 1e9, -1e9, -1e9

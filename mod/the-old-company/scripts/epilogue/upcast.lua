@@ -17,6 +17,14 @@
 --
 -- Awake (this slice): the siren, the colours, the thrusters ready with oxidiser in them; the two
 -- endings in orbit, the flight to Nauvis and the victory are slice 14.
+--
+-- Slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): four rock-breakers (the Company's gun turrets,
+-- a hundred magazines each) at the bow and the stern, asleep until Upcast wakes, and ten wing
+-- frames on the wings, locked until "Give it to the villages" takes them down
+-- (scripts/epilogue/endings.lua); a station made by 0.13.0 gets them on loading (U.extras). The
+-- Company keeps the water and the ore topped up until Nauvis, awake too (the station's own crusher
+-- line was never built: replaced design in docs/epilogo-impl.md «Histórico»). Blueprints: free once
+-- awake with "Give it to the villages"; with "Finish the work" only from Nauvis on.
 local lib = require("scripts.lib")
 local LE = require("layout-epilogue")
 local pad = require("scripts.act4.pad")
@@ -121,6 +129,34 @@ local function build(surface)
   S.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
     left_top = {L.gap.x - 1.5, L.gap.y - 1.5}, right_bottom = {L.gap.x + 1.5, L.gap.y + 1.5}, draw_on_ground = true})
   lib.label(surface, {"toc-place.upcast"}, {0, -5.2}, 1.6)
+  U.extras(surface)
+end
+
+-- The rock-breakers and the wing frames (slice 14): with the station, or on loading a station made
+-- by 0.13.0. Rock-breakers sleep with the station and wake with it; frames stay locked.
+function U.extras(surface)
+  local S = R()
+  if S.extras or not S.built then return end
+  S.extras = true
+  S.breakers, S.frames = {}, {}
+  for _, p in ipairs(L.rock_breakers or {}) do
+    local e = lib.make(surface, "toc-rock-breaker", at(p))
+    if e then
+      pcall(function() e.insert{name = "firearm-magazine", count = L.breaker_ammo} end)
+      lib.hover_note(e, "up-breaker")
+      if S.state == "awake" then lib.wake(e) else lib.sleep(e) end
+      S.breakers[#S.breakers + 1] = e
+      S.entities = S.entities or {}
+      S.entities[#S.entities + 1] = e
+    end
+  end
+  for _, p in ipairs(L.frames or {}) do
+    local e = lib.make(surface, "toc-wing-frame", at(p))
+    if e then
+      lib.lock(e)
+      S.frames[#S.frames + 1] = e
+    end
+  end
 end
 
 -- Made at the decision. Returns the platform.
@@ -210,10 +246,11 @@ function U.tick()
   if S.seconds >= U.WAKE_S then wake() end
 end
 
--- Every 10 s: the Company's water and ore stay topped up while Upcast sleeps.
+-- Every 10 s: the Company's water and ore stay topped up until Upcast reaches Nauvis (slice 14:
+-- they stopped at waking before, and the oxidiser line ran dry with nothing to fill the bin).
 function U.upkeep()
   local S = R()
-  if not S.built or S.state == "awake" then return end
+  if not S.built or E().won then return end
   pcall(function()
     local n = S.water.get_fluid_count("water")
     if n < L.water_tank.amount then S.water.insert_fluid{name = "water", amount = L.water_tank.amount - n} end
@@ -230,7 +267,8 @@ function U.on_ghost(event)
   local e = event.entity
   if not (e and e.valid and U.is_on(e)) then return false end
   local S = R()
-  if S.state == "awake" then return true end
+  -- free once awake with "Give it to the villages"; with "Finish the work" from Nauvis on
+  if S.state == "awake" and (E().ending ~= "finish" or E().won) then return true end
   local player = event.player_index and game.get_player(event.player_index)
   local from_blueprint = false
   if player then pcall(function() from_blueprint = player.is_cursor_blueprint() end) end
@@ -240,7 +278,8 @@ function U.on_ghost(event)
     if not (S.said_drawing and S.said_drawing[player.index] == game.tick) then
       S.said_drawing = S.said_drawing or {}
       S.said_drawing[player.index] = game.tick
-      pcall(player.create_local_flying_text, {text = {"toc-epilogue.drawing-only"}, position = pos})
+      local key = S.state == "awake" and "toc-epilogue.drawing-only-finish" or "toc-epilogue.drawing-only"
+      pcall(player.create_local_flying_text, {text = {key}, position = pos})
     end
   end
   return true

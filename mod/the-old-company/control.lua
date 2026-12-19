@@ -425,6 +425,19 @@ script.on_event(defines.events.on_player_changed_surface, function(event)
   if BAKE then return end
   epilogue.on_player_changed_surface(event)
 end)
+-- slice 14 (v0.13.1): Upcast held, on its way, at Nauvis; the villages' pods landing; new planets
+script.on_event(defines.events.on_space_platform_changed_state, function(event)
+  if BAKE then return end
+  epilogue.on_platform_state(event)
+end)
+script.on_event(defines.events.on_cargo_pod_delivered_cargo, function(event)
+  if BAKE then return end
+  epilogue.endings.on_delivered(event)
+end)
+script.on_event(defines.events.on_surface_created, function(event)
+  if BAKE then return end
+  epilogue.postcards.on_surface_created(event)
+end)
 
 script.on_event(defines.events.on_object_destroyed, function()
   washery.on_destroyed()
@@ -502,6 +515,7 @@ local function on_gui_click(event)
   if records.on_gui_click(el, player) then return end
   if goals.on_gui_click(el, player) then return end
   if act4.decision.on_gui_click(el, player) then return end
+  if epilogue.endings.on_gui_click(el, player) then return end
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then

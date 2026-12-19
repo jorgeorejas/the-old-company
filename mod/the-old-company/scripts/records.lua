@@ -643,6 +643,15 @@ function R.fill(player, focus)
     end
   end
   if not any then add(pane, {type = "label", name = "toc_ledger_empty", caption = {"toc-records.empty"}}) end
+  -- the first ship to Nauvis (the epilogue's victory, v0.13.1): the same line as its plate
+  local ep = storage.epilogue
+  if ep and ep.won then
+    local m = math.floor((ep.played or ep.won) / 3600)
+    local h = add(pane, {type = "label", name = "toc_ledger_first_ship", style = "caption_label",
+      caption = {"toc-ending.ledger-line", string.format("%d:%02d", math.floor(m / 60), m % 60),
+        {"toc-ending.ending-" .. (ep.ending == "finish" and "finish" or "villages")}}})
+    pcall(function() h.style.top_margin = 8 end)
+  end
   if focus_el then pcall(pane.scroll_to_element, focus_el) end
 end
 

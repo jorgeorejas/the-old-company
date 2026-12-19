@@ -102,6 +102,25 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.13.1)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 14 del orden de construcción de [prototipo.md](prototipo.md), los dos finales en órbita, el vuelo, la victoria y las postales. Rama `act4`. Jorge decidió en el chat que no hace falta la grabación de la partida (la repetición).
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** el agua y la mena de la Compañía en Upcast se rellenan hasta Nauvis (no solo hasta despertar), porque sigue sin cinta de la trituradora | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** el plano de la Compañía con 12 paneles en dos columnas por ala (±21,5 y ±24,5) y 4 torretas en (±25, ±3); los armazones de ala en x = ±13 y ±18 (las posiciones del plano se pisaban) | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** la Compañía tiene las 4 torretas de su plano con cargadores hasta Nauvis, como las rompe-rocas: las puntas de las alas quedan fuera de su alcance | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** con «Give it to the villages», tantas cápsulas como pueblos con gente (hasta 5), en el orden que quiera el jugador; la de Morwen baja sola tras la última | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** una partida sin final (e1s) va por los pueblos en órbita | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** antes de acabar, Upcast en pausa y, si el horario ya la sacó, de vuelta en la órbita del Valle | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** la pantalla de victoria 3 s después de E9; los armazones se pueden desmontar tras la victoria en los dos finales | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** las postales con imagen en la ventana de la radio, compuestas de capturas del juego por `tools/factorio/postcards.py` | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** Nauvis tranquilo y sin enemigos desde `epilogue.start`; los planetas nuevos nacen tranquilos | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** la ruta del Valle a Nauvis de 6.000 km, rocas medianas solo a mitad de camino y a la mitad del pico de Nauvis–Vulcanus (en la revisión, una de cada cuatro pruebas perdió un panel del plano por el camino; a un cuarto del pico hubo vuelos sin una roca para las rompe-rocas, así que se queda en la mitad y las pruebas admiten perder un panel o una torreta) | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** capítulo `epilogue` del arnés (sobre los actos III y IV del guion, Upcast despierta con su planta de oxidante en el hueco, el cohete listo y las piezas del plano en los bolsillos) | Rama `act4` | [herramientas.md](herramientas.md) |
+| **Apuesta (revisión de v0.13.1):** al llegar a Nauvis, una pregunta de Morwen aún abierta (o una reacción pendiente de otro acto) se cierra sin reacción y sin la línea «You didn't answer Morwen…», porque la radio ya solo dice postales; para e9q cuenta como silencio | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.13.0)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 13 del orden de construcción de [prototipo.md](prototipo.md), la vieja plataforma de lanzamiento y el paso a Upcast. Rama `act4`.

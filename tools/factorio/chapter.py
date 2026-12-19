@@ -73,6 +73,15 @@ What "act4-pad" adds (v0.13.0), for the old launch pad and the step up to Upcast
   lists it and the labs by the capsule have blue packs for it.
 - The player's character stands by the furnace control, with act IV's pockets and the chemical
   plants a player running oil carries; the goals window is on "Go to the old launch pad".
+
+What "epilogue" adds (v0.13.1), for the endings in orbit, the flight and the victory (slice 14):
+
+- On top of "act4-pad" ("Finish the work"): Rocket fuel researched, the pad woken by the debug
+  wake, a chemical plant on thruster oxidiser in Upcast's gap (as the player who woke it left it)
+  and Upcast woken by the debug wake, the rocket ready. E7 has played and the Company's drawing is marked out on the wing tips.
+- The player's character stands by the silo with act IV's pockets and what the drawing takes (170
+  foundation, 12 solar panels, 4 gun turrets) plus magazines for the rock-breakers: get in the
+  rocket, put the pieces into the hub, set a schedule to Nauvis.
 """
 import hashlib
 import json
@@ -86,7 +95,7 @@ from .server import MOD_DIR, TEST_MOD_DIR, Factorio, FactorioError, data_dir
 
 HERE = Path(__file__).resolve()
 SCENARIO = "the-old-company-tests/blind-play"
-CHAPTERS = ("act3", "act4", "act4-control", "act4-pad")
+CHAPTERS = ("act3", "act4", "act4-control", "act4-pad", "epilogue")
 MINUTE = 3600
 
 V = "local V = package.loaded['__the-old-company__/scripts/act2/village.lua'] "
@@ -154,6 +163,11 @@ class _Log:
         print(line, file=sys.stderr, flush=True)
 
 
+def _late(name):
+    """Act IV and after (the epilogue is built on top of act III and act IV too)."""
+    return name.startswith("act4") or name == "epilogue"
+
+
 def build(name, save, meta):
     cache_dir().mkdir(parents=True, exist_ok=True)
     log = _Log(cache_dir() / f"{name}-build.log")
@@ -169,12 +183,14 @@ def build(name, save, meta):
         f = Factorio.start(SCENARIO)
         act1(f, log)
         act2(f, log)
-        if name.startswith("act4"):
+        if _late(name):
             act3(f, log)
-        if name in ("act4-control", "act4-pad"):
+        if name in ("act4-control", "act4-pad", "epilogue"):
             act4_control(f, log)
-        if name == "act4-pad":
+        if name in ("act4-pad", "epilogue"):
             act4_pad(f, log)
+        if name == "epilogue":
+            epilogue(f, log)
         finish(f, log, name)
         f.lua("game.tick_paused = false game.speed = 1")
         path, _ = f.save(f"chapter-{name}")
@@ -719,6 +735,8 @@ local s = game.surfaces['toc-valley']
 storage.act4.entered = storage.act4.entered or game.tick
 local ledger = s.find_entities_filtered{name = 'toc-furnace-ledger', limit = 1}[1]
 if ledger then A4.on_gui_opened({entity = ledger}) end
+-- the handler wants a player who opened it, and the chapter is built with none: read as if opened
+if storage.act4.ledger_read == nil then storage.act4.ledger_read = game.tick end
 F.force_wake()
 local R = storage.ruins.furnace
 rcon.print('ledger ' .. tostring(storage.act4.ledger_read ~= nil) .. ', furnace ' .. tostring(R and R.state))
@@ -757,6 +775,32 @@ def act4_pad(f, log):
     log("act IV: decided (debug), the epilogue started", f.lua(PAD_LUA, mod=True))
 
 
+# epilogue: the pad and Upcast woken by the debug wake, the rocket ready
+EPILOGUE_LUA = """
+local P = '__the-old-company__/'
+local PAD = package.loaded[P .. 'scripts/act4/pad.lua']
+local EP = package.loaded[P .. 'scripts/epilogue/init.lua']
+game.forces.player.technologies['rocket-fuel'].researched = true
+PAD.force_wake()
+-- the oxidiser plant in the gap, as the player who woke Upcast left it (without it the thrusters
+-- run dry and Upcast can't leave)
+local UL = package.loaded[P .. 'layout-epilogue.lua'].upcast
+local plant = EP.upcast.surface().create_entity{name = 'chemical-plant', position = {UL.gap.x, UL.gap.y}, force = 'player',
+  raise_built = true}
+if plant then plant.set_recipe('thruster-oxidizer') end
+EP.upcast.force_wake()
+local S = storage.ruins.launchpad
+local ok = pcall(function() S.silo.rocket_parts = S.silo.prototype.rocket_parts_required end)
+rcon.print('pad ' .. S.state .. ', upcast ' .. storage.ruins.upcast.state .. ', oxidiser plant ' .. tostring(plant ~= nil) .. ', rocket ready ' .. tostring(ok)
+  .. ', ending ' .. tostring(storage.epilogue.ending))
+"""
+
+
+def epilogue(f, log):
+    log("epilogue: the pad and Upcast awake (debug), the rocket ready", f.lua(EPILOGUE_LUA, mod=True))
+    f.run_ticks(5 * 60)
+
+
 def finish(f, log, name="act3"):
     # vanilla research a player has by act III (with every prerequisite)
     techs = ", ".join(f"'{t}'" for t in RESEARCH)
@@ -774,18 +818,23 @@ rcon.print(n .. ' technologies')""")
     log("research granted", got)
     base = f.lua(BASE_LUA)
     log("the base by the capsule", base)
-    if name.startswith("act4"):
+    if _late(name):
         log("the science by the capsule", f.lua(SCIENCE_LUA))
     # the player's character stands by the Maestro Pit (act III) or outside Number One's gate
     # (act IV), with a builder's pockets
-    pockets = INVENTORY4 if name.startswith("act4") else INVENTORY
+    pockets = INVENTORY4 if _late(name) else INVENTORY
     if name == "act4-pad":
         pockets = dict(INVENTORY4, **{"chemical-plant": 4})
+    if name == "epilogue":
+        # what goes up in the rocket for the Company's drawing
+        pockets = dict(INVENTORY4, **{"space-platform-foundation": 170, "solar-panel": 12, "gun-turret": 4,
+                                      "firearm-magazine": 100})
     items = ", ".join(f"{{'{k}', {v}}}" for k, v in pockets.items())
     where = ("local G = package.loaded['__the-old-company__/layout-act4.lua'].gate "
              "local w = {x = G.x - 14, y = (G.y1 + G.y2) / 2 - 8}") if name == "act4" else \
         ("local w = {x = 2358, y = 500}") if name == "act4-control" else \
         ("local w = package.loaded['__the-old-company__/layout-act4.lua'].works.control") if name == "act4-pad" else \
+        ("local w = storage.ruins.launchpad.silo.position") if name == "epilogue" else \
         "local w = storage.ruins.maestro.winder.position"
     stand = f.lua(f"""
 local s = game.surfaces['toc-valley']
@@ -803,7 +852,7 @@ rcon.print('at ' .. math.floor(pos.x) .. ',' .. math.floor(pos.y) .. (#missing >
                   mod=True)
     log("the player's character", stand)
     # what a player who did acts I and II has seen of the island (and, at act IV, the coast)
-    corner = "{2500, 1300}" if name.startswith("act4") else "{1700, 1100}"
+    corner = "{2500, 1300}" if _late(name) else "{1700, 1100}"
     f.lua("""
 local s = game.surfaces['toc-valley']
 game.forces.player.chart(s, {{-1500, -900}, CORNER})

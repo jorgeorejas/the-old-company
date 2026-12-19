@@ -23,12 +23,29 @@ steps 1-5): the old launch pad and the step up to Upcast Station.
   * all of it survives a save and a load; "Give it to the villages" (a copy of the save): E1 (e1v),
     no refill after a launch; no Lua error.
 
+Slice 14 (v0.13.1; docs/epilogo-impl.md steps 6-8 and "Después del final"): after the load, "Finish the
+work" in orbit: E7 (e7f), the Company's drawing as ghosts on the wing tips (170 tiles, 12 panels, 4
+turrets), a ghost taken away back within 10 s, a schedule set too early brings Upcast back to the
+Valley's orbit (paused, the goal says why), the drawing built by the hub from what is in it, the goal on
+to the schedule; the schedule to Nauvis: E8 (e8f), the goal counts the km; the flight with its asteroids
+(the hub stands, the rock-breakers spend magazines); a save and a load in mid-flight; at Nauvis: E9 (e9f,
+and e9q with four silences), the Planets key, the plate by the hub, the hub breakable again, the radio
+takes nothing but the postcards, the victory screen three seconds later with the game going on; the
+Ledger's line; the postcards (P1 on another planet, P2 after 1,000 more goods, P3 ten hours after P2, two
+hours apart at least); a new planet's surface peaceful. A station made by 0.13.0 gets its rock-breakers
+and wing frames on loading (epilogue setup v2). "Give it to the villages" in orbit (the second game):
+E7 (e7v), the ten frames taken down by the hub into ten wing sections, a pod to each lived-in village
+that lands on its spot (a hall, a stage up), a second pod to the same village refused, then Morwen's pod
+to Saint Orrin (Relay 7 empty, the radio "LIVE · Saint Orrin harbour"), Upcast unpaused; at Nauvis E9
+(e9v) and the victory.
+
 What needs a real player (getting in the rocket, arriving on Upcast, E4, E5, question 6, E6, building
 from the hub, blueprints refused) is in the scripted playthrough (tools/factorio/e2e_playthrough.py).
 
     python -m tools.factorio.e2e_epilogue            # starts and stops its own server
     python -m tools.factorio.e2e_epilogue --keep     # leave the server running afterwards
 """
+import re
 import shutil
 import sys
 import time
@@ -184,6 +201,218 @@ rcon.print('state=' .. tostring(UR.state) .. ' seconds=' .. tostring(UR.seconds)
 """
 
 
+# slice 14 (v0.13.1)
+ORBIT = MOD + """
+local N = EP.endings
+local plat = UP.platform()
+local us = UP.surface()
+local t, pn, g = N.drawing()
+local o = {}
+o[#o + 1] = 'phase=' .. tostring(storage.epilogue.phase) .. ' ending=' .. N.ending()
+o[#o + 1] = 'drawing=' .. t .. '/' .. pn .. '/' .. g
+o[#o + 1] = 'tile_ghosts=' .. us.count_entities_filtered{name = 'tile-ghost'} .. ' ghosts=' .. us.count_entities_filtered{name = 'entity-ghost'}
+o[#o + 1] = 'paused=' .. tostring(plat.paused) .. ' state=' .. plat.state .. ' at=' .. tostring(plat.space_location and plat.space_location.name)
+o[#o + 1] = 'pods=' .. N.landed() .. '/' .. N.pods_needed() .. ' sections=' .. N.sections()
+o[#o + 1] = 'breakers=' .. #(UR.breakers or {}) .. ' frames=' .. #(UR.frames or {})
+o[#o + 1] = 'departed=' .. tostring(storage.epilogue.departed ~= nil) .. ' won=' .. tostring(storage.epilogue.won ~= nil)
+o[#o + 1] = 'goal=' .. goal()
+rcon.print(table.concat(o, ' '))
+"""
+
+FILL_HUB = MOD + """
+local hub = UP.platform().hub
+local a = hub.insert{name = 'space-platform-foundation', count = 200}
+local b = hub.insert{name = 'solar-panel', count = 12}
+local c = hub.insert{name = 'gun-turret', count = 4}
+rcon.print('in_hub=' .. a .. '/' .. b .. '/' .. c)
+"""
+
+SCHEDULE = MOD + """
+local plat = UP.platform()
+plat.schedule = {current = 1, records = {{station = 'nauvis'}}}
+plat.paused = false
+rcon.print('ok')
+"""
+
+FLIGHT = MOD + """
+local plat = UP.platform()
+local ammo = 0
+for _, b in pairs(UR.breakers or {}) do if b.valid then ammo = ammo + b.get_item_count('firearm-magazine') end end
+local i, g = GO.a4_current()
+local lines = g and g.lines and serpent.line(g.lines()) or ''
+local dt, dp, dg = EP.endings.drawing()
+rcon.print('state=' .. plat.state .. ' km=' .. tostring(EP.endings.km_left()) .. ' hub=' .. tostring(plat.hub and plat.hub.valid) .. ' drawing=' .. dt .. '/' .. dp .. '/' .. dg
+  .. ' ammo=' .. ammo .. ' e8=' .. tostring(heard('e8f') or heard('e8v')) .. ' goal=' .. goal() .. ' lines=' .. lines:sub(1, 80)
+  .. ' won=' .. tostring(storage.epilogue.won ~= nil))
+"""
+
+VICTORY = MOD + """
+local s = storage.epilogue
+local t = f.technologies
+local plat = UP.platform()
+rcon.print('won=' .. tostring(s.won ~= nil) .. ' at=' .. tostring(plat.space_location and plat.space_location.name)
+  .. ' e9f=' .. tostring(heard('e9f')) .. ' e9v=' .. tostring(heard('e9v')) .. ' e9q=' .. tostring(heard('e9q'))
+  .. ' planets=' .. tostring(t['planet-discovery-vulcanus'].researched and t['planet-discovery-fulgora'].researched and t['planet-discovery-gleba'].researched)
+  .. ' plate=' .. tostring(s.plate ~= nil and s.plate.valid and s.plate.surface == UP.surface())
+  .. ' hub_destructible=' .. tostring(plat.hub.destructible) .. ' screen=' .. tostring(s.screen ~= nil)
+  .. ' continuing=' .. tostring(game.finished_but_continuing) .. ' goal=' .. goal())
+"""
+
+
+def orbit_finish(f, row):
+    f.run_ticks(120)
+    out = f.lua(ORBIT, mod=True)
+    row("Upcast awake: E7 (e7f) and the Company's drawing as ghosts on the wing tips (170 tiles, 12 panels, 4 turrets)",
+        "phase=work ending=finish" in out and f.lua(MOD + "rcon.print(tostring(heard('e7f')))", mod=True) == "true"
+        and "ghosts=16" in out and "goal=ep-finish" in out, out)
+    # the hub lays tiles from its starter pack: ghosts plus tiles are the 170
+    t = f.lua(MOD + """
+local us = UP.surface()
+local N = EP.endings
+local t = N.drawing()
+rcon.print(t + us.count_entities_filtered{name = 'tile-ghost'})""", mod=True)
+    row("every tile of the drawing is laid or marked", t.strip() == "170", t)
+    out = f.lua(ORBIT, mod=True)
+    row("a station made by this version has its 4 rock-breakers and 10 wing frames; the frames locked with Finish",
+        "breakers=4 frames=10" in out and f.lua(MOD + "rcon.print(tostring(UR.frames[1].minable_flag))", mod=True) == "false", out)
+    # a ghost taken away comes back within 10 s
+    f.lua(MOD + """
+local us = UP.surface()
+for _, e in pairs(us.find_entities_filtered{ghost_name = 'gun-turret'}) do e.destroy() end
+rcon.print('ok')""", mod=True)
+    f.run_ticks(11 * 60)
+    out = f.lua(MOD + "rcon.print('turret_ghosts=' .. UP.surface().count_entities_filtered{ghost_name = 'gun-turret'})", mod=True)
+    row("a turret ghost taken away is back within 10 s", "turret_ghosts=4" in out, out)
+    # a schedule before the work is done: held in the Valley's orbit, and the goal says why
+    f.lua(SCHEDULE, mod=True)
+    f.run_ticks(5 * 60)
+    out = f.lua(ORBIT, mod=True)
+    lines = f.lua(MOD + "local i, g = GO.a4_current() rcon.print(serpent.line(g.lines()))", mod=True)
+    row("a schedule set before the drawing is done: Upcast stays in the Valley's orbit, paused; the goal says it won't leave",
+        "paused=true" in out and "at=toc-valley" in out and "departed=false" in out and "ep-wont-leave" in lines, out + " | " + lines[:160])
+    out = f.lua(FILL_HUB, mod=True)
+    used, out = wait_for(f, ORBIT, "phase=go", 5 * MINUTE, step=10 * 60)
+    # the schedule set too early is still there: done, Upcast leaves at once (the goal skips to the flight)
+    row("the hub builds the drawing from what is put into it; done, Upcast is free to leave on the schedule it has",
+        "drawing=170/12/4" in out and "phase=go" in out and "paused=false" in out and ("goal=ep-schedule" in out or "goal=ep-flight" in out),
+        f"{used / 60:.0f} s; {out}")
+    # the station's oxidiser plant may have been taken out by a test before: it is in the gap
+    f.lua(SCHEDULE, mod=True)
+    used, out = wait_for(f, FLIGHT, "state=2", MINUTE, step=5 * 60)
+    f.run_ticks(5 * 60)
+    out = f.lua(FLIGHT, mod=True)
+    row("a schedule to Nauvis: Upcast sets off, E8 (e8f), the goal counts the km",
+        "state=2" in out and "e8=true" in out and "goal=ep-flight" in out and "ep-km" in out, out)
+    return out
+
+
+def flight_to_victory(f, row, tag):
+    used, out = wait_for(f, VICTORY, "won=true", 8 * MINUTE, step=30 * 60)
+    fl = f.lua(FLIGHT, mod=True)
+    ok = "won=true" in out and "hub=true" in fl and "ammo=400" not in fl
+    if tag == "Finish":
+        # the drawing came through (its turrets kept in magazines): a rock may still take one panel or
+        # one turret on the way (Space Age as usual; the hub puts back what it has spares of)
+        m = re.search(r"drawing=(\d+)/(\d+)/(\d+)", fl)
+        ok = ok and m is not None and int(m.group(2)) >= 11 and int(m.group(3)) >= 3
+    row(f"the flight: Upcast reaches Nauvis with its hub standing, the rock-breakers spent magazines ({tag})",
+        ok, f"{used / 60:.0f} s; {fl}")
+    f.run_ticks(4 * 60)
+    return f.lua(VICTORY, mod=True)
+
+
+def after_victory(f, row):
+    out = f.lua(MOD + """
+local lib = package.loaded[P .. 'scripts/lib.lua']
+lib.enqueue('xU1') lib.enqueue('m40')
+local ok = R.queued.xU1 == nil and R.queued.m40 == nil
+rcon.print('radio_quiet=' .. tostring(ok))""", mod=True)
+    row("after the victory the radio takes nothing but the postcards", "radio_quiet=true" in out, out)
+    out = f.lua(MOD + """
+local C = EP.postcards
+local c = storage.epilogue.cards
+C.due(1)
+C.upkeep()
+local p1 = R.queued.p1f == true or sent('p1f')
+-- 1,000 more goods at Grindle Row: P2 is due, and waits two hours after P1
+local V = package.loaded[P .. 'scripts/act2/village.lua']
+V.state('grindle').used.coal = (V.state('grindle').used.coal or 0) + 1000
+C.upkeep()
+local p2_early = R.queued.p2f == true or sent('p2f')
+c.last = game.tick - C.GAP
+C.upkeep()
+local p2 = R.queued.p2f == true or sent('p2f')
+-- ten hours after P2, P3
+c.sent[2] = game.tick - C.P3_AFTER
+c.last = game.tick - C.GAP
+C.upkeep()
+local p3 = R.queued.p3f == true or sent('p3f')
+rcon.print('p1=' .. tostring(p1) .. ' p2_early=' .. tostring(p2_early) .. ' p2=' .. tostring(p2) .. ' p3=' .. tostring(p3))""", mod=True)
+    row("postcards: P1 on another planet; P2 after 1,000 more goods, not within two hours of P1; P3 ten hours after P2",
+        "p1=true p2_early=false p2=true p3=true" in out, out)
+    f.run_ticks(60 * 60)
+    out = f.lua(MOD + """
+local ok = false
+for _, l in ipairs(R.log) do if l.id == 'p1f' then ok = true end end
+local s = game.planets['vulcanus'].create_surface()
+rcon.print('p1_heard=' .. tostring(ok) .. ' vulcanus_peaceful=' .. tostring(s.peaceful_mode) .. ' nauvis_peaceful=' .. tostring(game.surfaces.nauvis.peaceful_mode))""", mod=True)
+    row("the postcard plays with its picture's line; a new planet's surface is peaceful, and Nauvis",
+        "p1_heard=true vulcanus_peaceful=true nauvis_peaceful=true" in out, out)
+
+
+def migrate_extras(f, row):
+    out = f.lua(MOD + """
+for _, e in pairs(UR.breakers or {}) do if e.valid then e.destroy() end end
+for _, e in pairs(UR.frames or {}) do if e.valid then e.destroy() end end
+UR.breakers, UR.frames, UR.extras = nil, nil, nil
+storage.epilogue.version = 1
+EP.setup()
+rcon.print('breakers=' .. #(UR.breakers or {}) .. ' frames=' .. #(UR.frames or {}) .. ' version=' .. storage.epilogue.version)""", mod=True)
+    row("a station made by 0.13.0 gets its rock-breakers and wing frames on loading (epilogue setup v2)",
+        "breakers=4 frames=10 version=2" in out, out)
+
+
+def orbit_villages(f, row):
+    f.run_ticks(120)
+    out = f.lua(ORBIT, mod=True)
+    e7 = f.lua(MOD + "rcon.print(tostring(heard('e7v')))", mod=True)
+    row("Give it to the villages, Upcast awake: E7 (e7v); no drawing; the frames can come down; the goal is the wings",
+        e7 == "true" and "ending=villages" in out and "ghosts=0" in out and "goal=ep-villages" in out
+        and f.lua(MOD + "rcon.print(tostring(UR.frames[1].minable_flag))", mod=True) == "true", e7 + " " + out)
+    f.lua(MOD + "for _, e in pairs(UR.frames) do if e.valid then e.order_deconstruction('player') end end rcon.print('ok')", mod=True)
+    used, out = wait_for(f, ORBIT, "sections=10", 3 * MINUTE, step=5 * 60)
+    row("the ten frames marked for deconstruction: the hub takes them down into ten wing sections",
+        "sections=10" in out, f"{used / 60:.0f} s; {out}")
+    out = f.lua(MOD + """
+local N = EP.endings
+local V = package.loaded[P .. 'scripts/act2/village.lua']
+storage.e2e_stage = V.state('grindle').stage
+local a = N.drop('grindle')
+local b = N.drop('grindle')
+local c = N.drop('lowkessick')
+rcon.print('first=' .. a .. ' again=' .. b .. ' second=' .. c .. ' sections=' .. N.sections())""", mod=True)
+    row("a pod to Grindle Row and one to Low Kessick, two sections each; a second pod to the same village refused",
+        "first=toc-msg.drop-sent-ok again=toc-msg.drop-done second=toc-msg.drop-sent-ok sections=6" in out, out)
+    used, out = wait_for(f, MOD + """
+local s = storage.epilogue
+local V = package.loaded[P .. 'scripts/act2/village.lua']
+local LE2 = package.loaded[P .. 'layout-epilogue.lua']
+local p = s.pods.grindle
+local d = p and p.hall and p.hall.valid and math.sqrt((p.hall.position.x - LE2.drops.grindle.x) ^ 2 + (p.hall.position.y - LE2.drops.grindle.y) ^ 2)
+rcon.print('landed=' .. EP.endings.landed() .. ' hall_from_spot=' .. tostring(d and math.floor(d)) .. ' stage_up=' .. tostring(V.state('grindle').stage > storage.e2e_stage)
+  .. ' containers=' .. s.platform.surface.count_entities_filtered{name = 'cargo-pod-container'} + game.surfaces['toc-valley'].count_entities_filtered{name = 'cargo-pod-container'})""",
+        "landed=2", 3 * MINUTE, step=5 * 60)
+    row("the pods land on each village's spot: a hall from the wing, the village a stage up, no pod box left",
+        "landed=2" in out and "hall_from_spot=0" in out and "stage_up=true" in out and "containers=0" in out, out)
+    used, out = wait_for(f, MOD + """
+local s = storage.epilogue
+rcon.print('morwen=' .. tostring(s.morwen and s.morwen.landed ~= nil) .. ' where=' .. tostring(R.where) .. ' relay=' .. tostring(UR.relay and UR.relay.valid and UR.relay.name)
+  .. ' title=' .. serpent.line(package.loaded[P .. 'scripts/lib.lua'].radio_title()) .. ' phase=' .. tostring(s.phase) .. ' paused=' .. tostring(s.platform.paused) .. ' goal=' .. goal())""",
+        "morwen=true", 3 * MINUTE, step=5 * 60)
+    row("after the last village's pod, Morwen's to Saint Orrin: Relay 7 empty, the radio LIVE · Saint Orrin harbour, Upcast free to leave, the goal asks for a schedule",
+        "morwen=true where=orrin relay=toc-relay-seven-empty" in out and "radio-title-orrin" in out and "phase=go paused=false" in out and "goal=ep-schedule" in out, out)
+
+
 def wait_for(f, code, word, ticks, step=30 * 60):
     used, out = 0, f.lua(code, mod=True)
     while word not in out and used < ticks:
@@ -301,7 +530,7 @@ def upcast_section(f, row):
     used, out = wait_for(f, UP_STATE, "state=awake", 4 * MINUTE, step=10 * 60)
     row("put back on Thruster oxidiser: not awake at 50 s, awake after a minute running; oxidiser in the thrusters",
         "state=stirring" in early and "state=awake" in out and "oxid=0" not in out and "collector=false" in out, early + " | " + out)
-    row("the act IV goals are done once Upcast is awake", "goal=none" in out, out)
+    row("once Upcast is awake the goals go on to the Company's drawing (Finish the work)", "goal=ep-finish" in out, out)
 
 
 def main(argv):
@@ -337,8 +566,26 @@ def main(argv):
         out = f.lua(MOD + """
 rcon.print('pad=' .. tostring(PR.state) .. ' upcast=' .. tostring(UR.state) .. ' plat=' .. tostring(UP.platform() ~= nil)
   .. ' key=' .. tostring(f.technologies['rocket-silo'].researched) .. ' goal=' .. goal() .. ' version=' .. tostring(storage.epilogue.version))""", mod=True)
-        row("after a save and a load: the pad and Upcast awake, the key kept",
-            "pad=awake upcast=awake plat=true key=true goal=none version=1" in out, out)
+        row("after a save and a load: the pad and Upcast awake, the key kept; the station's work in orbit starts",
+            "pad=awake upcast=awake plat=true key=true" in out and "goal=ep-finish" in out and "version=2" in out, out)
+        # slice 14: Finish the work in orbit, the flight, Nauvis
+        orbit_finish(f, row)
+        path3, _ = f.save("epilogue-flight")
+        time.sleep(3)
+        f.stop()
+        copy3 = str(Path(path3).with_name("epilogue-flight-copy.zip"))
+        shutil.copy(path3, copy3)
+        f = Factorio.start(save=copy3, timeout=400)
+        f.run_ticks(120)
+        out = f.lua(FLIGHT, mod=True)
+        row("a save and a load in mid-flight: still on its way to Nauvis", "state=2" in out and "goal=ep-flight" in out, out)
+        # four of the six questions left unanswered (a test game answered none): e9q follows E9
+        out = flight_to_victory(f, row, "Finish")
+        row("at Nauvis: E9 (e9f) and e9q, the Planets key, the plate by the hub, the hub breakable, the victory screen, the game goes on",
+            "won=true at=nauvis e9f=true" in out and "e9q=true" in out and "planets=true plate=true hub_destructible=true screen=true continuing=true" in out
+            and "goal=none" in out, out)
+        after_victory(f, row)
+        migrate_extras(f, row)
         errs += "\n" + f.errors()
         f.stop()
         # Give it to the villages: a fresh game decided the other way
@@ -359,7 +606,7 @@ EP.setup()
 rcon.print('before=' .. before .. ' after=' .. tostring(EP.started()) .. ' ending=' .. tostring(storage.epilogue.ending)
   .. ' plat=' .. tostring(UP.platform() ~= nil) .. ' version=' .. tostring(storage.epilogue.version))""", mod=True)
         row("a save decided with 0.12.2: the epilogue starts on loading this version, with its ending",
-            "before=false after=true ending=villages plat=true version=1" in old, old)
+            "before=false after=true ending=villages plat=true version=2" in old, old)
         out = "decided=true started=true ending=villages"
         f.run_ticks(5 * 60)
         out += " | " + f.lua(MOD + "rcon.print('e1v=' .. tostring(heard('e1v')) .. ' e1f=' .. tostring(heard('e1f')))", mod=True)
@@ -373,6 +620,17 @@ rcon.print('ok')""", mod=True)
         out2 += " | " + f.lua(AFTER_LAUNCH, mod=True)
         row("Give it to the villages: E1 is e1v; after a launch the bays are not refilled",
             "ending=villages" in out and "e1v=true e1f=false" in out and "launched=true/true" in out2 and "refilled=false" in out2, out + " || " + out2)
+        # slice 14: Give it to the villages in orbit
+        f.lua(MOD + """
+f.technologies['toc-upcast-propellant'].researched = true
+rcon.print('ok')""", mod=True)
+        f.lua(PLANT_IN, mod=True)
+        wait_for(f, UP_STATE, "state=awake", 4 * MINUTE, step=10 * 60)
+        orbit_villages(f, row)
+        f.lua(SCHEDULE, mod=True)
+        out = flight_to_victory(f, row, "Give it to the villages")
+        row("Give it to the villages at Nauvis: E9 (e9v), the Planets key, the victory",
+            "won=true at=nauvis" in out and "e9v=true" in out and "e9f=false" in out and "planets=true" in out and "screen=true" in out, out)
         errs += "\n" + f.errors()
         errs = "\n".join(l for l in errs.splitlines() if "[toc signals]" not in l and "not built" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")
@@ -383,7 +641,7 @@ rcon.print('ok')""", mod=True)
             f.stop()
 
     w = max(len(r[0]) for r in rows)
-    print(f"\nEpilogue (slice 13) end to end ({time.time() - t0:.0f} s real time)\n")
+    print(f"\nEpilogue (slices 13 and 14) end to end ({time.time() - t0:.0f} s real time)\n")
     for name, res, detail in rows:
         print(f"{name.ljust(w)}  {res}  {detail}")
     failed = [r for r in rows if r[1] == "FAIL"]

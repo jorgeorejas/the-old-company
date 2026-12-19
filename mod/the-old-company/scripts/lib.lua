@@ -373,6 +373,8 @@ lib.add_el = add_el
 function lib.radio_title()
   -- aboard Upcast (the epilogue, v0.13.0): "RELAY 7 · LIVE · Upcast Station"
   if storage.radio and storage.radio.where == "upcast" then return {"toc-ui.radio-title-upcast"} end
+  -- Morwen gone down to Saint Orrin ("Give it to the villages", v0.13.1)
+  if storage.radio and storage.radio.where == "orrin" then return {"toc-ui.radio-title-orrin"} end
   if storage.radio and storage.radio.live then return {"toc-ui.radio-title-live"} end
   return {"toc-ui.radio-title"}
 end
@@ -407,7 +409,7 @@ function lib.radio_frame(player)
   local f = screen.toc_radio
   local was_visible
   if f and f.valid then
-    if f.inner and f.inner.hhead and f.head.toc_radio_map and f.head.toc_radio_ledger then return f end
+    if f.inner and f.inner.hhead and f.inner.card and f.head.toc_radio_map and f.head.toc_radio_ledger then return f end
     -- A window from an older version of the mod (saved in the game): rebuild it.
     was_visible = f.visible
     f.destroy()
@@ -441,6 +443,10 @@ function lib.radio_frame(player)
     body.style.maximal_width = 380
     body.style.width = 380
   end)
+  -- a postcard's picture, under its line (the three after the end, v0.13.1)
+  local card = add_el(inner, {type = "sprite", name = "card"})
+  card.visible = false
+  pcall(function() card.style.top_margin = 6 end)
   -- The history sits under the current message, behind its own rule and title,
   -- so the two never read as one text.
   local hhead = add_el(inner, {type = "flow", name = "hhead", direction = "vertical"})
@@ -644,6 +650,8 @@ end
 function lib.enqueue(id)
   local R = storage.radio
   if not MESSAGES[id] or R.sent[id] or R.queued[id] then return end
+  -- after the victory (v0.13.1) the radio says only the postcards: everything else is dropped
+  if storage.epilogue and storage.epilogue.won and not MESSAGES[id].after_end then return end
   R.queued[id] = true
   R.queue[#R.queue + 1] = id
 end
@@ -671,6 +679,10 @@ local function deliver(id)
     local f = lib.radio_frame(player)
     f.visible = true
     f.inner.body.caption = words
+    pcall(function()
+      f.inner.card.visible = msg.postcard ~= nil
+      if msg.postcard then f.inner.card.sprite = msg.postcard end
+    end)
     if f.inner.hist.visible then lib.fill_history(player) end
     lib.print(player, {"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})

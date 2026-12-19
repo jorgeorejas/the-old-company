@@ -1285,6 +1285,39 @@ function V.raise_all(top)
   return {up = up, paid = paid}
 end
 
+-- The epilogue's pods ("Give it to the villages", slice 14, v0.13.1; docs/epilogo-impl.md «Paso
+-- 6b»): is a village lived in (built, and not asleep), and one village up a stage (or `top` Trust
+-- at its last). Returns "up", "paid" or nil.
+function V.lived(id)
+  local d = BY_ID[id]
+  local v = d and S(id)
+  return v ~= nil and v.built == true and not asleep(d)
+end
+function V.raise_one(id, top)
+  local d = BY_ID[id]
+  if not (d and V.lived(id)) then return nil end
+  local v = S(id)
+  local r
+  if v.stage < #STAGES then
+    v.kept = 0
+    grow(d, v)
+    r = "up"
+  else
+    add_trust(top or 0)
+    lib.note({"toc-msg.village-top-trust", {PLACE[d.id]}, top or 0})
+    r = "paid"
+  end
+  V.refresh_status(d.id)
+  return r
+end
+-- Everything a village has used (its deliveries), for the second postcard
+function V.used_total(id)
+  local v = BY_ID[id] and S(id)
+  local n = 0
+  for _, k in pairs(v and v.used or {}) do n = n + k end
+  return n
+end
+
 -- Every second: each village uses what it has, at its stage's rate.
 function V.tick()
   watch_trains()

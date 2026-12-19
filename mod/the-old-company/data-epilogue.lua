@@ -165,4 +165,147 @@ extend[#extend + 1] = {
   order = "a-toc-v",
 }
 
+---------------------------------------------------------------------------
+-- Slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): the endings in orbit, the flight, the victory
+---------------------------------------------------------------------------
+-- The route from the Valley to Nauvis: 6,000 km (about two minutes with Upcast's two thrusters).
+-- Asteroids: Nauvis chunks all the way, medium ones in the middle at half of Nauvis–Vulcanus's
+-- peak, no big or huge (nothing to fight; the rock-breakers keep the path clear). A rock can still
+-- take a panel of the drawing at a wing tip now and then (one test flight in four); at a quarter of
+-- the peak a flight could pass with no rock for the rock-breakers at all.
+local ok_util, asteroid_util = pcall(require, "__space-age__.prototypes.planet.asteroid-spawn-definitions")
+local ref = raw["space-connection"] and raw["space-connection"]["nauvis-vulcanus"]
+if valley and ref then
+  local spawns
+  if ok_util and asteroid_util and asteroid_util.spawn_definitions then
+    local A = asteroid_util
+    spawns = A.spawn_definitions({
+      probability_on_range_chunk = {
+        {position = 0.1, probability = A.nauvis_chunks, angle_when_stopped = A.chunk_angle},
+        {position = 0.9, probability = A.nauvis_chunks, angle_when_stopped = A.chunk_angle},
+      },
+      probability_on_range_medium = {
+        {position = 0.1, probability = 0, angle_when_stopped = A.medium_angle},
+        {position = 0.5, probability = A.vulcanus_medium * 0.5, angle_when_stopped = A.medium_angle},
+        {position = 0.9, probability = 0, angle_when_stopped = A.medium_angle},
+      },
+      type_ratios = {
+        {position = 0.1, ratios = A.nauvis_ratio},
+        {position = 0.9, ratios = A.nauvis_ratio},
+      },
+    })
+  end
+  extend[#extend + 1] = {
+    type = "space-connection",
+    name = "toc-valley-nauvis",
+    subgroup = "planet-connections",
+    from = "toc-valley",
+    to = "nauvis",
+    order = "z[toc]",
+    length = 6000,
+    icons = ref.icons and deepcopy(ref.icons) or {{icon = ref.icon, icon_size = ref.icon_size or 64}},
+    asteroid_spawn_definitions = spawns,
+  }
+end
+
+-- A picture made from a vanilla box: scaled to the size, tinted (the sprites are still to draw)
+local function boxed(proto, size, tint)
+  local layers = {}
+  local pic = proto and (proto.picture or proto.pictures)
+  for _, l in pairs(pic and (pic.layers or {pic}) or {}) do
+    local c = deepcopy(l)
+    c.scale = (c.scale or 1) * size
+    local sh = c.shift or {0, 0}
+    c.shift = {(sh[1] or sh.x or 0) * size, (sh[2] or sh.y or 0) * size}
+    if not c.draw_as_shadow then c.tint = tint end
+    layers[#layers + 1] = c
+  end
+  return {layers = layers}
+end
+local steel = raw.container and raw.container["steel-chest"]
+local foundation = raw.item and raw.item["space-platform-foundation"]
+
+-- Rock-breakers: the Company's gun turrets on Upcast (bow and stern)
+local gt = raw["ammo-turret"] and raw["ammo-turret"]["gun-turret"]
+if gt then
+  local t = deepcopy(gt)
+  t.name = "toc-rock-breaker"
+  t.minable = {mining_time = 0.5, result = "gun-turret"}
+  t.placeable_by = {item = "gun-turret", count = 1}
+  t.next_upgrade = nil
+  t.hidden_in_factoriopedia = true
+  t.flags = {"placeable-player", "player-creation", "not-blueprintable", "not-upgradable"}
+  t.icons = tinted_icons(raw.item["gun-turret"] or gt, {r = 0.85, g = 0.75, b = 0.62, a = 1})
+  t.icon = nil
+  extend[#extend + 1] = t
+end
+
+-- A wing section (the villages' pods carry two each) and the frame it comes from
+local section_icons = foundation and tinted_icons(foundation, {r = 0.8, g = 0.8, b = 0.75, a = 1})
+  or {{icon = "__core__/graphics/icons/unknown.png", icon_size = 64}}
+extend[#extend + 1] = {
+  type = "item",
+  name = "toc-wing-section",
+  icons = section_icons,
+  subgroup = "space-platform",
+  order = "z[toc-wing-section]",
+  stack_size = 10,
+  weight = 200 * 1000,
+}
+local function decor(name, size, tint, minable)
+  return {
+    type = "simple-entity-with-owner",
+    name = name,
+    icons = section_icons,
+    flags = {"placeable-neutral", "player-creation", "not-blueprintable", "not-upgradable", "no-copy-paste"},
+    hidden_in_factoriopedia = true,
+    max_health = 500,
+    minable = minable,
+    collision_box = {{-size[1] / 2 + 0.1, -size[2] / 2 + 0.1}, {size[1] / 2 - 0.1, size[2] / 2 - 0.1}},
+    selection_box = {{-size[1] / 2, -size[2] / 2}, {size[1] / 2, size[2] / 2}},
+    picture = steel and boxed(steel, math.min(size[1], size[2]), tint)
+      or {filename = "__core__/graphics/empty.png", width = 1, height = 1},
+    render_layer = "object",
+  }
+end
+extend[#extend + 1] = decor("toc-wing-frame", {4, 4}, {r = 0.55, g = 0.57, b = 0.6, a = 1},
+  {mining_time = 2, result = "toc-wing-section"})
+-- the hall a village raises with its pod (6 x 4, on the ground)
+local hall = decor("toc-wing-hall", {6, 4}, {r = 0.95, g = 0.85, b = 0.6, a = 1}, nil)
+extend[#extend + 1] = hall
+
+-- Relay 7 after Morwen goes down ("Give it to the villages"): the desk without the kettle
+local relay = nil
+for _, e in ipairs(extend) do if e.name == "toc-relay-seven" then relay = e end end
+if relay then
+  local r = deepcopy(relay)
+  r.name = "toc-relay-seven-empty"
+  for _, l in pairs(r.picture and r.picture.layers or {}) do
+    if not l.draw_as_shadow then l.tint = {r = 0.5, g = 0.52, b = 0.55, a = 1} end
+  end
+  extend[#extend + 1] = r
+end
+
+-- The bronze plate "First ship to Nauvis", by Upcast's hub: a Company plate (data-final-fixes.lua)
+local plate = raw["constant-combinator"] and raw["constant-combinator"]["toc-record-plate"]
+if plate then
+  local p = deepcopy(plate)
+  p.name = "toc-plate-first-ship"
+  p.surface_conditions = nil
+  extend[#extend + 1] = p
+end
+
+-- The three postcards (P1 to P3) and the two victory pictures: composed from our own in-game
+-- pictures (tools/factorio/postcards.py), shown in the radio with their line
+for i = 1, 3 do
+  for _, e in ipairs({"f", "v"}) do
+    extend[#extend + 1] = {
+      type = "sprite",
+      name = "toc-postcard-" .. i .. e,
+      filename = "__the-old-company__/graphics/gui/postcard-" .. i .. e .. ".png",
+      width = 380, height = 220,
+    }
+  end
+end
+
 data:extend(extend)
