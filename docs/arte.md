@@ -76,7 +76,7 @@ Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt
 
 | Antes (dibujo plano) | Ahora |
 | --- | --- |
-| Contorno y barra del carbonero; contorno del petrolero | **Barcos** de casco negro y cubierta de madera, con puente y chimenea (`ship-collier`, `ship-tanker`, a 32 px por casilla); el carbonero enseña **mineral en sus bodegas**: una bodega más por cada cuarto de la carga |
+| Contorno y barra del carbonero; contorno del petrolero | **Barcos** de casco negro y cubierta de madera, con puente y chimenea (`ship-collier`, `ship-tanker`, a 32 px por casilla); el carbonero enseña **mineral en sus bodegas**: una bodega más por cada cuarto de la carga. **Histórico:** sustituidos en la quinta pasada ([Barcos](#barcos-quinta-pasada-v0147-19-dic-2026-claude)) |
 | Barra y número del mareógrafo y del reloj | Una **esfera en su pilar** de hierro (`dial`); la aguja se dibuja encima |
 | Caja blanca de un hueco por llenar | Una **zapata de hormigón** con pernos del tamaño del hueco (`footing-3x3`, `footing-2x1`) |
 | Rectángulo negro del pozo del Maestro | La **boca del pozo** con su brocal (`shaft`) |
@@ -90,6 +90,35 @@ Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt
 - **Iconos**: los letreros con icono tienen un disco crema para él; la puerta lleva el icono de la puerta, el telégrafo un poste.
 
 **Histórico (tercera pasada, `31d203b`, 19 dic 2026, sustituida el mismo día):** dos tamaños de letra (1 en chapa, 1,2 en tablón), letreros con 0,9 casillas de margen; los barcos, lámparas, barras de carga y huecos dibujados con primitivas (`draw_rectangle`, `draw_polygon`, `draw_circle`); el icono de Rocket fuel solo con Alt; las chapas de los tanques quitadas.
+
+### Barcos (quinta pasada, v0.14.7, 19 dic 2026, Claude)
+
+**Apuesta.** Jorge, al ver los barcos de la cuarta pasada: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». Se mejoran los nuestros en Blender; los dibujos de [Cargo Ships](https://mods.factorio.com/mod/cargo-ships) no se usan, ni por defecto ni cuando el mod esté instalado (por qué, en [decisiones.md](decisiones.md#19-dic-2026-apuestas-delegadas-v0147)). Su fotograma 0 sirvió solo de listón de detalle y de escala, sin copiar nada ni subirlo al repositorio.
+
+Lo que fallaba: se leían como una losa marrón (cubierta lisa, bodegas como rectángulos negros, mástiles como rayas), el «fondo» rojo asomaba por debajo como si el barco flotara encima del mar, el carbonero tenía proporciones de gabarra (16 × 40, 2,5:1) y los dos iban a 32 px por casilla, la mitad que los edificios.
+
+Lo que hay ahora (`art/blender/props.py`, `kind ship`; materiales `plate_mat` y `foam_mat` en `studio.py`):
+
+- **Casco con forma**, sacado de secciones de popa a proa: **arrufo** (la cubierta sube hacia proa y popa), **castillo** a proa y **toldilla** a popa (en el petrolero, también el **puente en medio**), popa de crucero redonda y proa fina. El casco **empieza en la flotación** (z = 0): no asoma nada por debajo del agua, y una franja pintada marca la traca de arriba.
+- **Chapa remachada** en el costado y la cubierta (tracas largas con las juntas hundidas), **chorreones de óxido** que bajan por la chapa y **hollín** en lo alto de la chimenea, con la **franja roja de la Compañía**. Castillo y toldilla de madera.
+- **Espuma**: un sprite aparte por barco (`ship-collier-wake`, `ship-tanker-wake`), anillos de agua blanca rota por ruido que se apagan hacia fuera, del mismo tamaño y desplazamiento que el barco. `lib.ship` lo dibuja debajo (capa `floor`).
+- **Carbonero, 10 × 40** (era 16 × 40): cuatro **bodegas abiertas** con brazolas y el fondo en sombra, las **tapas de madera y los baos apilados** al lado de estribor (lejos del muelle), dos **palos con su caseta, chigres, crucetas, obenques y dos plumas de carga** cada uno, estay de proa; a popa, la acomodación con portillos, la **caseta del puente con alerones**, la chimenea, dos **botes** con sus pescantes y **ventiladores** de manguera con la boca roja; molinete y cadenas a proa, bitas en la borda.
+- **Petrolero, 9 × 28**: **pasarela elevada** de proa a popa (sobre postes, con barandilla), dos **tuberías** a lo largo de la cubierta, el **colector** en medio (tres tubos de banda a banda con bridas y volantes de válvula), **tapas de tanque** por pares y sus respiraderos, el puente en su isla, la casa de máquinas con lumbreras y la chimenea a popa, botes y ventiladores.
+- **Mineral en las bodegas**, como antes: una bodega más por cada cuarto de la carga, desde proa (`staithe.fill_bar`). El montón llena el rectángulo de la bodega con terrones encima (era una cúpula redonda que parecía una tarta) y va **en la capa de encima del barco** (`lower-object-above-shadow`): en la misma capa, el juego pinta encima lo que está más al sur, y el mineral de las dos bodegas al norte del centro quedaba tapado por el casco.
+- **64 px por casilla** como los edificios y el resto del atrezo (el carbonero, 1088 × 2879 px; el petrolero, 960 × 2111 px, por debajo de 4096: no hace falta partirlos).
+- **El atraque del carbonero** (`layout-act3.lua`, `staithe.hull`): 10 casillas, x 2115–2125, con el costado de babor a una casilla de la cabeza del muelle (x 2114); el agua dragada del sitio no cambia. Las anclas de las bodegas salen de `make_props.py` (`props_list.lua`, `hatches`). Partidas viejas: al cargar se quitan los dibujos de barco y mineral de la versión anterior y el barco atracado se vuelve a dibujar donde va ahora (`storage.ships_art` 2, `lib.clear_ships`, `staithe.after_ships`, `quay.after_ships`).
+
+Vista previa: [`art/props/ships.png`](../art/props/ships.png) (carbonero vacío, cargado y petrolero; `make_props.py <python con bpy> 48 ship-collier ship-tanker` la escribe aparte cuando solo se sacan los barcos). `$TOC_BLENDER_THREADS` limita los hilos de Cycles.
+
+| | Antes (cuarta pasada, 0.14.5) | Ahora |
+| --- | --- | --- |
+| El cargadero con el carbonero | ![El carbonero en el cargadero, antes](../art/screens/maptext/a3-staithe-collier-after.jpg) | ![El carbonero vacío en el cargadero, zoom 0,5](../art/screens/ships/staithe-collier-empty_z05.jpg) |
+| Cargado (zoom 0,5 y 1) | — | ![El carbonero cargado, zoom 0,5](../art/screens/ships/staithe-collier-loaded_z05.jpg) ![El carbonero cargado, zoom 1](../art/screens/ships/staithe-collier-loaded_z1.jpg) |
+| El muelle de Saint Orrin con el petrolero | ![Tanques del muelle de Saint Orrin, antes](../art/screens/maptext/a3-orrin-quay-tanks-after.jpg) | ![El petrolero en el muelle de Saint Orrin, zoom 0,5](../art/screens/ships/orrin-quay-tanker_z05.jpg) |
+
+Las seis capturas (1920×1080, zoom 1 y 0,5, con Alt, en inglés; JPG de menos de 300 KB) están en [`art/screens/ships/`](../art/screens/ships/).
+
+**Cargo Ships instalado:** su barca suelta cruzaría el mar entre actos. La tecnología `water_transport` (la barca y las vías de agua; las demás del mod la piden) queda apagada hasta que se abre el acto III (dependencia opcional `? cargo-ships` en `info.json`, `data-final-fixes.lua` y `lib.sea_tech`); hasta entonces sale bloqueada en el árbol. Sin el mod no cambia nada. Ver [mods-prueba.md](mods-prueba.md#con-cargo-ships).
 
 ### Medidas a escala real (19 dic 2026, Claude)
 

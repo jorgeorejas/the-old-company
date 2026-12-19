@@ -173,15 +173,125 @@ def render(path):
 def objects_except(names):
     return [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name not in names]
 
-def render_shadow(path):
+def render_shadow(path, size=40):
     """Second pass: only the cast shadow, on a shadow-catcher ground plane."""
     for o in bpy.context.scene.objects:
         if o.type == 'MESH':
             o.visible_camera = False
-    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0.001))
+    bpy.ops.mesh.primitive_plane_add(size=size, location=(0, 0, 0.001))
     p = bpy.context.object; p.is_shadow_catcher = True
     render(path)
 
 def contact_ao(sc):
     sc.world.light_settings.ao_factor = 1.0
     sc.world.light_settings.distance = 0.4
+
+# ---- ships (19 dic 2026, Claude) -------------------------------------------
+def plate_mat(name, color, seam, rustc, rust=0.5, rough=0.6, metal=0.25, scale=2.2, deck=False, soot=None):
+    """Riveted steel plating: long strakes (a brick texture stretched along the hull, the seams
+    sunk by bump), rust streaks running down (noise squeezed in z) and, with soot, a dark film
+    that thickens upwards (a funnel's top, a house's roof by the funnel). deck=True lays the
+    plates flat (x, y) instead of up the sides (x + y, z)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    bsdf = N['Principled BSDF']
+    bsdf.inputs['Roughness'].default_value = rough
+    bsdf.inputs['Metallic'].default_value = metal
+    tc = N.new('ShaderNodeTexCoord')
+    sep = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sep.inputs[0])
+    com = N.new('ShaderNodeCombineXYZ')
+    if deck:
+        L.new(sep.outputs[1], com.inputs[0]); L.new(sep.outputs[0], com.inputs[1])
+    else:
+        add = N.new('ShaderNodeMath'); add.operation = 'ADD'
+        L.new(sep.outputs[0], add.inputs[0]); L.new(sep.outputs[1], add.inputs[1])
+        L.new(add.outputs[0], com.inputs[0]); L.new(sep.outputs[2], com.inputs[1])
+    b = N.new('ShaderNodeTexBrick')
+    b.inputs['Color1'].default_value = (*color, 1)
+    b.inputs['Color2'].default_value = (*[c * 0.86 for c in color], 1)
+    b.inputs['Mortar'].default_value = (*seam, 1)
+    b.inputs['Scale'].default_value = scale
+    b.inputs['Mortar Size'].default_value = 0.012
+    b.inputs['Brick Width'].default_value = 1.6
+    b.inputs['Row Height'].default_value = 0.32
+    b.offset = 0.5
+    L.new(com.outputs[0], b.inputs['Vector'])
+    # rust streaks: noise fine across, long down the plate
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (7.0, 7.0, 0.7)
+    L.new(tc.outputs['Object'], mp.inputs['Vector'])
+    n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 3.0; n.inputs['Detail'].default_value = 8
+    L.new(mp.outputs['Vector'], n.inputs['Vector'])
+    r = N.new('ShaderNodeValToRGB')
+    r.color_ramp.elements[0].position = 0.62 - 0.18 * rust
+    r.color_ramp.elements[0].color = (0, 0, 0, 1)
+    r.color_ramp.elements[1].position = 0.78 - 0.12 * rust
+    r.color_ramp.elements[1].color = (1, 1, 1, 1)
+    L.new(n.outputs['Fac'], r.inputs['Fac'])
+    mix = N.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+    L.new(r.outputs['Color'], mix.inputs['Factor'])
+    L.new(b.outputs['Color'], mix.inputs['A'])
+    mix.inputs['B'].default_value = (*rustc, 1)
+    out = mix.outputs['Result']
+    if soot:
+        z0, z1 = soot
+        g = N.new('ShaderNodeMapRange')
+        g.inputs['From Min'].default_value = z0; g.inputs['From Max'].default_value = z1
+        L.new(sep.outputs[2], g.inputs['Value'])
+        n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 9.0
+        L.new(tc.outputs['Object'], n2.inputs['Vector'])
+        mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'
+        L.new(g.outputs['Result'], mul.inputs[0]); L.new(n2.outputs['Fac'], mul.inputs[1])
+        mul2 = N.new('ShaderNodeMath'); mul2.operation = 'MULTIPLY'; mul2.use_clamp = True
+        L.new(mul.outputs[0], mul2.inputs[0]); mul2.inputs[1].default_value = 2.2
+        mix2 = N.new('ShaderNodeMix'); mix2.data_type = 'RGBA'
+        L.new(mul2.outputs[0], mix2.inputs['Factor'])
+        L.new(out, mix2.inputs['A'])
+        mix2.inputs['B'].default_value = (0.012, 0.011, 0.01, 1)
+        out = mix2.outputs['Result']
+    L.new(out, bsdf.inputs['Base Color'])
+    bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.25
+    L.new(b.outputs['Fac'], bm.inputs['Height'])
+    L.new(bm.outputs['Normal'], bsdf.inputs['Normal'])
+    return m
+
+def foam_mat(name, alpha, seed=0.0, color=(0.86, 0.9, 0.9)):
+    """White water lapping at the hull: flat (emission), broken by noise, alpha at most `alpha`."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    for nd in list(N):
+        N.remove(nd)
+    out = N.new('ShaderNodeOutputMaterial')
+    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*color, 1)
+    em.inputs['Strength'].default_value = 1.0
+    tr = N.new('ShaderNodeBsdfTransparent')
+    mx = N.new('ShaderNodeMixShader')
+    tc = N.new('ShaderNodeTexCoord')
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Location'].default_value = (seed, seed * 0.7, 0)
+    L.new(tc.outputs['Object'], mp.inputs['Vector'])
+    n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 7.0; n.inputs['Detail'].default_value = 8
+    n.inputs['Roughness'].default_value = 0.65
+    L.new(mp.outputs['Vector'], n.inputs['Vector'])
+    r = N.new('ShaderNodeValToRGB')
+    r.color_ramp.elements[0].position = 0.42; r.color_ramp.elements[0].color = (0, 0, 0, 1)
+    r.color_ramp.elements[1].position = 0.56; r.color_ramp.elements[1].color = (alpha, alpha, alpha, 1)
+    L.new(n.outputs['Fac'], r.inputs['Fac'])
+    L.new(r.outputs['Color'], mx.inputs['Fac'])
+    L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], out.inputs['Surface'])
+    return m
+
+def rod(p1, p2, r, m, verts=8):
+    """a round bar from p1 to p2 (a mast's stay, a derrick, a rail)"""
+    a, b = Vector(p1), Vector(p2)
+    d = b - a
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, vertices=verts, location=(a + b) / 2)
+    o = bpy.context.object
+    o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    return _fin(o, m)
+
+def threads():
+    """Cycles' CPU threads from $TOC_BLENDER_THREADS (0 or unset: all), to leave a machine some room"""
+    n = int(os.environ.get('TOC_BLENDER_THREADS', '0') or 0)
+    if n > 0:
+        sc = bpy.context.scene
+        sc.render.threads_mode = 'FIXED'; sc.render.threads = n

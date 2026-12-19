@@ -241,6 +241,7 @@ function M.open()
   sig.release(M.HL.id)
   for _, d in ipairs(village.DEFS) do village.refresh_status(d.id) end
   lib.reveal({"viaduct"})
+  lib.sea_tech()     -- Cargo Ships' boat, if the mod is installed, can be researched from now on
   lib.note({"toc-msg.act3-open"})
   return true
 end

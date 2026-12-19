@@ -237,7 +237,9 @@ return {
     -- the pier deck over the bar, and its head round the tipple and the gauge
     deck = {left_top = {x = 2103, y = 684}, right_bottom = {x = 2111, y = 847}},
     head = {left_top = {x = 2103, y = 672}, right_bottom = {x = 2114, y = 688}},
-    hull = {left_top = {x = 2116, y = 656}, right_bottom = {x = 2132, y = 696}},
+    -- the collier alongside, bow north: 10 x 40 tiles since 0.14.7 (it was 16 wide, a barge's
+    -- proportions), its port side a tile off the pier head (x 2114)
+    hull = {left_top = {x = 2115, y = 656}, right_bottom = {x = 2125, y = 696}},
     tide = {period = 300, clock_period = 240, high = 60},
     tip = 8,          -- ore a second the tipple tips
     hold = 1000,      -- a collier's hold

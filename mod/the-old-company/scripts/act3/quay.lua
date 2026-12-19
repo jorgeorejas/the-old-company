@@ -181,6 +181,15 @@ function M.after_props()
   end
 end
 
+-- Saves from before the fifth pass of the ships (0.14.7): the tanker alongside is drawn again,
+-- with its foam (the old sprite is gone already, lib.clear_ships).
+function M.after_ships()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not S then return end
+  S.hull = nil
+  if S.tanker_in then S.hull = lib.ship(lib.surface(), Q.tanker.hull, {style = "tanker"}) end
+end
+
 ---------------------------------------------------------------------------
 -- Waking
 ---------------------------------------------------------------------------

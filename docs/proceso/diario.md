@@ -677,3 +677,17 @@ Lo que chocaba:
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111 (nueve versiones), `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 (7.951 UPS el escenario real, 3.387 todo despierto).
 
+## 19 dic: los barcos, mejorados en vez de prestados (v0.14.7)
+
+Jorge vio los barcos de v0.14.5 y dijo: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». La investigación (Cargo Ships y sus gráficos, licencias, tamaños, su fotograma 0 junto al nuestro) dio para una apuesta: **mejorar los nuestros en Blender**. Su barco mide 4,3 × 22 casillas y lleva las bodegas cerradas; el nuestro tiene que llenar un atraque de 40 y enseñar el mineral. Y 83 MB de gráficos que casi nadie tendrá.
+
+- **Casco nuevo** en `props.py`: arrufo, castillo, toldilla, popa redonda, la flotación en z = 0 (ya no asoma el fondo rojo), chapa remachada con óxido, hollín y la franja de la Compañía en la chimenea.
+- **Carbonero de 10 × 40** (era 16 × 40), a una casilla del muelle: bodegas abiertas con sus tapas apiladas, dos palos con plumas de carga, botes, ventiladores, molinete. **Petrolero** con pasarela elevada, colector de tuberías, tapas de tanque y el puente en medio.
+- **Espuma** alrededor de los dos, sprite aparte debajo del barco. Todo a **64 px por casilla**.
+- **Mineral en las bodegas**: un montón que llena la bodega, en la capa de encima del barco. En la primera captura cargada solo salían dos bodegas de cuatro: las de proa quedaban debajo del casco.
+- **Partidas viejas**: los barcos y el mineral de antes se quitan y el barco atracado se dibuja de nuevo en su sitio (`storage.ships_art`). `e2e_migrate` carga partidas de `c68a1c0` (0.14.5) guardadas con el petrolero en puerto y, la de depuración, con un carbonero atracado; `e2e_act3` mira el carbonero (espuma, barco en x 2120, una bodega por cuarto) mientras se carga.
+- **Cargo Ships instalado**: `water_transport` apagada hasta el acto III (`? cargo-ships`, `data-final-fixes.lua`, `lib.sea_tech`), con su prueba en `data_test`.
+
+Capturas en `art/screens/ships/`; antes y después en [arte.md](arte.md#barcos-v0147-quinta-pasada).
+
+Pruebas: `locale_check` sin problemas (1.073 claves); `data_test` (con y sin Cargo Ships), `control_test2`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act3` 57/57 (con la fila nueva del carbonero), `e2e_migrate c68a1c0` 15/15.

@@ -250,6 +250,7 @@ local function unlock_for_scenario()
     end
   end
   lib.lock_landfill(not lib.is_awake("incline"))
+  lib.sea_tech()
 end
 
 local DEBUG_KIT = {
@@ -287,6 +288,7 @@ script.on_init(function()
   records.setup()
   storage.start_tick = game.tick
   storage.world_text = 3 -- words in the world are lettered on Company signs, instruments are props (lib.sign, lib.prop)
+  storage.ships_art = 2   -- the ships of the fifth pass: the collier 10 wide, foam round both (lib.ship)
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
@@ -380,6 +382,16 @@ script.on_configuration_changed(function()
     pcall(sig.refresh_all)
   end
   storage.world_text = 3
+  -- 0.14.7: the ships of the fifth pass (apuesta, 19 dic 2026, Claude; docs/arte.md «Barcos»): the
+  -- collier is 10 tiles wide, not 16, and both ships have their foam. What an older version drew of
+  -- them goes, and a ship alongside is drawn again.
+  if storage.world_built and (storage.ships_art or 0) < 2 then
+    storage.ships_cleared = {gone = lib.clear_ships(), tick = game.tick}
+    pcall(act3.staithe.after_ships)
+    pcall(act3.quay.after_ships)
+  end
+  storage.ships_art = 2
+  lib.sea_tech()
   -- every sign lettered as this version letters it (on its face, not the panel's caption)
   lib.signs_refresh()
   lib.signs_joined()

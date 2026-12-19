@@ -39,13 +39,22 @@ MINUTE = 3600
 # painted on some), 31d203b, the third pass (boards and plates, the instruments still flat shapes:
 # world_text 2), 515b97a, the fourth (props, a pin per plate and no map text), polish11 (0.14.3, a pin
 # per Company plate on the map; decided) and polish12 (0.14.4, a pin and a label with figures per
-# site, the drawing office's name and the gap's patent drawn in the air; decided)
+# site, the drawing office's name and the gap's patent drawn in the air; decided) and the signs
+# branch on top of it (0.14.5, c68a1c0: the fourth pass's ships, the collier 16 wide and no foam;
+# its debug game is saved with a collier alongside)
 REFS = [("0.10.0", "origin/polish7"), ("0.11.2", "act3"), ("0.12.1", "c1da624"), ("0.14.1", "d63d316"),
         ("0.14.2-cut1", "cfd8e87"), ("0.14.2-cut3", "31d203b"), ("0.14.2-cut4", "515b97a"),
-        ("0.14.3", "e23b956"), ("0.14.4", "a33e7c8")]
+        ("0.14.3", "e23b956"), ("0.14.4", "a33e7c8"), ("0.14.5", "c68a1c0")]
 # what an old debug game also does before it is saved, by version
 DECIDE = ["/toc-feed act4", "/toc-decide finish"]
-OLD_EXTRA = {"0.14.1": DECIDE, "0.14.3": DECIDE, "0.14.4": DECIDE}
+OLD_EXTRA = {"0.14.1": DECIDE, "0.14.3": DECIDE, "0.14.4": DECIDE, "0.14.5": DECIDE}
+# versions whose debug game waits for a collier alongside before it is saved
+SHIP_ALONGSIDE = {"0.14.5"}
+ALONGSIDE = """
+local S = storage.ruins and storage.ruins.staithe
+local Q = storage.ruins and storage.ruins['orrin-quay']
+rcon.print('alongside=' .. tostring(S and S.alongside) .. ' hold=' .. math.floor(S and S.hold or 0) .. ' tanker=' .. tostring(Q and Q.tanker_in))
+"""
 OLD_WAKE = ["all", "maestro", "halfway", "wells", "quay", "staithe", "causeway", "furnace", "nocauseway"]
 NEW_WAKE = ["all", "maestro", "halfway", "wells", "quay", "staithe", "causeway", "furnace", "nocauseway"]
 
@@ -126,6 +135,33 @@ rcon.print(table.concat(t, ' '))
 
 # 0.14.2: no words left in the air but in the house style, the names back on Company signs (one
 # entity per sign, none lost, each painted), the furnace control's sign if the furnace was lit
+# the ships as this version draws them (v0.14.7): every ship sprite an older version drew is gone;
+# a collier alongside has its foam and its ship in the 10-tile berth (x 2120) and a hold heaped for
+# each quarter loaded; the tanker in port, its foam and its ship
+SHIPS = """
+local count = {}
+local x = '-'
+for _, o in pairs(rendering.get_all_objects(script.mod_name)) do
+  if o.valid and o.type == 'sprite' and type(o.sprite) == 'string' and o.sprite:find('^toc%-prop%-') then
+    count[o.sprite] = (count[o.sprite] or 0) + 1
+    if o.sprite == 'toc-prop-ship-collier' then x = o.target.position.x end
+  end
+end
+local S = storage.ruins and storage.ruins.staithe or {}
+local Q = storage.ruins and storage.ruins['orrin-quay'] or {}
+local L3 = package.loaded['__the-old-company__/layout-act3.lua']
+local f = math.max(0, math.min(1, (S.hold or 0) / L3.staithe.hold))
+local want = 0
+if S.alongside then for i = 1, 4 do if f >= (i - 0.5) / 4 then want = want + 1 end end end
+local c, cw = count['toc-prop-ship-collier'] or 0, count['toc-prop-ship-collier-wake'] or 0
+local t, tw = count['toc-prop-ship-tanker'] or 0, count['toc-prop-ship-tanker-wake'] or 0
+local ore = count['toc-prop-ore-hold'] or 0
+local n1, n2 = S.alongside and 1 or 0, Q.tanker_in and 1 or 0
+local ok = c == n1 and cw == n1 and t == n2 and tw == n2 and ore == want and (n1 == 0 or x == 2120)
+rcon.print('ok=' .. tostring(ok) .. ' alongside=' .. tostring(S.alongside) .. ' collier=' .. c .. '+' .. cw .. ' x=' .. tostring(x)
+  .. ' holds=' .. ore .. '/' .. want .. ' tanker=' .. tostring(Q.tanker_in) .. ' ' .. t .. '+' .. tw .. ' art=' .. tostring(storage.ships_art))
+"""
+
 WORDS = """
 local texts = 0
 for _, o in pairs(rendering.get_all_objects('the-old-company')) do
@@ -255,6 +291,16 @@ def main(argv):
             f.run_ticks(2 * MINUTE, speed=1000)
             f.command("/toc-feed 2000")
             f.run_ticks(10 * MINUTE, speed=1000, timeout=600)
+            if ver in SHIP_ALONGSIDE:
+                # on with the game until a collier is alongside (one comes on each high tide), with ore
+                # in a hold if the tipple tips some by then, so the save has a ship to draw again
+                f.lua("local S = storage.ruins.staithe for _, b in pairs(S and S.bunkers or {}) do"
+                      " if b.valid then b.insert{name = 'iron-ore', count = 2000} end end rcon.print('ok')", mod=True)
+                for _ in range(40):
+                    st = f.lua(ALONGSIDE, mod=True)
+                    if "alongside=true" in st and "hold=0 " not in st:
+                        break
+                    f.run_ticks(15 * 60, speed=1000)
             snap = f.lua(SNAP, mod=True)
             path, _ = f.save(f"migrate-{ver.replace('.', '_')}-debug")
             time.sleep(2)
@@ -277,6 +323,11 @@ def main(argv):
                 errs = clean(f.errors())
                 row(f"{tag}: loads with this version, no errors, the ruins keep their state", not errs and not lost,
                     errs[:300] or (("changed: " + ", ".join(f"{k} {b[k]}>{a.get(k)}" for k in lost)) if lost else after[:200]))
+                ships = f.lua(SHIPS, mod=True)
+                must = kind == "debug" and ver in SHIP_ALONGSIDE
+                row(f"{tag}: the ships as this version draws them, none left from the old drawing"
+                    + (" (a collier alongside)" if must else ""),
+                    "ok=true" in ships and (not must or "alongside=true" in ships), ships)
                 words = f.lua(WORDS, mod=True)
                 row(f"{tag}: no words left in the air, the names on Company signs", words_ok(words), words)
                 f.run_ticks(10 * MINUTE, speed=1000, timeout=600)

@@ -555,9 +555,9 @@ end
 -- The Company's instruments and fittings the script draws (fourth pass, 19 dic 2026, Claude: flat
 -- shapes in their place read as a debug overlay): Blender blockouts, art/blender/props.py and
 -- make_props.py (no AI). toc-prop-<name>: lamp, glow (a lamp's lit glass, tinted), stationboard,
--- leverframe-1..6, lever-pulled, lever-back, ship-collier, ship-tanker, ore-hold, shaft,
--- footing-3x3, footing-2x1, coil, numberplate; the dial is the gauge's and the clock's sprite
--- (data-act3.lua).
+-- leverframe-1..6, lever-pulled, lever-back, ship-collier, ship-tanker (and their foam,
+-- ship-collier-wake and ship-tanker-wake, since the fifth pass), ore-hold, shaft, footing-3x3,
+-- footing-2x1, coil, numberplate; the dial is the gauge's and the clock's sprite (data-act3.lua).
 do
   local PROPS = require("prototypes.props_list")
   local out = {}

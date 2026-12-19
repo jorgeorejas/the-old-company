@@ -13,6 +13,7 @@ package.preload["collision-mask-util"] = function() return {get_mask = function(
 defines = {direction = {north = 0, east = 4, south = 8, west = 12}}
 for _, ver in ipairs({"2.0.77", "2.1.27"}) do
   mods = {base = ver, ["space-age"] = ver}
+  if ver == "2.1.27" then mods["cargo-ships"] = "2.1.9" end   -- with Cargo Ships in one of the two runs
   data = {raw = {
     item = {["iron-plate"] = {type="item", name="iron-plate", icon="ip.png"}, concrete = {type="item", name="concrete", place_as_tile={result="concrete", condition={layers={water_tile=true}}}}, ["stone-brick"] = {type="item", name="stone-brick", icon="b.png"}, coal = {type="item", name="coal", icon="__base__/graphics/icons/coal.png", subgroup="raw-resource", order="b[coal]", fuel_category="chemical"}},
     ["assembling-machine"] = {["assembling-machine-2"] = {type="assembling-machine", name="assembling-machine-2", icon="am2.png", next_upgrade="assembling-machine-3", fast_replaceable_group="assembling-machine",
@@ -36,6 +37,7 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
     locomotive = {locomotive = {type="locomotive", name="locomotive", energy_source={type="burner"}}},
     technology = {
       railway = {type="technology", name="railway", icon="r.png", icon_size=256, effects={{type="unlock-recipe", recipe="rail"}}},
+      water_transport = {type="technology", name="water_transport", icon="w.png", icon_size=256, effects={{type="unlock-recipe", recipe="indep-boat"}}},
       ["planet-discovery-vulcanus"] = {type="technology", name="planet-discovery-vulcanus", icons={{icon="v.png", icon_size=256}}, effects={{type="unlock-space-location", space_location="vulcanus"}}},
       ["planet-discovery-gleba"] = {type="technology", name="planet-discovery-gleba", icons={{icon="g.png", icon_size=256}}, effects={{type="unlock-space-location", space_location="gleba"}}},
     },
@@ -59,6 +61,14 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
   assert(kp and #kp.effects == 2 and kp.localised_name[1] == "toc-key.name-planets", "toc-key-planets")
   assert(data.raw.technology["toc-key-fluid-wagon"] == nil, "no key without its vanilla technology")
   print("  keys:", kr.name, kp.name, kr.localised_name[1])
+  -- Cargo Ships' boat stays out of reach until act III opens (lib.sea_tech turns it on)
+  local wt = data.raw.technology.water_transport
+  if mods["cargo-ships"] then
+    assert(wt.enabled == false and wt.visible_when_disabled == true, "water_transport locked with Cargo Ships")
+  else
+    assert(wt.enabled == nil, "water_transport untouched without Cargo Ships")
+  end
+  print("  cargo-ships:", mods["cargo-ships"] or "-", "water_transport enabled:", tostring(wt.enabled))
   -- Company records (record-list.lua): a hidden technology per year's mark, a fixed-quality
   -- recipe per best year where there is quality, in a category only assembling machines take
   local ti, tr = data.raw.technology["toc-record-iron-1"], data.raw.technology["toc-record-rail-1"]
