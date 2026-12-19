@@ -936,7 +936,7 @@ end
 -- (its bow north): a rendered hull, deck, holds, bridge and funnel (fourth pass; it was a vector
 -- shape, a debug overlay), and since the fifth pass (0.14.7) the foam lapping round it at the
 -- waterline, its own sprite under the ship. opts.style: "collier" or "tanker" (by default, the
--- box's width). Returns the render objects (a list: the foam, then the ship).
+-- box's width). Returns the render objects (a list: the foam, the ship, and the collier's rigging).
 function lib.ship(surface, b, opts)
   opts = opts or {}
   local x1, y1, x2, y2 = b.left_top.x, b.left_top.y, b.right_bottom.x, b.right_bottom.y
@@ -947,6 +947,10 @@ function lib.ship(surface, b, opts)
     out[#out + 1] = lib.prop(surface, "ship-" .. style .. "-wake", at, {layer = "floor"})
   end
   out[#out + 1] = lib.prop(surface, "ship-" .. style, at, {layer = "lower-object"})
+  -- the collier's masts and derricks over the ore in its holds (a layer above it; sixth pass)
+  if PROPS["ship-" .. style .. "-rig"] then
+    out[#out + 1] = lib.prop(surface, "ship-" .. style .. "-rig", at, {layer = "lower-object-overlay"})
+  end
   return out
 end
 

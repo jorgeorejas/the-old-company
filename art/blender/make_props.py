@@ -7,7 +7,8 @@ layer), the list mod/the-old-company/prototypes/props_list.lua (file, size, scal
 the script needs: where the lens, the holds or the plate's face are) and a contact sheet
 art/props/preview.png (art/props/ships.png when only the ships are rendered). 64 px a tile (scale
 0.5), the ships and their ore too since the fifth pass (they were 32 px). A ship also gets
-<name>-wake.png, the foam round its hull at the waterline, the same size and shift, drawn under it.
+<name>-wake.png, the foam round its hull at the waterline, the same size and shift, drawn under it;
+the collier <name>-rig.png too, its masts and derricks alone, drawn over the ore in its holds.
 $TOC_BLENDER_THREADS caps Cycles' threads."""
 import ast, math, os, subprocess, sys
 from PIL import Image, ImageDraw
@@ -115,6 +116,12 @@ def main():
             entries[name + "-wake"] = {"width": w.width, "height": w.height, "scale": 32 / ppt, "shift": (0.0, -c)}
             os.remove(wake_png)
             bg.alpha_composite(w)
+        rig_png = tmp.replace(".png", "-rig.png")
+        if os.path.exists(rig_png):
+            g = stretch(Image.open(rig_png).convert("RGBA"), k)
+            g.save(os.path.join(OUT, name + "-rig.png"), optimize=True)
+            entries[name + "-rig"] = {"width": g.width, "height": g.height, "scale": 32 / ppt, "shift": (0.0, -c)}
+            os.remove(rig_png)
         bg.alpha_composite(sh); bg.alpha_composite(m)
         sheet.append(bg.resize((max(1, bg.width * 32 // ppt // 2), max(1, bg.height * 32 // ppt // 2))))
         print(name, m.size, "c", c, extra or "", flush=True)
@@ -132,6 +139,8 @@ def main():
             for dy in extra["hatches"]:
                 at = (full.width // 2 - o.width // 2, round(full.height / 2 + (dy + c - c2) * ppt) - o.height // 2)
                 full.alpha_composite(o, at)
+            if os.path.exists(os.path.join(OUT, name + "-rig.png")):
+                full.alpha_composite(Image.open(os.path.join(OUT, name + "-rig.png")).convert("RGBA"))
             sheet.append(full.resize((max(1, full.width * 32 // ppt // 2), max(1, full.height * 32 // ppt // 2))))
             print("ore-hold", o.size, "c", c2, flush=True)
     for f in (tmp, tmp.replace(".png", "-shadow.png")):

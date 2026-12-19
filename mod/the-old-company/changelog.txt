@@ -6,7 +6,7 @@ Date: 2026-12-19
       round it, riveted plating with rust and soot. The collier is narrower (10 tiles), with open holds and their hatch
       covers stacked beside them, masts with cargo derricks, lifeboats and vents; the tanker has a raised catwalk and
       a pipe manifold. Both are drawn at the same resolution as the buildings.
-    - The ore in the collier's holds fills each hold, and every loaded hold shows.
+    - The ore in the collier's holds fills each hold, and every loaded hold shows, under the masts and derricks.
     - With the Cargo Ships mod installed, its water transport research stays locked until act III, so its boat can't
       cross the sea between the acts.
   Info:

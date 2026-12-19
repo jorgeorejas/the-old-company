@@ -3,6 +3,7 @@
 return {
   ["ship-collier"] = {width = 1088, height = 2879, scale = 0.5, shift = {0, -0.7}, hatches = {7.975, 1.725, -4.525, -10.775}, hatch = {4.7, 3.325}, hold_z = 0.9},
   ["ship-collier-wake"] = {width = 1088, height = 2879, scale = 0.5, shift = {0, -0.7}},
+  ["ship-collier-rig"] = {width = 1088, height = 2879, scale = 0.5, shift = {0, -0.7}},
   ["ore-hold"] = {width = 365, height = 379, scale = 0.5, shift = {0, -0.8}},
   ["ship-tanker"] = {width = 960, height = 2111, scale = 0.5, shift = {0, -0.7}},
   ["ship-tanker-wake"] = {width = 960, height = 2111, scale = 0.5, shift = {0, -0.7}},

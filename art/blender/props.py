@@ -309,8 +309,9 @@ def foam(st):
     """the white water round the hull: rings fading outwards (their own render pass)"""
     wl = waterline(st)
     objs = []
-    ds = [-0.05, 0.1, 0.26, 0.5, 0.85]
-    al = [0.95, 0.7, 0.4, 0.16]
+    # a ship alongside, still: a thin lap at the plates, not a ring that reads as an outline (sixth pass)
+    ds = [-0.05, 0.06, 0.16, 0.3, 0.5]
+    al = [0.85, 0.5, 0.22, 0.07]
     for k in range(4):
         a, b = offset(wl, ds[k]), offset(wl, ds[k + 1])
         n = len(a)
@@ -488,10 +489,14 @@ elif KIND == 'ship':
             bollards(P, y, z, -1)
         H = 6.6
         a = math.radians(32)
+        before = set(bpy.data.objects)
         top = max(top, mast(P, (ys[0] + ys[1]) / 2, H, [(-1, a), (1, a)]))
         top = max(top, mast(P, (ys[2] + ys[3]) / 2, H, [(-1, a), (1, a)]))
         yf = (ys[2] + ys[3]) / 2
         rod((0, yf, deck_z(P, yf) + H + 1.3), (0, L / 2 - 0.4, deck_z(P, L / 2 - 0.4) + 0.4), 0.025, black, 6)   # the forestay
+        # the masts, derricks and stays again as a sprite of their own, drawn over the ore: the ore
+        # draws above the ship (a layer up) and hid the rigging that crosses the holds (sixth pass)
+        extra['_rig'] = [o for o in bpy.data.objects if o not in before]
         extra['hatches'] = [-y for y in ys]
         extra['hatch'] = (hw - 0.3, hl - 0.3)
         extra['hold_z'] = deck_z(P, sum(ys) / 4) + 0.05
@@ -717,6 +722,16 @@ for o in wake:
 sun(sc)
 cam, c = camera(sc, *frame)
 render(OUT)
+rig = extra.pop('_rig', [])
+if rig:
+    # the rigging alone, the rest of the ship a holdout (what stands in front of it still hides it)
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH' and o not in rig and o not in wake:
+            o.is_holdout = True
+    render(OUT.replace('.png', '-rig.png'))
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH':
+            o.is_holdout = False
 if wake:
     # the foam alone, with the same camera: its own sprite, drawn under the ship
     for o in bpy.context.scene.objects:

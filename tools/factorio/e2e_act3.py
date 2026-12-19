@@ -1227,7 +1227,7 @@ def close(f, row):
             ships.append(s)
         f.lua(CLOSE_FILL, mod=True)
         st = f.lua(CLOSE_STATE, mod=True)
-    seen_ship = [s for s in ships if "sprites=toc-prop-ship-collier-wake,toc-prop-ship-collier " in s and " x=2120 " in s]
+    seen_ship = [s for s in ships if "sprites=toc-prop-ship-collier-wake,toc-prop-ship-collier,toc-prop-ship-collier-rig " in s and " x=2120 " in s]
     holds_ok = all(s.split("holds=")[1].split()[0].split("/")[0] == s.split("holds=")[1].split()[0].split("/")[1] for s in ships)
     row("close: the collier alongside: its foam under it, the ship in its 10-tile berth (x 2120), a hold heaped for each quarter loaded",
         bool(seen_ship) and holds_ok and any(" holds=0/" not in s for s in ships), "; ".join(ships[:4]))
