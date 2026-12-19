@@ -11,6 +11,12 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 - Si algo depende de una investigación, se dice ahí mismo.
 - Las pistas no llegan cuando el jugador ya se ha rendido.
 
+## En el juego (v0.14.0)
+
+**Apuesta (19 dic 2026, Claude, tramo 15 de [prototipo.md](prototipo.md)).** El arco entero se juega en `e2e_playthrough` con los dos finales, del acto I a la victoria. Lo que salió al jugar el final de los pueblos con cinco pueblos con gente:
+
+- **Cápsulas que esperan escotilla.** El hub de Space Age solo suelta tres cápsulas a la vez. Con cinco pueblos, la cuarta y la quinta decían «There is nothing to drop now.», que no era verdad. Ahora la cápsula se acepta igual: si todas las escotillas están ocupadas, guarda sus dos piezas en el hub, la fila dice «Waiting for a hatch» y el chat «All the hub's hatches are busy: the pod to … goes down as soon as one is free.». Baja sola en cuanto llega una de las otras (`launch_queued` en `endings.tick`, la más antigua primero). Los botones cuentan las piezas ya apartadas.
+
 ## En el juego (v0.13.1)
 
 **Apuesta (19 dic 2026, Claude, tramo 14 de [prototipo.md](prototipo.md)).** Los pasos 6 a 8 y «Después del final» están en el juego desde v0.13.1 (`scripts/epilogue/endings.lua`, `scripts/epilogue/victory.lua`, `scripts/epilogue/postcards.lua`, más `upcast.lua`, `init.lua`, `data-epilogue.lua` y `layout-epilogue.lua`). Donde no coincide con los pasos de abajo, manda esta sección (y la de v0.13.0 para los pasos 1–5).

@@ -8,7 +8,8 @@
    Orrin quay awake (the tanker, the gas burnt), since 0.11.2 the ore staithe awake (its tide,
    clock and colliers), Number One's gate open and the Thornfell causeway rebuilt, since 0.12.0
    Number One's blast furnace awake and its bunkers and gas tank full (/toc-feed act4), the
-   Number One causeway rebuilt; 30 more minutes, then UPS again.
+   Number One causeway rebuilt, since 0.13.0 the decision, the old launch pad and Upcast Station
+   awake; 30 more minutes, then UPS again (2,000 or more since 0.14.0).
 3. Save, stop, load the save, 10 more minutes: ruin states, radio and villages survive,
    and still no errors (catches state kept outside `storage`).
 
@@ -21,7 +22,11 @@ import time
 from .server import Factorio, FactorioError
 
 MINUTE = 3600
-MIN_UPS = 120  # twice real time on the test machine, with the whole of acts I and II running
+# 0.14.0 (slice 15): the whole arc awake (acts I to IV, the decision, the old launch pad and
+# Upcast Station) must keep 2,000 UPS on the test machine, measured at full speed with nothing
+# else running; the untouched real scenario too. It was 120 (twice real time) until 0.13.1, when
+# everything awake ran at about 2,600.
+MIN_UPS = 2000
 
 SNAP = """
 local t = {}

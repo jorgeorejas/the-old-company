@@ -10,11 +10,15 @@ Design docs are in Spanish: start at [`docs/README.md`](docs/README.md). Player-
 
 ## Status
 
-Prototype, **v0.9.5** ([changelog](mod/the-old-company/changelog.txt)).
+Prototype, **v0.14.0** ([changelog](mod/the-old-company/changelog.txt)): **the whole story is playable**, from the landing to the victory.
 
-- **Playable:** Act I, Ermita Head (the washery, pumphouse, limekilns and incline, plus two minor ruins), and Act II (Cwm Doran, Grindle Row, the Maestro Pit, Samar, Emsbach and Low Kessick). A start guide walks you through the first steps.
-- **Designed, not built yet:** Acts III and IV, the Company records and the orbital epilogue ([PR 38](https://github.com/jorgeorejas/herencia-arte/pull/38), open, all bets).
-- Not published on the mod portal. The full state is in [`docs/prototipo.md`](docs/prototipo.md).
+- **Act I**, Ermita Head: the washery, pumphouse, limekilns and incline, plus two minor ruins. A start guide walks you through the first steps.
+- **Act II**, the three valleys: Cwm Doran, Grindle Row, the Maestro Pit, Samar, Emsbach, Low Kessick, the signal ruins and Tallyman's Crossing.
+- **Act III**, the coast: the viaduct, Halfway Loop, Saint Orrin and Marrow Bank, the Ebbwater wells, the quay, the ore staithe and Thornfell.
+- **Act IV**, Number One Works: the wall and its gate, the blast furnace, the decision at the furnace control and the old launch pad.
+- **Epilogue** (needs Space Age): Upcast Station in orbit, either ending ("Finish the work" or "Give it to the villages"), the flight to Nauvis, the victory and Morwen's postcards.
+- The Company records: plates to beat on the old works, and The Company Ledger.
+- A scripted player plays the whole arc with both endings in the automatic tests, and saves from 0.10.0 on load and play on. Not published on the mod portal yet. The full state is in [`docs/prototipo.md`](docs/prototipo.md).
 
 ## Screenshots
 
@@ -29,7 +33,7 @@ More, with the story of each one: [making-of diary](docs/proceso/diario.md) and 
 
 ## How to play
 
-1. You need Factorio **2.1**. Space Age is optional: with it, bread and tins spoil.
+1. You need Factorio **2.1**. Space Age is optional: with it, bread and tins spoil, and the epilogue in orbit is there. Without it the story ends at the decision in act IV.
 2. Copy or symlink `mod/the-old-company/` into Factorio's `mods` folder and enable it.
 3. Play > Scenarios > **The Old Company**.
 

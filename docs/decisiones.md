@@ -102,6 +102,17 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.14.0)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 15 del orden de construcción de [prototipo.md](prototipo.md), el arco entero en `e2e_playthrough` y `e2e_soak`. Rama `act4`. Jorge dijo en el chat que no hace falta la repetición (la grabación con el sistema de repeticiones de Factorio), y no se hizo.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** con «Give it to the villages», si las tres escotillas del hub están ocupadas, la cápsula de un pueblo se acepta y espera escotilla con sus dos piezas apartadas («Waiting for a hatch»); baja sola en cuanto llega otra, la más antigua primero | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0140) |
+| **Apuesta:** `e2e_playthrough` juega el arco dos veces, una por final, en dos escenarios del mod de pruebas con el mismo mapa (`playthrough` y `playthrough-villages`), en vez de una partida que se bifurque en la decisión (una prueba con `--test-scenario` no puede guardar y cargar) | Rama `act4` | [herramientas.md](herramientas.md) |
+| **Apuesta:** `e2e_soak` pide 2.000 UPS (antes 120) con todo el arco despierto y en el escenario real | Rama `act4` | [herramientas.md](herramientas.md) |
+| **Apuesta:** la migración se prueba con partidas de verdad de 0.10.0, 0.11.2 y 0.12.1, jugadas y guardadas con el mod de entonces sacado de git (`e2e_migrate`) | Rama `act4` | [herramientas.md](herramientas.md) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.13.1)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 14 del orden de construcción de [prototipo.md](prototipo.md), los dos finales en órbita, el vuelo, la victoria y las postales. Rama `act4`. Jorge decidió en el chat que no hace falta la grabación de la partida (la repetición).

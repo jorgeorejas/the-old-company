@@ -754,10 +754,13 @@ if DEBUG then
   end)
 end
 
--- "playthrough" (test-only mod): the real game (no kit, no debug commands) played through acts I
--- and II by scripts/playthrough_test.lua under factorio --test-scenario: tools/factorio/e2e_playthrough.py.
-if level.level_name == "playthrough" then
-  require("scripts.playthrough_test").start({surface = SURFACE, on_gui_click = on_gui_click})
+-- "playthrough" (test-only mod): the real game (no kit, no debug commands) played from act I to
+-- the victory by scripts/playthrough_test.lua under factorio --test-scenario:
+-- tools/factorio/e2e_playthrough.py. "playthrough" ends "Finish the work"; "playthrough-villages"
+-- the same game ending "Give it to the villages" (0.14.0).
+if level.level_name == "playthrough" or level.level_name == "playthrough-villages" then
+  require("scripts.playthrough_test").start({surface = SURFACE, on_gui_click = on_gui_click,
+    ending = level.level_name == "playthrough-villages" and "villages" or "finish"})
 end
 
 -- "blind-play" (test-only mod): the real game played one turn at a time by an agent that sees

@@ -64,7 +64,9 @@ local function seg_tiles(surface, a, b, hw, tiles, seen)
         seen[key] = true
         local t = surface.get_tile(x, y)
         local bed = a[2] == b[2] and (y == RY or y == RY - 1)
-        if t.name == mapgen.SHOAL or mapgen.is_water(t.name) then
+        if not t.valid then
+          -- outside the map (never, once the chunks are made: restore_causeway makes them)
+        elseif t.name == mapgen.SHOAL or mapgen.is_water(t.name) then
           tiles[#tiles + 1] = {name = bed and "stone-path" or "dirt-4", position = {x, y}}
         elseif bed and t.name ~= "stone-path" then
           tiles[#tiles + 1] = {name = "stone-path", position = {x, y}}
@@ -78,6 +80,16 @@ end
 function T.restore_causeway(surface)
   local tiles, seen = {}, {}
   local hw = mapgen.CAUSEWAY_HW + 1
+  -- 0.14.0: a save from before the coast (0.10.0 or older) has never made the chunks out here; a
+  -- tile of a chunk not made yet can't be read, so make them first (found by e2e_migrate)
+  for i = 1, #LINE - 1 do
+    local a, b = LINE[i], LINE[i + 1]
+    local n = math.max(1, math.ceil(math.max(math.abs(b[1] - a[1]), math.abs(b[2] - a[2])) / 32))
+    for k = 0, n do
+      surface.request_to_generate_chunks({x = a[1] + (b[1] - a[1]) * k / n, y = a[2] + (b[2] - a[2]) * k / n}, 1)
+    end
+  end
+  surface.force_generate_chunk_requests()
   local bx1, by1, bx2, by2 = 1e9, 1e9, -1e9, -1e9
   for i = 1, #LINE - 1 do
     local x1, y1, x2, y2 = seg_tiles(surface, LINE[i], LINE[i + 1], hw, tiles, seen)

@@ -32,6 +32,7 @@ local GOALS = require("scripts.goals")
 local ACT4 = require("scripts.act4.init")
 local LE = require("layout-epilogue")
 local EPI = require("scripts.epilogue.init")
+local VIL = require("scripts.act2.village")
 
 local api
 local results = {}
@@ -40,6 +41,18 @@ local cur = 1
 local wait_until = 0
 local t_step = 0
 local data = {}
+-- 0.14.0 (slice 15): the whole arc in one game, once for each ending. The scenario picks it
+-- ("playthrough": "Finish the work"; "playthrough-villages": "Give it to the villages"); the steps
+-- of one ending only are marked with only() and dropped from the other's run in M.start.
+local ENDING = "finish"
+local ONLY = {}
+local function only(ending, fn) ONLY[fn] = ending return fn end
+-- or a run of steps: from_only(ending), the steps, end_only (markers, not steps: tables, because
+-- Lua 5.2 may hand out one cached closure for two identical function expressions)
+local function from_only(ending) return {from = ending} end
+local end_only = {from = "end"}
+-- a radio id of the ending's ("e1" -> "e1f" or "e1v")
+local function T(id) return id .. (ENDING == "villages" and "v" or "f") end
 
 local function rec(name, ok, detail)
   results[#results + 1] = {name = name, ok = ok and true or false, detail = detail or "", tick = game.tick}
@@ -1196,11 +1209,15 @@ steps = {
     for _, h in ipairs(storage.goals.history or {}) do gseen[#gseen + 1] = h.id end
     gseen[#gseen + 1] = storage.goals.cur
     local gf = player().gui.screen.toc_goals
-    rec("act goals went grindle, coal, bricks, Low Kessick in order and stay up",
-      table.concat(gseen, ",") == "grindle,coal,bricks,lowkessick" and gf and gf.valid, table.concat(gseen, ","))
+    -- 0.14.0: this summary comes after the decision; "Give it to the villages" put Low Kessick a
+    -- stage up, so its goal is done there and the next (bread) is the one showing
+    local want_g = ENDING == "villages" and "grindle,coal,bricks,lowkessick,bread" or "grindle,coal,bricks,lowkessick"
+    local want_n = ENDING == "villages" and 5 or 4
+    rec("act goals went grindle, coal, bricks, Low Kessick in order (bread next if the villages were given a stage) and stay up",
+      table.concat(gseen, ",") == want_g and gf and gf.valid, table.concat(gseen, ","))
     -- 0.9.9: the rail goal after bread and tins; 0.9.10: Tallyman's Crossing after the bridge (ten goals)
     local c = gf and gf.valid and gf.head.count.caption
-    rec("act goals count 4 of 10", type(c) == "table" and tonumber(c[2]) == 4 and tonumber(c[3]) == 10, serpent.line(c))
+    rec("act goals count " .. want_n .. " of 10", type(c) == "table" and tonumber(c[2]) == want_n and tonumber(c[3]) == 10, serpent.line(c))
     return true
   end,
 }
@@ -1678,16 +1695,22 @@ local FURNACE = {
       if el.name == name then return el end
       for _, c in pairs(el.children) do local r = find(c, name) if r then return r end end
     end
-    click(p.gui.screen.toc_furnace.toc_furnace_finish)
+    -- the villages as they stand before the choice ("Give it to the villages" raises each a stage)
+    data.stages = {}
+    for _, d in ipairs(VIL.DEFS) do
+      if VIL.lived(d.id) then data.stages[d.id] = VIL.state(d.id).stage end
+    end
+    click(p.gui.screen.toc_furnace["toc_furnace_" .. ENDING])
     local confirm = find(p.gui.screen.toc_furnace, "toc_furnace_confirm")
     local undo = confirm and find(p.gui.screen.toc_furnace, "toc_furnace_back")
-    rec("\"Finish the work.\" asks to confirm (it can't be undone) before anything happens",
+    rec((ENDING == "villages" and "\"Give it to the villages.\"" or "\"Finish the work.\"")
+      .. " asks to confirm (it can't be undone) before anything happens",
       confirm ~= nil and undo ~= nil and storage.act4.ending == nil, "")
     if not confirm then return "stop" end
     click(confirm)
     return true
   end,
-  function()
+  only("finish", function()
     local f = player().force
     local plates = 0
     for _, id in ipairs({"adv-2", "lds-2", "iron-x", "steel-x", "circuit-x", "plastic-x", "adv-x", "lds-x"}) do
@@ -1703,14 +1726,65 @@ local FURNACE = {
         tostring(f.technologies["quality-module"].researched), tostring(storage.villages_frozen ~= nil), plates, tostring(g and g.id)))
     data.decided_crafts = fur().furnace and fur().furnace.valid and fur().furnace.products_finished or -1
     return true
-  end,
-  until_("the furnace burns on after the decision", function()
+  end),
+  only("finish", until_("the furnace burns on after the decision", function()
     top_up()
     local e = fur().furnace
     return e and e.valid and e.products_finished >= (data.decided_crafts or 0) + 3
   end, 3 * 60, function()
     local e = fur().furnace
     return tostring(e and e.valid and e.products_finished)
+  end)),
+  -- 0.14.0: "Give it to the villages": each lived-in village a stage up at once (Trust at its last),
+  -- the villages not frozen, and the crew takes the furnace and its stoves down after a minute
+  only("villages", function()
+    local f = player().force
+    local plates = 0
+    for _, id in ipairs({"adv-2", "lds-2", "iron-x", "steel-x", "circuit-x", "plastic-x", "adv-x", "lds-x"}) do
+      local pl = storage.records.plates[id]
+      if pl and pl.state == "counting" then plates = plates + 1 end
+    end
+    local up, lived, moved = 0, 0, {}
+    for id, before in pairs(data.stages) do
+      lived = lived + 1
+      local now = VIL.state(id).stage
+      if now > before or before == #VIL.STAGES then up = up + 1 end
+      moved[#moved + 1] = id .. " " .. before .. ">" .. now
+    end
+    local raised = storage.act4.raised or {}
+    local _, g = GOALS.a4_current()
+    local ok = storage.act4.ending == "villages" and f.technologies["quality-module"].researched
+      and storage.villages_frozen == nil and plates == 8 and lived > 0 and up == lived
+      and (raised.up or 0) + (raised.paid or 0) == lived and g ~= nil and g.id == "ep-pad"
+      and fur().furnace and fur().furnace.valid
+    rec("confirmed: Give it to the villages; the Quality module key back, every lived-in village a stage up (or Trust at its last), not frozen, the last plates counting, the goals on to the old launch pad",
+      ok, string.format("ending %s, quality module %s, frozen %s, villages %s (raised %d, paid %d), %d of 8 plates counting, goal %s",
+        tostring(storage.act4.ending), tostring(f.technologies["quality-module"].researched), tostring(storage.villages_frozen ~= nil),
+        table.concat(moved, ", "), raised.up or 0, raised.paid or 0, plates, tostring(g and g.id)))
+    data.decided_tick = game.tick
+    return ok and true or "stop"
+  end),
+  only("villages", until_("the crew takes the furnace and its stoves down a minute after the choice, not before, and leaves rubble", function()
+    return storage.act4.crew and storage.act4.crew.done_at ~= nil
+  end, 3 * 60, function()
+    local c = storage.act4.crew or {}
+    return string.format("crew %s, furnace %s", tostring(c.start), tostring(fur().furnace and fur().furnace.valid))
+  end)),
+  only("villages", function()
+    local c = storage.act4.crew
+    local R = fur()
+    local standing = 0
+    for _, e in pairs({R.furnace, R.stoves and R.stoves[1], R.stoves and R.stoves[2]}) do
+      if e and e.valid then standing = standing + 1 end
+    end
+    local C = F4.control
+    local rubble = surface().count_entities_filtered{name = {"big-remnants", "medium-remnants"}, position = {C.x, C.y}, radius = 80}
+    local after = (c.done_at - c.start) / 60
+    rec("the furnace and its stoves gone after the crew's minute, rubble where they stood", standing == 0 and after >= 60
+      and (storage.act4.taken_down or 0) == 3 and rubble > 0,
+      string.format("%d standing, %d taken down, %d s after the choice, %d remnants near the control", standing,
+        storage.act4.taken_down or 0, after, rubble))
+    return true
   end),
 }
 
@@ -1761,9 +1835,9 @@ local function click(el)
 end
 local EPILOGUE = {
   function()
-    local ok = heard_e("e1f") and upcast_surface() ~= nil and pad().state == "stirring"
-    rec("E1 (e1f) on the decision; Upcast Station made in orbit; the old launch pad stirring", ok,
-      string.format("e1f %s, Upcast %s, pad %s", tostring(heard_e("e1f")), tostring(upcast_surface() ~= nil), tostring(pad().state)))
+    local ok = heard_e(T("e1")) and upcast_surface() ~= nil and pad().state == "stirring"
+    rec("E1 (" .. T("e1") .. ") on the decision; Upcast Station made in orbit; the old launch pad stirring", ok,
+      string.format("%s %s, Upcast %s, pad %s", T("e1"), tostring(heard_e(T("e1"))), tostring(upcast_surface() ~= nil), tostring(pad().state)))
     return ok and true or "stop"
   end,
   function()
@@ -1938,14 +2012,15 @@ addE(
     return string.format("%s, %d s, %d cycles in the minute, recipe %s", tostring(U.state), U.seconds or 0, EPI.upcast.cycles(),
       tostring(data.plant and data.plant.valid and data.plant.get_recipe() and data.plant.get_recipe().name))
   end),
-  until_("Upcast awake: oxidiser in the thrusters; E7 (e7f) and the goal turns to the Company's drawing", function()
-    return EPI.upcast.oxidiser() > 0 and heard_e("e7f") and goal_id() == "ep-finish"
+  until_("Upcast awake: oxidiser in the thrusters; E7 and the goal turns to the ending's work (the Company's drawing, or the wings)", function()
+    return EPI.upcast.oxidiser() > 0 and heard_e(T("e7")) and goal_id() == (ENDING == "villages" and "ep-villages" or "ep-finish")
   end, 60, function()
     local packs = {}
     for k, n in pairs(data.packs) do packs[#packs + 1] = k .. " " .. n end
-    return string.format("oxidiser %d, e7f %s, goal %s; packs as if made (counted): %s", EPI.upcast.oxidiser(),
-      tostring(heard_e("e7f")), goal_id(), table.concat(packs, ", "))
+    return string.format("oxidiser %d, %s %s, goal %s; packs as if made (counted): %s", EPI.upcast.oxidiser(), T("e7"),
+      tostring(heard_e(T("e7"))), goal_id(), table.concat(packs, ", "))
   end),
+  from_only("finish"),
   -- 0.13.1 (slice 14): "Finish the work" in orbit, the flight and Nauvis
   function()
     local us = upcast_surface()
@@ -2026,23 +2101,158 @@ addE(
       us.count_entities_filtered{name = "tile-ghost"}, us.count_entities_filtered{name = "entity-ghost"},
       inv.get_item_count("space-platform-foundation"), inv.get_item_count("solar-panel"), inv.get_item_count("gun-turret"))
   end),
+  end_only,
+  -- 0.14.0 (slice 15): "Give it to the villages" in orbit: the ten wing frames taken down by the hub
+  -- (marked with a deconstruction planner, as a player drags one over them), a pod to each lived-in
+  -- village from the panel beside the hub's window, Morwen's own pod to Saint Orrin, then Nauvis
+  from_only("villages"),
+  function()
+    local us = upcast_surface()
+    local U = upr()
+    local minable, frames = 0, 0
+    for _, e in pairs(U.frames or {}) do
+      if e.valid then
+        frames = frames + 1
+        if e.minable then minable = minable + 1 end
+      end
+    end
+    local ghosts = us.count_entities_filtered{name = {"entity-ghost", "tile-ghost"}}
+    local ok = ghosts == 0 and frames == 10 and minable == 10
+    rec("Give it to the villages: no drawing on the wings; the ten wing frames can come down", ok,
+      string.format("%d ghosts, %d frames, %d of them minable", ghosts, frames, minable))
+    return ok and true or "stop"
+  end,
+  -- with the villages' ending the station is the player's once awake: a blueprint stays
+  function()
+    local p = player()
+    p.clear_cursor()
+    p.cursor_stack.set_stack{name = "blueprint"}
+    p.cursor_stack.set_blueprint_entities({{entity_number = 1, name = "pipe", position = {0.5, 0.5}}})
+    local at = {x = 4.5, y = -3.5}
+    upr().said_drawing = nil
+    pcall(p.build_from_cursor, {position = at})
+    local us = upcast_surface()
+    local g = us.find_entities_filtered{type = "entity-ghost", position = at, radius = 1}
+    local kept = #g
+    for _, e in pairs(g) do e.destroy() end
+    p.clear_cursor()
+    rec("Give it to the villages: a blueprint on the awake station stays (it is the player's now)", kept == 1,
+      kept .. " ghosts kept")
+    return true
+  end,
+  -- the deconstruction planner dragged over each frame
+  function()
+    local p = player()
+    local us = upcast_surface()
+    p.clear_cursor()
+    p.cursor_stack.set_stack{name = "deconstruction-planner"}
+    local marked = 0
+    for _, e in pairs(upr().frames or {}) do
+      if e.valid then
+        local b = e.bounding_box
+        us.deconstruct_area{area = {{b.left_top.x + 0.1, b.left_top.y + 0.1}, {b.right_bottom.x - 0.1, b.right_bottom.y - 0.1}},
+          force = p.force, player = p, item = p.cursor_stack}
+        if e.valid and e.to_be_deconstructed() then marked = marked + 1 end
+      end
+    end
+    p.clear_cursor()
+    rec("the deconstruction planner over the ten frames marks them", marked == 10, marked .. " marked")
+    return marked == 10 and true or "stop"
+  end,
+  until_("the hub takes the frames down into ten wing sections", function()
+    return EPI.endings.sections() >= 10
+  end, 4 * 60, function() return EPI.endings.sections() .. " sections in the hub" end),
+  -- the drop panel beside the hub's window: one button a village, pressed in turn
+  function()
+    local p = player()
+    local f = p.gui.relative.toc_upcast_drop
+    local wanted = EPI.endings.pods_needed()
+    if not (f and f.valid) then
+      rec("the drop panel beside the hub's window", false, "no panel")
+      return "stop"
+    end
+    data.pod_stages = data.pod_stages or {}
+    local sent = 0
+    for _ in pairs(storage.epilogue.pods or {}) do sent = sent + 1 end
+    if sent >= wanted then
+      local names = {}
+      for id in pairs(data.pod_stages) do names[#names + 1] = id end
+      table.sort(names)
+      local waiting = 0
+      for _, q in pairs(storage.epilogue.pods) do if q.queued then waiting = waiting + 1 end end
+      data.waited = waiting
+      rec("the drop panel: a pod to each lived-in village; past the hub's three hatches they wait for one", sent == wanted
+        and waiting == math.max(0, wanted - 3),
+        string.format("%d of %d pods sent (%s), %d waiting for a hatch, %d sections in the hub", sent, wanted, table.concat(names, ", "),
+          waiting, EPI.endings.sections()))
+      return true
+    end
+    for _, b in pairs(f.rows.children) do
+      local id = b.valid and b.tags and b.tags.toc_drop
+      if id and b.enabled and not data.pod_stages[id] then
+        data.pod_stages[id] = VIL.state(id).stage
+        click(b)
+        return
+      end
+    end
+    data.drop_wait = (data.drop_wait or 0) + 1
+    if data.drop_wait > 600 then
+      local seen = {}
+      for _, b in pairs(f.rows.children) do
+        seen[#seen + 1] = b.valid and (b.type == "button" and ("[" .. tostring(b.tags.toc_drop) .. " " .. tostring(b.enabled) .. "]")
+          or serpent.line(b.caption)) or "?"
+      end
+      rec("the drop panel: a pod to each lived-in village", false, string.format("%d of %d sent, %d sections, villages %s; panel: %s",
+        sent, wanted, EPI.endings.sections(), table.concat(EPI.endings.villages(), ","), table.concat(seen, " ")))
+      return "stop"
+    end
+  end,
+  until_("the pods land on each village's spot, the waiting ones too: a hall from the wing, the village a stage up (or Trust at its last), two sections each", function()
+    if EPI.endings.landed() < EPI.endings.pods_needed() then return false end
+    if EPI.endings.sections() ~= 10 - 2 * EPI.endings.pods_needed() then return false end
+    for id, before in pairs(data.pod_stages) do
+      local p = storage.epilogue.pods[id]
+      if not (p and p.hall and p.hall.valid) then return false end
+      if not (VIL.state(id).stage > before or before == #VIL.STAGES) then return false end
+    end
+    return true
+  end, 4 * 60, function()
+    local t = {}
+    for id, before in pairs(data.pod_stages or {}) do
+      local p = storage.epilogue.pods[id]
+      t[#t + 1] = string.format("%s %d>%d %s", id, before, VIL.state(id).stage, tostring(p and p.landed and "landed" or "falling"))
+    end
+    return table.concat(t, ", ")
+  end),
+  until_("after the last village's pod Morwen goes down to Saint Orrin: Relay 7 empty, the radio LIVE · Saint Orrin harbour, the goal asks for a schedule", function()
+    local s = storage.epilogue
+    local U = upr()
+    return s.morwen ~= nil and s.morwen.landed ~= nil and U.relay ~= nil and U.relay.valid and U.relay.name == "toc-relay-seven-empty"
+      and serpent.line(lib.radio_title()):find("radio-title-orrin", 1, true) ~= nil and s.phase == "go" and goal_id() == "ep-schedule"
+  end, 4 * 60, function()
+    local s = storage.epilogue
+    return string.format("morwen %s, phase %s, goal %s, title %s", tostring(s.morwen and s.morwen.landed), tostring(s.phase), goal_id(),
+      serpent.line(lib.radio_title()))
+  end),
+  end_only,
   function()
     local plat = storage.epilogue.platform
     plat.schedule = {current = 1, records = {{station = "nauvis"}}}
     data.scheduled = game.tick
     return true
   end,
-  until_("a schedule to Nauvis: Upcast sets off, E8 (e8f), the goal counts the km to Nauvis", function()
+  until_("a schedule to Nauvis: Upcast sets off, E8, the goal counts the km to Nauvis", function()
     local _, g = GOALS.a4_current()
     local lines = g and g.lines and serpent.line(g.lines()) or ""
-    return heard_e("e8f") and goal_id() == "ep-flight" and lines:find("ep-km", 1, true) ~= nil
+    return heard_e(T("e8")) and goal_id() == "ep-flight" and lines:find("ep-km", 1, true) ~= nil
   end, 60, function() return string.format("state %d, goal %s", storage.epilogue.platform.state, goal_id()) end),
-  until_("Upcast reaches Nauvis: E9 (e9f), the Planets key, the plate by the hub; the drawing came through the rocks (a panel or a turret may go)", function()
+  until_("Upcast reaches Nauvis: E9, the Planets key, the plate by the hub; with Finish the drawing came through the rocks (a panel or a turret may go)", function()
     local f = player().force
     local _, pn, g = EPI.endings.drawing()
-    return storage.epilogue.won ~= nil and heard_e("e9f") and f.technologies["planet-discovery-vulcanus"].researched
-      and storage.epilogue.plate ~= nil and storage.epilogue.plate.valid and pn >= EPI.endings.DRAW.panels - 1
-      and g >= EPI.endings.DRAW.turrets - 1
+    local drawn = ENDING == "villages" or (pn >= EPI.endings.DRAW.panels - 1 and g >= EPI.endings.DRAW.turrets - 1)
+    return storage.epilogue.won ~= nil and heard_e(T("e9")) and not heard_e(ENDING == "villages" and "e9f" or "e9v")
+      and f.technologies["planet-discovery-vulcanus"].researched
+      and storage.epilogue.plate ~= nil and storage.epilogue.plate.valid and drawn
   end, 8 * 60, function()
     local plat = storage.epilogue.platform
     local t, pn, g = EPI.endings.drawing()
@@ -2069,6 +2279,15 @@ function M.start(a)
   api = a
   -- the bootstrap runs right after the start check
   for i = #BOOT, 1, -1 do table.insert(steps, 2, BOOT[i]) end
+  -- 0.14.0: the ending this run plays; the other's steps go
+  ENDING = a.ending or "finish"
+  local kept, range = {}, nil
+  for _, fn in ipairs(steps) do
+    if type(fn) == "table" then range = fn.from ~= "end" and fn.from or nil
+    elseif (range == nil or range == ENDING) and (ONLY[fn] == nil or ONLY[fn] == ENDING) then kept[#kept + 1] = fn end
+  end
+  steps = kept
+  log("TOC-PLAY note ending " .. ENDING .. ", " .. #steps .. " steps")
   script.on_nth_tick(1, function()
     if cur > #steps then return end
     if game.tick < wait_until then return end

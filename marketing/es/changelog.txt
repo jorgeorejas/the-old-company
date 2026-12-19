@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.0
+Date: 2026-12-19
+  Changes:
+    - «Dárselo a los pueblos»: el centro suelta tres cápsulas a la vez. Si todas las escotillas están ocupadas, la
+      cápsula de un pueblo espera a que quede una libre y baja sola («Esperando escotilla»), en vez de decir que no
+      hay nada que bajar.
+  Bugfixes:
+    - Rehacer la calzada de Number One ya no para una partida empezada con la 0.10.1 o anterior.
+  Info:
+    - Un jugador automático juega la historia entera, del acto I a la victoria, con los dos finales.
+    - Las partidas de la 0.10.0, la 0.11.2 y la 0.12.1 cargan y se pueden jugar hasta el final.
+---------------------------------------------------------------------------------------------------
 Version: 0.13.1
 Date: 2026-12-19
   Features:

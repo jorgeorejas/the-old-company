@@ -155,16 +155,22 @@ No genera ni un chunk: pide al juego la elevación y los acantilados que usaría
 
 ```sh
 python3 -m tools.factorio.e2e_progress    # escenario real: fabricar, llegar andando, pistas de atasco
-python3 -m tools.factorio.e2e_soak        # 1 h de juego, todo despierto, guardar y cargar, UPS
+python3 -m tools.factorio.e2e_soak        # 1 h de juego, todo despierto, guardar y cargar, 2.000 UPS o más
+python3 -m tools.factorio.e2e_migrate     # partidas de 0.10.0, 0.11.2 y 0.12.1 cargadas con esta versión
 ```
+
+`e2e_migrate` (v0.14.0) saca de git el mod y el mod de pruebas de cada versión vieja (`git archive`), juega y guarda dos partidas con ellos y las carga en copia con el mod de ahora; corre en su propia carpeta, `<datos>/migrate`, con los mods viejos en `<datos>/migrate-src`.
 
 `e2e_progress` no mete nada en las ruinas: calcula, con las recetas y tecnologías que el jugador puede desbloquear en cada momento (llaves incluidas), si cada meta se puede fabricar a partir de las menas y el agua, y pide al pathfinder del juego un camino a pie (caja de colisión del personaje) desde la cápsula a cada mena, ruina y pueblo, cruzando el bajío antes del plano inclinado. `e2e_soak` corre el escenario real una hora, luego `act-1-debug` con todo despierto, guarda, carga y sigue.
 
 ## Partida completa con jugador
 
 ```sh
-python3 -m tools.factorio.e2e_playthrough
+python3 -m tools.factorio.e2e_playthrough                    # los dos finales, a la vez
+python3 -m tools.factorio.e2e_playthrough --ending villages  # uno
 ```
+
+Desde v0.14.0 son dos partidas, cada una con su carpeta y su carpeta de mods: `playthrough` acaba con «Finish the work» y `playthrough-villages` (el mismo mapa) con «Give it to the villages».
 
 Corre el escenario `playthrough` del mod de pruebas con `--test-scenario`: la partida real (sin kit, huecos de radio de 10 min) con un jugador sin ventana al que lleva `mod/the-old-company/scripts/playthrough_test.lua`. Hace solo lo que puede hacer un jugador (fundir, fabricar a mano, montar la electricidad, investigar, construir, meter cosas a mano) y espera a que la radio le señale cada ruina; lo único que se le da es la mena picada a mano; resultados en `<data>/playthrough-test/data/script-output/toc-test/playthrough.json`. Unos 80 s para unas 3 h de juego.
 

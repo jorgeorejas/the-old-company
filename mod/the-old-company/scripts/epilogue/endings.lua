@@ -158,21 +158,21 @@ local function frames_minable(on)
 end
 N.frames_minable = frames_minable
 
--- Send a pod with two sections to village `id`. Returns a message key ("toc-msg.drop-…").
-function N.drop(id, player)
-  local s = E()
-  if N.ending() ~= "villages" or s.phase ~= "work" then return "toc-msg.drop-not-now" end
+-- The pods waiting for a hatch: the hub sends three at a time (0.14.0, found by the playthrough of
+-- the villages' ending: with five villages the fourth click found every hatch busy).
+local function queued()
+  local n = 0
+  for _, p in pairs(pods()) do if p.queued then n = n + 1 end end
+  return n
+end
+
+-- A pod with two sections out of the hub, down to village `id`. Returns true if it went.
+local function launch(id)
   local P = pods()
-  if P[id] then return "toc-msg.drop-done" end
-  if not (village.lived(id) and N.drop_at(id)) then return "toc-msg.drop-no-village" end
-  local sent = 0
-  for _ in pairs(P) do sent = sent + 1 end
-  if sent >= N.pods_needed() then return "toc-msg.drop-all" end
   local h = hub()
-  if not h then return "toc-msg.drop-not-now" end
-  if N.sections() < L.sections_per_pod then return "toc-msg.drop-short" end
+  if not h then return false end
   local ok, pod = pcall(h.create_cargo_pod)
-  if not (ok and pod and pod.valid) then return "toc-msg.drop-not-now" end
+  if not (ok and pod and pod.valid) then return false end
   local inv = pod.get_inventory(defines.inventory.cargo_unit)
   local moved = inv and inv.insert{name = "toc-wing-section", count = L.sections_per_pod} or 0
   if moved > 0 then h.remove_item{name = "toc-wing-section", count = moved} end
@@ -184,12 +184,46 @@ function N.drop(id, player)
   if not ok2 then
     pcall(function() h.insert{name = "toc-wing-section", count = moved} end)
     pcall(pod.destroy)
-    return "toc-msg.drop-not-now"
+    return false
   end
   P[id] = {pod = pod, tick = game.tick}
   lib.note({"toc-msg.drop-sent", {village.PLACE[id]}})
+  return true
+end
+
+-- Send a pod with two sections to village `id`. Returns a message key ("toc-msg.drop-…").
+-- With every hatch busy the pod waits for one (its two sections kept for it) and goes on its own.
+function N.drop(id, player)
+  local s = E()
+  if N.ending() ~= "villages" or s.phase ~= "work" then return "toc-msg.drop-not-now" end
+  local P = pods()
+  if P[id] then return "toc-msg.drop-done" end
+  if not (village.lived(id) and N.drop_at(id)) then return "toc-msg.drop-no-village" end
+  local sent = 0
+  for _ in pairs(P) do sent = sent + 1 end
+  if sent >= N.pods_needed() then return "toc-msg.drop-all" end
+  if not hub() then return "toc-msg.drop-not-now" end
+  if N.sections() - queued() * L.sections_per_pod < L.sections_per_pod then return "toc-msg.drop-short" end
+  if queued() == 0 and launch(id) then return "toc-msg.drop-sent-ok" end
+  P[id] = {queued = game.tick}
+  lib.note({"toc-msg.drop-queued", {village.PLACE[id]}})
   return "toc-msg.drop-sent-ok"
 end
+
+-- The waiting pods go, oldest first, as hatches free (from N.tick).
+local function launch_queued()
+  local wait = {}
+  for id, p in pairs(pods()) do if p.queued then wait[#wait + 1] = {id = id, t = p.queued} end end
+  table.sort(wait, function(a, b) return a.t < b.t or (a.t == b.t and a.id < b.id) end)
+  for _, w in ipairs(wait) do
+    pods()[w.id] = nil
+    if not launch(w.id) then
+      pods()[w.id] = {queued = w.t}
+      return
+    end
+  end
+end
+N.launch_queued = launch_queued
 
 -- Morwen's own pod, after the last village's: to Saint Orrin's harbour.
 local function send_morwen()
@@ -284,7 +318,7 @@ function N.refresh(player)
   local sig = {N.sections(), N.landed(), N.pods_needed(), sent}
   for _, id in ipairs(here) do
     local p = P[id]
-    sig[#sig + 1] = id .. ":" .. (village.state(id).stage or 1) .. (p and (p.landed and "L" or "F") or "")
+    sig[#sig + 1] = id .. ":" .. (village.state(id).stage or 1) .. (p and (p.landed and "L" or (p.queued and "Q" or "F")) or "")
   end
   sig = table.concat(sig, ",")
   local tags = f.tags or {}
@@ -299,11 +333,11 @@ function N.refresh(player)
     lib.add_el(rows, {type = "label", caption = {"toc-ui.drop-row", {village.PLACE[id]}, v.stage or 1}})
     local p = P[id]
     if p then
-      lib.add_el(rows, {type = "label", caption = {p.landed and "toc-ui.drop-landed" or "toc-ui.drop-falling"}})
+      lib.add_el(rows, {type = "label", caption = {p.landed and "toc-ui.drop-landed" or (p.queued and "toc-ui.drop-waiting" or "toc-ui.drop-falling")}})
     else
       local b = lib.add_el(rows, {type = "button", name = "toc_drop_" .. id, caption = {"toc-ui.drop-button", {village.PLACE[id]}},
         tags = {toc_drop = id}})
-      b.enabled = N.sections() >= L.sections_per_pod and sent < N.pods_needed()
+      b.enabled = N.sections() - queued() * L.sections_per_pod >= L.sections_per_pod and sent < N.pods_needed()
     end
   end
 end
@@ -363,6 +397,7 @@ function N.tick()
     return
   end
   if s.phase == "work" then
+    if N.ending() == "villages" then launch_queued() end
     if N.ending() == "villages" and N.landed() >= N.pods_needed() and not s.morwen then send_morwen() end
     if N.work_done() then
       s.work_done = game.tick

@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.0
+Date: 2026-12-19
+  Changes:
+    - "Give it to the villages": the hub drops three pods at a time. With every hatch busy, a village's pod now
+      waits for one and goes down by itself ("Waiting for a hatch"), instead of saying there is nothing to drop.
+  Bugfixes:
+    - Rebuilding the Number One causeway no longer stops a game started with 0.10.1 or older.
+  Info:
+    - The whole story, act I to the victory, is played through by a scripted player with both endings.
+    - Saves from 0.10.0, 0.11.2 and 0.12.1 load and play on to the end.
+---------------------------------------------------------------------------------------------------
 Version: 0.13.1
 Date: 2026-12-19
   Features:

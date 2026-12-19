@@ -478,6 +478,7 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
 - Cuesta **6.000 de Confianza** (**apuesta, 19 dic 2026, Claude, v0.12.0**). Un pueblo en la etapa 3 da unos 140 por minuto (210 en tren) y la etapa 4 unos 40 más; en el acto IV hay seis pueblos que dan entre todos varios cientos por minuto, y 2.500 se juntaban sin notarlo. Con 6.000 es una obra, como el puente de Emsbach en el acto II. Sigue siendo opcional: el estrecho se vadea y el relleno está abierto para la vía propia.
 - Al rehacerla queda terraplén y vía en los dos tramos (de (2100, 645) a (2186, 528) y de (2186, 528) a (2330, 528)), y llega xN1.
 - Es el atajo de la vía vieja. Sin ella, el estrecho se vadea a pie y el jugador puede tender su vía con relleno propio.
+- **Partidas viejas (v0.14.0):** en una partida de 0.10.0 o anterior los chunks de la calzada no se habían hecho nunca, y rehacerla paraba el juego (una baldosa de un chunk sin hacer no se puede leer). Ahora se hacen antes los chunks a lo largo de los dos tramos. Lo encontró `e2e_migrate`.
 
 ## Lo que necesita del acto III
 
