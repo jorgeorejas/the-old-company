@@ -102,6 +102,15 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.12.1)
+
+De Claude, al juntar `polish9` (v0.11.3) con `act4` (v0.12.0).
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la regla de orden de la novena ronda vale también en el capítulo del acto IV: la meta obligatoria del acto IV va primero y las opcionales del acto III que queden abiertas salen en una línea debajo; sin «Next goal >», porque cada meta del acto IV pide la anterior. La meta de los apartaderos enseña la cadena de investigación que le falta, como la de los pozos | Rama `act4` | [acto4.md](acto4.md), [prototipo.md](prototipo.md) |
+| Arnés: el capítulo `act4` parte de la base del acto III de `polish9` (ciencia roja y verde automática y mena) y solo le añade la ciencia azul | Rama `act4` | [herramientas.md](herramientas.md) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.12.0)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 11 del orden de construcción de [prototipo.md](prototipo.md), el recinto y el horno del acto IV.
@@ -118,6 +127,20 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 11 del
 | **Apuesta:** la meta `a4-supply` marca la parada, los campos de hierro del acto II y el pozo de gas de Ebbwater, y lista Fluid wagon y Number One drawings; `a4-wake` dice los segundos seguidos y las recetas del horno | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
 | **Apuesta (revisión):** las tolvas de la Compañía llevan su objeto dibujado en la tapa y lo dicen al pasar el ratón; un fantasma, un cadáver o una cinta en el hueco no cuentan como algo puesto | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
 | Arnés: capítulo `act4` (el acto III hecho por guion, campos solares del jugador para la bomba de crudo y el craqueo, ciencia roja, verde y azul junto a la Cápsula, el jugador a la puerta); en `e2e_playthrough`, el gas del tanque del horno como segundo atajo declarado | Rama `act4` | [herramientas.md](herramientas.md) |
+
+## 19 dic 2026 (apuestas delegadas, v0.11.3)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la novena ronda de partidas a ciegas (un veterano desde el inicio del capítulo del acto III, v0.11.2: 5 de 10 metas en unos 70 min, diversión 6/10). Rama `polish9`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la patente Marsh wells (pozos de Ebbwater) trae el craqueo de aceite ligero de la Compañía; el muelle de Saint Orrin se despierta con Oil processing y la patente, sin Advanced oil processing (que sigue valiendo). La meta lo dice antes y la de los pozos enseña la cadena de investigación. Descartado: oficina de dibujo que abarate la escalada, receta barata sin historia | Rama `polish9` | [acto3.md](acto3.md#tras-la-novena-ronda-v0113) |
+| **Apuesta:** al despertar Halfway Loop, cada señal fija de un sentido de sus extremos recibe otra para el sentido contrario: el viaducto va en los dos sentidos. Descartado: explicarlo con texto | Rama `polish9` | [acto3.md](acto3.md#tras-la-novena-ronda-v0113) |
+| **Apuesta:** la prueba de Halfway Loop pide 3 cruces este-oeste en la vía doble; las palancas llevan su número en el suelo y la caseta dice dónde están; las señales fijas no cuentan nunca | Rama `polish9` | [ruinas-senales.md](ruinas-senales.md) |
+| **Apuesta:** una meta opcional no ocupa la ventana mientras haya una obligatoria abierta; botón «Next goal >» para ver otra meta abierta | Rama `polish9` | [acto3.md](acto3.md#tras-la-novena-ronda-v0113) |
+| **Apuesta:** Ebbwater desde la etapa 3 a 20/min y 1,5 de Confianza (como el carbón); calzada de Thornfell a 6.000; la calzada de Number One, por revisar con el acto IV (revisada: 6.000 desde v0.12.0, se queda al juntar en v0.12.1) | Rama `polish9` | [pueblos.md](pueblos.md#tras-la-novena-ronda-ebbwater-y-la-calzada-apuesta-19-dic-2026-claude-v0113) |
+| **Apuesta:** aviso de laboratorios sin packs en «Reminders» (2 min sin los packs, una vez, como mucho cada 10 min); la marca de la costa se quita al cruzar | Rama `polish9` | [prototipo.md](prototipo.md) |
+| Arnés: base del capítulo del acto III con ciencia roja y verde automática y mena; paradas y señales con el giro pedido y el porqué de verdad; planificador con desvío desde o hasta el medio de una vía y aviso si no empalma; radio solo con lo nuevo; `e2e_harness` | Rama `polish9` | [herramientas.md](herramientas.md) |
 
 ## 18 dic 2026 (apuestas delegadas, v0.11.2)
 
@@ -208,6 +231,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).
+- Tras la novena ronda (19 dic, v0.11.3, Claude): el craqueo de la Compañía con la patente Marsh wells en vez de la ciencia azul para el muelle, las señales del viaducto en los dos sentidos, los 3 cruces de Halfway Loop, la calzada de Thornfell a 6.000 ([acto3.md](acto3.md#tras-la-novena-ronda-v0113)).
 - Cierre del acto III en el juego (18 dic, v0.11.2, Claude): el cargadero sin cinta, el cable del reloj por postes con el último quitable, la puerta de Number One abierta ya con el acto IV sin construir, la manía de Thornfell, el paso al acto IV en la ventana de metas, el español de m31, m33–m35 y xTh ([acto3.md](acto3.md#el-cierre-en-el-juego-v0112)).
 - Petróleo del acto III en el juego (18 dic, v0.11.1, Claude): recetas propias de la Compañía, el anillo de tubo, el gas que quema Ebbwater, el muelle recolocado, xW2 sin nombrar la pieza, el combustible sólido de Ebbwater ([acto3.md](acto3.md#el-petróleo-en-el-juego-v0111)).
 - Mensajes nuevos de radio de las páginas del 17 dic: xW1, xW2, xW, xH1, xH2, xQ1, xQ2, xQ, xTh ([acto3.md](acto3.md)), xT1, xT2 ([records-impl.md](records-impl.md)), xN1 ([acto4.md](acto4.md)), xE2, xU1, xU2 ([epilogo-impl.md](epilogo-impl.md)); y el texto en español de m12, m23, m32 y m39.

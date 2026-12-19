@@ -108,6 +108,10 @@ function geo.halfway_loop_spec(o)
     -- named places for the signal box's account of a failed test (engine.lua, place_words)
     places = {{-8, N, "loop"}, {MID, Y, "west-single"}, {80, Y, "east-single"},
       {-181, Y, "west-end"}, {181, N, "east-end"}},
+    -- the test only passes if eastbound and westbound trains go by each other where the line is
+    -- double (since 0.11.3, apuesta, 19 Dec 2026, Claude: round 9 took the middle signals away
+    -- and the end signals alone ran the line one train at a time)
+    must_pass = {a = "east", b = "west", x1 = L_SWITCH, x2 = L_END + 16, count = 3},
   }
   for _, k in ipairs({"dry", "hints", "hints_after", "hints_tech", "admits", "held"}) do spec[k] = o[k] end
   spec.build = function(ctx)

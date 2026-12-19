@@ -108,6 +108,15 @@ Código: `scripts/act2/village.lua` (`STAGES[3].rates`, `STAGES[3].trust`, `V.pl
 - **Saint Orrin** (2050, 1075), el puerto: la flota entra cada 40 min (la primera, 30 min después de abrirse el acto) y en sus 10 min en puerto el pueblo gasta el triple de todo (señal `F`: minutos hasta que entre; 0 en puerto).
 - Antes de abrirse la costa los dos están construidos y dormidos: el tablón dice «Waiting for the line» y no gastan nada. Detalle en [acto3.md](acto3.md#la-entrada-en-el-juego-v0110).
 
+### Tras la novena ronda: Ebbwater y la calzada (apuesta, 19 dic 2026, Claude, v0.11.3)
+
+Un veterano llegó a la costa con 4.815 de Confianza y tenía 8.100 poco después; la calzada de Thornfell (1.000) no le costó nada. Y Ebbwater, desde la etapa 3, quemaba el triple de combustible sólido y lo pagaba entero, cuando los demás pueblos, tras la octava ronda, gastan el doble de carbón en la etapa 3 y lo pagan a la mitad.
+
+- **Ebbwater sigue la regla del carbón:** su combustible sólido es su carbón, así que desde la etapa 3 pide el doble (20/min, eran 30) y paga la mitad por unidad (1,5 de Confianza, eran 3), igual en la etapa 4. Las etapas 1 y 2 no cambian (10/min, 3 cada uno).
+- **La calzada de Thornfell cuesta 6.000** (era 1.000): más que el puente de Emsbach (4.000), porque llega con los pueblos de la costa pagando; con Marrow Bank pagando sus cuentas y Saint Orrin y su flota, unos 20–30 min de costa. Una partida vieja que aún no la había pedido necesita ahora 6.000. La calzada de Number One quedaba por revisar con el acto IV: en v0.12.0 pasó de 2.500 a 6.000, lo mismo que Thornfell ([acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one)); se deja así al juntar las dos ramas (v0.12.1).
+
+Código: `scripts/act2/village.lua` (`STAGES[3].trust` y `STAGES[4].trust` con `solid-fuel`, `stage_of`), `layout-act3.lua` (`thornfell_causeway.cost`).
+
 ## Pendiente
 
 - **Apuesta (17 dic 2026, Claude, integración):** manías de Saint Orrin, Marrow Bank, Ebbwater y Thornfell, etapa 4 (engranajes y motores) y calzada de Thornfell en [acto3.md](acto3.md#pueblos); calzada de Number One (2.500; 6.000 desde v0.12.0, apuesta del 19 dic 2026) en [acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one); un pueblo en la etapa 4 que «sube» recibe 500 de Confianza.

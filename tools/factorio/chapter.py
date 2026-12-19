@@ -24,7 +24,16 @@ by acting on the world (what e2e_act1 and e2e_act2 do), not by setting the ruins
 - The shortcuts, said here so nobody mistakes them for play: the ruins are marked as found (a
   player walked past them; a headless server has nobody to walk), vanilla research a player has
   at act III is granted, the goods sent to villages and ruins are put in their chests (a player
-  made them), and a modest base by the capsule (power, labs, assemblers, furnaces) is placed.
+  made them), and a working base by the capsule is placed (since v0.11.3: round 9 started act III
+  with labs that ran dry in minutes and a boiler with 50 coal, and the blind run tested an empty
+  base, not the act). A player arriving at act III has automated red and green science and some
+  ore coming in, so the base has: two steam plants on the nearest shore (three engines), each
+  boiler fed by a burner inserter from a chest of 1,600 coal; a science block of two lines,
+  chest > red science assembler > lab < green science assembler < chest, the chests stocked with
+  600 copper plates and gears and 600 inserters and transport belts each (they stand in for the
+  player's belts from the smelters: the shortcut), on medium poles; and a row of four electric
+  drills on the iron field and four on the copper field nearest the capsule, each into a chest,
+  on a pole line from the plant.
   The player's character stands by the Maestro Pit with a believable inventory, and takes over
   when the blind player joins (the mod, blind-play only: storage.chapter).
 - Act III is open at the start: the Maestro waking rebuilt the estuary viaduct, and the goals
@@ -39,8 +48,9 @@ What "act4" adds (v0.12.0), act III done the same way on top of "act3":
   The staithe's waking opens Number One's gate.
 - More shortcuts, as above: Saltmouth and Saint Orrin's yard marked as visited (a player walked
   and drove there), the research of a player at act IV granted (oil, plastics, blue science, the
-  fluid wagon the quay gives back), and next to the capsule base assemblers making red, green
-  and blue science with their inputs stocked, the labs stocked with all three packs.
+  fluid wagon the quay gives back), and next to the capsule base (which already makes red and
+  green science, since v0.11.3) two assemblers making blue science with their inputs stocked, the
+  labs stocked with blue packs as well.
 - The player's character stands outside Number One's gate with a bigger builder's inventory; the
   goals window is on act IV's chapter with "Go into Number One Works" current.
 """
@@ -404,15 +414,14 @@ rcon.print('ok')""")
     log("act III: Number One's gate", gate)
 
 
-# Assemblers by the capsule base making red, green and blue science, inputs stocked for a while
+# Assemblers by the capsule base making blue science, inputs stocked for a while (the base's own
+# science block already makes red and green: BASE_LUA, since v0.11.3)
 SCIENCE_LUA = """
 local s = game.surfaces['toc-valley']
 local force = game.forces.player
 local CAP = {x = -880, y = -360}
 local out = {}
 local stock = {
-  ['automation-science-pack'] = {{'copper-plate', 200}, {'iron-gear-wheel', 200}},
-  ['logistic-science-pack'] = {{'inserter', 100}, {'transport-belt', 100}},
   ['chemical-science-pack'] = {{'engine-unit', 60}, {'advanced-circuit', 90}, {'sulfur', 30}},
 }
 local i = 0
@@ -432,7 +441,7 @@ for recipe, items in pairs(stock) do
 end
 for _, lab in pairs(s.find_entities_filtered{name = 'lab', force = force}) do
   local li = lab.get_inventory(defines.inventory.lab_input)
-  for _, n in pairs({'automation-science-pack', 'logistic-science-pack', 'chemical-science-pack'}) do li.insert{name = n, count = 100} end
+  li.insert{name = 'chemical-science-pack', count = 100}
 end
 rcon.print(#out .. ' science assemblers')
 """
@@ -442,19 +451,23 @@ BASE_LUA = """
 local s = game.surfaces['toc-valley']
 local force = game.forces.player
 local CAP = {x = -880, y = -330}
+local D = defines.direction
 local made = {}
 local function put(name, pos, dir, check)
-  local e = s.create_entity{name = name, position = pos, direction = dir or defines.direction.north, force = force, raise_built = true}
+  local e = s.create_entity{name = name, position = pos, direction = dir or D.north, force = force, raise_built = true}
   if e and check and not check(e) then e.destroy() return nil end
   if e then made[name] = (made[name] or 0) + 1 end
   return e
 end
+local function fits(name, pos, dir)
+  return s.can_place_entity{name = name, position = pos, direction = dir or D.north, force = force, build_check_type = defines.build_check_type.manual}
+end
 local function near(name, c, r, check)
   for d = 0, r do for dx = -d, d do for dy = -d, d do
     if math.max(math.abs(dx), math.abs(dy)) == d then
-      for _, dir in pairs({defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west}) do
+      for _, dir in pairs({D.north, D.east, D.south, D.west}) do
         local pos = {c.x + dx, c.y + dy}
-        if s.can_place_entity{name = name, position = pos, direction = dir, force = force, build_check_type = defines.build_check_type.manual} then
+        if fits(name, pos, dir) then
           local e = put(name, pos, dir, check)
           if e then return e end
         end
@@ -471,55 +484,204 @@ local function linked(e, other)
   end)
   return ok and yes
 end
--- the power plant on the nearest shore
-local water = s.find_tiles_filtered{position = CAP, radius = 200, collision_mask = 'water_tile', limit = 3000}
-table.sort(water, function(a, b) return (a.position.x - CAP.x) ^ 2 + (a.position.y - CAP.y) ^ 2 < (b.position.x - CAP.x) ^ 2 + (b.position.y - CAP.y) ^ 2 end)
-local pump, boiler, engines = nil, nil, {}
-for i = 1, math.min(#water, 600), 3 do
-  pump = near('offshore-pump', water[i].position, 1)
-  if pump then
-    boiler = near('boiler', pump.position, 4, function(e) return linked(e, pump) end)
-    if boiler then break end
-    pump.destroy() pump = nil
+-- is a spot inside an entity? (drop_target and pickup_target are only set once the game updates)
+local function inside(pos, e)
+  if not (e and e.valid) then return false end
+  local bb = e.bounding_box
+  return pos.x >= bb.left_top.x and pos.x <= bb.right_bottom.x and pos.y >= bb.left_top.y and pos.y <= bb.right_bottom.y
+end
+local function drops(ins, to) return inside(ins.drop_position, to) end
+local function takes(ins, from) return inside(ins.pickup_position, from) end
+-- an inserter beside `target` that drops into it, and a chest it takes from (stocked); a burner
+-- inserter for a boiler (it feeds itself from the coal it carries)
+local function feed(target, items, kind)
+  kind = kind or 'inserter'
+  local bb = target.bounding_box
+  local x1, y1 = math.floor(bb.left_top.x), math.floor(bb.left_top.y)
+  local x2, y2 = math.ceil(bb.right_bottom.x) - 1, math.ceil(bb.right_bottom.y) - 1
+  local spots = {}
+  for x = x1, x2 do spots[#spots + 1] = {x, y1 - 1, 0, -1} spots[#spots + 1] = {x, y2 + 1, 0, 1} end
+  for y = y1, y2 do spots[#spots + 1] = {x1 - 1, y, -1, 0} spots[#spots + 1] = {x2 + 1, y, 1, 0} end
+  for _, sp in ipairs(spots) do
+    local ip = {sp[1] + 0.5, sp[2] + 0.5}
+    local cp = {sp[1] + 0.5 + sp[3], sp[2] + 0.5 + sp[4]}
+    if fits(kind, ip) and fits('iron-chest', cp) then
+      local ins = put(kind, ip, D.north)
+      for _ = 1, 4 do
+        if drops(ins, target) then break end
+        ins.rotate()
+      end
+      if drops(ins, target) then
+        local ch = put('iron-chest', cp)
+        if ch and takes(ins, ch) then
+          for _, it in pairs(items) do ch.insert{name = it[1], count = it[2]} end
+          return ins, ch
+        end
+        if ch then ch.destroy() end
+      end
+      ins.destroy()
+    end
   end
 end
-if not boiler then rcon.print('no power plant') return end
-boiler.get_fuel_inventory().insert{name = 'coal', count = 50}
-local last = boiler
-for k = 1, 2 do
-  local e = near('steam-engine', last.position, 6, function(e) return linked(e, last) end)
-  if e then engines[#engines + 1] = e last = e end
+local function pole_line(from, to, net)
+  -- medium poles from `from` (a pole) towards `to`, 8 tiles apart; returns the last one
+  local last = from
+  for _ = 1, 80 do
+    local dx, dy = to.x - last.position.x, to.y - last.position.y
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d < 6 then return last end
+    local step = math.min(8, d)
+    local c = {x = math.floor(last.position.x + dx / d * step) + 0.5, y = math.floor(last.position.y + dy / d * step) + 0.5}
+    local p = near('medium-electric-pole', c, 3, function(e) return e.electric_network_id == net end)
+    if not p then return last, 'stuck at ' .. math.floor(last.position.x) .. ',' .. math.floor(last.position.y) end
+    last = p
+  end
+  return last
 end
-local pole = near('medium-electric-pole', engines[#engines] and engines[#engines].position or boiler.position, 5,
-  function(e) return engines[1] and e.electric_network_id == engines[1].electric_network_id end)
--- labs, assemblers and furnaces in a block east of the plant, on medium poles
-local net = engines[1] and engines[1].electric_network_id
-local origin = pole and pole.position or boiler.position
-local x0, y0 = origin.x + 6, origin.y
-local placed_poles = {pole}
-local function on_net(e) return e.electric_network_id == net end
-local last_pole = pole
-for i = 1, 6 do
-  local p = near('medium-electric-pole', {x = last_pole.position.x + 7, y = last_pole.position.y}, 3, on_net)
-  if not p then break end
-  last_pole = p
-  local lab = near('lab', {x = p.position.x, y = p.position.y + 3}, 3, on_net)
-  if lab then lab.get_inventory(defines.inventory.lab_input).insert{name = 'automation-science-pack', count = 50}
-    lab.get_inventory(defines.inventory.lab_input).insert{name = 'logistic-science-pack', count = 50} end
-  local am = near('assembling-machine-2', {x = p.position.x, y = p.position.y - 4}, 3, on_net)
-  if am then pcall(am.set_recipe, ({'iron-gear-wheel', 'electronic-circuit', 'automation-science-pack', 'logistic-science-pack', 'inserter', 'transport-belt'})[i]) end
+
+-- the power plant on the nearest shore: a boiler fed with coal from a chest, two steam engines
+local water = s.find_tiles_filtered{position = CAP, radius = 200, collision_mask = 'water_tile', limit = 3000}
+table.sort(water, function(a, b) return (a.position.x - CAP.x) ^ 2 + (a.position.y - CAP.y) ^ 2 < (b.position.x - CAP.x) ^ 2 + (b.position.y - CAP.y) ^ 2 end)
+local plants, engines = 0, {}
+local net, plant_pole
+local i = 1
+while i <= math.min(#water, 1500) and plants < 2 do
+  local pump = near('offshore-pump', water[i].position, 1)
+  local ok = false
+  if pump then
+    local boiler = near('boiler', pump.position, 4, function(e) return linked(e, pump) end)
+    if boiler then
+      local got, last = {}, boiler
+      for _ = 1, 2 do
+        local e = near('steam-engine', last.position, 6, function(e) return linked(e, last) end)
+        if e then got[#got + 1] = e last = e end
+      end
+      local fd = #got >= 1 and feed(boiler, {{'coal', 1600}}, 'burner-inserter')
+      if fd then
+        boiler.insert{name = 'coal', count = 50}
+        fd.insert{name = 'coal', count = 5}
+        ok = true
+        plants = plants + 1
+        for _, e in ipairs(got) do engines[#engines + 1] = e end
+        local pole = near('medium-electric-pole', got[#got].position, 5, function(e)
+          return e.electric_network_id == got[1].electric_network_id end)
+        if not plant_pole then plant_pole = pole net = got[1].electric_network_id
+        elseif pole then
+          -- the second plant on the first one's network
+          local l = pole_line(pole, plant_pole.position, pole.electric_network_id)
+        end
+      else
+        for _, e in ipairs(got) do e.destroy() end
+        boiler.destroy()
+      end
+    end
+    if not ok then pump.destroy() end
+  end
+  i = i + (ok and 40 or 3)
 end
-for i = 0, 7 do
-  local fu = near('stone-furnace', {x = x0 + i * 3, y = y0 + 10}, 2)
-  if fu then fu.get_fuel_inventory().insert{name = 'coal', count = 20}
-    fu.get_inventory(defines.inventory.crafter_input).insert{name = i < 5 and 'iron-ore' or 'copper-ore', count = 50} end
+if not plant_pole then rcon.print('no power plant') return end
+net = plant_pole.electric_network_id
+
+-- the science block: two lines of chest > red science > lab < green science < chest, on medium
+-- poles, fed with what the player's base made (the chests stand in for its belts)
+local LINE = {
+  {'iron-chest', 0, 0}, {'inserter', 1, 0}, {'assembling-machine-2', 3, 0, 'automation-science-pack'},
+  {'inserter', 5, 0}, {'lab', 7, 0}, {'inserter', 9, 0}, {'assembling-machine-2', 11, 0, 'logistic-science-pack'},
+  {'inserter', 13, 0}, {'iron-chest', 14, 0},
+}
+local function block_fits(o)
+  for row = 0, 1 do
+    for _, it in ipairs(LINE) do
+      local cx, cy = o.x + it[2] + 0.5, o.y + row * 4 + 0.5
+      if not fits(it[1], {cx, cy}) then return false end
+    end
+  end
+  for _, px in ipairs({1, 7, 13}) do if not fits('medium-electric-pole', {o.x + px + 0.5, o.y + 2.5}) then return false end end
+  return true
 end
-local chest = near('iron-chest', {x = x0, y = y0 + 14}, 3)
-if chest then for _, it in pairs({{'coal', 400}, {'iron-plate', 400}, {'copper-plate', 200}, {'stone-brick', 200}}) do chest.insert{name = it[1], count = it[2]} end end
+local origin
+local P = plant_pole.position
+for r = 8, 60, 2 do
+  for _, d in ipairs({{1, 0}, {0, 1}, {0, -1}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) do
+    local o = {x = math.floor(P.x + d[1] * r), y = math.floor(P.y + d[2] * r)}
+    if block_fits(o) then origin = o break end
+  end
+  if origin then break end
+end
+local labs, sci = 0, 0
+if origin then
+  local poles = {}
+  for _, px in ipairs({1, 7, 13}) do poles[#poles + 1] = put('medium-electric-pole', {origin.x + px + 0.5, origin.y + 2.5}) end
+  pole_line(plant_pole, poles[1].position, net)
+  for row = 0, 1 do
+    local ents = {}
+    for k, it in ipairs(LINE) do
+      local e = put(it[1], {origin.x + it[2] + 0.5, origin.y + row * 4 + 0.5}, D.north)
+      ents[k] = e
+      if e and it[4] then e.set_recipe(it[4]) sci = sci + 1 end
+      if e and e.type == 'lab' then labs = labs + 1 end
+    end
+    -- turn each inserter to take from its left or right neighbour, as the line needs
+    local function aim(ins, from, to)
+      for _ = 1, 4 do
+        if takes(ins, from) and drops(ins, to) then return true end
+        ins.rotate()
+      end
+      return false
+    end
+    aim(ents[2], ents[1], ents[3])
+    aim(ents[4], ents[3], ents[5])
+    aim(ents[6], ents[7], ents[5])
+    aim(ents[8], ents[9], ents[7])
+    ents[1].insert{name = 'copper-plate', count = 600} ents[1].insert{name = 'iron-gear-wheel', count = 600}
+    ents[9].insert{name = 'inserter', count = 600} ents[9].insert{name = 'transport-belt', count = 600}
+    ents[5].get_inventory(defines.inventory.lab_input).insert{name = 'automation-science-pack', count = 20}
+    ents[5].get_inventory(defines.inventory.lab_input).insert{name = 'logistic-science-pack', count = 20}
+  end
+end
+
+-- ore income: a row of electric drills on the iron and the copper field nearest the capsule,
+-- each into a chest, poles in the gaps
+local function field(ore, c, n)
+  local function ore_under(pos)
+    return s.count_entities_filtered{area = {{pos[1] - 1.4, pos[2] - 1.4}, {pos[1] + 1.4, pos[2] + 1.4}}, name = ore} >= 6
+  end
+  for r = 0, 40, 2 do
+    for _, d in ipairs({{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}) do
+      local x0, y0 = math.floor(c.x + d[1] * r) + 0.5, math.floor(c.y + d[2] * r) + 0.5
+      local good = true
+      for k = 0, n - 1 do
+        local pos = {x0 + 4 * k, y0}
+        if not (ore_under(pos) and fits('electric-mining-drill', pos, D.south) and fits('iron-chest', {pos[1], pos[2] + 2})
+          and fits('small-electric-pole', {pos[1] + 2, pos[2]})) then good = false break end
+      end
+      if good then
+        local got, poles = 0, {}
+        for k = 0, n - 1 do
+          local pos = {x0 + 4 * k, y0}
+          local dr = put('electric-mining-drill', pos, D.south)
+          local ch = put('iron-chest', {pos[1], pos[2] + 2})
+          if dr and ch and drops(dr, ch) then got = got + 1 end
+          if k % 2 == 0 then poles[#poles + 1] = put('medium-electric-pole', {pos[1] + 2, pos[2]}) end
+        end
+        pole_line(plant_pole, poles[1].position, net)
+        local on = 0
+        for _, dr in pairs(s.find_entities_filtered{area = {{x0 - 2, y0 - 2}, {x0 + 4 * n, y0 + 2}}, name = 'electric-mining-drill'}) do
+          if dr.electric_network_id == net then on = on + 1 end
+        end
+        return got, on
+      end
+    end
+  end
+  return 0, 0
+end
+local fe, fe_on = field('iron-ore', {x = -816, y = -144}, 4)
+local cu, cu_on = field('copper-ore', {x = -1040, y = -176}, 4)
 local o = {}
 for k, n in pairs(made) do o[#o + 1] = k .. '=' .. n end
 table.sort(o)
-rcon.print('pump at ' .. math.floor(pump.position.x) .. ',' .. math.floor(pump.position.y) .. ': ' .. table.concat(o, ' '))
+rcon.print(string.format('%d plants (%d engines); science block %s: %d labs, %d science assemblers; iron drills %d (%s powered), copper drills %d (%s powered): %s',
+  plants, #engines, origin and (origin.x .. ',' .. origin.y) or 'NOT PLACED', labs, sci, fe, tostring(fe_on), cu, tostring(cu_on), table.concat(o, ' ')))
 """
 
 

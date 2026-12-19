@@ -137,6 +137,22 @@ for _, name in pairs({"toc-gap-well", "toc-gap-quay"}) do
   }
 end
 
+-- The Company's light oil cracking (since 0.11.3; apuesta, 19 Dec 2026, Claude, docs/acto3.md
+-- «Tras la novena ronda»): a copy of light oil cracking that comes back with the Marsh wells
+-- patent, so Saint Orrin quay needs Oil processing and the wells, not Advanced oil processing
+-- (all of blue science: round 9 met it as a cliff). Made in a chemical plant, as the original.
+local crack = data.raw.recipe["light-oil-cracking"]
+local crack_name
+if crack then
+  local c = deepcopy(crack)
+  c.name = "toc-company-light-oil-cracking"
+  crack_name = c.name
+  c.enabled = false
+  c.localised_name = {"recipe-name.toc-company-light-oil-cracking"}
+  c.order = (crack.order or "b") .. "-toc"
+  extend[#extend + 1] = c
+end
+
 -- Patent: Marsh wells (Ebbwater Wells): +10 % productivity on crude oil refining.
 extend[#extend + 1] = {
   type = "technology",
@@ -145,6 +161,7 @@ extend[#extend + 1] = {
   effects = {
     {type = "change-recipe-productivity", recipe = "basic-oil-processing", change = 0.1},
     {type = "change-recipe-productivity", recipe = "advanced-oil-processing", change = 0.1},
+    crack_name and {type = "unlock-recipe", recipe = crack_name} or nil,
   },
   unit = {count = 10, ingredients = {{"automation-science-pack", 1}}, time = 10},
   enabled = false,

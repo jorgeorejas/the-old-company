@@ -8,13 +8,15 @@
 -- quay's gas main to Saint Orrin, which burns 1,200 a minute. The light oil tank's outlet ends at
 -- an empty footing, with a water main beside it and the gas main past it: whatever uses up 540
 -- light oil a minute there (light oil cracking into the gas main, as the Company meant, or solid
--- fuel from light oil) lets the refinery turn. Cracking and solid fuel from light oil come with
--- Advanced oil processing (blue science); the footing and the goal say so.
+-- fuel from light oil) lets the refinery turn. Since 0.11.3 the Marsh wells patent (the Ebbwater
+-- Wells) brings back the Company's own light oil cracking, in a chemical plant with Oil processing;
+-- Advanced oil processing (blue science) still does it too. The goal says so up front.
 --
 -- Wakes when the refinery has run at 90 % or more (10.8 cycles a minute) over the last 60 s; the
 -- crude tank holds 20,000, enough for about 16 minutes. Gives the Fluid wagon key back (scripts/
 -- keys.lua), the refinery and the tanks; the tanker keeps coming. xQ1 and xQ2 at 10 and 20 min,
--- counted from when the quay is found with Advanced oil processing researched and the act open.
+-- counted from when the quay is found with the Marsh wells patent (or Advanced oil processing)
+-- researched and the act open.
 local lib = require("scripts.lib")
 local L = require("layout-act3")
 
@@ -188,7 +190,7 @@ function M.tick()
   S.hist = S.hist or {}
   S.hist[#S.hist + 1] = (e and e.valid) and count(e) or 0
   if #S.hist > WINDOW + 1 then table.remove(S.hist, 1) end
-  lib.watch(M.ID, Q.centre, nil, "xQ1", "xQ2", nil, {needs = "advanced-oil-processing", held = function() return not opened() end})
+  lib.watch(M.ID, Q.centre, nil, "xQ1", "xQ2", nil, {needs = {"toc-patent-marsh-wells", "advanced-oil-processing"}, held = function() return not opened() end})
   M.show_status()
   local r = M.rate()
   if r and r >= Q.wake_rate and opened() then wake() end

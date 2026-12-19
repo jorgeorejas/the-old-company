@@ -222,22 +222,27 @@ end
 -- signal box display
 ---------------------------------------------------------------------------
 -- Fixed Company signals (block signals on the approaches, locked) hold no lever.
-local function count_signals(R)
+-- The signals that hold a lever, in the order they stand along the line (west to east, then
+-- north to south): every signal inside the ruin but the fixed ones.
+local function lever_signals(R)
   local s = surface_of(R)
-  if not s then return 0 end
-  local n
-  if R.dry then
-    n = 0
-    for _, e in pairs(s.find_entities_filtered{area = R.area, type = SIGNAL_TYPES}) do
-      if in_ruin(R, e.position) then n = n + 1 end
-    end
-  else
-    n = s.count_entities_filtered{area = R.area, type = SIGNAL_TYPES}
+  if not s then return {} end
+  local fixed = {}
+  for _, e in pairs(R.fixed or {}) do if e.valid then fixed[e.unit_number or 0] = true end end
+  local out = {}
+  for _, e in pairs(s.find_entities_filtered{area = R.area, type = SIGNAL_TYPES}) do
+    if e.valid and not fixed[e.unit_number or -1] and (not R.dry or in_ruin(R, e.position)) then out[#out + 1] = e end
   end
-  for _, e in pairs(R.fixed or {}) do
-    if e.valid and in_ruin(R, e.position) then n = n - 1 end
-  end
-  return n
+  table.sort(out, function(a, b)
+    if a.position.x ~= b.position.x then return a.position.x < b.position.x end
+    return a.position.y < b.position.y
+  end)
+  return out
+end
+M.lever_signals = lever_signals
+
+local function count_signals(R)
+  return #lever_signals(R)
 end
 
 -- Words for the box's hover: a train as the ruin shows it ("Company train 3 (northbound
@@ -317,6 +322,20 @@ local function update_hover(R, used)
     end
     parts[#parts + 1] = " "
     parts[#parts + 1] = {"toc-sig.hover-levers", math.min(used, R.levers), R.levers}
+    -- where each of them is (round 9 read "1 of 4" and could not find the one left): the signal
+    -- holding each lever carries its number on the ground, and the hover says where it stands
+    local where = {""}
+    for i, e in ipairs(R.lever_list or {}) do
+      if i > 6 then break end
+      if e.valid then
+        if #where > 1 then where[#where + 1] = "; " end
+        where[#where + 1] = {"toc-sig.lever-at", i, place_words(R, e.position)}
+      end
+    end
+    if #where > 1 then
+      parts[#parts + 1] = " "
+      parts[#parts + 1] = {"toc-sig.hover-lever-list", where}
+    end
     local admits, needs = admits_words(R)
     if admits then
       parts[#parts + 1] = " "
@@ -337,8 +356,18 @@ local function refresh_box(R)
   if not s then return end
   local spec = SPECS[R.id]
   local bx, by = spec.box.x, spec.box.y
-  local used = count_signals(R)
+  local list = lever_signals(R)
+  local used = #list
+  R.lever_list = list
   local add = function(o) if o then R.box_renders[#R.box_renders + 1] = o end end
+  if R.state ~= "awake" then
+    -- the lever's number by each signal that holds one
+    for i, e in ipairs(list) do
+      if i > R.levers then break end
+      add(draw("draw_text", {text = {"toc-sig.lever-tag", i}, surface = s, target = {e.position.x, e.position.y - 1.1},
+        color = {0.95, 0.55, 0.4, 0.95}, scale = 1.4, alignment = "center", vertical_alignment = "middle"}))
+    end
+  end
   add(draw("draw_text", {text = {"toc-place." .. R.id}, surface = s, target = abs(R, bx, by - 3.2),
     color = {0.95, 0.85, 0.7}, scale = 1.6, alignment = "center", vertical_alignment = "middle"}))
   if R.state ~= "awake" then
@@ -572,6 +601,8 @@ local function report(R, reason, where, who, entering)
     text = {"toc-sig.report-enter", t1, limit or 0, place}
   elseif reason == "wait" then
     text = {"toc-sig.report-wait", t1, limit or 0, place}
+  elseif reason == "alone" then
+    text = {"toc-sig.report-alone"}
   else
     text = {"toc-sig.report-jam", t1, place}
   end
@@ -619,6 +650,7 @@ local function fail(R, reason, where, who, entering)
   local key
   if reason == "wait" then key = {"toc-sig.fail-wait", run.fail_limit or limit}
   elseif reason == "jam" then key = {"toc-sig.fail-jam"}
+  elseif reason == "alone" then key = {"toc-sig.fail-alone"}
   else key = {"toc-sig.fail-collision"} end
   set_status(R, key, {1, 0.45, 0.35})
   R.next_run_tick = game.tick + PAUSE_AFTER_FAIL
@@ -741,7 +773,41 @@ local function step_run(R)
       end
     end
   end
+  -- a line that must have its trains pass (Halfway Loop, since 0.11.3): count each eastbound and
+  -- westbound pair that went by each other where the track is double (round 9 took every middle
+  -- signal away, and the line ran one train at a time with the end signals as the token)
+  local mp = spec.must_pass
+  if mp then
+    run.passes = run.passes or 0
+    run.side = run.side or {}
+    run.counted = run.counted or {}
+    for _, A in pairs(run.trains) do
+      if A.route == mp.a and A.loco.valid then
+        for _, B in pairs(run.trains) do
+          if B.route == mp.b and B.loco.valid then
+            local k = A.index .. "/" .. B.index
+            local ax, bx = A.loco.position.x - R.ox, B.loco.position.x - R.ox
+            local side = ax < bx
+            local prev = run.side[k]
+            if prev ~= nil and prev ~= side and not run.counted[k] then
+              local mid = (ax + bx) / 2
+              if mid >= mp.x1 and mid <= mp.x2 then
+                run.passes = run.passes + 1
+                run.counted[k] = true
+              end
+            end
+            run.side[k] = side
+          end
+        end
+      end
+    end
+  end
   if run.next > #spec.timetable and #run.queued == 0 and next(run.trains) == nil then
+    if mp and run.passes < mp.count then
+      dlog(("[toc signals] %s run %d: %d passes in the loop, %d needed"):format(R.id, run.run_no, run.passes, mp.count))
+      fail(R, "alone")
+      return
+    end
     finish(R)
   end
 end

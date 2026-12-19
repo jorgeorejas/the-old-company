@@ -468,6 +468,7 @@ local function on_gui_click(event)
   if act2.ask.on_gui_click(el, player) then return end
   if act2.works.on_gui_click(el, player) then return end
   if records.on_gui_click(el, player) then return end
+  if goals.on_gui_click(el, player) then return end
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then
