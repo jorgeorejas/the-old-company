@@ -235,6 +235,8 @@ end
 -- The site's pin, once the ground under it is charted (charting takes a few ticks: until then the
 -- game refuses the tag, and the records' tick tries again).
 local function site_pin(surface, site)
+  -- a pin the player took off the map stays off (review of v0.14.4: it came back every 10 s)
+  if site.tag and not site.tag.valid and not site.seen then site.seen, site.tag = game.tick, nil end
   if site.seen or (site.tag and site.tag.valid) or not (site.pos and site.item) then return end
   local f = force()
   if not site.charted then

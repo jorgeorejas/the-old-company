@@ -126,6 +126,14 @@ def main(argv):
     boxes = text.count("Under your mouse")
     check("the same machine hovered twice, nothing changed: its box once",
           boxes == 1 or (boxes == 2 and "again, unchanged." in text), f"{boxes} boxes")
+    # review of v0.14.4: the second box of the same building also says when its first line changed
+    # (the status, "— working"), not only the lines under it; checked on a made-up observation
+    h1 = {"kind": "entity", "name": "thruster", "pos": [3, 11.5], "tick": 60, "status": "no_fuel",
+          "fluid_boxes": [{"index": 1, "fluid": "thruster-fuel", "amount": 10, "capacity": 1000}]}
+    fake = play.render({"turn": 2, "tick": 600, "hovered": [h1, dict(h1, tick=120, status="working")]})
+    again = fake.split("again", 1)[-1]
+    check("the same building hovered twice, its status changed: the second box says the new status",
+          "only this changed" in again and "now: " in again and "working" in again and "fluid box" not in again, fake[-400:])
     bad = [w for w, ok in checks if not ok]
     print(f"\n{len(checks) - len(bad)} of {len(checks)} checks passed (game {name})")
     return 1 if bad else 0

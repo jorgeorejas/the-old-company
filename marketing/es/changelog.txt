@@ -12,6 +12,7 @@ Date: 2026-12-19
       estado allí. La marca de la meta queda encima.
   Bugfixes:
     - Pasar el ratón por un propulsor nada más llegar a bordo, antes de la primera frase de Morwen allí, ya cuenta.
+    - La marca de las placas de la Compañía que quitas del mapa ya no vuelve.
 ---------------------------------------------------------------------------------------------------
 Version: 0.14.3
 Date: 2026-12-19

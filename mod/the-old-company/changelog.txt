@@ -10,6 +10,7 @@ Date: 2026-12-19
       The goal's pin stays on top.
   Bugfixes:
     - Hovering over a thruster as soon as you arrive aboard, before Morwen's first line there, now counts.
+    - A Company plates pin you take off the map no longer comes back.
 ---------------------------------------------------------------------------------------------------
 Version: 0.14.3
 Date: 2026-12-19

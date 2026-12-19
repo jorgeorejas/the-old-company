@@ -510,6 +510,10 @@ def render(o, prev=None, full_research=False):
             # the same building hovered again this turn (v0.14.4, round 12: on Upcast the thrusters'
             # info box came out twice): only what changed since, under one line
             changed = [l for l in lines[2:] if l not in before[2:]]
+            # the first line holds the facing and the status ("— working"): a change there is shown too
+            head = lines[1].split(": ", 1)[-1] if len(lines) > 1 else ""
+            if head != (before[1].split(": ", 1)[-1] if len(before) > 1 else ""):
+                changed.insert(0, f"  now: {head}")
             w("")
             w(f"{title}: the same {nm('entity', h['name'])} at {_p(h['pos'])} again"
               + (", and only this changed:" if changed else ", unchanged."))
