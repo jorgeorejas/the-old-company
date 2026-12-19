@@ -39,6 +39,7 @@ local goals = require("scripts.goals")
 local reminders = require("scripts.reminders")
 local records = require("scripts.records")
 local epilogue = require("scripts.epilogue.init")
+local death = require("scripts.death")
 lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
 lib.records = records -- the act goals show the plates found (scripts/goals.lua)
 lib.epilogue = epilogue -- the decision at the furnace starts the epilogue (scripts/act4/decision.lua)
@@ -378,6 +379,16 @@ script.on_event(defines.events.on_player_respawned, function(event)
   bring_to_valley(game.get_player(event.player_index))
 end)
 
+-- A death is never silent (v0.14.1, scripts/death.lua): what killed you, where, a pin on the corpse
+script.on_event(defines.events.on_pre_player_died, function(event)
+  if BAKE then return end
+  death.on_pre_player_died(event)
+end)
+script.on_event(defines.events.on_player_died, function(event)
+  if BAKE then return end
+  death.on_player_died(event)
+end)
+
 local function on_built(event)
   local e = event.entity or event.destination
   if not (e and e.valid) then return end
@@ -479,6 +490,7 @@ script.on_nth_tick(60, function()
   act2.tick()
   act3.tick()
   act4.tick()
+  if storage.epilogue then epilogue.endings.steer_pods() end
   epilogue.tick()
   keys.tick()
   sig.on_second()
@@ -491,6 +503,7 @@ script.on_nth_tick(600, function()
   if BAKE then return end
   for _, mod in pairs(RUINS) do mod.upkeep() end
   epilogue.upkeep()
+  death.upkeep()
   reminders.tick()
   records.tick()
 end)

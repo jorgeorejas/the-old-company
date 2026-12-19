@@ -1068,6 +1068,34 @@ function V.books(id)
     bonus = math.floor(d.books.bonus * 100 + 0.5)}
 end
 
+-- Trust written in every village's books and not paid yet (Marrow Bank), whole.
+function V.books_owed()
+  local n = 0
+  for _, d in ipairs(DEFS) do
+    if d.books then n = n + math.floor(S(d.id).book or 0) end
+  end
+  return n
+end
+
+-- A work asked for on a notice board with the books' Trust counted: the books are settled now,
+-- without their bonus (v0.14.1, after the tenth blind round: Trust sat at 5,999 of 6,000 for four
+-- minutes while Marrow Bank held its Trust in the books). Returns what was paid.
+function V.settle_books()
+  local paid = 0
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    local book = math.floor(v.book or 0)
+    if d.books and book > 0 then
+      v.book = (v.book or 0) - book
+      v.paid_total = (v.paid_total or 0) + book
+      add_trust(book)
+      paid = paid + book
+      lib.note({"toc-msg.books-settled", {PLACE[d.id]}, book})
+    end
+  end
+  return paid
+end
+
 -- The habit's signal on the demand board: F = minutes until the fleet comes in (0 while it is
 -- in), B = Trust in the books not paid yet.
 function V.quirk_signal(v)

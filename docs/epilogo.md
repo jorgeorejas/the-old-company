@@ -43,6 +43,8 @@ El epílogo dura unas 4 horas (de la 32 a la 36). Restauras Upcast Station, la e
 
 Los pasos 2, 3, 4 y 6 son iguales en los dos finales. Mensajes: E1–E9 y postales P1–P3 en [radio-guion.md](radio-guion.md).
 
+**Apuesta (19 dic 2026, Claude, v0.14.1, tras la décima ronda):** con «Finish the work», el acero del horno sube a la estación de verdad: la vieja plataforma manda el cimiento del plano en cohetes de la Compañía mientras el jugador está arriba, y la tabla de arriba se lee así («su acero completa la estación»). El jugador sube los paneles y las torretas, y las metas se lo dicen antes de subir. Se puede bajar al Valle y volver: [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0141).
+
 ## Descartado
 
 - Un mismo epílogo para los dos finales; que solo un final llegue a la órbita.

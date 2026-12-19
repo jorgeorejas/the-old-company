@@ -368,14 +368,18 @@ local function check_research(s, surface)
   end
   if r.said or game.tick - r.since < M.RESEARCH_MIN * 3600 then return end
   -- only now look for a lab (a search of the whole surface, so not every 10 s): no lab, no note
-  local ok, labs = pcall(surface.count_entities_filtered, {type = "lab", force = force, limit = 1})
-  if not (ok and labs and labs > 0) then
+  local ok, labs = pcall(surface.find_entities_filtered, {type = "lab", force = force, limit = 1})
+  if not (ok and labs and labs[1]) then
     r.since = game.tick
     return
   end
   if cur then
     r.said = true
-    each_player(function(player) note(player, {"toc-remind.research-stalled", cur.localised_name, M.RESEARCH_MIN}) end)
+    -- where the labs are (v0.14.1: round 10 heard it 3,096 tiles from them, not knowing which)
+    local at = labs[1].position
+    each_player(function(player)
+      note(player, {"toc-remind.research-stalled", cur.localised_name, M.RESEARCH_MIN, where(player, at), gps(at)})
+    end)
   elseif carries_packs() then
     r.said = true
     each_player(function(player) note(player, {"toc-remind.research-none", M.RESEARCH_MIN}) end)

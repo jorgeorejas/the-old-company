@@ -13,9 +13,10 @@
 -- silo and the fuel house work with whatever reaches them; awake after 60 s in a row with the
 -- machine in the gap having finished something in the last 30 s and its fuel reaching the pad (rocket
 -- fuel in the fuel bay, or a rocket part made in the last 30 s). Awake: the Rocket silo key comes back and the permission to ride the rocket up
--- (toc-upcast-boarding); the tank and the bin stop refilling; the silo finishes the Company's last
+-- (toc-upcast-boarding); the silo finishes the Company's last
 -- rocket from its bays and the player's fuel (20 parts, about 7 minutes with an assembling machine 2).
--- With "Finish the work" the Company refills the bays after each launch, up to 6 rockets.
+-- The Company refills the bays (and, from 0.14.1, the tank and the bin) after each launch, up to 6
+-- rockets, with either ending (until 0.14.0, with "Finish the work" only).
 --
 -- Hints: the stuck clock starts at the decision and only runs with Rocket fuel researched (being
 -- far from it in research is not being stuck): E2 at 10 minutes, xE2 at 20 (the game's other hints'
@@ -319,10 +320,18 @@ function M.stuck_s()
   return math.floor((game.tick - since) / 60)
 end
 
--- Every 10 s: the Company's light oil and solid fuel stay full until the pad wakes.
+-- Every 10 s: the Company's light oil and solid fuel stay full until the pad wakes, and after it
+-- while the pad has rockets left (P.refill: v0.14.1, so the player who drops back down to the Valley
+-- from Upcast always has a rocket to go up in again, in either ending).
+function M.rockets_left()
+  local S = R()
+  return math.max(0, P.refill - (S.launches or 0))
+end
+
 function M.upkeep()
   local S = R()
-  if not S.built or S.state == "awake" then return end
+  if not S.built then return end
+  if S.state == "awake" and M.rockets_left() <= 0 then return end
   if S.tank and S.tank.valid then
     pcall(function()
       local n = S.tank.get_fluid_count(P.oil_tank.fluid)
@@ -337,11 +346,10 @@ function M.upkeep()
   end
 end
 
--- A rocket ordered up from the pad (on_rocket_launch_ordered). With "Finish the work" the Company
--- fills the bays again for the next one, up to P.refill rockets in all. A rocket that goes up with
--- nobody in it before anyone has ridden one (the silo's Launch button pressed by mistake) is
--- refilled with either ending: the Company's last rocket was meant to carry someone, and the
--- player must not be left to build 50 parts to get up.
+-- A rocket ordered up from the pad (on_rocket_launch_ordered). The Company fills the bays again for
+-- the next one, up to P.refill rockets in all. Until 0.14.0 only with "Finish the work" (and a first
+-- rocket sent up empty by mistake); since 0.14.1 with either ending, because a player can drop from
+-- Upcast to the Valley (Factorio's "Drop to a planet") and must have a way back up.
 function M.is_pad(silo)
   local S = R()
   return S.silo ~= nil and S.silo.valid and silo == S.silo
@@ -352,8 +360,7 @@ function M.on_launch(event, rider)
   if not M.is_pad(event.rocket_silo) then return false end
   S.launches = (S.launches or 0) + 1
   if rider then S.ridden = S.ridden or game.tick end
-  local ending = storage.act4 and storage.act4.ending
-  local again = (ending == "finish" and S.launches < P.refill) or not S.ridden
+  local again = S.launches < P.refill or not S.ridden
   if again then
     for _, b in ipairs(P.bays) do
       local bay = S.bays and S.bays[b.id]

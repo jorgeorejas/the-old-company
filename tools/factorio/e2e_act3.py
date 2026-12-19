@@ -1092,6 +1092,8 @@ rcon.print('far=' .. tostring(far) .. ' near=' .. tostring(near))
 CLOSE_SEEN = CLOSE_MOD + "rcon.print('m31=' .. tostring(has('m31')) .. ' seen=' .. tostring(storage.act3.thornfell_seen ~= nil) .. ' g_th=' .. key3('a3-thornfell'))"
 
 CLOSE_ASK = CLOSE_MOD + """
+-- v0.14.1: the Trust in Marrow Bank's books counts too; this check is of the Trust alone
+local books = V.settle_books()
 storage.act2.trust = 5999
 local short = WK.ask('thornfell-causeway')
 storage.act2.trust = 6200

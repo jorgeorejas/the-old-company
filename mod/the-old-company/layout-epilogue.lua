@@ -39,7 +39,7 @@ return {
     pole = {x = 2433.5, y = 327.5},
     lamps = {{2412.5, 324.5}, {2428.5, 336.5}, {2412.5, 336.5}},
     label = {x = 2420.5, y = 323.2},
-    refill = 6, -- "Finish the work": the Company refills the bays after each launch, up to this many rockets
+    refill = 6, -- the Company refills the bays, the tank and the bin after each launch, up to this many rockets (both endings since 0.14.1)
   },
 
   -- Upcast Station (docs/epilogo-impl.md «Plano de Upcast»). 930 of the Company's 1,100 tiles laid;

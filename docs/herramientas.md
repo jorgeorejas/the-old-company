@@ -77,6 +77,18 @@ Empieza donde empieza el acto III: los actos I y II hechos por un guion (`tools/
 - **El texto de los disparadores de la investigación** (2.1 da una lista de entidades en `mine-entity`): «Oil processing: done by itself when you mine crude oil (crude-oil)», no «when you mine» a secas.
 - `e2e_harness` lo comprueba.
 
+**Tras la décima ronda** (v0.14.1, apuesta, 19 dic 2026, Claude, aquí; un veterano desde el capítulo del acto IV, atascado a bordo de Upcast):
+
+- **`land`:** a bordo de una plataforma en órbita, el «Drop to a planet» del juego (`LuaPlayer.land_on_planet`); espera a que el personaje salga de la cápsula en tierra (antes de eso ya está en el planeta, pero bajando). En el Valle la cápsula baja junto a la vieja plataforma de lanzamiento (el mod la guía allí); para volver, `ride` junto al silo con su cohete listo. Una plataforma no tiene modo automático: `auto` en su hub lo dice y señala `schedule`.
+- **Morir se ve:** la muerte para el turno con un FAIL que dice dónde, qué la causó (un tren por su nombre) y dónde reaparece; el arnés reaparece solo a los 30 s si el juego espera. La pantalla lista «Your corpses» con lo que guardan y a qué distancia, y la línea del chat del mod con su sitio (un `[gps]` del chat sale como `[x, y]`). Probado en el capítulo `epilogue`: una locomotora en automático contra el jugador da «you died at …, hit by a train (a locomotive)», la línea del chat y la chincheta con calavera.
+- **`drive`** dice si va hacia delante o atrás según hacia dónde mira la locomotora; la ayuda lo explica.
+- **Picar sin sitio:** si lo que guarda un cofre no cabe en el inventario, lo dice antes de picar (`get_insertable_count`); si nada sale en 30 s, para.
+- **Tope por paseo:** cinco veces lo que tardaría en línea recta más un minuto; pasado, para y dice dónde se quedó (antes, paseos de 500 s alrededor del agua y entre árboles).
+- **Montado** dice la casilla de debajo del vehículo («riding the locomotive (over Water)»), no «standing on»; el bajío de la calzada tiene nombre.
+- **En una plataforma** no se escribe el alcance (el de la vista del hub no tiene tope: salía «4.29497e+09 tiles»).
+- **La primera pantalla de los capítulos `act4*` y `epilogue`** dice que el guion no tiende las uniones del acto III y que Halfway Loop pasa en los dos sentidos.
+- **Lento en la plataforma:** los turnos medidos a bordo de Upcast tardan 2 s cerca del principio de un capítulo. El coste de la décima ronda (3 a 10 min) venía de repetir 200 turnos y más de 2 h de juego desde el capítulo, no de la plataforma: no se ha recortado más.
+
 Servidor de pruebas por RCON: `python3 -m tools.factorio start|status|lua|mod-lua|tick|save|log|stop`. `.mcp.json` registra el servidor MCP `factorio` para Claude Code.
 
 ## Capturas

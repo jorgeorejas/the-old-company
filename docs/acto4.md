@@ -164,6 +164,18 @@ Comprobado en el terreno: todo lo que va dentro de la tapia queda en tierra; la 
 - **Pruebas:** `e2e_epilogue` (22 comprobaciones) y el epílogo en `e2e_playthrough` ([Pruebas](#pruebas)).
 - **Sin hacer en este tramo:** los sprites propios (el silo es el de Space Age teñido), la grúa y la bodega de decorado, la prohibición de planos en la caja de la plataforma (sí la hay en Upcast). Las tres lámparas, al despertar, son lámparas de verdad sin corriente (ninguna está al alcance del poste de la plataforma): se ven «no power».
 
+### Tras la décima ronda (v0.14.1)
+
+**Apuesta (19 dic 2026, Claude, acto4.md),** tras la décima ronda de partidas a ciegas ([pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-10-un-veterano-en-el-acto-iv-y-el-epílogo-v0140)):
+
+- **La parada «Number One»** se queda en x = 2437, y la meta `a4-supply` y el ratón sobre cada tolva dicen cómo aparcar: con la cabeza del tren en la parada, el **segundo** vagón (una locomotora y dos vagones) queda junto a las dos tolvas (mineral en 2418, carbón en 2422), así que el mineral y el carbón van en ese. Se probó mover la parada para que fuera el primero y no cabe: las paradas van de 2 en 2 casillas y los vagones de 7 en 7, así que el primer vagón queda centrado en x impar (2419 o 2421) y la columna de insertadores de una de las dos tolvas se queda a 0,1 casillas de su caja; el segundo, en 2420, llega a las dos. `e2e_act4` lo comprueba con una locomotora y dos vagones.
+- **La investigación por delante:** desde `a4-wake` (y en `a4-control` y `ep-pad`), sin Rocket fuel investigado, la meta dice que la vieja plataforma lo pedirá y enseña su cadena. El coste sigue siendo el de vainilla.
+- **Los huecos dicen qué salía:** el de la casa del combustible, «Out: [item=rocket-fuel] rocket fuel, to the fuel bay», y el del oxidante de Upcast, el oxidante. Así se leen como el de la escoria, que dice «stone». La regla sigue siendo no nombrar la pieza, tampoco la máquina; la receta del juego dice dónde se hace.
+- **Rocket fuel cuesta lo que en vainilla** (300 × 45 s, con roja, verde y azul): no se abarata, se anuncia antes.
+- **Antes del lanzamiento**, con «Finish the work», `ep-fuel` y `ep-rocket` dicen qué pide el plano de arriba (170 baldosas, 12 paneles, 4 torretas) y que el cimiento lo sube la Compañía ([epilogo-impl.md](epilogo-impl.md#en-el-juego-v0141)).
+- **La plataforma guarda cohetes:** tras cada lanzamiento rellena sus tolvas, y desde ahora su tanque de aceite ligero y su depósito de combustible sólido, hasta 6 cohetes y con los dos finales. Quien baja de Upcast al Valle siempre tiene un cohete para volver, si la máquina del hueco sigue en su sitio.
+- **Halfway Loop** se comprobó en el capítulo del acto IV con un tren de dos cabezas: pasa en los dos sentidos. Los tramos sueltos que vio el veterano son uniones que en una partida de verdad tiende el jugador en el acto III y el guion del capítulo no; el capítulo lo dice al empezar.
+
 ## El recorrido
 
 **Apuesta (17 dic 2026, Claude, acto4.md).**
@@ -593,6 +605,10 @@ Además:
 - **Cola de la radio:** m42, m43 y e1f/e1v van como urgentes. Si coinciden con otros urgentes (xN1, mensajes del acto III), el orden puede liarse.
 
 ## Histórico
+
+- **Las tolvas y la meta del suministro sin decir qué vagón** (v0.12.0): sustituido en v0.14.1 por decir que es el segundo vagón tras la locomotora.
+- **El hueco del combustible sin nombrar lo que salía** («Out: to the fuel bay», v0.13.0): sustituido en v0.14.1 por nombrar el combustible de cohete, como el hueco de la escoria nombra la piedra.
+- **La plataforma rellena sus tolvas solo con «Finish the work», y su tanque y su depósito dejan de rellenarse al despertar** (v0.13.0): sustituido en v0.14.1 por rellenar todo hasta 6 cohetes con los dos finales.
 
 - **E2 a los 20 min y xE2 a los 40 de atasco en la plataforma** (17 dic 2026): sustituido en v0.13.0 por 10 y 20, los tiempos del resto del juego desde v0.12.0.
 - **Sin Space Age, las metas del epílogo en la lista como hechas** (v0.13.0 antes de su revisión): sustituido en la revisión por no listarlas y acabar diciendo que lo de después necesita Space Age.
