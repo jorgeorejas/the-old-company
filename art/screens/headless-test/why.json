@@ -20,7 +20,7 @@
     "scale": 0.5,
     "shadow": false,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/steam-engine/steam-engine-V.png"
+    "path": "<factorio>/data/base/graphics/entity/steam-engine/steam-engine-V.png"
    },
    {
     "file": "__base__/graphics/entity/steam-engine/steam-engine-V-shadow.png",
@@ -33,7 +33,7 @@
     "scale": 0.5,
     "shadow": true,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/steam-engine/steam-engine-V-shadow.png"
+    "path": "<factorio>/data/base/graphics/entity/steam-engine/steam-engine-V-shadow.png"
    }
   ]
  },
@@ -117,7 +117,7 @@
     "scale": 0.5,
     "shadow": false,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/pipe/pipe-straight-vertical-single.png"
+    "path": "<factorio>/data/base/graphics/entity/pipe/pipe-straight-vertical-single.png"
    }
   ]
  },
@@ -146,7 +146,7 @@
     "scale": 0.5,
     "shadow": false,
     "found": true,
-    "path": "~/dev/herencia-arte-headless/mod/the-old-company/graphics/entity/flooded-shaft.png"
+    "path": "mod/the-old-company/graphics/entity/flooded-shaft.png"
    },
    {
     "file": "__the-old-company__/graphics/entity/flooded-shaft-shadow.png",
@@ -159,7 +159,7 @@
     "scale": 0.5,
     "shadow": true,
     "found": true,
-    "path": "~/dev/herencia-arte-headless/mod/the-old-company/graphics/entity/flooded-shaft-shadow.png"
+    "path": "mod/the-old-company/graphics/entity/flooded-shaft-shadow.png"
    }
   ]
  },
@@ -243,7 +243,7 @@
     "scale": 0.5,
     "shadow": false,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/pipe/pipe-straight-vertical-single.png"
+    "path": "<factorio>/data/base/graphics/entity/pipe/pipe-straight-vertical-single.png"
    }
   ]
  },
@@ -277,7 +277,7 @@
     "scale": 0.5,
     "shadow": false,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/wall/wall-single.png"
+    "path": "<factorio>/data/base/graphics/entity/wall/wall-single.png"
    },
    {
     "file": "__base__/graphics/entity/wall/wall-single-shadow.png",
@@ -290,7 +290,7 @@
     "scale": 0.5,
     "shadow": true,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/wall/wall-single-shadow.png"
+    "path": "<factorio>/data/base/graphics/entity/wall/wall-single-shadow.png"
    }
   ]
  },
@@ -322,7 +322,7 @@
     "scale": 0.5,
     "shadow": false,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp.png"
+    "path": "<factorio>/data/base/graphics/entity/small-lamp/lamp.png"
    },
    {
     "file": "__base__/graphics/entity/small-lamp/lamp-shadow.png",
@@ -335,7 +335,7 @@
     "scale": 0.5,
     "shadow": true,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp-shadow.png"
+    "path": "<factorio>/data/base/graphics/entity/small-lamp/lamp-shadow.png"
    }
   ]
  },
@@ -359,7 +359,7 @@
     "scale": 0.5,
     "shadow": false,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp.png"
+    "path": "<factorio>/data/base/graphics/entity/small-lamp/lamp.png"
    },
    {
     "file": "__base__/graphics/entity/small-lamp/lamp-shadow.png",
@@ -372,7 +372,7 @@
     "scale": 0.5,
     "shadow": true,
     "found": true,
-    "path": "~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/small-lamp/lamp-shadow.png"
+    "path": "<factorio>/data/base/graphics/entity/small-lamp/lamp-shadow.png"
    }
   ]
  }

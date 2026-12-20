@@ -26,7 +26,7 @@ MOD_DIR = REPO / "mod" / MOD_NAME
 DIST = REPO / "dist"
 
 # what the game reads at the top of the mod folder
-TOP_FILES = {"info.json", "changelog.txt", "thumbnail.png", "settings.lua", "settings-updates.lua",
+TOP_FILES = {"info.json", "changelog.txt", "thumbnail.png", "LICENSE", "settings.lua", "settings-updates.lua",
              "settings-final-fixes.lua", "data.lua", "data-updates.lua", "data-final-fixes.lua", "control.lua"}
 TOP_SUFFIXES = {".lua"}  # data.lua and control.lua require the rest (layout.lua, key-list.lua...)
 FOLDERS = {"locale", "graphics", "prototypes", "scripts", "sound", "migrations"}
@@ -86,7 +86,7 @@ def build(verbose=False):
     stamp = changelog_date(ver) + (0, 0, 0)
     top = f"{MOD_NAME}_{ver}"
     files = [rel for rel in tracked_files() if wanted(rel)]
-    missing = [rel for rel in ("info.json", "changelog.txt", "thumbnail.png", "control.lua", "data.lua",
+    missing = [rel for rel in ("info.json", "changelog.txt", "thumbnail.png", "LICENSE", "control.lua", "data.lua",
                                f"scenarios/{MOD_NAME}/blueprint.zip", f"scenarios/{MOD_NAME}/control.lua")
                if rel not in files]
     if missing:

@@ -122,13 +122,13 @@ python3 -m tools.factorio screens --client radio           # con un cliente de v
 
 Cada foto se saca a 1920 × 1200 y se guarda entera en `.factorio-test/screens/` (no se sube) y a 960 px de ancho, en 256 colores (unos 300 kB), en `art/screens/<rama>/`, para subirla con el PR que enseña.
 
-**En la descripción de un PR** (el repo es privado), la imagen se enlaza con la ruta del archivo en el commit y `?raw=true`:
+**En la descripción de un PR**, la imagen se enlaza con la ruta del archivo en el commit y `?raw=true`:
 
 ```md
 ![lavadero despierto](https://github.com/jorgeorejas/herencia-arte/blob/<sha>/art/screens/<rama>/washery-after.png?raw=true)
 ```
 
-Con `<sha>` el commit que sube la captura (o el nombre de la rama, mientras no se borre). Ni rutas relativas ni `raw.githubusercontent.com`: en un repo privado salen rotas en la descripción del PR. Es la forma que ya usa el otro repo privado de Jorge.
+Con `<sha>` el commit que sube la captura (o el nombre de la rama, mientras no se borre). Ni rutas relativas ni `raw.githubusercontent.com`: mientras el repo fue privado salían rotas en la descripción del PR, y esta forma vale también con el repo público.
 
 Cosas del Factorio de Steam en el Mac (para `--client`):
 

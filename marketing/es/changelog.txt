@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.4
+Date: 2026-12-20
+  Info:
+    - El mod lleva ahora su licencia, MIT, en un fichero LICENSE. Factorio y sus recursos siguen siendo de Wube
+      Software.
+    - El código se prepara para publicarlo en GitHub; en el juego no cambia nada.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.3
 Date: 2026-12-20
   Bugfixes:
