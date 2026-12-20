@@ -51,7 +51,7 @@ Capturas de la partida de prueba con «Finish the work» (arnés de [herramienta
 
 | <img src="../art/screens/act4-0.13.0/upcast.png" width="300" alt="Upcast Station en órbita"> | <img src="../art/screens/act4-0.13.0/upcast-radio.png" width="300" alt="Morwen en Upcast"> | <img src="../art/screens/act4-0.13.1/upcast-drawing-done.png" width="300" alt="El plano de la Compañía terminado"> |
 |---|---|---|
-| _Upcast Station dormida sobre el Valle: el hub, los paneles, los propulsores y, marcado, el hueco de la planta de oxidante (v0.13.0)_ | _Paso 3, a bordo: E3 en directo desde Upcast, «I told you I wasn't a recording. I never told you where I was.» (v0.13.0)_ | _Paso 5, el plano de la Compañía terminado: metas del acto IV en 12 de 14, falta fijar el rumbo a Nauvis; Morwen pregunta si quieres saber por qué se quedó (v0.13.1)_ |
+| _Upcast Station dormida sobre el Valle: el centro de mando, los paneles, los propulsores y, marcado, el hueco de la planta de oxidante (v0.13.0)_ | _Paso 3, a bordo: E3 en directo desde Upcast, «I told you I wasn't a recording. I never told you where I was.» (v0.13.0)_ | _Paso 5, el plano de la Compañía terminado: metas del acto IV en 12 de 14, falta fijar el rumbo a Nauvis; Morwen pregunta si quieres saber por qué se quedó (v0.13.1)_ |
 
 | <img src="../art/screens/act4-0.13.1/victory-screen.png" width="400" alt="Pantalla de victoria"> | <img src="../art/screens/act4-0.13.1/radio-postcard.png" width="400" alt="Primera postal de Morwen"> |
 |---|---|

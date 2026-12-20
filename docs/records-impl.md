@@ -270,10 +270,12 @@ _The Company Ledger en el juego, v0.10.0: «Plates found 3 of 30 · Beaten 1», 
 
 | Id | es-ES |
 | --- | --- |
-| m12 | En esa pared hay una placa de bronce con un número. La Compañía la puso ahí para que los hombres fueran a por él. Tú acabas de hacerlo sin que nadie te lo dijera. No sé si es buena noticia. |
+| m12 | Esa placa de bronce con un número la puso ahí la Compañía para que los hombres fueran a por él. Tú acabas de hacerlo sin que nadie te lo dijera. No sé si es buena noticia. |
 | m23 | Esa placa de Emsbach era la cifra de la que más presumía la Compañía. Del año 19, creo. Los hombres que la hicieron se llevaron un jamón cada uno y una semana de preaviso. |
 | m32 | La placa del petróleo. Llegaron a esa cifra el mes antes de que ardiera la marisma. Para eso nadie puso placa. |
 | m39 | Esa era la cifra del horno. Novecientas placas por minuto, año treinta y uno. La última placa que llegaron a poner. Le has ganado a la Compañía en su propio juego; aún estoy decidiendo qué me parece. |
+
+m12 decía «There's a bronze plate on that wall» / «En esa pared hay una placa de bronce», pero suena con la primera placa del acto I batida, que puede ser la del lavadero o la de las caleras, fuera del muro de Ermita Halt. Desde v0.14.6 no nombra la pared: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 
 ## 7. Código
 
@@ -408,7 +410,7 @@ Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra ap
 - **Productividad en `rail` y `concrete` (comprobación B).** Si hace falta `allow_productivity`, el cambio se ve también fuera del escenario.
 - **Tallyman's sobre el mapa real.** Comprobado en v0.9.10: la línea de la báscula no cierra ningún canal (terraplenes de unas 6 casillas en cada orilla), todos los raíles quedan en tierra o en los pasillos `dry`, y la línea de paso se acortó por el norte para no rellenar mar profundo (`e2e_act2`). Hollow Cross no usa `dry` y sigue igual.
 - **Sitio para el acto III en Emsbach:** resuelto al integrar. Marrow Bank va en (1585, 832), dentro del recuadro de Tallyman's y fuera de sus pasillos `dry`; depende del cambio del motor de arriba.
-- **El tramo al sur de Tallyman's** no lleva a ningún sitio (el viaducto está al este, en y = 856). Se deja por ser lo decidido; se puede quitar si Jorge quiere.
+- **El tramo al sur de Tallyman's** no lleva a ningún sitio (el viaducto está al este, en y = 856). Se deja por ser lo decidido; se queda: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 - **Tallyman's dormida corta Emsbach.** Sus dos líneas cruzan la isla de lado a lado. Una vía del jugador que las cruce antes de despertarla se encuentra con los trenes fantasma. **Apuesta (18 dic 2026, Claude, v0.9.10):** se tolera; las pruebas solo corren con el jugador cerca, y al despertar las dos líneas son suyas.
 - **Pistas a los 20 y 40 min.** Las partidas de prueba se perdieron a los 15 min de acabar la guía. Para Tallyman's, xT1 llega 20 min después de Hollow Cross: puede ser tarde. **Apuesta (18 dic 2026, Claude, v0.9.10):** se adelantan a 10 y 20 min, como el resto de pistas desde v0.9.6, y el reloj no corre hasta investigar Automated rail transportation. Queda medirlo en una partida de prueba.
 - **Placas que distraen.** Que una placa aparezca junto a una ruina recién despierta, en plena guía de inicio, puede despistar al novato. Por eso se retrasa el aviso; aun así, conviene mirarlo en la próxima partida de prueba.

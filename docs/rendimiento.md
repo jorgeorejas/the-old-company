@@ -5,33 +5,33 @@ Qué cuesta The Old Company encima de la base de un jugador. Jorge preguntó «a
 ## Resumen
 
 - **Los scripts del mod cuestan 0,02–0,03 ms por tick** de media sobre una base de unos 5,3–6 ms por tick (170–190 UPS): menos del 0,5 % del tick. Con todo despierto (actos I–IV, la plataforma y Upcast) son 0,03 ms.
-- **El tick entero, con el mod y todo despierto, es el de vanilla** dentro del ruido de la máquina: +2 % y +3 % en la última vuelta (−0,3 % y +5 % en la anterior); de una vuelta a otra, el mismo guardado varía hasta un 20 %. El mundo del mod solo (sin base) son 0,16 ms por tick.
-- **Había un tirón de 120 ms una vez por minuto** (los avisos, `scripts/reminders.lua`, buscaban en toda la superficie cinco veces en el mismo tick) y **otro de 9 ms cada segundo** mientras la guía de inicio espera la primera máquina de vapor. Arreglados en v0.14.5: el peor tick de scripts pasa de 123 ms a 8,6 ms en la base grande (y de 57 a 9,8 ms en el mundo del mod solo).
+- **El tick entero, con el mod y todo despierto, es el del juego base** dentro del ruido de la máquina: +2 % y +3 % en la última vuelta (−0,3 % y +5 % en la anterior); de una vuelta a otra, el mismo guardado varía hasta un 20 %. El mundo del mod solo (sin base) son 0,16 ms por tick.
+- **Había un tirón de 120 ms una vez por minuto** (los avisos, `scripts/reminders.lua`, buscaban en toda la superficie cinco veces en el mismo tick) y **otro de 9 ms cada segundo** mientras la guía de inicio espera el primer motor de vapor. Arreglados en v0.14.5: el peor tick de scripts pasa de 123 ms a 8,6 ms en la base grande (y de 57 a 9,8 ms en el mundo del mod solo).
 - **Un fallo sin Space Age** (no de rendimiento): sin el DLC no hay vías elevadas y Hollow Cross no puede poner su viaducto (`could not place rail-ramp`). **Pendiente.**
 
 ## La base de prueba
 
-Un mod solo de pruebas, `tools/factorio/test-mod/the-old-company-perf/`, la construye por script (`remote.call("toc_perf", "build", superficie, opciones)`), igual en todas las configuraciones, en la franja vacía al oeste del Valle (x de −2.880 a −2.040, y de −1.300 a 1.340: el mapa del Valle mide 5.760 de ancho y el borde oeste está en x = −2.000, así que no pisa nada del mod). En vanilla, en el mismo sitio de Nauvis, sin enemigos y en modo pacífico, como el Valle. Todo sobre hormigón y con cofres infinitos a cada lado, para que nada se duerma:
+Un mod solo de pruebas, `tools/factorio/test-mod/the-old-company-perf/`, la construye por script (`remote.call("toc_perf", "build", superficie, opciones)`), igual en todas las configuraciones, en la franja vacía al oeste del Valle (x de −2.880 a −2.040, y de −1.300 a 1.340: el mapa del Valle mide 5.760 de ancho y el borde oeste está en x = −2.000, así que no pisa nada del mod). En el juego base, en el mismo sitio de Nauvis, sin enemigos y en modo pacífico, como el Valle. Todo sobre hormigón y con cofres infinitos a cada lado, para que nada se duerma:
 
 | Parte | Tamaño |
 | --- | --- |
-| Producción | 960 filas de 25 máquinas: 12.000 ensambladoras 1 (engranajes y cable de cobre) y 12.000 hornos eléctricos (hierro y acero), 48.104 insertadores rápidos, 151.680 cintas exprés, 1.920 cargadores |
+| Producción | 960 filas de 25 máquinas: 12.000 máquinas de ensamblaje 1 (engranajes y cable de cobre) y 12.000 hornos eléctricos (hierro y acero), 48.104 insertadores rápidos, 151.680 cintas exprés, 1.920 cargadores |
 | Trenes | 50 líneas rectas de 160 casillas, cada una con una parada en cada punta y un tren de dos locomotoras y dos vagones que va y viene (esperas distintas, para que no arranquen todos a la vez) |
 | Robots | 6 roboports y 500 robots logísticos llevando placas 200 casillas, siempre todos ocupados |
 | Laboratorios | 80, con rojos y verdes, en una investigación larga que vuelve a empezar al acabar |
-| Vapor | 10 bombas de agua, 10 calderas y 20 máquinas de vapor |
+| Vapor | 10 bombas costeras, 10 calderas y 20 motores de vapor |
 | Corriente | interfaces de energía en los postes (25.181 postes medianos) |
 
-En vanilla corre a 170–190 UPS en esta máquina (5,3–5,8 ms por tick): una base grande de verdad, dentro de lo que pedía la prueba (60–200 UPS). En un PC de jugador corriente, más lento por núcleo, iría más cerca de 60–100.
+En el juego base corre a 170–190 UPS en esta máquina (5,3–5,8 ms por tick): una base grande de verdad, dentro de lo que pedía la prueba (60–200 UPS). En un PC de jugador corriente, más lento por núcleo, iría más cerca de 60–100.
 
 ## Cifras
 
-`factorio --benchmark` sobre el mismo mapa, 3.600 ticks por configuración tras un minuto de rodaje, `--benchmark-verbose wholeUpdate,scriptUpdate`. «Scripts» es `scriptUpdate`: el tiempo de los manejadores de todos los mods en ese tick (en vanilla, el de freeplay y el constructor, casi cero).
+`factorio --benchmark` sobre el mismo mapa, 3.600 ticks por configuración tras un minuto de rodaje, `--benchmark-verbose wholeUpdate,scriptUpdate`. «Scripts» es `scriptUpdate`: el tiempo de los manejadores de todos los mods en ese tick (en el juego base, el del modo libre y el constructor, casi cero).
 
 | Configuración | ms/tick | p99 | UPS | Scripts ms/tick | Scripts p99 | Peor tick de scripts |
 | --- | --- | --- | --- | --- | --- | --- |
-| vanilla (solo el juego base) | 5,297 | 6,156 | 189 | 0,0003 | 0,0005 | 0,002 |
-| vanilla con Space Age | 5,285 | 6,097 | 189 | 0,0003 | 0,0005 | 0,002 |
+| Juego base (`vanilla`) | 5,297 | 6,156 | 189 | 0,0003 | 0,0005 | 0,002 |
+| Juego base con Space Age | 5,285 | 6,097 | 189 | 0,0003 | 0,0005 | 0,002 |
 | The Old Company, inicio del acto I | 5,303 | 6,105 | 189 | 0,0169 | 0,446 | 6,67 |
 | The Old Company, todo despierto | 5,409 | 6,638 | 185 | 0,0243 | 0,855 | 7,26 |
 | The Old Company con Space Age, inicio del acto I | 5,319 | 6,180 | 188 | 0,0175 | 0,459 | 6,90 |
@@ -40,7 +40,7 @@ En vanilla corre a 170–190 UPS en esta máquina (5,3–5,8 ms por tick): una b
 
 «Todo despierto» es lo de `e2e_soak`: `act-1-debug` con cada ruina de los actos I a IV despierta, los pueblos alimentados, la decisión («Give it to the villages») y, con Space Age, la vieja plataforma y Upcast.
 
-La vuelta anterior, con el mismo código salvo la guía, dio 5,82 / 5,68 / 5,76 / 5,80 / 5,72 / 5,98 ms en ese orden (de 167 a 176 UPS) y los mismos scripts. Ruido: el mismo guardado, medido dos veces seguidas, dio 5,96 y 6,61 ms (vanilla con Space Age) y 6,21 y 7,58 ms (inicio del acto I); el ordenador sube y baja de frecuencia. Por eso el umbral fino es el de los scripts, que el juego mide aparte, y el del tick entero solo caza un error grueso.
+La vuelta anterior, con el mismo código salvo la guía, dio 5,82 / 5,68 / 5,76 / 5,80 / 5,72 / 5,98 ms en ese orden (de 167 a 176 UPS) y los mismos scripts. Ruido: el mismo guardado, medido dos veces seguidas, dio 5,96 y 6,61 ms (juego base con Space Age) y 6,21 y 7,58 ms (inicio del acto I); el ordenador sube y baja de frecuencia. Por eso el umbral fino es el de los scripts, que el juego mide aparte, y el del tick entero solo caza un error grueso.
 
 Antes del arreglo, en la misma base y con todo despierto con Space Age: 6,48 ms por tick, scripts 0,0555 ms de media y **122,7 ms el peor tick**. El mundo del mod solo: 0,31 ms por tick, scripts 0,19 ms de media, p99 9,4 ms (cada segundo) y 57 ms el peor.
 
@@ -64,7 +64,7 @@ Lo único que crece con la base del jugador son las búsquedas en toda la superf
 Apuestas (19 dic 2026, Claude); ver [decisiones.md](decisiones.md).
 
 - **Avisos (`scripts/reminders.lua`):** cada minuto buscaban en toda la superficie perforadoras, calderas, generadores, laboratorios y, para ver si faltaba corriente, todas las máquinas e insertadores, y leían el estado de cada una: 155 ms en un tick (110 solo la corriente). Ahora: una sola búsqueda para las cuatro clases, hecha por franjas del mapa, una franja cada 10 s (seis por minuto); las comprobaciones se hacen al tener las seis, como antes una vez por minuto. Las máquinas cortas de corriente solo se buscan si algún generador del jugador está dando todo lo que puede (en una red corta de corriente, todos lo están), y sin los insertadores (dos de cada tres en una base grande; uno corto de corriente está junto a una máquina que también lo está). `e2e_perf` comprueba que siguen viendo una caldera y una perforadora de combustión sin combustible y máquinas cortas de corriente.
-- **Guía de inicio (`scripts/guide.lua`):** el paso «power» buscaba cada segundo una máquina de vapor del jugador que diera corriente en toda la superficie (9 ms sin base, unos 20 con una grande). Ahora mira cada 5 s (el paso se nota como mucho 5 s tarde), y guarda la respuesta en `storage` para que todos los jugadores de una partida multijugador vean lo mismo.
+- **Guía de inicio (`scripts/guide.lua`):** el paso «power» buscaba cada segundo un motor de vapor del jugador que diera corriente en toda la superficie (9 ms sin base, unos 20 con una grande). Ahora mira cada 5 s (el paso se nota como mucho 5 s tarde), y guarda la respuesta en `storage` para que todos los jugadores de una partida multijugador vean lo mismo.
 
 Lo que no se tocó por no ser barato: los pueblos (0,9 ms por segundo, independiente de la base) y la vigilancia de trenes de los apeaderos.
 
@@ -80,7 +80,7 @@ Umbrales, en cada configuración con el mod:
 - **Scripts de media por debajo de 0,5 ms por tick.** Medido: 0,02–0,03 ms con la base (0,055 el mundo solo). 0,5 ms es quince veces eso y el 8 % de un tick de 6 ms: una búsqueda en toda la superficie cada segundo (20 ms / 60 = 0,33 ms) ya se acerca, y el ruido de la máquina no llega.
 - **p99 de scripts por debajo de 2 ms.** Medido: 0,97 ms (los pueblos, cada segundo).
 - **Ningún tick de scripts por encima de 20 ms.** Medido: 8,6 ms (9,8 el mundo solo). Es el que habría fallado antes del arreglo (123 ms).
-- **El tick entero, todo despierto, a menos de un 50 % del de vanilla.** Medido: +2,1 % y +2,8 %. Holgado por el ruido (hasta un 20 %): solo caza un error grueso; el coste del mundo del mod lo mide `e2e_soak` (2.000 UPS).
+- **El tick entero, todo despierto, a menos de un 50 % del tick del juego base.** Medido: +2,1 % y +2,8 %. Holgado por el ruido (hasta un 20 %): solo caza un error grueso; el coste del mundo del mod lo mide `e2e_soak` (2.000 UPS).
 
 También comprueba que la base sigue entera tras el rodaje (la primera versión del constructor perdía media base en el Valle: un chunk generado después de construir se volvía vacío) y que trabaja (robots ocupados, investigación en curso, trenes en marcha), y escribe las cifras en `<datos>/perf/perf.json`. Corre en su propia carpeta, `<datos>/perf`.
 

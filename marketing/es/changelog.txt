@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.6
+Date: 2026-12-19
+  Locale:
+    - Español: todos los textos están ahora en castellano peninsular, con los términos del español de Factorio
+      (petróleo pesado y ligero, motor de vapor, bomba costera, paquetes de ciencia, torreta ametralladora,
+      Configuración de mods) y el pretérito perfecto para lo que acaba de pasar.
+    - Español, segunda lectura: unos cuantos calcos menos («como escarmiento», «Izando», «Ponle un horario, como a
+      un tren»), «el Valle» con mayúscula en el epílogo, y la ruina de señales de Hollow Cross es «Nudo de Hollow Cross»
+      en todas partes.
+  Changes:
+    - La frase de Morwen con la primera placa de la Compañía batida ya no dice que la placa está «en esa pared»: puede
+      ser la del lavadero o la de las caleras.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.5
 Date: 2026-12-19
   Changes:
@@ -7,7 +20,7 @@ Date: 2026-12-19
       leer el nombre en el letrero, o pasa el ratón. Los principales salen también en el mapa.
     - Un letrero lleva solo nombres y avisos fijos. Una puerta cerrada o abierta, una obra rota, el mando del horno
       encendido o apagado se ven al pasar el ratón por el letrero; el mareógrafo y el reloj del telégrafo tienen una
-      esfera; una caja de señales, una lámpara junto a su marco de palancas; tus cifras (ritmos, Confianza, lo que hay
+      esfera; una caseta de señales, una lámpara junto a su marco de palancas; tus cifras (ritmos, Confianza, lo que hay
       en un almacén), al pasar el ratón por la pieza.
     - Los barcos, las esferas, las lámparas, los marcos de palancas, el tablero de estaciones del horno, el pozo del
       Maestro y las zapatas vacías son ahora objetos dibujados, no formas planas; el carbonero enseña el mineral en sus
@@ -25,7 +38,7 @@ Date: 2026-12-19
       el hueco dice qué investigación falta (la patente de la Compañía en cuanto la plataforma despierta).
   Optimizations:
     - Se acabó el tirón de una vez por minuto en una base grande: los avisos miran el mapa por franjas, una cada
-      10 segundos, en vez de entero cinco veces en el mismo tick. La guía de inicio busca tu primera máquina de
+      10 segundos, en vez de entero cinco veces en el mismo tick. La guía de inicio busca tu primer motor de
       vapor funcionando cada 5 segundos en vez de cada segundo.
   Bugfixes:
     - Un letrero de la Compañía ya no queda sobre una vía tendida después (el de la puerta de Number One estaba sobre
@@ -56,8 +69,8 @@ Version: 0.14.3
 Date: 2026-12-19
   Changes:
     - Decidir en el horno abre la oficina de dibujo de la vieja plataforma de lanzamiento, con la patente de
-      combustible de cohete de la Compañía: solo packs rojos y verdes, sin corriente. El combustible de cohete de
-      vainilla sigue valiendo. Las metas dicen dónde está.
+      combustible de cohete de la Compañía: solo paquetes rojos y verdes, sin corriente. El combustible de cohete
+      del juego base sigue valiendo. Las metas dicen dónde está.
     - Antes del lanzamiento, las metas dicen qué subir (sin nombrarlo) y que el viaje tiene vuelta.
     - Las preguntas de Morwen esperan siempre al menos un minuto una respuesta antes de tomar el silencio por una.
     - Los mensajes de la puerta del horno y del libro de cuentas suenan enseguida, sin esperar la cola de la radio.
@@ -66,9 +79,9 @@ Date: 2026-12-19
   Bugfixes:
     - El tiempo de juego de la victoria es el mismo reloj que el del chat y los récords.
     - La línea de Morwen sobre el plano da las baldosas que faltan (170), no la estación entera.
-    - «Nunca dijiste gran cosa» cuenta solo las preguntas que Morwen hizo.
+    - «No has dicho gran cosa» cuenta solo las preguntas que Morwen hizo.
     - En una partida decidida antes de la 0.14.3, el letrero «sin investigar» del hueco de la plataforma nombra la
-      patente de la Compañía, no el combustible de cohete de vainilla.
+      patente de la Compañía, no el combustible de cohete del juego base.
     - La oficina de dibujo de la plataforma nunca se pone encima de algo que el jugador haya construido junto a la
       casa del combustible.
 ---------------------------------------------------------------------------------------------------
@@ -111,7 +124,7 @@ Date: 2026-12-19
   Features:
     - Los finales en órbita. «Terminar la obra»: construye Upcast Station como la dibujó la Compañía, con lo que
       metas en el centro. «Dárselo a los pueblos»: desmonta las alas y bájaselas a los pueblos en cápsulas.
-    - Las rompe-rocas de Upcast mantienen el camino despejado. Dale un horario a Nauvis cuando acabe su trabajo.
+    - Las romperrocas de Upcast mantienen el camino despejado. Dale un horario a Nauvis cuando acabe su trabajo.
     - Primera nave a Nauvis: la llave de los planetas, una placa junto al centro, una línea en el libro de cuentas
       y la pantalla de victoria. Puedes seguir jugando.
     - Después del final, Morwen manda tres postales, con imagen.
@@ -125,7 +138,7 @@ Date: 2026-12-19
       el horno. Pasa el ratón por sus piezas.
     - Al despertarla vuelve la llave del silo de cohetes y el cohete te sube. Si al subirte no despega, /toc-board
       junto al cohete listo lo hace.
-    - Upcast Station, la nave a medio hacer de la Compañía, en órbita sobre el valle. Morwen está a bordo y tiene una
+    - Upcast Station, la nave a medio hacer de la Compañía, en órbita sobre el Valle. Morwen está a bordo y tiene una
       pregunta más. Los propulsores tienen combustible y nada con qué quemarlo.
     - Radio: los primeros mensajes del epílogo, de E1 a E6, y pistas nuevas en la plataforma y en la estación.
     - Las metas del acto IV siguen hasta la plataforma y Upcast Station.
@@ -148,22 +161,23 @@ Date: 2026-12-19
       mercancías y dando Confianza).
     - Dárselo a los pueblos: cada pueblo sube una etapa al momento (el que ya está en la última recibe 500 de
       Confianza) y una cuadrilla desmonta el horno y sus estufas en un minuto.
-    - Elijas lo que elijas vuelve la llave Quality module, y las últimas placas del muro de Number One empiezan a
+    - Elijas lo que elijas vuelve la llave Módulo de calidad, y las últimas placas del muro de Number One empiezan a
       contar, entre ellas las seis tapadas.
   Changes:
     - Las metas del acto IV siguen hasta el mando del horno.
     - Con «Terminar la obra», las metas opcionales del acto III que piden que crezca un pueblo ya no cuentan como
       pendientes.
-    - Una partida vieja sin horno (con cosas tuyas dentro de la tapia) recibe la llave Quality module y las últimas
+    - Una partida vieja sin horno (con cosas tuyas dentro de la tapia) recibe la llave Módulo de calidad y las últimas
       placas al abrirse la puerta.
 ---------------------------------------------------------------------------------------------------
 Version: 0.12.1
 Date: 2026-12-19
   Features:
-    - La patente Pozos de la marisma, de los pozos de Ebbwater, trae ahora el craqueo de aceite ligero de la propia
-      Compañía: el muelle de Saint Orrin despierta con Oil processing y los pozos, sin Advanced oil processing (que
+    - La patente Pozos de la marisma, de los pozos de Ebbwater, trae ahora el craqueo de petróleo ligero de la propia
+      Compañía: el muelle de Saint Orrin despierta con Procesamiento de petróleo y los pozos, sin Procesamiento de
+      petróleo avanzado (que
       también vale). La meta del muelle lo dice desde el principio.
-    - Aviso de laboratorios: una nota y una alerta cuando laboratorios que estaban investigando se quedan sin packs de
+    - Aviso de laboratorios: una nota y una alerta cuando laboratorios que estaban investigando se quedan sin paquetes de
       ciencia, diciendo dónde.
     - La ventana de metas del acto III tiene un botón «Otra meta >» para leer cualquier meta abierta, con su flecha y
       su marca.
@@ -177,13 +191,13 @@ Date: 2026-12-19
     - Ebbwater desde la etapa 3 quema 20 de combustible sólido por minuto (eran 30) a 1,5 de Confianza cada uno, como el
       carbón en la etapa 3.
     - La calzada de Thornfell cuesta 6.000 de Confianza (eran 1.000).
-    - La marca del mapa «To the coast» se quita al cruzar a Saltmouth.
+    - La marca del mapa «Hacia la costa» se quita al cruzar a Saltmouth.
 ---------------------------------------------------------------------------------------------------
 Version: 0.12.0
 Date: 2026-12-19
   Features:
     - Empieza el acto IV: Number One Works, tras su tapia. Con la puerta abierta se ponen los apartaderos de la
-      Compañía y su línea del horno alto se remueve: un horno de coque, dos estufas de viento caliente, el horno y un
+      Compañía y su línea del horno alto empieza a despertar: un horno de coque, dos estufas de viento caliente, el horno y un
       convertidor, con un tablero de lámparas junto al mando del horno que se enciende estación a estación. Tráele
       carbón lavado, mineral de hierro y gas de petróleo.
     - El horno saca escoria además de hierro, y la escoria no tiene adónde ir. Averigua qué dejó a medias la Compañía.
@@ -192,14 +206,14 @@ Date: 2026-12-19
     - Las metas del acto IV en la ventana de metas, hasta el horno encendido. Seis mensajes nuevos de Morwen y uno más.
   Changes:
     - Las partidas viejas reciben el recinto, salvo si has construido dentro de la tapia.
-    - La llave Quality module dice ahora que llega al decidir en el horno alto.
+    - La llave Módulo de calidad dice ahora que llega al decidir en el horno alto.
 ---------------------------------------------------------------------------------------------------
 Version: 0.11.2
 Date: 2026-12-18
   Features:
     - El cargadero de mineral de Saltmouth cierra el acto III: la Compañía gobernaba su volcadora con un reloj, y el mar
       tiene su propio horario. Haz zarpar tres carboneros llenos sin tirar nada al mar y el cargadero es tuyo: la llave
-      Production science pack, las placas del motor y del cobre, la línea de la Compañía por la barra, y se abre la
+      Ciencia de producción, las placas del motor y del cobre, la línea de la Compañía por la barra, y se abre la
       puerta de Number One Works.
     - Thornfell, el pueblo vacío del islote: los pueblos pueden rehacer su calzada por 1.000 de Confianza. Quiere
       carbón, y se acuerda del invierno: solo crece tras 30 minutos seguidos sin quedarse sin nada.
@@ -209,8 +223,8 @@ Date: 2026-12-18
     - Cada pueblo te presta su vieja oficina de dibujo desde la etapa 2, junto a su almacén: un laboratorio que no
       necesita corriente, para investigar allí mismo la patente que ha encontrado. Las patentes de la panadería y la
       conservera cuestan ahora 50 unidades de 15 s.
-    - Aviso de corriente: una nota y una alerta cuando tus calderas se quedan sin combustible o sin agua, tus máquinas
-      de vapor sin vapor o varias de tus máquinas van cortas de corriente, diciendo dónde.
+    - Aviso de corriente: una nota y una alerta cuando tus calderas se quedan sin combustible o sin agua, tus motores
+      de vapor sin vapor o varias de tus máquinas se quedan cortas de corriente, diciendo dónde.
     - Los sitios que Morwen nombra por radio (Hollow Cross, Tallyman's Crossing, el pozo Maestro, la costa) se marcan en
       el mapa la primera vez que los nombra.
   Changes:
@@ -231,9 +245,9 @@ Date: 2026-12-18
       quedan. Pon tu propia máquina en la base vacía, con tu propia corriente, y el alambique vuelve a respirar: la
       patente Pozos de la marisma, las farolas de gas de Ebbwater y la placa del petróleo.
     - Ebbwater, el pueblo de la marisma: quema combustible sólido, nunca carbón de la Compañía.
-    - El muelle de Saint Orrin: la refinería de la Compañía está parada desde que se llenó su tanque de aceite
-      ligero. Gasta ese aceite y el muelle vuelve a girar, y devuelve la llave Fluid wagon. El petrolero de la
-      Compañía sigue viniendo a por el aceite pesado.
+    - El muelle de Saint Orrin: la refinería de la Compañía está parada desde que se llenó su tanque de petróleo
+      ligero. Gasta ese petróleo y el muelle vuelve a girar, y devuelve la llave Vagón cisterna. El petrolero de
+      la Compañía sigue viniendo a por el petróleo pesado.
     - Tres metas nuevas del acto III, en gris con la investigación que piden hasta que la tienes, y palabras nuevas
       de Morwen.
   Changes:
@@ -269,7 +283,7 @@ Version: 0.10.0
 Date: 2026-12-18
   Features:
     - Récords de la Compañía: placas de bronce junto a las viejas obras de la Compañía con la cifra que la Compañía
-      sacó allí, en media de diez minutos. Una placa cuenta cuando sus obras vuelven a funcionar; si la superas, lo
+      sacó allí, de media en diez minutos. Una placa cuenta cuando sus obras vuelven a funcionar; si la superas, lo
       que sabía la Compañía es tuyo: +10 % de productividad en esa cadena, o una receta de la Compañía de calidad
       fija por su mejor año.
     - Actos I y II: un muro de placas en el apeadero de Ermita (hierro y cobre, se destapan cuando vuelve a
@@ -299,7 +313,7 @@ Date: 2026-12-18
     - La meta del tren nombra Transporte ferroviario automatizado y dice dónde va cada parada.
     - Las metas de carbón y ladrillos dicen cuántos minutos faltan y qué hacer mientras.
     - El aviso de mena dice que es la mena, no el combustible; aviso nuevo de perforadoras sin combustible.
-    - Guía de inicio: la pieza del lavadero quema combustible; tu primer laboratorio enseña los packs de ciencia.
+    - Guía de inicio: la pieza del lavadero quema combustible; tu primer laboratorio enseña los paquetes de ciencia.
     - Las vagonetas del plano inclinado dicen que el peso es el número de objetos y que guardan lo que llevan.
     - El almacén y el huerto de la Compañía dicen su tamaño y lo que necesitan.
 ---------------------------------------------------------------------------------------------------
@@ -311,7 +325,8 @@ Date: 2026-12-17
   Changes:
     - En la etapa 3 los pueblos gastan mucho más; un tren parado en el apeadero de un pueblo se descarga en el
       almacén, y lo que llega en tren da la mitad más de Confianza. Meta nueva: 500 mercancías en un apeadero.
-    - Coal washing y Company brickwork no se ven hasta que su ruina las da; Railway dice qué ruina la devuelve.
+    - Lavado del carbón y Ladrillería de la Compañía no se ven hasta que su ruina las da; Trenes dice qué ruina la
+      devuelve.
 ---------------------------------------------------------------------------------------------------
 Version: 0.9.8
 Date: 2026-12-17
@@ -325,7 +340,7 @@ Date: 2026-12-17
 Version: 0.9.7
 Date: 2026-12-17
   Features:
-    - Ventana de metas del acto II (ajuste propio), con flecha, marca y progreso en vivo.
+    - Ventana de metas del acto II (ajuste propio), con flecha, marca y progreso en directo.
   Bugfixes:
     - Los botones de la primera pregunta de Morwen duraban un segundo.
   Changes:
@@ -345,12 +360,12 @@ Date: 2026-12-16
       pieza que falta, al vapor en el estanque, a Automatización y luego a la casa de bombas y las caleras. Los
       pasos ya hechos se saltan.
     - La guía nunca nombra la pieza que le falta a una ruina: el acertijo sigue siendo tuyo.
-    - «Guía de inicio» se quita por jugador en Ajustes > Ajustes de mods.
+    - «Guía de inicio» se quita por jugador en Ajustes > Configuración de mods.
 ---------------------------------------------------------------------------------------------------
 Version: 0.9.4
 Date: 2026-12-16
   Changes:
-    - Un estanque junto a la cápsula para la primera máquina de vapor (el agua natural más cercana estaba a 420
+    - Un estanque junto a la cápsula para el primer motor de vapor (el agua natural más cercana estaba a 420
       casillas).
   Info:
     - La partida completa automática de los actos I y II ya fabrica e investiga de verdad; solo la mena, la piedra y
@@ -359,7 +374,7 @@ Date: 2026-12-16
 Version: 0.9.3
 Date: 2026-12-16
   Bugfixes:
-    - Arreglado el cierre de la partida al acercarse al tablón de obras del puente de Emsbach.
+    - Arreglado un cierre inesperado de la partida al acercarse al tablón de obras del puente de Emsbach.
   Changes:
     - La radio te lleva a cada ruina siguiente: si aún no has encontrado una ruina, sus pistas empiezan cuando
       despiertan las anteriores, y la primera la nombra y la marca en el mapa.
@@ -373,7 +388,7 @@ Date: 2026-12-16
 Version: 0.9.1
 Date: 2026-12-16
   Features:
-    - Llaves de la Compañía: ferrocarril, vías elevadas y red de circuitos salen del laboratorio y vuelven con sus
+    - Llaves de la Compañía: trenes, vías elevadas y red de circuitos salen del árbol de investigación y vuelven con sus
       ruinas (el plano inclinado, Hollow Cross Junction y el pozo Maestro). Cinco tecnologías más quedan cerradas
       para los actos siguientes.
     - El mapa del Valle va guardado en los escenarios: cada partida nueva empieza sobre el mismo terreno.
@@ -383,11 +398,11 @@ Date: 2026-12-16
   Major Features:
     - Samar, Emsbach y el pueblo de Low Kessick en el acto II, en un ramal sur de la vía vieja.
     - Pan y conservas: el huerto de la Compañía da grano, el pan se hornea en cualquier horno y las conservas se
-      hacen en una ensambladora. Con Space Age caducan.
-    - La Confianza se gasta en un tablón de obras junto a cada obra rota de la Compañía: «Ask the villages» y una
+      hacen en una máquina de ensamblaje. Con Space Age caducan.
+    - La Confianza se gasta en un tablón de obras junto a cada obra rota de la Compañía: «Pedírselo a los pueblos» y una
       cuadrilla la rehace en un minuto. La primera es el puente de Emsbach.
   Features:
-    - Patentes «Company bakery» y «Company cannery», que abren los pueblos.
+    - Patentes «Panadería de la Compañía» y «Conservera de la Compañía», que abren los pueblos.
     - Plano del Valle de la Compañía al llegar, y desde el botón «Mapa» de la radio o con /toc-map.
     - Los sitios aparecen en el mapa del juego cuando la radio los nombra.
     - Sin relleno de agua hasta que despierta el plano inclinado: el mar es la barrera del acto I.
@@ -435,7 +450,7 @@ Date: 2026-12-15
 Version: 0.5.11
 Date: 2026-12-15
   Graphics:
-    - Sprites propios de la caldera de la Compañía, el pozo inundado, la bocamina, la vagoneta del plano y la escombrera.
+    - Gráficos propios de la caldera de la Compañía, el pozo inundado, la bocamina, la vagoneta del plano y la escombrera.
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.10
 Date: 2026-12-15
@@ -445,7 +460,7 @@ Date: 2026-12-15
 Version: 0.5.9
 Date: 2026-12-15
   Graphics:
-    - Sprite propio del horno de cal, con un brillo cálido mientras quema.
+    - Gráfico propio del horno de cal, con un brillo cálido mientras quema.
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.8
 Date: 2026-12-15
@@ -456,7 +471,7 @@ Date: 2026-12-15
 Version: 0.5.7
 Date: 2026-12-15
   Bugfixes:
-    - Casa de bombas: suelo firme bajo toda la sala de máquinas, para que la máquina de vapor no se pierda en la
+    - Casa de bombas: suelo firme bajo toda la sala de máquinas, para que el motor de vapor no se pierda en la
       orilla del arroyo.
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.6

@@ -178,7 +178,7 @@ Comprobado en el terreno: todo lo que va dentro de la tapia queda en tierra; la 
 
 <img src="../art/screens/act4-0.13.0/launchpad.png" width="460" alt="La vieja plataforma de lanzamiento">
 
-_La vieja plataforma de lanzamiento dormida: el silo de la Compañía con sus dos tolvas, la tolva de combustible y, marcado, el hueco de la casa del combustible entre ella y el combustible sólido; detrás, el tanque de aceite ligero y la corriente propia (v0.13.0)._
+_La vieja plataforma de lanzamiento dormida: el silo de la Compañía con sus dos tolvas, la tolva de combustible y, marcado, el hueco de la casa del combustible entre ella y el combustible sólido; detrás, el tanque de petróleo ligero y la corriente propia (v0.13.0)._
 
 ### Tras la décima ronda (v0.14.1)
 
@@ -527,7 +527,7 @@ E1 y lo que viene después son del epílogo ([epilogo.md](epilogo.md)); este act
 | xE2 | 40 min, en las mismas condiciones | `drop_if_awake = "launchpad"` (nuevo; texto en [epilogo-impl.md](epilogo-impl.md)) |
 | xN1 | Los pueblos rehacen la calzada de Number One | `urgent = true` (nuevo) |
 
-**Mensajes nuevos, fuera del guion aprobado.** Son apuesta: Jorge no los ha revisado.
+**Mensajes nuevos, fuera del guion aprobado.** Son apuesta: Jorge no los ha revisado. Se quedan, con su español en castellano: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 
 | Id | Texto (en) | Texto (es-ES) |
 | --- | --- | --- |
