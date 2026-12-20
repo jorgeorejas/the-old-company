@@ -258,7 +258,10 @@ end
 local admits_words
 
 local function route_name(R, route)
-  return {"toc-sig-route." .. R.id .. "-" .. tostring(route)}
+  -- spec.route_keys: a route whose words differ by layout (Hollow Cross on the ground)
+  local spec = SPECS[R.id]
+  local key = spec and spec.route_keys and spec.route_keys[route] or tostring(route)
+  return {"toc-sig-route." .. R.id .. "-" .. key}
 end
 
 local function train_words(R, T)
@@ -447,6 +450,7 @@ function M.place(surface, spec, origin)
     next_run_tick = game.tick + 5 * 60, runs = 0, fails = 0,
     -- held: built but asleep, no test runs and no stuck clock until its act opens (M.release)
     held = spec.held or nil,
+    layout = spec.layout,
   }
   st.ruins[spec.id] = R
   st.order[#st.order + 1] = spec.id
@@ -1025,6 +1029,31 @@ function M.refresh_all()
     if type(R) == "table" and R.box then pcall(refresh_box, R) end
     -- a dead train from before the fourth pass: rust, not the ghosts' see-through tint
     if type(R) == "table" and R.dead_trains then M.rust(R.dead_trains) end
+  end
+end
+
+-- A ruin built by an older version: its spec lays what that build is missing (spec.migrate),
+-- once (on_configuration_changed; v0.14.9: Hollow Cross on the ground without Space Age).
+function M.migrate()
+  for id, R in pairs(S().ruins or {}) do
+    local spec = SPECS[id]
+    local surface = type(R) == "table" and surface_of(R)
+    if spec and spec.migrate and surface then
+      spec.migrate(make_ctx(surface, R))
+      pcall(refresh_box, R)
+    end
+  end
+  M.adopt()
+end
+
+-- Each ruin's spec as the ruin was built (spec.use(R.layout): Hollow Cross keeps its ground track
+-- in a game loaded with Space Age). Only code tables change, never storage: on_load and after
+-- M.migrate, the same on every machine.
+function M.adopt()
+  local st = storage.sig -- read only: on_load may not write storage
+  for id, R in pairs(st and st.ruins or {}) do
+    local spec = SPECS[id]
+    if spec and spec.use and type(R) == "table" and R.layout then spec.use(R.layout) end
   end
 end
 

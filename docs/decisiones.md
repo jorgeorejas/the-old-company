@@ -102,6 +102,17 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 20 dic 2026 (apuestas delegadas, v0.14.9: sin Space Age)
+
+Claude, con las decisiones de diseño delegadas por Jorge. Lo encontró `e2e_perf` el 19 dic: sin Space Age, Hollow Cross no podía montar su viaducto. Rama `hollowcross`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el mod sigue funcionando sin Space Age (no pasa a pedirlo). Sin vías elevadas (sin el prototipo `rail-ramp`, que trae el mod `elevated-rails` de Space Age), Hollow Cross se construye con un **trazado a nivel**: el ramal de ida no sube al puente, sigue al sur por su propia vía, 4 casillas al oeste de la principal hacia el sur, y las dos señales oxidadas de la Compañía están en ese ramal. Mismo acertijo (el ramal no se cruza con nada; el peligro es el empalme a nivel de la vuelta con la principal hacia el norte), mismas 3 palancas, los mismos 12 trenes fantasma con el mismo horario, las mismas 3 señales de la solución, la misma meta y la misma placa del Ledger. Se elige al construir la ruina; con Space Age el trazado no cambia. Descartado: un cruce a nivel del ramal sobre la principal hacia el norte (otro peligro, otra solución, más palancas) y llevar el ramal al oeste (pisa la vía vieja del sur y sale de la caja de la ruina) | Rama `hollowcross` | [ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149) |
+| **Apuesta (20 dic 2026, Claude):** con el trazado a nivel, la pista de Morwen de los 20 min es **m19g** (fuera del guion: «el ramal, donde no se cruzaba nadie» en vez de «el puente»), y la caseta nombra «el ramal» y «las vías principales» en vez del puente y la rampa | Rama `hollowcross` | [radio-guion.md](radio-guion.md), [ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149) |
+| **Apuesta (20 dic 2026, Claude):** una llave cuya investigación no está en la partida (Elevated rail o Quality module sin Space Age) se da por devuelta sin decir nada en el chat (antes salía «llave desconocida») | Rama `hollowcross` | [arbol.md](arbol.md) |
+| **Apuesta (20 dic 2026, Claude, revisión de la rama):** Hollow Cross conserva el trazado con el que se construyó. Una partida sin Space Age de una versión anterior (ruina a medias, que no podía despertar) recibe al cargarla el trazado a nivel si la ruina duerme; una partida a nivel cargada después con Space Age sigue a nivel | Rama `hollowcross` | [ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149) |
+
 ## 20 dic 2026 (un solo mapa guardado, v0.14.8)
 
 | Decisión | Dónde | Página |
@@ -431,7 +442,6 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 ## Sin confirmar que conviene llevar a Jorge
 
 - Publicar el kit de marketing en el portal de mods y en redes, y si los posts cuentan cómo está hecho (con Claude Code): es de Jorge ([marketing/README.md](../marketing/README.md)). Los textos de `marketing/es/` están al día (v0.14.6) y no se ha publicado nada.
-- Sin Space Age, Hollow Cross no puede montar su viaducto (no hay vías elevadas sin el DLC): ¿el mod pide Space Age, o Hollow Cross tiene otro trazado? Lo encontró `e2e_perf`, 19 dic ([rendimiento.md](rendimiento.md#pendiente)).
 - Los barcos de la quinta pasada (19 dic, v0.14.7, Claude): mejorar los nuestros en vez de usar Cargo Ships, el carbonero de 10 casillas de manga y `water_transport` apagada hasta el acto III con Cargo Ships instalado ([arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude)).
 
-El resto de lo que había aquí (las ruinas de señales 3 y 4, los detalles del acto II, los mensajes de radio fuera del guion, la guía de inicio, lo de las rondas de partidas a ciegas, el petróleo, el cierre del acto III y la decisión del acto IV) lo decidió Claude el 19 dic 2026, porque Jorge lo delegó: ver [19 dic 2026 (castellano y decisiones abiertas)](#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
+El resto de lo que había aquí (las ruinas de señales 3 y 4, los detalles del acto II, los mensajes de radio fuera del guion, la guía de inicio, lo de las rondas de partidas a ciegas, el petróleo, el cierre del acto III y la decisión del acto IV) lo decidió Claude el 19 dic 2026, porque Jorge lo delegó: ver [19 dic 2026 (castellano y decisiones abiertas)](#19-dic-2026-castellano-y-decisiones-abiertas-v0146). Hollow Cross sin Space Age (si el mod pedía Space Age o la ruina tenía otro trazado) lo decidió Claude el 20 dic 2026: ver [20 dic 2026 (sin Space Age)](#20-dic-2026-apuestas-delegadas-v0149-sin-space-age).

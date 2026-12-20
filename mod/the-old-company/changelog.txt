@@ -1,4 +1,21 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.9
+Date: 2026-12-20
+  Changes:
+    - Without Space Age there are no elevated rails, so Hollow Cross Junction is now built on the ground: the branch
+      runs south on its own track beside the main line instead of over a bridge. Same puzzle, levers, ghost trains,
+      solution and goal; with Space Age nothing changes.
+  Bugfixes:
+    - Without Space Age, Hollow Cross no longer fails to place its ramp and bridge.
+    - A Company key whose research isn't in the game (elevated rail or quality without Space Age) no longer prints an
+      unknown key in the chat when its ruin wakes.
+    - A game saved without Space Age by an older version, whose Hollow Cross could never wake (its bridge was missing),
+      gets the ground layout when it loads: the branch is laid to the south end with the Company's two signals, and
+      the track east that nothing reached is taken up. A Hollow Cross built on the ground keeps its layout in a game
+      loaded later with Space Age.
+    - The signal box at Hollow Cross on the ground no longer says a train on the main lines, or a signal north of the
+      junction, is "on the branch".
+---------------------------------------------------------------------------------------------------
 Version: 0.14.8
 Date: 2026-12-20
   Info:
