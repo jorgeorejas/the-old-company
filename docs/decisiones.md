@@ -102,6 +102,16 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 20 dic 2026 (apuestas delegadas, publicar en el portal)
+
+Jorge pidió publicar el mod en el portal de mods y delegó las decisiones: licencia y ficha. Claude. Rama `package`, sobre v0.15.2, sin cambiar el código del mod.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** se publica la 0.15.2 tal cual, con licencia MIT (`default_mit`), categoría `scenarios`, etiqueta `trains`, sin enlace al código (el repo es privado) ni web | Rama `package` | [publicar.md](publicar.md#decisiones) |
+| **Apuesta (20 dic 2026, Claude):** la ficha dice que el mod está hecho con Claude Code (código y textos con ayuda de IA) y de dónde sale el arte: maquetas de Blender; los siete sprites de edificios del acto I, repintados con Vertex AI sobre esas maquetas; iconos y plano dibujados con código; las imágenes del escenario y de la galería, capturas del juego; ninguna imagen generada por IA desde cero. «Un jugador; el multijugador no está probado.» Quest Book, problema conocido: desactivarlo en este escenario | Rama `package` | [publicar.md](publicar.md#decisiones), [marketing/portal/](../marketing/portal/description.md) |
+| **Apuesta (20 dic 2026, Claude):** el zip lleva solo lo que git sigue en el mod y lee el juego, bajo una carpeta `the-old-company_<versión>/`, sin `scripts/*_test.lua`, y sale igual byte a byte (`tools/package.py`); `e2e_package` lo prueba instalado en limpio; `publish.py` sube con la clave de `~/.config/factorio/mod-portal-api-key` | Rama `package` | [publicar.md](publicar.md) |
+
 ## 20 dic 2026 (apuestas delegadas, v0.15.2: el plano cabe en la pantalla)
 
 Jorge, al empezar una partida en su Mac (Retina, interfaz en español): «el mapa aparece demasiado grande al empezar una partida como si fueses a jugar normal». El plano del Valle se salía por la derecha y por abajo, y el texto de debajo iba en una sola línea. Claude, con las decisiones de diseño delegadas. Rama `mapfit`.
@@ -489,8 +499,9 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 
 ## Sin confirmar que conviene llevar a Jorge
 
+- Publicar en el portal (20 dic, Claude): MIT, categoría `scenarios`, etiqueta `trains`, y cómo cuenta la ficha el arte (siete sprites repintados con IA sobre maquetas propias; el encargo decía «sin imágenes de IA») ([publicar.md](publicar.md#decisiones)). Nada subido aún.
 - La primera versión publicable (20 dic, v0.15.0, Claude): un solo escenario para el jugador, `act-1-debug` fuera del mod, las órdenes de teletransporte y estado solo en pruebas, el aviso en el modo libre y la imagen del escenario y la miniatura nuevas ([prototipo.md](prototipo.md#cómo-se-juega)).
-- Publicar el kit de marketing en el portal de mods y en redes, y si los posts cuentan cómo está hecho (con Claude Code): es de Jorge ([marketing/README.md](../marketing/README.md)). Los textos de `marketing/es/` están al día (v0.14.6) y no se ha publicado nada.
+- Publicar el kit de marketing en redes, y si los posts cuentan cómo está hecho (con Claude Code): es de Jorge; el portal ya tiene su ficha y sus herramientas ([publicar.md](publicar.md)) ([marketing/README.md](../marketing/README.md)). Los textos de `marketing/es/` están al día (v0.14.6) y no se ha publicado nada.
 - El pantalán del petrolero en Saint Orrin y su tubo enterrado (20 dic, v0.14.10, Claude) ([acto3.md](acto3.md#el-pantalán-del-petrolero-v01410)).
 - Los barcos de la quinta pasada (19 dic, v0.14.7, Claude): mejorar los nuestros en vez de usar Cargo Ships, el carbonero de 10 casillas de manga y `water_transport` apagada hasta el acto III con Cargo Ships instalado ([arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude)).
 

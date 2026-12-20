@@ -80,6 +80,7 @@ Una imagen por área; cada una lleva a su página.
 | [mods-prueba.md](mods-prueba.md) | Abandoned Ruins y Cargo Ships probados en la partida, con capturas | Prueba 16 dic |
 | [prototipo.md](prototipo.md) | Estado del mod jugable (actos I y II) | Vivo |
 | [herramientas.md](herramientas.md) | Pruebas sin ventana, capturas, e2e, semillas | Vivo |
+| [publicar.md](publicar.md) | Empaquetar el mod, probar el zip y subirlo al portal de mods; licencia y ficha | Apuesta 20 dic |
 | [rendimiento.md](rendimiento.md) | Lo que cuesta el mod encima de una base grande: cifras, lo que más cuesta, lo arreglado y `e2e_perf` | Medido 19 dic |
 | [arte.md](arte.md) | Cómo se hacen los sprites | Vivo |
 
