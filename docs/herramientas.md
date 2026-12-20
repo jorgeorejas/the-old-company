@@ -129,7 +129,7 @@ python3 -m tools.factorio screens --client radio          # con cliente (interfa
 ```
 
 - Sin ventana (por defecto): el servidor dice por RCON qué hay en cada vista y `render.py` la dibuja con los sprites del juego (`--dump-data`). Aproximación fiel; no dibuja transiciones de casillas, humo, luces ni interfaz.
-- Salida en `art/screens/<rama>/` a 960 px. En la descripción de un PR (repo privado), enlazar con `https://github.com/jorgeorejas/herencia-arte/blob/<sha>/art/screens/<rama>/x.png?raw=true`.
+- Salida en `art/screens/<rama>/` a 960 px. En la descripción de un PR, enlazar con `https://github.com/jorgeorejas/herencia-arte/blob/<sha>/art/screens/<rama>/x.png?raw=true`.
 
 | | |
 | --- | --- |
