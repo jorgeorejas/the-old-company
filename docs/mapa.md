@@ -92,6 +92,8 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
 
 ### Pendiente de zonas
 
+- **Apuesta (17 dic 2026, Claude, integración):** sitios de los actos III y IV medidos en el terreno de la semilla 8960000: Saltmouth, caja x 1520–2300, y 620–1260 ([acto3.md](acto3.md#geografía)); Number One Works en el promontorio del noreste, caja x 2140–2760, y 130–620, con tapia, puerta, postigo y calzada ([acto4.md](acto4.md#dónde-está)). Un solo horneado del mapa para los dos. La tapia deja pasar a pie por un postigo, para no romper «a pie a todas partes».
+
 - Nombres definitivos de zonas.
 - Ruinas de Samar y Emsbach (ladrillera, cargadero de hierro, Tallyman's Crossing) y todo lo de la costa. Samar y Emsbach ya tienen sitio (apuesta, 16 dic): Samar al sur de la isla de Doran, Emsbach al este del canal de Kessick; ver [prototipo.md](prototipo.md).
 

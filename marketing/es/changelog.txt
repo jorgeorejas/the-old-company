@@ -1,0 +1,170 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.9.5
+Date: 2026-12-16
+  Features:
+    - Guía de inicio: una ventana pequeña junto a la radio da un paso cada vez («1 de 8»), con una flecha amarilla
+      junto al jugador si el sitio está a más de 40 casillas y una marca en el mapa. Te lleva al lavadero, a la
+      pieza que falta, al vapor en el estanque, a Automatización y luego a la casa de bombas y las caleras. Los
+      pasos ya hechos se saltan.
+    - La guía nunca nombra la pieza que le falta a una ruina: el acertijo sigue siendo tuyo.
+    - «Guía de inicio» se quita por jugador en Ajustes > Ajustes de mods.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.4
+Date: 2026-12-16
+  Changes:
+    - Un estanque junto a la cápsula para la primera máquina de vapor (el agua natural más cercana estaba a 420
+      casillas).
+  Info:
+    - La partida completa automática de los actos I y II ya fabrica e investiga de verdad; solo la mena, la piedra y
+      el carbón se dan como picados a mano.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.3
+Date: 2026-12-16
+  Bugfixes:
+    - Arreglado el cierre de la partida al acercarse al tablón de obras del puente de Emsbach.
+  Changes:
+    - La radio te lleva a cada ruina siguiente: si aún no has encontrado una ruina, sus pistas empiezan cuando
+      despiertan las anteriores, y la primera la nombra y la marca en el mapa.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.2
+Date: 2026-12-16
+  Features:
+    - La casa de bombas y las caleras ya tienen pistas de atasco en la radio, a los 20 y a los 40 minutos, como las
+      demás ruinas grandes.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.1
+Date: 2026-12-16
+  Features:
+    - Llaves de la Compañía: ferrocarril, vías elevadas y red de circuitos salen del laboratorio y vuelven con sus
+      ruinas (el plano inclinado, Hollow Cross Junction y el pozo Maestro). Cinco tecnologías más quedan cerradas
+      para los actos siguientes.
+    - El mapa del Valle va guardado en los escenarios: cada partida nueva empieza sobre el mismo terreno.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.0
+Date: 2026-12-16
+  Major Features:
+    - Samar, Emsbach y el pueblo de Low Kessick en el acto II, en un ramal sur de la vía vieja.
+    - Pan y conservas: el huerto de la Compañía da grano, el pan se hornea en cualquier horno y las conservas se
+      hacen en una ensambladora. Con Space Age caducan.
+    - La Confianza se gasta en un tablón de obras junto a cada obra rota de la Compañía: «Ask the villages» y una
+      cuadrilla la rehace en un minuto. La primera es el puente de Emsbach.
+  Features:
+    - Patentes «Company bakery» y «Company cannery», que abren los pueblos.
+    - Plano del Valle de la Compañía al llegar, y desde el botón «Mapa» de la radio o con /toc-map.
+    - Los sitios aparecen en el mapa del juego cuando la radio los nombra.
+    - Sin relleno de agua hasta que despierta el plano inclinado: el mar es la barrera del acto I.
+---------------------------------------------------------------------------------------------------
+Version: 0.8.1
+Date: 2026-12-16
+  Changes:
+    - El Valle pasa a ser terreno de Nauvis tal cual con semilla fija (8960000), con las ruinas, las menas y la vía
+      vieja movidas encima.
+    - Lista de escenarios más corta: los de pruebas automáticas pasan a un mod de pruebas aparte.
+---------------------------------------------------------------------------------------------------
+Version: 0.8.0
+Date: 2026-12-16
+  Changes:
+    - El Valle por islas: mar, islas y acantilados, con un estrecho entre los actos I y II y una calzada rota sobre
+      un bajío que rehace el plano inclinado. Sustituido en 0.8.1.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.4
+Date: 2026-12-15
+  Changes:
+    - Valle más natural: río y arroyo con meandros y orillas irregulares, laderas onduladas, menas con lóbulos.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.3
+Date: 2026-12-15
+  Locale:
+    - Los nombres y descripciones del escenario dicen «Actos I y II» (inglés y español).
+---------------------------------------------------------------------------------------------------
+Version: 0.7.2
+Date: 2026-12-15
+  Features:
+    - Ruinas de señales: Hollow Cross Junction se coloca en el Valle, al este de Cwm Doran.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.0
+Date: 2026-12-15
+  Major Features:
+    - Acto II: Cwm Doran, el pueblo de Grindle Row y el pozo Maestro, la primera ruina de circuitos, que cierra el
+      acto II.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.0
+Date: 2026-12-15
+  Features:
+    - Primer trozo del acto II: tierra al este de la garganta, Grindle Row y mensajes de radio nuevos, algunos con
+      preguntas.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.11
+Date: 2026-12-15
+  Graphics:
+    - Sprites propios de la caldera de la Compañía, el pozo inundado, la bocamina, la vagoneta del plano y la escombrera.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.10
+Date: 2026-12-15
+  Gui:
+    - La ventana de la radio va arriba a la izquierda para no tapar nunca el minimapa; el historial muestra h:mm:ss.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.9
+Date: 2026-12-15
+  Graphics:
+    - Sprite propio del horno de cal, con un brillo cálido mientras quema.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.8
+Date: 2026-12-15
+  Bugfixes:
+    - Las caleras ya las puede despertar un jugador: la cinta empieza en el centro rico de la cantera y los hornos
+      se juzgan por ritmo (cada uno quema en menos de 10 s).
+---------------------------------------------------------------------------------------------------
+Version: 0.5.7
+Date: 2026-12-15
+  Bugfixes:
+    - Casa de bombas: suelo firme bajo toda la sala de máquinas, para que la máquina de vapor no se pierda en la
+      orilla del arroyo.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.6
+Date: 2026-12-15
+  Bugfixes:
+    - Casa de bombas: el arroyo nunca cubre el pozo inundado, y el pozo se rehace si se pierde.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.5
+Date: 2026-12-15
+  Bugfixes:
+    - Casa de bombas: suelo firme para el pozo inundado; vale cualquier bomba dentro de la ruina.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.4
+Date: 2026-12-15
+  Graphics:
+    - Fuera el rectángulo oscuro de bordes duros sobre las ruinas dormidas (también en partidas guardadas).
+---------------------------------------------------------------------------------------------------
+Version: 0.5.3
+Date: 2026-12-15
+  Bugfixes:
+    - Arreglado un cierre al abrir el historial en partidas guardadas con una ventana de radio antigua.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.2
+Date: 2026-12-15
+  Features:
+    - Historial de la radio, numerado por orden de llegada con la hora de juego.
+  Graphics:
+    - Suelo gastado, escombrera y sombrerete de chimenea.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.1
+Date: 2026-12-15
+  Graphics:
+    - Suelo gastado alrededor de las ruinas con bordes suaves e irregulares.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.0
+Date: 2026-12-15
+  Locale:
+    - Todo el texto en archivos de idioma, en inglés y en español.
+---------------------------------------------------------------------------------------------------
+Version: 0.4.1
+Date: 2026-12-15
+  Features:
+    - Escenario de depuración: acto I con kit inicial, 1 minuto entre mensajes de radio y /toc-wake.
+---------------------------------------------------------------------------------------------------
+Version: 0.4.0
+Date: 2026-12-15
+  Major Features:
+    - Se juega como escenario: Jugar > Escenarios > The Old Company. El mod no hace nada en ninguna otra partida.
+    - Primera versión que carga en Factorio 2.1: la radio y /toc-status.

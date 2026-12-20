@@ -75,6 +75,8 @@ Ciencia verde detrás del plano inclinado; plano inclinado sin tecnología; llav
 
 ## Pendiente
 
+- **Apuesta (17 dic 2026, Claude, integración):** el muelle de Saint Orrin ya está diseñado ([acto3.md](acto3.md#ruina-2-el-muelle-de-saint-orrin-saint-orrin-quay)). Sitios para `key-list.lua`: fluid-wagon → `orrin-quay`, production-science-pack → `staithe`, quality-module → `furnace` (se da en la decisión), rocket-silo → `launchpad`; planets se muestra al subir a Upcast ([acto4.md](acto4.md#llaves-y-patentes), [epilogo-impl.md](epilogo-impl.md)). Patentes nuevas: Marsh wells, Number One drawings, Upcast propellant. El texto del disparador de Quality module tiene que pasar a «Decide at the blast furnace».
+
 - Diseñar la ruina del muelle de Saint Orrin.
 - Nombres de las 8 ruinas menores y su sitio en el mapa.
 - Coste exacto de bakery y cannery; multiplicador tras jugar.

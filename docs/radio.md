@@ -45,6 +45,8 @@ Nombres inventados del lore: relé 7, Tomos (el del lavadero), Saint Orrin.
 
 ## Pendiente
 
+- **Apuesta (17 dic 2026, Claude, integración):** disparadores exactos de m27–m43, E1–E9 y P1–P3 en [acto3.md](acto3.md#radio), [acto4.md](acto4.md#radio-del-acto-iv) y [epilogo-impl.md](epilogo-impl.md#radio-ids-y-cuándo-saltan); comentarios de récords atados a su placa en [records-impl.md](records-impl.md#6-radio). Mensajes nuevos fuera del guion: xW1, xW2, xW, xH1, xH2, xQ1, xQ2, xQ, xTh, xT1, xT2, xN1, xE2, xU1, xU2. El indicador pasa a «LIVE» con m28 y no vuelve atrás.
+
 - Mensajes del epílogo con variantes por final (en el guion hay 9 más 3 postales; falta encajarlos con el plano de Upcast).
 - Comentarios de Morwen a los récords (uno por acto) y la reacción a pueblos abandonados.
 

@@ -1,86 +1,72 @@
+![The Old Company](marketing/key-art.jpg)
+
 # The Old Company
 
-Factorio 2.x mod (working title «Herencia»): you land in a valley full of the ruins of an old mining company and bring its machines back to life. Act I prototype.
+**Land in a valley a mining company abandoned thirty years ago, and bring its ruined works back to life by working out what each one is missing.**
 
-- `mod/the-old-company/` the mod itself (zip this folder to install it).
-- `test/` a Lua harness (fengari) with mocks for the data and control stages: `npm install`, then `node test/run.js test/data_test.lua` (also control_test2 and gate_freeplay_test).
-- Text lives in `mod/the-old-company/locale/<lang>/` (en and es-ES kept in step; `python3 test/locale_check.py` fails if a key is missing in any language). Factorio's main languages get added at the end.
-- The mod only acts inside its own scenario: Play > Scenarios > The Old Company. Normal games are left alone.
-- `art/blender/` the 3D studio: orthographic camera at 45° stretched by √2, so renders match Factorio's 3/4 view at 64 px per tile.
-- `art/sprites/` icons drawn in code.
-- `docs/` the design, in Spanish: one page per area, decisions with date and who took them, open bets and what is pending. Start at [`docs/README.md`](docs/README.md).
+A story scenario for Factorio 2.1 (working title «Herencia»). Every ruin is a dead production line in grey with something missing: hover over it to see what goes in and what comes out, build the missing piece with normal recipes, keep the line at the right rate for 60 seconds, and it wakes. Morwen Hale talks you through the Valley on the radio from relay seven, about the people who worked here and never about mechanics. Villages ask for coal, bricks, bread and tins and pay in Trust, and Trust rebuilds the Company's broken works. Railway, Elevated rail and Circuit network can't be researched: their ruins give them back. Peaceful, fixed map, English and Spanish.
 
-Factorio's own graphics are used only as style references and are never committed (see `.gitignore`).
+Design docs are in Spanish: start at [`docs/README.md`](docs/README.md). Player-facing text (logline, mod portal description, FAQ) is in [`marketing/`](marketing/README.md), in English and Spanish.
 
-## Rule: keep `docs/` up to date
+## Status
 
-Every pull request that changes the design or how the game behaves also updates `docs/` in the same PR: the page of the area it touches, and [`docs/decisiones.md`](docs/decisiones.md) when there is a new decision (with its date and who took it). Bets nobody has confirmed are marked as bets; replaced designs move to a «Histórico» section instead of being deleted.
+Prototype, **v0.9.5** ([changelog](mod/the-old-company/changelog.txt)).
 
-## Vertex AI image pipeline
+- **Playable:** Act I, Ermita Head (the washery, pumphouse, limekilns and incline, plus two minor ruins), and Act II (Cwm Doran, Grindle Row, the Maestro Pit, Samar, Emsbach and Low Kessick). A start guide walks you through the first steps.
+- **Designed, not built yet:** Acts III and IV, the Company records and the orbital epilogue ([PR 38](https://github.com/jorgeorejas/herencia-arte/pull/38), open, all bets).
+- Not published on the mod portal. The full state is in [`docs/prototipo.md`](docs/prototipo.md).
 
+## Screenshots
 
-Carpeta de trabajo para el arte del mod (en el Mac: `~/dev/herencia-arte`).
+| | |
+| --- | --- |
+| ![Start guide and radio at the washery](art/screens/guia-inicio/guide-washery.png) | ![The Company's map of the Valley](mod/the-old-company/graphics/gui/valley-map-en.png) |
+| The start guide and Morwen's radio at the washery (v0.9.5, Spanish client) | The Company's map of the Valley, shown on arrival |
+| ![Works board at the Emsbach bridge](art/screens/jugable/works-board.png) | ![The awake limekilns](marketing/source/limekilns-awake.jpg) |
+| The works board at the Emsbach bridge: Trust rebuilds it | The limekilns awake (drawn headless, v0.9.5) |
 
-## Vertex AI
+More, with the story of each one: [making-of diary](docs/proceso/diario.md) and [art gallery](docs/proceso/arte.md).
 
-- **Proyecto:** `my-gcp-project` (el de `gcloud config`). La API `aiplatform.googleapis.com` está **activada**.
-- **Credenciales:** las de aplicación (`gcloud auth application-default print-access-token`) funcionan.
-  Las de usuario de `gcloud` (cuenta de trabajo) piden volver a entrar: `gcloud auth login` en la
-  terminal antes de usar órdenes `gcloud services …` y similares. El script usa las de aplicación.
-- **Cabecera de cuota:** `x-goog-user-project: my-gcp-project` en cada llamada.
+## How to play
 
-### Modelos que responden (probados el 15-12-2026)
+1. You need Factorio **2.1**. Space Age is optional: with it, bread and tins spoil.
+2. Copy or symlink `mod/the-old-company/` into Factorio's `mods` folder and enable it.
+3. Play > Scenarios > **The Old Company**.
 
-| Modelo | Región | Endpoint |
-|---|---|---|
-| `gemini-3-pro-image` | `global` | `https://aiplatform.googleapis.com/v1/projects/my-gcp-project/locations/global/publishers/google/models/gemini-3-pro-image:generateContent` |
-| `gemini-3.1-flash-image` | `global` | igual, con `gemini-3.1-flash-image` |
-| `gemini-2.5-flash-image` | `global` | igual, con `gemini-2.5-flash-image` |
+The mod only acts inside its own scenario: freeplay and other games are left alone. The start guide can be turned off per player in Settings > Mod settings.
 
-Los tres devuelven PNG de 1024 × 1024 con texto solo y también editan a partir de una imagen de
-entrada (probado con `gemini-3-pro-image`: `vertex-test/edit-gemini-3-pro-image.png`).
-El catálogo de `us-central1` lista además `gemini-3.1-flash-image-preview` y `gemini-3.1-flash-lite-image`.
+## How it's made
 
-**Imagen no está disponible** en este proyecto: `imagen-4.0-generate-001`, `imagen-4.0-fast-generate-001`,
-`imagen-4.0-ultra-generate-001` e `imagen-3.0-generate-002` responden «Publisher model … was not found
-or your project does not have access to it» en `us-central1`, y no aparecen en el catálogo de modelos.
+Jorge Orejas is the creative director and makes every decision; Claude (Claude Code) writes the code, the design docs and the art pipeline, and its proposals stay marked as «apuesta» until Jorge confirms them. Each design area opens with a playable sketch in claude.ai and closes with a list of decisions. Sprites are our own: Blender blockouts with Factorio's camera, repainted with Vertex AI and clipped to the blockout's silhouette; AI-generated isometric images were rejected. Claude also plays the game: a muted, headless Factorio runs the end-to-end tests and draws the screenshots, and AI players have tried the start guide blind (that harness is on a branch, not merged yet). The whole story, with dates and screenshots, is in [`docs/proceso/`](docs/proceso/README.md).
 
-Recomendación: `gemini-3-pro-image` para piezas finales (mejor detalle y obedece mejor a las
-referencias), `gemini-3.1-flash-image` para iterar rápido.
+## Repository
 
-Pruebas en `vertex-test/` (prompt: «seamless tileable texture of weathered red industrial brick wall,
-top-down flat lighting, no perspective»).
+| Folder | What's in it |
+| --- | --- |
+| [`mod/the-old-company/`](mod/the-old-company/) | The mod itself (zip this folder to install it). Text lives in `locale/<lang>/`, English and `es-ES` always in step. |
+| [`docs/`](docs/README.md) | The design, in Spanish: one page per area, decisions with date and who took them, open bets and what is pending. |
+| [`docs/proceso/`](docs/proceso/README.md) | How the mod is being made: diary, blind playtests, art making-of. |
+| [`marketing/`](marketing/README.md) | Key art, banner, mod portal text, FAQ, social posts and trailer storyboard, in English and Spanish. Nothing published. |
+| [`art/`](art/) | Art sources: `blender/` (3D studio), one folder per sprite with its blockout and takes, `icons/` ([style](art/icons/STYLE.md)), `map/` (the Valley map), `screens/` (our screenshots), `proceso/` (sheets for the making-of). |
+| [`test/`](test/) | Lua harness (fengari) with mocks for the data and control stages, and the locale check. |
+| [`tools/factorio/`](tools/factorio/README.md) | A headless Factorio of our own: RCON CLI, MCP server, end-to-end tests, screenshots. |
+| `vertex-gen.sh`, `vertex-test/` | Vertex AI image generator and model tests ([setup](docs/arte.md#vertex-ai)). |
 
-## `vertex-gen.sh`
+### Tests
 
-```bash
-./vertex-gen.sh <modelo> "<prompt>" <salida.png> [entrada.png ...]
+```sh
+npm install
+node test/run.js test/data_test.lua      # also control_test2 and gate_freeplay_test
+python3 test/locale_check.py             # same keys in en and es-ES
+python3 -m tools.factorio.e2e_act1       # in the real game, headless and muted
 ```
 
-- Con modelos Gemini, las imágenes de entrada sirven para editar o como referencias de estilo (varias).
-- Variables: `ASPECT` (`1:1` por defecto), `SIZE` (`1K`, `2K`, `4K`; Gemini 3), `VERTEX_PROJECT`, `VERTEX_LOCATION`.
-- Si se pide un modelo `imagen-*`, usa `:predict` en `us-central1` (hoy no responde, ver arriba).
+The full list of in-game tests is in [`docs/herramientas.md`](docs/herramientas.md).
 
-Ejemplos:
+Factorio's own graphics are used only as style references and are never committed (see `.gitignore`). Screenshots of the game in `art/screens/` and `marketing/` are ours.
 
-```bash
-./vertex-gen.sh gemini-3-pro-image "isometric factory boiler, top-down 3/4 view like a factory game" salida.png
-./vertex-gen.sh gemini-3-pro-image "same machine but rusted and soot-stained" salida2.png salida.png
-SIZE=2K ./vertex-gen.sh gemini-3-pro-image "..." grande.png referencias/boiler/boiler-N-idle.png
-```
+## Rules for every pull request
 
-Gemini no da fondo transparente: para sprites hay que pedir fondo liso (p. ej. magenta `#FF00FF`) y
-quitarlo después.
-
-## Referencias de Factorio
-
-Copiadas de
-`~/Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data/base/graphics/entity/`
-a `referencias/` (Factorio 2.0 ya no tiene carpetas `hr-`: estos archivos son la alta resolución).
-Solo como referencia de estilo, ángulo y escala; **no se distribuyen con el mod**.
-
-- `stone-furnace/`, `assembling-machine-1/`, `boiler/`, `steam-engine/`, `storage-tank/`,
-  `offshore-pump/`, `burner-mining-drill/`, `wooden-chest/`, `iron-chest/`: todos los PNG de la
-  entidad salvo los restos (`remnants`), con sombras, luces, fuego y reflejos.
-- `pipe/`: `pipe-straight-horizontal.png` y `pipe-straight-horizontal-window.png`.
-- `pipe-covers/`: las tapas de las cuatro direcciones y sus sombras.
+- A PR that changes the design or how the game behaves also updates `docs/`: the page of the area it touches, and [`docs/decisiones.md`](docs/decisiones.md) when there is a new decision (with its date and who took it). Bets nobody has confirmed are marked as bets; replaced designs move to a «Histórico» section instead of being deleted.
+- Every PR adds an entry to the [diary](docs/proceso/diario.md), with its screenshots. Art changes also update the [art making-of](docs/proceso/arte.md).
+- A PR that bumps the mod version adds an entry to [`changelog.txt`](mod/the-old-company/changelog.txt) and to its Spanish copy in [`marketing/es/changelog.txt`](marketing/es/changelog.txt).

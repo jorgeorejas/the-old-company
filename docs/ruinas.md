@@ -62,6 +62,8 @@ Para dormir una máquina: `disabled_by_script`, `operable`, `minable_flag`, `des
 
 ## Pendiente
 
+- **Apuesta (17 dic 2026, Claude, integración):** ruinas grandes de los actos III y IV y la del epílogo en [acto3.md](acto3.md), [acto4.md](acto4.md) y [epilogo-impl.md](epilogo-impl.md). Reglas añadidas tras las partidas de prueba del 17 dic: el hueco es una placa que se puede señalar (`toc-gap-<an>x<al>`), lo que pide investigar lo dice el hueco, y el reloj de atasco solo corre cuando la ruina se puede resolver.
+
 - Nombre definitivo del pozo: «Pozo Ermita» es provisional.
 - Diseñar el resto de ruinas grandes (actos III y IV), el muelle de Saint Orrin y las 8 ruinas menores (nombres y sitio).
 
