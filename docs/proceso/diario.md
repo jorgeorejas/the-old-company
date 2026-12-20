@@ -934,3 +934,13 @@ Jorge quiere abrir el repo de GitHub. Antes de tocar nada, tres revisiones solo 
 Sin capturas: no cambia nada que se vea en el juego.
 
 Pruebas: `locale_check` sin problemas (1080 claves); `control_test2`, `data_test`, `debug_test`, `gate_freeplay_test` y `keys_test` bien; `e2e_package` 24/24 con el zip de la 0.15.4 (20,3 MB, 267 archivos).
+
+## 20 dic: el repo, abierto como repo nuevo
+
+Con la v0.15.4 ya en el portal, Jorge eligió la opción A: un repo público nuevo con el historial reescrito, y `herencia-arte` privado como archivo. El historial viejo enseñaba la cuenta del trabajo en casi todas las confirmaciones y en los 63 PR, y el proyecto de Google Cloud de la empresa en versiones viejas de las docs; las páginas de los PR no se pueden reescribir, así que un `push --force` no bastaba.
+
+- **La copia.** Solo `main`, reescrita con `git filter-repo`: confirmaciones de Jorge con su cuenta personal, fuera nombres del trabajo, rutas personales y líneas `Claude-Session:`, y `vertex-test/` fuera también del pasado. 208 confirmaciones; el árbol final es idéntico al del archivo.
+- **La revisión.** Otro agente, sin fiarse del primero, miró los 4.444 objetos, los mensajes y los mapas: ni restos del trabajo ni claves.
+- **El repo:** https://github.com/jorgeorejas/the-old-company. La ficha del portal enlaza el código.
+
+Sin capturas: no cambia nada del juego.

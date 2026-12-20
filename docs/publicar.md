@@ -86,17 +86,14 @@ Hecho en el repo (v0.15.4, rama `opensource`):
 - [x] README con unas líneas en inglés para quien llega (qué es, el portal, docs en castellano, licencia, hecho con Claude Code) y una sección de licencia. Fuera las líneas viejas de «repo privado» y «sin publicar».
 - [x] `publish.py details --source` manda `source_url`; sin `--source`, no.
 
-Lo que queda, y lo hace Jorge:
+Hecho el 20 dic 2026 (Jorge eligió la opción A: repo nuevo con el historial reescrito):
 
-1. Pasar el repo a público en GitHub (Settings > General > Danger zone), o publicar uno nuevo (punto 3).
-2. Después, `python3 tools/publish.py details --source` para que la ficha del portal enlace el código.
-3. **El historial**, que solo se arregla reescribiéndolo (`git filter-repo`) y, mejor, publicándolo como repo nuevo, porque las páginas de los PR y los SHA viejos siguen en GitHub tras un `push --force`:
-   - El correo del trabajo como autor de 56 confirmaciones (las de juntar PR en la web de GitHub), y el usuario de GitHub con el nombre de la empresa en 118 confirmaciones, 6 `Co-authored-by` y como autor de los 63 PR: `--mailmap`. Antes de juntar más PR en la web: «Keep my email private» en esa cuenta.
-   - El proyecto de Google Cloud y la cuenta del trabajo en versiones viejas de `docs/arte.md`, `vertex-gen.sh` y `README.md` (`f1ca48b`, `b4f91a8`): `--replace-text`.
-   - `vertex-test/` y los `art/*/vertex-*.png` (imágenes de Gemini): `--path … --invert-paths`, si se quieren fuera también del pasado.
-   - Las rutas de la carpeta personal en las versiones viejas de `art/screens/headless-test/*.json` (poca cosa).
-   - Opcional: las líneas `Claude-Session:` de los mensajes (`--message-callback`); siguen en los cuerpos de los PR.
-4. Opcional: los enlaces `claude.ai/artifact/…` de las docs solo los abre Jorge; para el resto, una página de inicio de sesión.
+- [x] **Repo nuevo y público:** https://github.com/jorgeorejas/the-old-company, desde la cuenta personal. `herencia-arte` se queda privado como archivo, con sus 63 PR.
+- [x] **Historial reescrito** con `git filter-repo` sobre una copia de `main` (solo esa rama, sin etiquetas): todas las confirmaciones de Jorge con su cuenta personal (`40031461+jorgeorejas@users.noreply.github.com`); fuera el proyecto de Google Cloud, la cuenta del trabajo, las rutas de la carpeta personal y las líneas `Claude-Session:`; fuera `vertex-test/` de todo el historial. Las confirmaciones de Claude no cambian. El árbol final es idéntico al de `main` en `herencia-arte`, y el zip del mod sale byte a byte igual.
+- [x] **Revisado por otro agente** antes de abrirlo: cada objeto, cada mensaje y los `blueprint.zip`, buscando restos y claves; solo `refs/heads/main`; las pruebas en verde.
+- [x] `python3 tools/publish.py details --source`: la ficha del portal enlaza el código.
+
+Quedan así a propósito: dos mensajes de fusión viejos con enlaces a `herencia-arte` (404 para el público); los «#NN» de mensajes viejos apuntan a los PR del repo archivo; los enlaces `claude.ai/artifact/…` de las docs solo los abre Jorge. Para no volver a mezclar cuentas, las fusiones se hacen con la cuenta personal, que tiene «Keep my email private».
 
 ## Orden para publicar
 
