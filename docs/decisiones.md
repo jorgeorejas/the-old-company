@@ -102,6 +102,14 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 20 dic 2026 (apuestas delegadas, v0.15.1: las letras de los letreros, siempre)
+
+Jorge, jugando: «los textos de las señales se ven solo con el alt» (su captura: el tablón «Ermita Coal Washery» en blanco sin Alt). Claude, con las decisiones de diseño delegadas. Rama `signs-always`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** las letras pintadas en un letrero (tablón, chapa, placa) y en la franja del tablero de estaciones del horno se ven **siempre, con Alt o sin él**: son parte del objeto, como su esmalte. El estilo aprobado el 19 dic no cambia. Los iconos y vistos encima de algo (el visto de una placa batida, los iconos de la pizarra del Maestro, el visto o la cruz de una parada) siguen **solo con Alt**. Las partidas viejas se repintan al cargar | Rama `signs-always` | [arte.md](arte.md#las-letras-siempre-v0151-20-dic-2026-claude) |
+
 ## 20 dic 2026 (primera versión publicable, v0.15.0)
 
 Jorge abrió Nuevo juego, vio «The Old Company/Acts I–II (prototype)» y «The Old Company/Testing: Acts I–II and signal ruins» y preguntó: «qué modo tengo que escoger, me gustaría que fuese super claro, déjalo ya como si fuese de producción». Claude, con las decisiones de diseño delegadas. Rama `release`.

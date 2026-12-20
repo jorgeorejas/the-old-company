@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.1
+Date: 2026-12-20
+  Changes:
+    - The names painted on Company signs, plates and plaques (and the furnace's station board) now show without Alt
+      too: a sign is never a blank board. Icons and checks over things still show only with Alt.
+  Info:
+    - Saves from older versions get every sign's lettering shown without Alt when loaded.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.0
 Date: 2026-12-20
   Major Features:

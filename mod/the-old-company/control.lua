@@ -305,6 +305,7 @@ script.on_init(function()
   storage.world_text = 3 -- words in the world are lettered on Company signs, instruments are props (lib.sign, lib.prop)
   storage.ships_art = 2   -- the ships of the fifth pass: the collier 10 wide, foam round both (lib.ship)
   storage.jetty_art = 1   -- the tanker at Saint Orrin's jetty, its pipe to the heavy tank (0.14.10)
+  storage.letters_always = lib.LETTERS_ALWAYS -- a sign's lettering shows with Alt or without (0.15.1)
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
@@ -428,6 +429,13 @@ script.on_configuration_changed(function()
   -- every sign lettered as this version letters it (on its face, not the panel's caption)
   lib.signs_refresh()
   lib.signs_joined()
+  -- 0.15.1: a sign's lettering shows with Alt or without (apuesta, 20 dic 2026, Claude, after Jorge;
+  -- docs/arte.md «Texto en el mundo»). The signs were just lettered again; what else was lettered
+  -- Alt-only (the furnace board's title) keeps its flag in an older save, so it is set here.
+  if (storage.letters_always or 0) < lib.LETTERS_ALWAYS then
+    storage.letters_migrated = {n = lib.letters_always(), tick = game.tick}
+  end
+  storage.letters_always = lib.LETTERS_ALWAYS
 end)
 
 script.on_event(defines.events.on_chunk_generated, function(event)

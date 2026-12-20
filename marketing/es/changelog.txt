@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.1
+Date: 2026-12-20
+  Changes:
+    - Los nombres pintados en los letreros, chapas y placas de la Compañía (y en el tablero de estaciones del horno)
+      se ven ahora también sin Alt: un letrero nunca es un tablón en blanco. Los iconos y vistos sobre las cosas
+      siguen saliendo solo con Alt.
+  Info:
+    - Las partidas de versiones anteriores ven las letras de cada letrero sin Alt al cargarlas.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.0
 Date: 2026-12-20
   Major Features:

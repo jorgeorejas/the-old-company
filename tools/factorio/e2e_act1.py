@@ -149,13 +149,14 @@ rcon.print(table.concat(o, '; '))""")
         row("minor ruins", " 0 entities" not in minors and "0 chest" not in minors, minors)
 
         # Words in the world (v0.14.5, apuesta 19 dic 2026): no text drawn in the air or on the map
-        # but in the house style (painted over a sign or a plate, Alt-mode only); each act I name on
+        # but in the house style (painted over a sign or a plate, shown with Alt and without since
+        # 0.15.1); each act I name on
         # a Company sign (a display panel the player cannot mine, open or blueprint), painted, the
         # main ones shown on the map
         signs = f.lua("""
 local texts = 0
 for _, o in pairs(rendering.get_all_objects('the-old-company')) do
-  if o.type == 'text' and not (o.font == 'default-game' and o.only_in_alt_mode and o.render_mode == 'game') then texts = texts + 1 end
+  if o.type == 'text' and not (o.font == 'default-game' and not o.only_in_alt_mode and o.render_mode == 'game') then texts = texts + 1 end
 end
 local want = {'washery', 'pumphouse', 'limekilns', 'incline', 'minor1', 'minor2', 'halt', 'gorge'}
 local found, chart, locked = 0, 0, 0
