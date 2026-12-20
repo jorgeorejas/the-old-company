@@ -18,7 +18,7 @@ My pick: 1. It says what you do. Option 2 matches the clip best if you'd rather 
 
 ## Body (≤ 200 words)
 
-> I made a story scenario for Factorio 2.1, and the whole arc plays now. Up front: it's made with AI tools. Claude Code wrote the code and the story while I directed and playtested, and seven Act I sprites are Blender models repainted by Gemini. More on that in the comments.
+> I made a story scenario for Factorio 2.1, playable start to finish. Up front: it's made with AI tools. Claude Code wrote the code and the story while I directed and playtested, and seven Act I sprites are Blender models repainted by Gemini. More on that in the comments.
 >
 > You land in a valley a mining company left thirty years ago. Each ruin is a dead production line in grey with one piece missing: hover to see what goes in and out, build the missing piece, keep it running at the right rate for 60 seconds and it wakes.
 >
