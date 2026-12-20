@@ -105,4 +105,4 @@ Lo que queda, y lo hace Jorge:
 3. Mirar la ficha en el navegador; cambiar textos en `marketing/portal/` y repetir `details`.
 4. Cada versión nueva: subir `info.json` y `changelog.txt`, `e2e_package`, `upload`.
 
-**Pendiente:** nada se ha subido. Lo sube Jorge (o Claude cuando él lo diga).
+**Publicado** el 20 dic 2026: https://mods.factorio.com/mod/the-old-company (v0.15.3, MIT, Scenarios, Trains, tres imágenes). Lo subió Claude con `tools/publish.py publish`, `details` e `images`, después de que Jorge pidiera publicarlo cuando terminara la tanda #66. Las versiones siguientes se suben con `upload`.
