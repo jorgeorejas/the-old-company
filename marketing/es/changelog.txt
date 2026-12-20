@@ -12,6 +12,9 @@ Date: 2026-12-20
       no están en el juego; /toc-map, /toc-radio, /toc-ledger y /toc-board se quedan.
     - En el modo libre el mod avisa una vez, en el chat, de dónde está la historia. Nada más cambia en el modo libre.
     - El título, la descripción, la imagen del escenario y el cartel ya no dicen «prototipo».
+    - Imagen del escenario nueva, nítida en Nuevo juego a 1920x1080 (era de 480x270): el petrolero de la Compañía
+      en el pantalán de Saint Orrin. Miniatura del mod nueva: la proa del carbonero con la bodega llena de carbón.
+      Las dos son capturas de la partida con el rótulo de la Compañía.
   Locale:
     - El final del acto I, el del acto IV y el ajuste de metas ya no hablan de un prototipo ni solo del acto II.
   Info:

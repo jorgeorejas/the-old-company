@@ -5,15 +5,15 @@
 Writes:
   marketing/key-art.jpg                  1920x1080, title + logline over an in-game shot
   marketing/banner.jpg                   1280x720 (16:9) for the mod portal gallery
-  mod/the-old-company/thumbnail.png      144x144, the mod list / portal thumbnail
-  mod/the-old-company/scenarios/the-old-company/image.png
-                                         480x270, the scenario's picture in New game
+  mod/the-old-company/thumbnail.png      144x144, the mod list / portal thumbnail   } both by
+  mod/the-old-company/scenarios/the-old-company/image.png                           } marketing/keyart/
+                                         1920x1080, the scenario's picture in New game } finalise.py
 
 Sources (no AI art, no Factorio graphics files):
   marketing/source/*.jpg   full-size (1920x1200) shots of the awake Act I ruins, drawn headless by
                            `python3 -m tools.factorio screens --at NAME=X,Y@ZOOM` (see marketing/README.md)
-  art/screens/ships/staithe-collier-loaded_z05.jpg   the ore staithe with a loaded collier alongside
-                           (act III), drawn the same way (tools/factorio/screens.py)
+  marketing/keyart/        the scenario picture and the thumbnail: client shots of the tanker and the
+                           collier (act III); see finalise.py there
   mod/the-old-company/graphics/...   our own sprites and icons
 
 Fonts are the ones that ship with macOS (DIN Condensed, Charter, Avenir Next Condensed).
@@ -183,57 +183,25 @@ def banner():
     return out
 
 
+def _keyart():
+    """marketing/keyart/finalise.py. Until 0.15.0 these two were drawn here (the washery sprite on the
+    dark panel; a 480x270 staithe crop with the title, blurry in New game); that code is superseded."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("keyart_finalise", MK / "keyart" / "finalise.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def thumbnail():
-    """144x144: the coal washery sprite on the dark panel with a minio frame.
-    Drawn at 4x and scaled down so the edges stay clean."""
-    S = 4
-    N = 144 * S
-    im = Image.new("RGBA", (N, N), PANEL + (255,))
-    # a soft warm glow behind the building
-    glow = Image.new("L", (N, N), 0)
-    ImageDraw.Draw(glow).ellipse((N * 0.12, N * 0.22, N * 0.88, N * 0.98), fill=90)
-    glow = glow.filter(ImageFilter.GaussianBlur(N * 0.09))
-    im = Image.composite(Image.new("RGBA", (N, N), (92, 60, 40, 255)), im, glow)
-    sprite = Image.open(GFX / "entity" / "coal-washery.png").convert("RGBA")
-    sprite = sprite.crop(sprite.getbbox())
-    h = round(N * 0.86)
-    w = round(sprite.width * h / sprite.height)
-    sprite = sprite.resize((w, h), Image.LANCZOS)
-    # drop shadow
-    sh = Image.new("RGBA", sprite.size, (0, 0, 0, 0))
-    sh.putalpha(sprite.getchannel("A").point(lambda a: a * 0.55))
-    sh = sh.filter(ImageFilter.GaussianBlur(10))
-    px, py = (N - w) // 2, N - h - round(N * 0.06)
-    im.alpha_composite(sh, (px + 14, py + 10))
-    im.alpha_composite(sprite, (px, py))
-    d = ImageDraw.Draw(im)
-    b = 4 * S
-    d.rectangle((b // 2, b // 2, N - b // 2 - 1, N - b // 2 - 1), outline=MINIO, width=b)
-    im = im.resize((144, 144), Image.LANCZOS).convert("RGB")
-    out = ROOT / "mod" / "the-old-company" / "thumbnail.png"
-    im.save(out, optimize=True)
-    return out
+    """144x144: the collier's bow with the Company board (marketing/keyart/finalise.py)."""
+    return _keyart().thumbnail()
 
 
 def scenario_image():
-    """480x270, what New game shows beside the scenario: the ore staithe with a collier alongside
-    (an in-game shot, act III) and the title on the dark panel, readable at that size."""
-    W, H = 480, 270
-    S = 3  # drawn at 3x and scaled down, like the thumbnail
-    bg = Image.open(ROOT / "art" / "screens" / "ships" / "staithe-collier-loaded_z05.jpg").convert("RGB")
-    im = shade(grade(cover(bg, (W * S, H * S), focus=(0.47, 0.45))), left=0.95, hold=0.30, stop=0.62, bottom=0.0)
-    d = ImageDraw.Draw(im)
-    x, top = 30 * S, 64 * S
-    d.rectangle((x, top, x + 34 * S, top + 2 * S), fill=MINIO)
-    tracked(d, (x, top + 12 * S), "A STORY SCENARIO", avenir(11 * S, "Demi Bold"), MINIO, tracking=S)
-    tf = din(58 * S)
-    d.text((x - S, top + 30 * S), "THE OLD", font=tf, fill=PAPER)
-    d.text((x - S, top + 82 * S), "COMPANY", font=tf, fill=PAPER)
-    tracked(d, (x, top + 150 * S), "FOUR ACTS  ·  PEACEFUL", avenir(10 * S, "Medium"), DIM, tracking=S)
-    im = im.resize((W, H), Image.LANCZOS)
-    out = ROOT / "mod" / "the-old-company" / "scenarios" / "the-old-company" / "image.png"
-    im.convert("RGB").save(out, optimize=True)
-    return out
+    """1920x1080, what New game shows beside the scenario: the tanker at the Saint Orrin jetty with
+    the Company board (marketing/keyart/finalise.py)."""
+    return _keyart().preview()
 
 
 if __name__ == "__main__":

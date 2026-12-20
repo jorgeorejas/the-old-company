@@ -11,6 +11,9 @@ Date: 2026-12-20
       from the game; /toc-map, /toc-radio, /toc-ledger and /toc-board stay.
     - In Freeplay the mod says once, in the chat, where to find the story. Nothing else changes in Freeplay.
     - The mod's title, description, scenario picture and key art no longer say "prototype".
+    - New scenario picture, sharp in New game at 1920x1080 (it was 480x270): the Company tanker at the Saint Orrin
+      jetty. New mod thumbnail: the collier's bow with its hold full of coal. Both are in-game screenshots with the
+      Company's board.
   Locale:
     - The end of act I, the end of act IV and the act goals setting no longer talk about a prototype or only act II.
   Info:

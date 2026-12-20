@@ -109,11 +109,16 @@ El casco se levanta de secciones (y, media manga, altura de cubierta) de popa a 
 
 ### Imagen del escenario y cartel (v0.15.0)
 
-Para la primera versión publicable. La imagen que Factorio enseña junto al escenario en Nuevo juego era un recorte cenital del lavadero, cortado por los bordes sobre un marrón plano, y la misma en los dos escenarios: parecía de relleno. La nueva sale de una captura nuestra (el cargadero del acto III con un carbonero cargado, `art/screens/ships/staithe-collier-loaded_z05.jpg`) con el título en el panel oscuro, dibujada a 3× y reducida a 480 × 270 (`scenario_image` en `marketing/make_visuals.py`, sin IA). El cartel y el banner del portal cambian la línea de estado: de «Prototype · Acts I–II playable · Peaceful» a «Four acts and an epilogue · Peaceful · Space Age optional». La miniatura del mod (144 × 144, el lavadero con marco minio) se queda.
+Para la primera versión publicable. La imagen que Factorio enseña junto al escenario en Nuevo juego era un recorte cenital del lavadero, cortado por los bordes sobre un marrón plano, y la misma en los dos escenarios: parecía de relleno. El cartel y el banner del portal cambian la línea de estado: de «Prototype · Acts I–II playable · Peaceful» a «Four acts and an epilogue · Peaceful · Space Age optional».
 
-| Antes (0.14.10) | Ahora (0.15.0) |
-| --- | --- |
-| ![La imagen del escenario antes](../../art/proceso/scenario-image-0.14.png) | ![La imagen del escenario ahora](../../mod/the-old-company/scenarios/the-old-company/image.png) |
+Primer intento: el cargadero del acto III con un carbonero cargado (`art/screens/ships/staithe-collier-loaded_z05.jpg`) con el título en el panel oscuro, dibujado a 3× y reducido a 480 × 270. Jorge lo vio borroso: el panel de Nuevo juego lo enseña a unos 1.630 px de ancho en su pantalla Retina, más de tres veces su tamaño (las del juego base miden 2048 × 1152).
+
+Segundo, el que va en 0.15.0: el petrolero en el pantalán de Saint Orrin a 1920 × 1080, el tamaño nativo de la captura, con el rótulo de la Compañía. La miniatura (144 × 144) también cambia: el lavadero sobre el panel oscuro no se leía a 72 px; ahora es la proa del carbonero con el rótulo. Las dos las eligió un juez a ciegas entre capturas reales del cliente ([arte.md](../arte.md#imagen-del-escenario-y-miniatura-del-mod-v0150-20-dic-2026-claude)); las hace `marketing/keyart/finalise.py`.
+
+| | Antes | Primer intento (480 × 270) | Ahora (0.15.0) |
+| --- | --- | --- | --- |
+| Imagen del escenario | ![La imagen del escenario en 0.14](../../art/proceso/scenario-image-0.14.png) | ![El cargadero con el título, 480 × 270](../../art/proceso/scenario-image-0.15-480.png) | ![El petrolero en el pantalán de Saint Orrin con el rótulo de la Compañía](../../mod/the-old-company/scenarios/the-old-company/image.png) |
+| Miniatura | ![La miniatura en 0.14: el lavadero](../../art/proceso/thumbnail-0.14.png) | — | ![La miniatura: la proa del carbonero con el rótulo](../../mod/the-old-company/thumbnail.png) |
 
 ## Antes y después
 
