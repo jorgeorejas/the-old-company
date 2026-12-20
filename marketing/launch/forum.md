@@ -25,7 +25,7 @@ The body below is BBCode, ready to paste into the phpBB editor.
 
 It plays from the landing to the end now, so here it is.
 
-Up front: it's made with AI tools. Claude Code wrote the code and the story with me directing and playtesting, and seven Act I sprites are Blender models repainted by Gemini. The details are further down, under «How this was made».
+Up front: it's made with AI tools. Claude Code wrote the code and the story with me directing and playtesting, and seven Act I sprites are Blender models repainted by Gemini. The details are further down, under "How this was made".
 
 [size=150][b]How to start it[/b][/size]
 [b]Single player > New game > Mod scenarios > The Old Company.[/b] That's the whole story and the only entry the mod adds. A start guide takes you through Act I one ruin at a time, and an Act goals window through the rest, with an arrow, a map pin and live progress. Both can be turned off in Settings > Mod settings.
@@ -87,7 +87,7 @@ The whole thing is open source (MIT), design notes included (those are in Spanis
 
 ## Notes for Jorge
 
-- The art line in «Known issues» comes from docs/prototipo.md, «Pendiente» (sprites missing for Acts III, IV and the epilogue) and docs/arte.md (the Act II icons are flat; ships, signs and signal boxes are Blender props). Drop it if you'd rather not say it.
-- The early «Up front» line is there because the research says disclosure should come before people scroll; the full «How this was made» paragraph is the portal's, word for word.
-- Blind-test times are from marketing/en/faq.md («How long is it?»).
+- The art line in "Known issues" comes from docs/prototipo.md, "Pendiente" (sprites missing for Acts III, IV and the epilogue) and docs/arte.md (the Act II icons are flat; ships, signs and signal boxes are Blender props). Drop it if you'd rather not say it.
+- The early "Up front" line is there because the research says disclosure should come before people scroll; the full "How this was made" paragraph is the portal's, word for word.
+- Blind-test times are from marketing/en/faq.md ("How long is it?").
 - After a new version, edit the first post and add a short reply with the changelog, so followers get notified.
