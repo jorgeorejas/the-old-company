@@ -29,6 +29,8 @@ Marcas que se usan en todas las páginas:
 - **Vosotros** para varios y **tú** para el jugador, con el género neutro («te doy la bienvenida», «llevar 10 minutos sin avanzar», no «bienvenido» ni «atascado»).
 - **Léxico de España:** cotilleo, en directo, de media, del juego base, cierre inesperado, gráficos; nada de calcos del inglés («Eso es sincero», «parecen cuidado»). Morwen habla un castellano llano de mayor de pueblo.
 
+**Apuesta (20 dic 2026, Claude):** la regla vale también para la prosa en español de estas docs; las citas, el código y los nombres en inglés que enseñan las pruebas se quedan como están ([decisiones.md](decisiones.md#20-dic-2026-castellano-en-las-docs)).
+
 La auditoría que aplicó la regla a todo el texto (v0.14.6) está resumida en [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 
 ## De un vistazo
@@ -74,7 +76,7 @@ Una imagen por área; cada una lleva a su página.
 | [epilogo-impl.md](epilogo-impl.md) | Cómo se construyen el epílogo, Upcast Station, los dos finales y la victoria | Apuesta 17 dic |
 | [epilogo-spike.md](epilogo-spike.md) | Prueba en el juego de las API del epílogo (planeta, Upcast, cohete, cápsulas, victoria, calidad, cables) | Prueba 17 dic; cambios = apuestas |
 | [arbol.md](arbol.md) | Árbol tecnológico: llaves, patentes | Cerrada 16 dic |
-| [mods.md](mods.md) | Mods externos que entran en el pack | Decidido 16 dic |
+| [mods.md](mods.md) | Mods externos que entran en el paquete de mods | Decidido 16 dic |
 | [mods-prueba.md](mods-prueba.md) | Abandoned Ruins y Cargo Ships probados en la partida, con capturas | Prueba 16 dic |
 | [prototipo.md](prototipo.md) | Estado del mod jugable (actos I y II) | Vivo |
 | [herramientas.md](herramientas.md) | Pruebas sin ventana, capturas, e2e, semillas | Vivo |

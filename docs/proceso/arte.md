@@ -46,7 +46,7 @@ Versión inglesa: [valley-map-en.png](../../mod/the-old-company/graphics/gui/val
 
 ## Cómo se hizo cada pieza
 
-El camino de un sprite: maqueta en Blender (`art/blender/<pieza>.py` sobre `studio.py`) → `make_sprite.py` la estira ×√2 y saca la sombra → `repaint.py` la repinta con Vertex sobre magenta, con el lavadero y el horno ya aprobados como referencia de estilo (y sprites vainilla como referencia extra, que no se suben) → cada toma se recorta a la silueta exacta de la maqueta → se elige una y entra en el mod. Por eso todas las tomas de una pieza tienen el mismo contorno y la misma sombra.
+El camino de un sprite: maqueta en Blender (`art/blender/<pieza>.py` sobre `studio.py`) → `make_sprite.py` la estira ×√2 y saca la sombra → `repaint.py` la repinta con Vertex sobre magenta, con el lavadero y el horno ya aprobados como referencia de estilo (y sprites del juego base como referencia extra, que no se suben) → cada toma se recorta a la silueta exacta de la maqueta → se elige una y entra en el mod. Por eso todas las tomas de una pieza tienen el mismo contorno y la misma sombra.
 
 Archivos de trabajo de cada pieza en `art/<pieza>/`:
 
@@ -128,7 +128,7 @@ Primeros planos: [caldera del lavadero](../../art/screens/act1-ruins/washery-boi
 ## Lo que se rechazó
 
 - **Imágenes isométricas generadas por IA** (ElevenLabs). Jorge las llamó «espantosos» (15 dic 2026, hilo de sprites); ver [arte.md](../arte.md) y [decisiones.md](../decisiones.md). Lo que quedó en el repo de ese camino es el lavadero de v0.3 de la sección anterior. De ahí sale la regla de esta página: el material de proceso y de promoción se hace con capturas de la partida y con nuestros sprites, nunca con imágenes generadas.
-- **Piezas vainilla tal cual.** Las ruinas usaban los sprites de Factorio hasta el PR 17; las capturas de «antes» los enseñan.
+- **Piezas del juego base tal cual.** Las ruinas usaban los sprites de Factorio hasta el PR 17; las capturas de «antes» los enseñan.
 - **Primera tanda de iconos del lavadero y la bocamina.** El lavadero era el edificio entero en pequeño y la bocamina una caja como el cofre de hierro; se cambiaron tras el estudio de [STYLE.md](../../art/icons/STYLE.md) (ver las opciones de arriba).
 - **Tomas que cambian la forma.** El horno de cal hecho torre (tomas 1 y 3) y el tablón de la escombrera hecho rocas.
 

@@ -15,7 +15,7 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 
 **Apuesta (19 dic 2026, Claude, tras la duodécima ronda de partidas a ciegas, [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-12-un-jugador-típico-desde-el-mando-del-horno-hasta-nauvis-v0143)).** Un jugador típico llegó a Nauvis con «Give it to the villages» en 17 min de juego (diversión 8/10). Lo que cambia en el epílogo:
 
-- **El hueco del combustible y la máquina equivocada.** La receta de la Compañía es la de vainilla: en Factorio 2.1 con Space Age, `rocket-fuel` (aceite ligero + combustible sólido) es de la categoría `crafting-with-fluid` (máquina de ensamblaje 2 y 3) y `organic` (biocámara); nunca de la planta química (`data/base/prototypes/recipe.lua`, `data/space-age/base-data-updates.lua`). El hueco ya acepta lo que un jugador de vainilla construiría, así que la receta no se toca. Lo que cambia: una máquina de 3 × 3 puesta en el hueco que no puede hacer el producto (una planta química en el de la plataforma, rondas 10 y 12) se pone en rojo y dice, al pasar el ratón y en un texto flotante, lo mismo que la receta del juego: «This machine can't make [item=rocket-fuel] rocket fuel. Its recipe is made in: assembling machine 2, assembling machine 3, biochamber.» (`lib.gap_wrong`, `toc-hover.gap-wrong`; la lista sale de los prototipos, `lib.machines_for`). Igual en el hueco del oxidante de Upcast. La regla de no nombrar la pieza se mantiene antes de probar: el hueco sigue diciendo solo qué entra y qué sale ([acto4.md](acto4.md#tras-la-duodécima-ronda-v0144)).
+- **El hueco del combustible y la máquina equivocada.** La receta de la Compañía es la del juego base: en Factorio 2.1 con Space Age, `rocket-fuel` (petróleo ligero + combustible sólido) es de la categoría `crafting-with-fluid` (máquina de ensamblaje 2 y 3) y `organic` (biocámara); nunca de la planta química (`data/base/prototypes/recipe.lua`, `data/space-age/base-data-updates.lua`). El hueco ya acepta lo que un jugador del juego base construiría, así que la receta no se toca. Lo que cambia: una máquina de 3 × 3 puesta en el hueco que no puede hacer el producto (una planta química en el de la plataforma, rondas 10 y 12) se pone en rojo y dice, al pasar el ratón y en un texto flotante, lo mismo que la receta del juego: «This machine can't make [item=rocket-fuel] rocket fuel. Its recipe is made in: assembling machine 2, assembling machine 3, biochamber.» (`lib.gap_wrong`, `toc-hover.gap-wrong`; la lista sale de los prototipos, `lib.machines_for`). Igual en el hueco del oxidante de Upcast. La regla de no nombrar la pieza se mantiene antes de probar: el hueco sigue diciendo solo qué entra y qué sale ([acto4.md](acto4.md#tras-la-duodécima-ronda-v0144)).
 - **La ventana del horno** dice en las dos vistas (elegir y confirmar), con Space Age: «Either way, the old launch pad's rocket and Upcast, the station upstairs, stay yours.» El jugador típico dudó si «Give it to the villages» le cortaba el final.
 - **La última frase de Morwen depende de las respuestas** (`victory.last_word`): con 4 o más silencios, e9q («You never said much…») solo si no contestó las dos últimas preguntas; si contestó la 5 (en el horno) y la 6 (a bordo), **e9r**: «You didn't say much on the way here. You said it when it counted, at the end. That's how the Valley talks too.» Con menos de 4 silencios, nada. Por qué salía e9q en la ronda 12 aunque la 0.14.3 ya contaba solo preguntas hechas: el capítulo `act4-control` deja la 4 sin contestar (el libro lo abre el guion) y las tres de los actos II y III las hizo la radio del guion sin respuesta; eran cuatro silencios de verdad para el contador, y el jugador acababa de contestar la 5 y la 6.
 - **El ratón por un propulsor antes de E5 cuenta** (`epilogue.on_selected` desde la llegada, no desde E5): en la ronda 12 el primer paso del ratón llegó entre E4 y E5 y se perdía, y «Find out why the thrusters are dead» esperaba a un segundo. Se recuerda (`thruster_seen`) y E6 sale en cuanto E5 se ha oído y la pregunta 6 tiene respuesta o su minuto (`e6_due`). E6 ya no puede salir antes de que E5 llegue a sonar.
@@ -25,7 +25,7 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 
 **Apuesta (19 dic 2026, Claude, tras la undécima ronda de partidas a ciegas, [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141)).** Un veterano llegó a Nauvis con «Finish the work» (14 de 14 metas, diversión 7/10). Lo que cambia en el epílogo:
 
-- **La patente de combustible de cohete en la oficina de dibujo de la plataforma** (roja y verde, 50 × 15 s, sin corriente), que la decisión abre; la meta `ep-fuel` dice dónde está y qué cuesta. Rocket fuel de vainilla sigue valiendo. Detalle en [acto4.md](acto4.md#tras-la-undécima-ronda-v0143).
+- **La patente de combustible de cohete en la oficina de dibujo de la plataforma** (roja y verde, 50 × 15 s, sin corriente), que la decisión abre; la meta `ep-fuel` dice dónde está y qué cuesta. Rocket fuel del juego base sigue valiendo. Detalle en [acto4.md](acto4.md#tras-la-undécima-ronda-v0143).
 - **Qué llevar arriba** (`ep-packing`, en `ep-rocket` hasta llegar a Upcast): «up there the thrusters are missing a machine of the Company's, a 3 × 3 one that works with fluids; the station has the water, the ore and the power for it. Bring one or two of yours. It is not a one-way trip: …"Drop to a planet" brings you back down by the pad, and the pad keeps rockets ready to go up again.» La regla de no nombrar la máquina del hueco se mantiene: se dice su tamaño y que trabaja con fluidos (una máquina de ensamblaje 2 también lo es, así que no regala la respuesta), y que el viaje tiene vuelta, que era lo que hacía llevar de todo «por si acaso».
 - **Cada pregunta tiene al menos un minuto** antes de que su reacción tome el silencio por respuesta (`ask.ready`): la 4 se cerraba al segundo si m37 llegaba con el horno ya encendido. La 6 tampoco se decide al pasar el ratón por un propulsor nada más oír E5: se recuerda y E6 llega cuando la pregunta cumple su minuto.
 - **«You never said much» (e9q)** cuenta solo las preguntas que la radio llegó a hacer (`victory.silences`). Con la 4 cerrada al segundo, el veterano tenía cuatro silencios: las tres que el guion del capítulo dejó sin contestar y esa.
@@ -46,23 +46,23 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 
 **Apuesta (19 dic 2026, Claude, tramo 15 de [prototipo.md](prototipo.md)).** El arco entero se juega en `e2e_playthrough` con los dos finales, del acto I a la victoria. Lo que salió al jugar el final de los pueblos con cinco pueblos con gente:
 
-- **Cápsulas que esperan escotilla.** El hub de Space Age solo suelta tres cápsulas a la vez. Con cinco pueblos, la cuarta y la quinta decían «There is nothing to drop now.», que no era verdad. Ahora la cápsula se acepta igual: si todas las escotillas están ocupadas, guarda sus dos piezas en el hub, la fila dice «Waiting for a hatch» y el chat «All the hub's hatches are busy: the pod to … goes down as soon as one is free.». Baja sola en cuanto llega una de las otras (`launch_queued` en `endings.tick`, la más antigua primero). Los botones cuentan las piezas ya apartadas.
+- **Cápsulas que esperan escotilla.** El centro de mando de Space Age solo suelta tres cápsulas a la vez. Con cinco pueblos, la cuarta y la quinta decían «There is nothing to drop now.», que no era verdad. Ahora la cápsula se acepta igual: si todas las escotillas están ocupadas, guarda sus dos piezas en el centro de mando, la fila dice «Waiting for a hatch» y el chat «All the hub's hatches are busy: the pod to … goes down as soon as one is free.». Baja sola en cuanto llega una de las otras (`launch_queued` en `endings.tick`, la más antigua primero). Los botones cuentan las piezas ya apartadas.
 
 ## En el juego (v0.13.1)
 
 **Apuesta (19 dic 2026, Claude, tramo 14 de [prototipo.md](prototipo.md)).** Los pasos 6 a 8 y «Después del final» están en el juego desde v0.13.1 (`scripts/epilogue/endings.lua`, `scripts/epilogue/victory.lua`, `scripts/epilogue/postcards.lua`, más `upcast.lua`, `init.lua`, `data-epilogue.lua` y `layout-epilogue.lua`). Donde no coincide con los pasos de abajo, manda esta sección (y la de v0.13.0 para los pasos 1–5).
 
-- **Upcast completa:** 4 rompe-rocas de la Compañía (`toc-rock-breaker`, una torreta de disparo con 100 cargadores, en la proa (±4, −17) y la popa (±7, 13)) y 10 armazones de ala (`toc-wing-frame`, 4 × 4) en x = ±13 y ±18 (las posiciones del plano de abajo se pisaban). Las partidas de 0.13.0 los reciben al cargar (`setup` del epílogo versión 2). Sigue sin cinta de la trituradora: el agua y la mena de la Compañía se rellenan hasta Nauvis, no solo hasta despertar.
+- **Upcast completa:** 4 rompe-rocas de la Compañía (`toc-rock-breaker`, una torreta ametralladora con 100 cargadores, en la proa (±4, −17) y la popa (±7, 13)) y 10 armazones de ala (`toc-wing-frame`, 4 × 4) en x = ±13 y ±18 (las posiciones del plano de abajo se pisaban). Las partidas de 0.13.0 los reciben al cargar (`setup` del epílogo versión 2). Sigue sin cinta de la trituradora: el agua y la mena de la Compañía se rellenan hasta Nauvis, no solo hasta despertar.
 - **Al despertar** salta **E7** (e7f o e7v; una partida sin final, e1s, va por los pueblos) y empieza la obra.
 - **«Finish the work»:** el plano como fantasmas en las puntas de las alas: 170 baldosas (x −26..−21 y 21..26, y −8..9), 12 paneles (columnas ±24,5 y ±21,5, filas −6,5, −0,5 y 5,5) y 4 torretas (±25, ±3). Cada 10 s vuelven los que falten. Los armazones siguen cerrados y los planos propios siguen prohibidos hasta Nauvis (el texto dice «The Company's drawing only»). La meta `ep-finish` cuenta baldosas, paneles y torretas. Las 4 torretas del plano guardan las puntas de las alas, donde no llegan las rompe-rocas: la Compañía las tiene con 50 cargadores hasta Nauvis (sin ellas, y con el triple de rocas medianas, en la prueba con jugador las rocas se llevaron 31 baldosas, 4 paneles y una torreta).
-- **«Give it to the villages»:** los armazones se pueden desmontar (marcar para deconstruir: el hub los guarda como `toc-wing-section`). Junto a la ventana del hub sale **«Drop to the villages»**: una fila por pueblo con gente (`V.lived`), en el orden de Morwen (Saint Orrin, Grindle Row, Low Kessick, Marrow Bank, Ebbwater, Thornfell), con su etapa y un botón. Una cápsula lleva 2 piezas y cae justo en el punto del pueblo; al llegar se quita la caja de la cápsula, el pueblo levanta una `toc-wing-hall` y sube una etapa (ya en la última: 500 de Confianza). Hacen falta tantas cápsulas como pueblos con gente, hasta 5. Tras la última, baja sola la cápsula de Morwen a Saint Orrin: el relé 7 queda vacío y la radio dice «LIVE · Saint Orrin harbour». Los planos propios valen en Upcast desde que despierta.
+- **«Give it to the villages»:** los armazones se pueden desmontar (marcar para deconstruir: el centro de mando los guarda como `toc-wing-section`). Junto a la ventana del centro de mando sale **«Drop to the villages»**: una fila por pueblo con gente (`V.lived`), en el orden de Morwen (Saint Orrin, Grindle Row, Low Kessick, Marrow Bank, Ebbwater, Thornfell), con su etapa y un botón. Una cápsula lleva 2 piezas y cae justo en el punto del pueblo; al llegar se quita la caja de la cápsula, el pueblo levanta una `toc-wing-hall` y sube una etapa (ya en la última: 500 de Confianza). Hacen falta tantas cápsulas como pueblos con gente, hasta 5. Tras la última, baja sola la cápsula de Morwen a Saint Orrin: el relé 7 queda vacío y la radio dice «LIVE · Saint Orrin harbour». Los planos propios valen en Upcast desde que despierta.
 - **No sale** hasta acabar: mientras tanto el script la pausa y, si el horario ya la sacó, la vuelve a poner en la órbita del Valle. La meta dice «Upcast won't leave the Valley until its work is done.»
-- **La salida:** con la obra hecha, Upcast se despausa; con un horario a Nauvis sale (`on_space_platform_changed_state`): **E8**. La meta cuenta los km que faltan. La ruta `toc-valley-nauvis` mide 6.000 km, con trozos de roca de Nauvis y rocas medianas a la mitad del camino (la mitad del pico de Nauvis–Vulcanus); las rompe-rocas gastan cargadores. En la prueba, unos 2 min y medio de vuelo y el hub entero; el plano llega casi siempre entero, pero una roca aún puede llevarse un panel o una torreta (en la revisión, una prueba de cada cuatro perdió un panel; Space Age como siempre: el hub repone lo que tenga de sobra), y las pruebas lo admiten. A un cuarto del pico hubo vuelos sin una sola roca para las rompe-rocas.
-- **La llegada:** al pararse en Nauvis, **E9** y **e9q** si calló en 4 o más de las 6 preguntas; la llave de planetas (Vulcanus, Fulgora y Gleba); la placa `toc-plate-first-ship` junto al hub; el hub se puede romper; los armazones se pueden desmontar en los dos finales; la radio solo acepta postales (una pregunta aún abierta se cierra sin reacción ni aviso y cuenta como silencio); la línea del Ledger («First ship to Nauvis: h:mm of play · el final»). **3 s después** (para que E9 se lea antes), la pantalla de victoria con `can_continue`: título, mensaje y cifras de la tabla de abajo, imagen `graphics/gui/ending-finish.png` o `ending-villages.png`.
+- **La salida:** con la obra hecha, Upcast se despausa; con un horario a Nauvis sale (`on_space_platform_changed_state`): **E8**. La meta cuenta los km que faltan. La ruta `toc-valley-nauvis` mide 6.000 km, con trozos de roca de Nauvis y rocas medianas a la mitad del camino (la mitad del pico de Nauvis–Vulcano); las rompe-rocas gastan cargadores. En la prueba, unos 2 min y medio de vuelo y el centro de mando entero; el plano llega casi siempre entero, pero una roca aún puede llevarse un panel o una torreta (en la revisión, una prueba de cada cuatro perdió un panel; Space Age como siempre: el centro de mando repone lo que tenga de sobra), y las pruebas lo admiten. A un cuarto del pico hubo vuelos sin una sola roca para las rompe-rocas.
+- **La llegada:** al pararse en Nauvis, **E9** y **e9q** si calló en 4 o más de las 6 preguntas; la llave de planetas (Vulcano, Fulgora y Gleba); la placa `toc-plate-first-ship` junto al centro de mando; el centro de mando se puede romper; los armazones se pueden desmontar en los dos finales; la radio solo acepta postales (una pregunta aún abierta se cierra sin reacción ni aviso y cuenta como silencio); la línea del Ledger («First ship to Nauvis: h:mm of play · el final»). **3 s después** (para que E9 se lea antes), la pantalla de victoria con `can_continue`: título, mensaje y cifras de la tabla de abajo, imagen `graphics/gui/ending-finish.png` o `ending-villages.png`.
 - **Nauvis tranquilo:** `peaceful_mode`, sin enemigos nuevos y sin los que hubiera, desde `epilogue.start`; cada superficie de planeta nueva nace en `peaceful_mode`.
 - **Postales:** P1 al pisar otro planeta, P2 con 1.000 entregas más a los pueblos desde la victoria, P3 10 h después de P2, al menos 2 h entre dos. Cada postal lleva su imagen en la ventana de la radio (`graphics/gui/postcard-<n><f|v>.png`, 380 × 220), compuesta por `tools/factorio/postcards.py` a partir de capturas del juego (Upcast en órbita, el cargadero de Staithe, Cwm Doran, la radio a bordo, la calzada de Thornfell), sin imágenes hechas de la nada.
 - **Metas:** tras `ep-oxidiser`, `ep-finish` o `ep-villages` (la del otro final no sale), `ep-schedule` y `ep-flight`; al ganar, la lista acaba en «Free play».
-- **Pruebas:** `e2e_epilogue` (los dos finales en órbita, el vuelo, la victoria, las postales, la partida de 0.13.0) y el final «Finish the work» en `e2e_playthrough` (el plano con sus piezas al hub, el horario, Nauvis y la pantalla).
+- **Pruebas:** `e2e_epilogue` (los dos finales en órbita, el vuelo, la victoria, las postales, la partida de 0.13.0) y el final «Finish the work» en `e2e_playthrough` (el plano con sus piezas al centro de mando, el horario, Nauvis y la pantalla).
 
 ## En el juego (v0.13.0)
 
@@ -71,17 +71,17 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 - **Solo con Space Age.** `data-epilogue.lua` va en `data-final-fixes.lua` (después de los cambios de Space Age al silo) y no hace nada sin Space Age. Sin él, el epílogo no empieza (`epilogue.available()`).
 - **Datos:** el Valle deja de estar oculto (una plataforma no puede orbitar un planeta oculto; sigue bloqueado fuera del escenario); la plataforma `toc-old-launch-pad` con su receta oculta; los huecos `toc-gap-fuel` y `toc-gap-oxidiser` con su texto; la corriente de la plataforma `toc-pad-power`; `toc-relay-seven` (el puesto de Morwen, un cofre de 3 × 3 cerrado); `toc-upcast-boarding` (oculta, `unlock-travel-to-space-platforms`); y la patente `toc-upcast-propellant` («Recovered from Upcast Station»: thruster fuel, thruster oxidizer e ice melting). La tolva y el insertador de la Compañía valen también en el espacio. La ruta del Valle a Nauvis llega con el vuelo (tramo 14).
 - **`epilogue.start(ending)`** (desde la decisión; en una partida sin horno, sin final): guarda `storage.epilogue`; construye la plataforma si faltaba; `set_no_victory`; crea Upcast; remueve la plataforma; encola **e1f**, **e1v** o **e1s** (nueva, para la partida sin horno: «Number One's done with, one way or another. The launch pad's behind the furnace house.»), urgentes, que la marcan en el mapa. Nauvis sin enemigos queda para el tramo 14, cuando se vuela allí.
-- **Upcast** se crea en la decisión, en pausa y con el hub indestructible, con 930 baldosas (las puntas de las alas, para el tramo 14) y, dormidos: el puesto de Morwen en (8,5; −1,5), 12 paneles (filas y = −10,5 y −6,5), 6 postes, el tanque de agua (−6,5; −1,5) con 20.000 y su tubo a las dos entradas norte del hueco, la tolva de mena (−9, 4) con 400 y su insertador de la Compañía, el hueco (−5,5; 3,5), el tubo del oxidante desde las dos salidas del hueco a la entrada oeste del propulsor de babor y a la este del de estribor, el tanque de combustible (6,5; 6,5) con 20.000 de thruster fuel y su tubo (el combustible pasa por el propulsor de estribor y sigue al de babor), los propulsores en (−3; 11,5) y (3; 11,5) («No oxidiser since the Company left.»), el recolector (−0,5; −17,5) y la trituradora. El recolector tiene su fila delantera sobre el vacío, como pide Space Age: una fila más adentro dice «no path» y daba una alerta en el suelo antes de subir (arreglado en la revisión). Sin cinta de la trituradora, sin rompe-rocas y sin armazones de ala (tramo 14). Cada pieza dice qué entra y qué sale al pasar el ratón; el hueco dice «Something stood here. In: water (pipe, north), iron ore (inserter, west). Out: to the thrusters (pipe, south).».
+- **Upcast** se crea en la decisión, en pausa y con el centro de mando indestructible, con 930 baldosas (las puntas de las alas, para el tramo 14) y, dormidos: el puesto de Morwen en (8,5; −1,5), 12 paneles (filas y = −10,5 y −6,5), 6 postes, el tanque de agua (−6,5; −1,5) con 20.000 y su tubo a las dos entradas norte del hueco, la tolva de mena (−9, 4) con 400 y su insertador de la Compañía, el hueco (−5,5; 3,5), el tubo del oxidante desde las dos salidas del hueco a la entrada oeste del propulsor de babor y a la este del de estribor, el tanque de combustible (6,5; 6,5) con 20.000 de thruster fuel y su tubo (el combustible pasa por el propulsor de estribor y sigue al de babor), los propulsores en (−3; 11,5) y (3; 11,5) («No oxidiser since the Company left.»), el recolector (−0,5; −17,5) y la trituradora. El recolector tiene su fila delantera sobre el vacío, como pide Space Age: una fila más adentro dice «no path» y daba una alerta en el suelo antes de subir (arreglado en la revisión). Sin cinta de la trituradora, sin rompe-rocas y sin armazones de ala (tramo 14). Cada pieza dice qué entra y qué sale al pasar el ratón; el hueco dice «Something stood here. In: water (pipe, north), iron ore (inserter, west). Out: to the thrusters (pipe, south).».
 - **E2/xE2** a los 10 y 20 min, no a los 20 y 40 (ver [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130)).
 - **El lanzamiento:** **E3** salta en `on_rocket_launch_ordered` (cambio del spike) si lo ordena un jugador o la cápsula lleva pasajero. `/toc-board` es la salida si montar con Intro no sube al jugador.
 - **Llegada:** `on_player_changed_surface` con el personaje (`physical_surface`, no la vista remota) en Upcast: **E4**, la radio pasa a «RELAY 7 · ● LIVE · Upcast Station» (`lib.set_where`), las patentes `space-platform` y `toc-upcast-propellant` con su nota («Everything here is built by the hub from what is in it.») y la llave de planetas visible. **E5** (pregunta 6, «Tell me.» / «You don't owe me that.») a los 10 s de oír E4. **E6** (`e6a`, `e6b` o `e6c`: la reacción y la pista en un mensaje) la primera vez que el jugador pasa el ratón por un propulsor después de E5, o 3 min después de E5. **xU1/xU2** a los 10 y 20 min de E6 si Upcast sigue dormida.
-- **A bordo** el jugador está en el hub (vista remota) y su personaje espera dentro; todo se construye como fantasma que el hub levanta con lo que tiene. La meta `ep-oxidiser` lo dice («On a platform the hub builds everything from what is in the hub: put what you want built into it, then place it.»). A los 5 min de E6 su flecha va al hueco con «The marked spot is what's missing. Hover it.»; la línea del plan para pedir cosas desde el hub no está.
+- **A bordo** el jugador está en el centro de mando (vista remota) y su personaje espera dentro; todo se construye como fantasma que el centro de mando levanta con lo que tiene. La meta `ep-oxidiser` lo dice («On a platform the hub builds everything from what is in the hub: put what you want built into it, then place it.»). A los 5 min de E6 su flecha va al hueco con «The marked spot is what's missing. Hover it.»; la línea del plan para pedir cosas desde el centro de mando no está.
 - **Planos prohibidos** en Upcast mientras es ruina: un fantasma puesto con un plano en el cursor se quita y sale «Upcast is still the Company's: one piece at a time, no blueprints, until it wakes.» Las piezas sueltas sí.
 - **El hueco:** una planta química (o cualquier máquina de ensamblaje) a menos de 0,6 del centro remueve el agua, el insertador de la mena, los paneles y la tubería; quitarla los duerme otra vez. Despierta tras **60 s seguidos** con al menos **10 ciclos** en los últimos 60 s y agua en el tanque. Al despertar: sirena, color, el recolector y la trituradora encendidos, los propulsores con oxidante, el agua y la mena dejan de rellenarse, y una nota dice que lo que hace la estación después es la próxima versión. Sin E7 todavía.
 - **Metas** (capítulo del acto IV, tras `a4-control`): `ep-pad`, `ep-fuel`, `ep-rocket`, `ep-thrusters` (hecha con E6) y `ep-oxidiser` (con «Running: N of 60 s · cycles in the last minute: N (it needs 10)»). La flecha y la marca de las dos últimas van en la superficie de Upcast (`guide.point` con `target.surface`); a bordo no hay flecha, solo marca.
 - **Partidas viejas:** el `setup` del epílogo (versión 1) arranca el epílogo en las partidas decididas con 0.12.2.
 - **Depuración:** `/toc-epilogue`, `/toc-wake launchpad|upcast`, `/toc-goto launchpad|padgap|upcast`.
-- **Pruebas:** `e2e_epilogue` (22 comprobaciones, sin jugador) y `e2e_playthrough` (con jugador: subir, llegar, E4, E5, la pregunta 6 contestada con su botón, E6 al pasar el ratón por un propulsor, el plano rechazado, la planta al hub y puesta en el hueco, Upcast despierta).
+- **Pruebas:** `e2e_epilogue` (22 comprobaciones, sin jugador) y `e2e_playthrough` (con jugador: subir, llegar, E4, E5, la pregunta 6 contestada con su botón, E6 al pasar el ratón por un propulsor, el plano rechazado, la planta al centro de mando y puesta en el hueco, Upcast despierta).
 
 ## Resumen en una tabla
 
@@ -90,10 +90,10 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 | 1 | ~30:10 | Horno alto (acto IV) | Decide el final | Página del acto IV | e1f / e1v |
 | 2 | 30:10–32:00 | Old Launch Pad ([acto4.md](acto4.md#última-ruina-la-vieja-plataforma-de-lanzamiento)) | Rellena el hueco de la casa del combustible; la plataforma despierta y monta el cohete | E1 revela y marca la plataforma; meta 1 | E2 (20 min), xE2 (40 min) |
 | 3 | 32:00 | Old Launch Pad | Sube en el cohete con lo que quiera llevar | Meta 2 | E3 |
-| 4 | 33:00 | Upcast, hub | Conoce a Morwen; pregunta 6 | Llegar a bordo | E4, E5 |
+| 4 | 33:00 | Upcast, centro de mando | Conoce a Morwen; pregunta 6 | Llegar a bordo | E4, E5 |
 | 5 | 33:30 | Upcast, popa | Lee los propulsores muertos y la línea de oxidante; pone la planta que falta | Meta 3, flecha y marca | E6a/b/c, xU1 (10 min), xU2 (20 min) |
 | 6 | 34:30 | Upcast, alas | La obra (rellenar el plano) o el reparto (bajar las alas en cápsulas) | Meta 4 con contador | E7f / E7v |
-| 7 | 35:30 | Upcast, hub | Programa la salida a Nauvis | Meta 5 | E8f / E8v |
+| 7 | 35:30 | Upcast, centro de mando | Programa la salida a Nauvis | Meta 5 | E8f / E8v |
 | 8 | 36:00 | Órbita de Nauvis | Victoria, placa, llave de planetas; sigue jugando | Llegada | E9f / E9v (+ coletilla) |
 | Después | — | Cualquier planeta | Space Age normal | — | P1–P3 |
 
@@ -101,12 +101,12 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 
 Leído de `space-age/` y `base/` de 2.1.25:
 
-- **Silo:** en Space Age el `rocket-silo` necesita 50 piezas de cohete; cada pieza es 1 procesador + 1 estructura de baja densidad + 1 combustible de cohete. Lanza a plataformas (`launch_to_space_platforms`). El combustible de cohete es `crafting-with-fluid` (10 combustible sólido + 10 aceite ligero, 15 s).
+- **Silo:** en Space Age el `rocket-silo` necesita 50 piezas de cohete; cada pieza es 1 procesador + 1 estructura de baja densidad + 1 combustible de cohete. Lanza a plataformas (`launch_to_space_platforms`). El combustible de cohete es `crafting-with-fluid` (10 combustible sólido + 10 petróleo ligero, 15 s).
 - **Plataforma:** `LuaForce.create_space_platform{name, planet, starter_pack}` y `LuaSpacePlatform.apply_starter_pack()`. Las baldosas son `space-platform-foundation` (20 kg, 50 por cohete de 1.000 kg).
 - **Propulsores:** el `thruster` pide `thruster-fuel` y `thruster-oxidizer` por tuberías y quiere vacío detrás (≈ 88 casillas). `thruster-oxidizer` = 2 mena de hierro + 10 agua → 75, 2 s, planta química, solo con gravedad 0. Las recetas vienen con `space-platform-thruster` (500 de ciencia espacial).
 - **Tecnologías con disparador:** `space-platform` se completa al crear una plataforma (`create-space-platform`); `space-science-pack`, al construir un `asteroid-collector`. Los `planet-discovery-*` traen el modificador `unlock-travel-to-space-platforms`.
-- **Victoria vainilla:** freeplay carga `space-finish-script` (gana al llegar a `solar-system-edge`; interfaz remota `space_finish_script.set_no_victory`) y vuelve a poner su propio texto de victoria (`game.set_win_ending_info`) en cada `on_configuration_changed`.
-- **Rutas:** `space-connection` con `length` y `asteroid_spawn_definitions` (las vainilla miden 15.000 km).
+- **Victoria del juego base:** el modo libre carga `space-finish-script` (gana al llegar a `solar-system-edge`; interfaz remota `space_finish_script.set_no_victory`) y vuelve a poner su propio texto de victoria (`game.set_win_ending_info`) en cada `on_configuration_changed`.
+- **Rutas:** `space-connection` con `length` y `asteroid_spawn_definitions` (las del juego base miden 15.000 km).
 
 ## Datos nuevos (data stage)
 
@@ -143,7 +143,7 @@ La página del acto IV diseña el horno alto y su mando ([acto4.md](acto4.md#el-
 
 ## Paso 2: la vieja plataforma de lanzamiento (Old Launch Pad)
 
-Ruina de cierre del acto IV y puerta del epílogo. **Cambio de integración (17 dic 2026, Claude):** esta página y [acto4.md](acto4.md) la diseñaron a la vez de dos formas. Queda una sola, descrita entera en [acto4.md](acto4.md#última-ruina-la-vieja-plataforma-de-lanzamiento): el sitio es el del acto IV, (2420,5; 330,5), detrás de la casa del horno (se quita el provisional (242, −640) que había aquí, que caía al otro lado del mapa), y el acertijo es el de esta página: un silo de Space Age a medio hacer (30 de 50 piezas), con las estructuras y los procesadores de la Compañía en sus tolvas y un hueco en la casa del combustible (entra aceite ligero y combustible sólido, sale combustible de cohete). El código es `scripts/act4/pad.lua`; el id de sitio, `launchpad`.
+Ruina de cierre del acto IV y puerta del epílogo. **Cambio de integración (17 dic 2026, Claude):** esta página y [acto4.md](acto4.md) la diseñaron a la vez de dos formas. Queda una sola, descrita entera en [acto4.md](acto4.md#última-ruina-la-vieja-plataforma-de-lanzamiento): el sitio es el del acto IV, (2420,5; 330,5), detrás de la casa del horno (se quita el provisional (242, −640) que había aquí, que caía al otro lado del mapa), y el acertijo es el de esta página: un silo de Space Age a medio hacer (30 de 50 piezas), con las estructuras y los procesadores de la Compañía en sus tolvas y un hueco en la casa del combustible (entra petróleo ligero y combustible sólido, sale combustible de cohete). El código es `scripts/act4/pad.lua`; el id de sitio, `launchpad`.
 
 Lo que añade el epílogo:
 
@@ -158,19 +158,19 @@ Lo que añade el epílogo:
 ## Paso 3: el lanzamiento
 
 - Con el cohete listo, la meta dice: «Board the rocket at the pad. Whatever you carry and whatever you load into the rocket goes up with you.» Upcast es la única plataforma en órbita, así que el silo la ofrece como destino.
-- El jugador sube con el mecanismo vainilla de Space Age (montar en el cohete desde el silo). `toc-upcast-boarding` le da el permiso sin investigar ningún planeta.
+- El jugador sube con el mecanismo del juego base de Space Age (montar en el cohete desde el silo). `toc-upcast-boarding` le da el permiso sin investigar ningún planeta.
 - E3 (`urgent`) cuando un cohete sale con el jugador dentro: en `on_cargo_pod_started_ascending`, si la cápsula lleva pasajero.
-- No hace falta llevar nada concreto. Si al jugador le falta algo arriba, puede pedirlo desde el hub y el silo lo sube (ver paso 5).
+- No hace falta llevar nada concreto. Si al jugador le falta algo arriba, puede pedirlo desde el centro de mando y el silo lo sube (ver paso 5).
 
 ## Paso 4: a bordo de Upcast
 
 ### Cómo se crea
 
-En `epilogue.start`: `force.create_space_platform{name = "Upcast Station", planet = "toc-valley", starter_pack = "space-platform-starter-pack"}`, `apply_starter_pack()`, y encima el plano de abajo con `set_tiles` (`space-platform-foundation`) y `create_entity`. Queda `paused = true` y el hub `destructible = false` hasta la victoria (que un asteroide no rompa el final). En la órbita del Valle solo caen trozos (`nauvis`), así que parado no corre peligro.
+En `epilogue.start`: `force.create_space_platform{name = "Upcast Station", planet = "toc-valley", starter_pack = "space-platform-starter-pack"}`, `apply_starter_pack()`, y encima el plano de abajo con `set_tiles` (`space-platform-foundation`) y `create_entity`. Queda `paused = true` y el centro de mando `destructible = false` hasta la victoria (que un asteroide no rompa el final). En la órbita del Valle solo caen trozos (`nauvis`), así que parado no corre peligro.
 
 ### Plano de Upcast
 
-Coordenadas de la superficie de la plataforma, hub en (0, 0), proa al norte. Plano de la Compañía: **1.100 baldosas**.
+Coordenadas de la superficie de la plataforma, centro de mando en (0, 0), proa al norte. Plano de la Compañía: **1.100 baldosas**.
 
 | Zona | Casillas | Baldosas | Al empezar |
 | --- | --- | --- | --- |
@@ -183,7 +183,7 @@ Coordenadas de la superficie de la plataforma, hub en (0, 0), proa al norte. Pla
 
 | Pieza | Posición | Estado | Al pasar el ratón |
 | --- | --- | --- | --- |
-| Hub `space-platform-hub` | (0, 0) | **Funciona** | Vainilla |
+| Centro de mando `space-platform-hub` | (0, 0) | **Funciona** | Juego base |
 | Puesto de Morwen `toc-relay-seven` | (8.5, −1.5) | Encendido | «Relay 7. Morwen Hale's post. Valley band, live.» |
 | 12 paneles solares | Filas y = −10.5 y −7.5, x = −8.5, −5.5, −2.5, 0.5, 3.5, 6.5 | Dormidos | «Dormant» |
 | 4 postes medianos | Uniendo paneles y línea | Dormidos | — |
@@ -205,7 +205,7 @@ Las tuberías se tienden leyendo las conexiones reales de cada prototipo (`fluid
 
 - `on_player_changed_surface` a la superficie de Upcast → E4 (`urgent`) y, 10 s después, E5 (`urgent`, `ask = 6`).
 - La ventana de la radio pasa de «LIVE» a «LIVE · Upcast Station».
-- Patentes al subir, con su aviso en el chat: `space-platform` (`lib.grant_tech`; su disparador vainilla no salta porque la plataforma no la creó el jugador) y `toc-upcast-propellant`. Con eso la receta del oxidante está abierta: **el acertijo no depende de investigar nada**.
+- Patentes al subir, con su aviso en el chat: `space-platform` (`lib.grant_tech`; su disparador del juego base no salta porque la plataforma no la creó el jugador) y `toc-upcast-propellant`. Con eso la receta del oxidante está abierta: **el acertijo no depende de investigar nada**.
 - La llave de planetas se hace visible con «Reach Nauvis with Upcast Station» (`keys.finders.upcast` = el jugador ha estado a bordo).
 - Mientras Upcast sea ruina, los planos están prohibidos en ella: en `on_built_entity` / `on_space_platform_built_entity`, un fantasma puesto con un plano en el cursor (`player.is_cursor_blueprint()`) se quita y sale un texto flotante «The Company's drawing only». Lo demás se construye pieza a pieza.
 
@@ -213,7 +213,7 @@ Las tuberías se tienden leyendo las conexiones reales de cada prototipo (`fluid
 
 **Qué ve el jugador.** Combustible lleno, oxidante vacío, propulsores en rojo diciendo por qué, y entre el agua y la mena una placa de hueco que dice qué entra y qué sale. Es la idea nueva que enseña Space Age sin tutorial: una plataforma es una fábrica pequeña que se alimenta del espacio.
 
-**Solución.** Una planta química con `thruster-oxidizer` en el hueco. En una plataforma todo se construye como fantasma y el hub lo levanta con lo que tiene en su inventario, así que la planta tiene que estar arriba: la trajo el jugador o la pide desde el hub y el silo la sube.
+**Solución.** Una planta química con `thruster-oxidizer` en el hueco. En una plataforma todo se construye como fantasma y el centro de mando lo levanta con lo que tiene en su inventario, así que la planta tiene que estar arriba: la trajo el jugador o la pide desde el centro de mando y el silo la sube.
 
 **Si no la trajo.** A los 5 min de E6 sin planta en el hueco, la meta añade una línea (mecánica, no de Morwen): «Anything you need can come up by rocket: set a request on the hub, and the pad sends it.» No se puede quedar atascado: la plataforma de lanzamiento sigue funcionando.
 
@@ -241,8 +241,8 @@ Las tuberías se tienden leyendo las conexiones reales de cada prototipo (`fluid
 
 ## Paso 6b: «Give it to the villages»
 
-- Los 10 armazones de ala se pueden minar (o marcar para deconstruir; el hub los desmonta) y dan 10 `toc-wing-section` en el hub.
-- **Ventana del reparto** (`toc_upcast_drop`), anclada a la del hub: una fila por pueblo que exista, con su etapa y un botón «Drop to Grindle Row». Pide 2 piezas en el hub.
+- Los 10 armazones de ala se pueden minar (o marcar para deconstruir; el centro de mando los desmonta) y dan 10 `toc-wing-section` en el centro de mando.
+- **Ventana del reparto** (`toc_upcast_drop`), anclada a la del centro de mando: una fila por pueblo que exista, con su etapa y un botón «Drop to Grindle Row». Pide 2 piezas en el centro de mando.
 - Al pulsar: `hub.create_cargo_pod()`, 2 piezas dentro y `cargo_pod_destination = {type = defines.cargo_destination.surface, surface = valle, position = drop, land_at_exact_position = true}`. La cápsula baja y en `on_cargo_pod_finished_descending` el pueblo levanta una `toc-wing-hall` en su punto de caída y **sube una etapa** (si ya está en la 4, la sala queda y suma 500 de Confianza).
 - Orden sugerido por Morwen (Saint Orrin primero), no obligatorio. 5 cápsulas: Grindle Row, Low Kessick, Saint Orrin, Marrow Bank, Ebbwater. Thornfell, si se ha repoblado, tiene una sexta opcional.
 - Tras la quinta, baja sola la **cápsula de Morwen** a Saint Orrin: `toc-relay-seven` pasa a `toc-relay-seven-empty` y la radio dice «LIVE · Saint Orrin harbour».
@@ -258,9 +258,9 @@ Sin pueblos del acto III (como hoy), el reparto funciona con los que haya y pide
 
 ## Paso 7: salida hacia Nauvis
 
-- Meta: «Open the hub and give Upcast a schedule: Nauvis.» El horario es el vainilla, como el de un tren.
+- Meta: «Open the hub and give Upcast a schedule: Nauvis.» El horario es el del juego base, como el de un tren.
 - Con la obra o el reparto terminados, Upcast se despausa sola en cuanto tiene horario. E8f o E8v al pasar a `on_the_path` hacia Nauvis (`on_space_platform_changed_state`).
-- Vuelo de unos 2 min; las rompe-rocas rompen las rocas medianas. El hub no se puede romper (paso 4); el resto de la estación sí, como en Space Age normal.
+- Vuelo de unos 2 min; las rompe-rocas rompen las rocas medianas. El centro de mando no se puede romper (paso 4); el resto de la estación sí, como en Space Age normal.
 
 ## Paso 8: llegada, victoria y llave de planetas
 
@@ -268,13 +268,13 @@ Cuando Upcast queda parada en la órbita de Nauvis (`on_space_platform_changed_s
 
 1. E9f o E9v (`urgent`), con la coletilla si el jugador calló en 4 o más de las 6 preguntas (`storage.answers[1..6]` vacías o «c»).
 2. Llave **planets**: `keys.grant` de `planet-discovery-vulcanus`, `-fulgora` y `-gleba`.
-3. Placa `toc-plate-first-ship` junto al hub, con el tiempo de juego y el final en su texto; la misma línea va a The Company Ledger ([records.md](records.md)) y al diario de sesión.
-4. El hub vuelve a ser destructible; Upcast deja de ser ruina (planos libres en los dos finales).
-5. `game.set_win_ending_info{...}` **justo antes** de `game.set_game_state{game_finished = true, player_won = true, can_continue = true, victorious_force = force}` (freeplay pisa el texto en cada cambio de mods, así que no vale ponerlo antes).
+3. Placa `toc-plate-first-ship` junto al centro de mando, con el tiempo de juego y el final en su texto; la misma línea va a The Company Ledger ([records.md](records.md)) y al diario de sesión.
+4. El centro de mando vuelve a ser destructible; Upcast deja de ser ruina (planos libres en los dos finales).
+5. `game.set_win_ending_info{...}` **justo antes** de `game.set_game_state{game_finished = true, player_won = true, can_continue = true, victorious_force = force}` (el modo libre pisa el texto en cada cambio de mods, así que no vale ponerlo antes).
 
 Solo cuenta Upcast: si otra plataforma del jugador llega antes a Nauvis, no pasa nada.
 
-**La pantalla** (vainilla, sin créditos):
+**La pantalla** (la del juego base, sin créditos):
 
 | Campo | Finish the work | Give it to the villages |
 | --- | --- | --- |
@@ -289,7 +289,7 @@ Better Victory Screen ([mods.md](mods.md)) queda para después: si está activo,
 ## Después del final
 
 - **Radio:** solo P1–P3. Tras la victoria, `lib.enqueue` descarta cualquier otro id (pistas de atasco, comentarios de récords y de pueblos).
-  - P1: la primera vez que el jugador llega a la superficie de Vulcanus, Fulgora, Gleba o Aquilo (`on_player_changed_surface`).
+  - P1: la primera vez que el jugador llega a la superficie de Vulcano, Fulgora, Gleba o Aquilo (`on_player_changed_surface`).
   - P2: cuando un pueblo del Valle suma 1.000 entregas desde la victoria.
   - P3: 10 h de juego después de P2.
   - Entre dos postales, al menos 2 h de juego; si coinciden, esperan en cola.
@@ -309,11 +309,11 @@ Las metas van en la ventana de la guía de inicio (`scripts/guide.lua`), con su 
 | `goal-pad-gap` | The pad is dormant. Hover its pieces: one is missing. | Hueco | Despierta |
 | `goal-rocket` | The rocket is being built: {piezas}/50. Then board it. Whatever you carry goes up with you. | Silo | El jugador sube |
 | `goal-thrusters` | Upcast's thrusters are dead. Find out why. | Propulsores | Planta en el hueco |
-| `goal-request` | (línea extra a los 5 min) Anything you need can come up by rocket: set a request on the hub. | Hub | Planta en el hueco |
+| `goal-request` | (línea extra a los 5 min) Anything you need can come up by rocket: set a request on the hub. | Centro de mando | Planta en el hueco |
 | `goal-oxidiser` | Keep the oxidiser line running for a minute. | Hueco | Despierta |
 | `goal-finish` | The Company's drawing: {t}/170 tiles, {p}/12 panels, {g}/4 turrets. | Ala con más faltas | Plano completo |
 | `goal-villages` | Strip the wings and drop them to the villages: {n}/{N} pods. | Armazón más cercano | Todas bajadas |
-| `goal-schedule` | Open the hub and give Upcast a schedule: Nauvis. | Hub | Sale |
+| `goal-schedule` | Open the hub and give Upcast a schedule: Nauvis. | Centro de mando | Sale |
 | `goal-flight` | On the way to Nauvis: {km} km left. | — | Llega |
 | `goal-end` | Free play. The Valley is home; Upcast is your first platform. | — | Se cierra al minuto |
 
@@ -374,24 +374,24 @@ Depuración (solo `act-1-debug`): `/toc-epilogue finish|villages` (kit de fin de
 | Imágenes de la pantalla final (2) | 400 × 600, como `victory-space-age.png` | Una por final. Desde v0.13.1, compuestas de capturas del juego por `tools/factorio/postcards.py` |
 | Postales (6) | 380 × 220 | P1–P3, f y v; desde v0.13.1, compuestas de capturas del juego por `tools/factorio/postcards.py` (borde crema y sello con el mástil del relé) |
 
-En v0.13.1 el armazón, la sala, el relé vacío, la placa y la rompe-rocas son copias teñidas de piezas vainilla (cofre de acero, relé, placa de récord, torreta de disparo); faltan sus sprites.
+En v0.13.1 el armazón, la sala, el relé vacío, la placa y la rompe-rocas son copias teñidas de piezas del juego base (cofre de acero, relé, placa de récord, torreta ametralladora); faltan sus sprites.
 
 ## Pruebas
 
 Escenario nuevo `epilogue` en el mod de pruebas (`tools/factorio/test-mod/the-old-company-tests/scenarios/epilogue`), que empieza en el horno con un kit de fin de partida y el final como parámetro. Prueba nueva `python3 -m tools.factorio.e2e_epilogue` (los dos finales seguidos):
 
 1. Data: el Valle se puede orbitar, existe `toc-valley-nauvis` (6.000 km, sin asteroides grandes), las patentes y la tecnología oculta están; `gate_freeplay_test` sigue en verde (en una partida normal no aparece nada).
-2. `start`: E1 de su final, plataforma revelada y marcada, Upcast creada en pausa con el hub indestructible.
+2. `start`: E1 de su final, plataforma revelada y marcada, Upcast creada en pausa con el centro de mando indestructible.
 3. Plataforma de lanzamiento: el hueco se lee al pasar el ratón, sale «Not researched yet» sin `rocket-fuel`, despierta a los 60 s con una máquina 2, se devuelve la llave Rocket silo, el silo pasa de 30 a 50 piezas.
 4. Lanzamiento con el jugador → E3; a bordo → E4, E5 a los 10 s, patentes, rótulo de la radio.
 5. Un plano en Upcast se rechaza con su texto; una pieza suelta, no.
 6. E6 al pasar por un propulsor; xU1 y xU2 a los 10 y 20 min si no se hace nada.
-7. Planta química en el hueco desde el inventario del hub → despierta tras 60 s a ≥ 750/min; quitarla antes la duerme sin perder nada.
+7. Planta química en el hueco desde el inventario del centro de mando → despierta tras 60 s a ≥ 750/min; quitarla antes la duerme sin perder nada.
 8. «Finish»: 170 + 12 + 4 fantasmas, se reponen si se quitan, no sale hasta completarlo (y lo dice), la plataforma repone tolvas hasta 6 cohetes, pueblos congelados.
 9. «Villages»: armazones → 10 piezas, 2 cápsulas que caen en el punto exacto de Grindle Row y Low Kessick, sala levantada, etapa +1, cápsula de Morwen, rótulo «Saint Orrin harbour», no sale hasta repartir.
-10. Vuelo con asteroides: el hub sobrevive y las rompe-rocas gastan munición.
+10. Vuelo con asteroides: el centro de mando sobrevive y las rompe-rocas gastan munición.
 11. Llegada: E9 de su final (y la coletilla con 4 silencios), llave de planetas, placa, estado de victoria con `can_continue`, la radio ya no acepta otros mensajes.
-12. Postales: llegar a la superficie de Vulcanus → P1; 1.000 entregas → P2; +10 h → P3; separadas al menos 2 h.
+12. Postales: llegar a la superficie de Vulcano → P1; 1.000 entregas → P2; +10 h → P3; separadas al menos 2 h.
 13. Guardar y cargar en mitad del vuelo y en mitad del reparto: el estado sobrevive.
 
 Sin el juego: `test/epilogue_test.lua` (fengari) para el estado de los pasos, el recuento de silencios, la pausa hasta cumplir y el filtro de la radio; `test/data_test.lua` con los prototipos nuevos en 2.1.
@@ -400,15 +400,15 @@ Sin el juego: `test/epilogue_test.lua` (fengari) para el estado de los pasos, el
 
 1. **Planeta oculto.** Hoy `toc-valley` es `hidden`. Hay que probar primero que, sin ocultar, una plataforma lo orbita y viaja a Nauvis, y que no aparece en partidas normales. Es la primera prueba que hacer; si falla, el epílogo entero cambia.
 2. **Subir al jugador.** Falta comprobar en 2.1 que la tecnología oculta con `unlock-travel-to-space-platforms` basta para montar en el cohete sin investigar planetas. Si no, hay que subirlo por script (`launch_rocket` con personaje o algo equivalente).
-3. **Cápsulas a un punto exacto.** `create_cargo_pod` desde el hub y `cargo_pod_destination` con `position` y `land_at_exact_position`: hay que comprobar que existen en 2.1. Si no, el reparto se hace solo por script (se quitan las piezas del hub, humo y sonido en el pueblo).
-4. **Construir en plataformas.** Los fantasmas los levanta el hub (`on_space_platform_built_entity`). Saber si un fantasma salió de un plano puede fallar desde la vista remota; puede que solo se pueda avisar, no bloquear.
-5. **Victoria vainilla.** `set_no_victory` y el texto de victoria que freeplay vuelve a poner: si un cambio de mods llega entre la llegada y la pantalla, sale el texto vainilla.
+3. **Cápsulas a un punto exacto.** `create_cargo_pod` desde el centro de mando y `cargo_pod_destination` con `position` y `land_at_exact_position`: hay que comprobar que existen en 2.1. Si no, el reparto se hace solo por script (se quitan las piezas del centro de mando, humo y sonido en el pueblo).
+4. **Construir en plataformas.** Los fantasmas los levanta el centro de mando (`on_space_platform_built_entity`). Saber si un fantasma salió de un plano puede fallar desde la vista remota; puede que solo se pueda avisar, no bloquear.
+5. **Victoria del juego base.** `set_no_victory` y el texto de victoria que el modo libre vuelve a poner: si un cambio de mods llega entre la llegada y la pantalla, sale el texto del juego base.
 6. **Coste de «Finish».** 5–6 cohetes en una hora, aunque la Compañía ponga estructuras y procesadores. Hay que ajustarlo al jugar; el plano se puede encoger.
 7. **Solape con otras páginas:** resuelto al integrar (17 dic): la plataforma es una sola y vive en [acto4.md](acto4.md); los puntos de caída del acto III están en [acto3.md](acto3.md); [records-impl.md](records-impl.md) ya mide solo la superficie del Valle.
 8. **Asteroides.** Que un mediano rompa los propulsores o la línea en pleno vuelo. Hay que probarlo con la densidad elegida; si pasa, se bajan los medianos de la ruta.
-9. **Nauvis del escenario.** El mapa guardado borra los chunks de Nauvis, así que se genera al llegar. Falta comprobar que `no_enemies_mode` puesto en `start` se respeta, y qué hace `peaceful_mode` con los demoledores de Vulcanus.
-10. **Flecha y marca en órbita.** La flecha de la guía y `add_chart_tag` sobre la superficie de una plataforma, con el jugador dentro del hub: sin probar.
-11. **Recetas antes de tiempo.** La patente da las recetas de combustible y oxidante antes de `space-platform-thruster`. Construir propulsores nuevos sigue pidiendo la investigación, pero cambia un poco el ritmo vainilla.
+9. **Nauvis del escenario.** El mapa guardado borra los chunks de Nauvis, así que se genera al llegar. Falta comprobar que `no_enemies_mode` puesto en `start` se respeta, y qué hace `peaceful_mode` con los demoledores de Vulcano.
+10. **Flecha y marca en órbita.** La flecha de la guía y `add_chart_tag` sobre la superficie de una plataforma, con el jugador dentro del centro de mando: sin probar.
+11. **Recetas antes de tiempo.** La patente da las recetas de combustible y oxidante antes de `space-platform-thruster`. Construir propulsores nuevos sigue pidiendo la investigación, pero cambia un poco el ritmo del juego base.
 12. **Pistas a 10 y 20 min.** En órbita se aparta de la regla común de 20 y 40 ([ruinas.md](ruinas.md)). Jorge puede preferir la regla.
 13. **Space Age obligatorio** en `info.json`: las partidas sin la expansión dejan de cargar el mod.
 

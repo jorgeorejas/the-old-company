@@ -268,8 +268,8 @@ Nueve mensajes, de la hora 32 a la 36. Donde hay dos textos, el primero es para 
 | E1 | 32:00, justo después de decidir en el horno | So it burns. Listen to it; it's never sounded that sure of itself. The launch pad's behind the furnace house. | So it goes to them. Twelve wagons of the Company's best iron, rolling downhill for once. The launch pad's behind the furnace house. |
 | E2 | Pista a los 20 min en la plataforma de lanzamiento | The pad's older than I am. The Company used it for one thing: sending iron up to the work, and never bringing anything back down. | (igual) |
 | E3 | 32:30, despega el cohete | That's you going up. Don't look down; it's only the Valley, and it'll still be there. | (igual) |
-| E4 | 33:00, entras en Upcast. Morwen aparece en el hub | I told you I wasn't a recording. I never told you where I was. Relay seven is this station. Welcome upstairs. | (igual) |
-| E5 | 33:10, en el hub (pregunta 6 de 6) | Twelve years up here on my own. Do you want to know why I stayed? | (igual) |
+| E4 | 33:00, entras en Upcast. Morwen aparece en el centro de mando | I told you I wasn't a recording. I never told you where I was. Relay seven is this station. Welcome upstairs. | (igual) |
+| E5 | 33:10, en el centro de mando (pregunta 6 de 6) | Twelve years up here on my own. Do you want to know why I stayed? | (igual) |
 
 **En el juego desde v0.13.0 (apuesta, 19 dic 2026, Claude):** E2 llega a los **10** min de atasco en la plataforma (no a los 20), con la pista nueva **xE2** a los 20 ([epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130)). Una partida vieja sin horno, que no tiene decisión, oye **e1s** en lugar de E1: «Number One's done with, one way or another. The launch pad's behind the furnace house.» Las pistas xU1 y xU2 llegan a los 10 y 20 min de E6. La versión española de E1–E6 está en `locale/es-ES/epilogue.cfg`.
 

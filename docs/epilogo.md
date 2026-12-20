@@ -13,7 +13,7 @@ El epílogo dura unas 4 horas (de la 32 a la 36). Restauras Upcast Station, la e
 | --- | --- |
 | Nombre de la estación | **Upcast Station** (el upcast shaft es el pozo por el que sale el aire de la mina) |
 | Diferencia entre finales | «Finish the work» completa la estación según el plano de la Compañía; «Give it to the villages» la desmonta para los pueblos y viajas en un casco propio |
-| La estación como ruina | El hub funciona y lo demás está en gris; un solo hueco, la planta de oxidante, sin la que los propulsores no arrancan; planos prohibidos mientras sea ruina |
+| La estación como ruina | El centro de mando funciona y lo demás está en gris; un solo hueco, la planta de oxidante, sin la que los propulsores no arrancan; planos prohibidos mientras sea ruina |
 | Dónde está Morwen | En Upcast: el relé 7 es la estación. Al subir la encuentras (amplía el giro de la radio) |
 | Asteroides | Ruta corta Valle–Nauvis con rocas pequeñas y medianas; las torretas de la estación («rock-breakers») las rompen; nada vivo a lo que disparar |
 | Precio de terminar la obra | Los pueblos se quedan en su etapa: siguen pidiendo, ya no crecen |
@@ -35,7 +35,7 @@ El epílogo dura unas 4 horas (de la 32 a la 36). Restauras Upcast Station, la e
 
 1. **32:00, el horno alto.** Se decide el final.
 2. **32:30, la vieja plataforma de lanzamiento.** Un cohete sube al ingeniero y la primera carga.
-3. **33:00, a bordo de Upcast.** Todo gris salvo el hub. Morwen, en persona: «I told you I wasn't a recording. I never told you where I was.»
+3. **33:00, a bordo de Upcast.** Todo gris salvo el centro de mando. Morwen, en persona: «I told you I wasn't a recording. I never told you where I was.»
 4. **33:30, los propulsores muertos.** Falta la planta de oxidante: el acertijo que enseña las plataformas sin tutorial.
 5. **34:30, la obra o el reparto.**
 6. **35:30, salida hacia Nauvis.** Se programa como un horario de tren; las rock-breakers limpian la ruta.

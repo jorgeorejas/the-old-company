@@ -16,7 +16,7 @@ Base: [records.md](records.md) (qué cuenta, ventana, 30 placas, recompensas, ra
 | 4 | Cada comentario de Morwen va atado a la placa que nombra su texto, no a «el primer récord del acto»: m12 cualquier placa del acto I, m23 la placa de Emsbach (carbón, mejor año), m32 el plástico (acto III), m39 el hierro del mejor año, que pasa del acto III al IV, en el horno alto |
 | 5 | La placa de Emsbach es la del **mejor año del carbón** (1.200/min, año 19), en la báscula de Tallyman's Crossing; se destapa cuando despierta la ruina («la báscula cuenta el carbón para los récords») |
 | 6 | Tallyman's Crossing va en Emsbach con origen **(1520, 900)**; el agua solo se rellena en pasillos bajo la vía, no en todo el recuadro |
-| 7 | «Company grade»: para cadenas cuyo producto no gana nada con calidad (carbón, ladrillo, raíl, hormigón), la receta de calidad da la máquina o pieza de esa cadena |
+| 7 | «Company grade»: para cadenas cuyo producto no gana nada con calidad (carbón, ladrillo, vía, hormigón), la receta de calidad da la máquina o pieza de esa cadena |
 | 8 | «The Company Ledger» es una ventana propia: botón en la radio, `/toc-ledger` y clic en cualquier placa |
 | 9 | Al destaparse, cada placa se marca en el mapa (etiqueta) y avisa en el chat; el aviso de las del lavadero espera a que acabe la guía de inicio |
 | 10 | Tallyman's tiene pistas de atasco nuevas, xT1 (20 min, la nombra y la marca) y xT2 (40 min) — **en v0.9.10, 10 y 20 min y solo con las señales investigadas** (apuesta, 18 dic 2026, Claude); la caseta dice qué señales admite y qué investigación las da |
@@ -332,11 +332,11 @@ Claves principales de `[toc-records]` (en / es-ES):
 | Prueba | Qué comprueba |
 | --- | --- |
 | `node test/run.js test/records_test.lua` (nueva) | Máquina de estados con `rate` simulado: `absent → covered → counting → beaten`; la recompensa se da una vez; m12 sale una vez aunque se batan cuatro del acto I; m23 solo con `coal-2`; ocultos enseñan la cifra al 50 %; `setup()` vuelve a dar recompensas perdidas |
-| `test/data_test.lua` (ampliar) | 12 tecnologías `toc-record-*` (una por marca del año) y 18 recetas `toc-grade-*` (12 de mejor año y 6 ocultas), ocultas hasta que se dan; sin calidad, no hay recetas de grado y no falla; categoría en las ensambladoras y no en hornos |
+| `test/data_test.lua` (ampliar) | 12 tecnologías `toc-record-*` (una por marca del año) y 18 recetas `toc-grade-*` (12 de mejor año y 6 ocultas), ocultas hasta que se dan; sin calidad, no hay recetas de grado y no falla; categoría en las máquinas de ensamblaje y no en hornos |
 | `python3 test/locale_check.py` | Claves de `[toc-records]` y un sitio por cada `at` |
 | `python3 -m tools.factorio.e2e_records` (nueva) | **Calibración:** 4 hornos de piedra con mena y carbón durante 12 min; `records.rate("iron-plate")` = 75/min ± 5 %. **Flujo:** despertar el lavadero; las placas `coal-1`, `iron-1`, `copper-1` existen a menos de 6 casillas de su `pos` y sobre tierra; meter 70 placas/min con `LuaFlowStatistics.on_flow` durante 10 min; `iron-1` batida, `toc-record-iron-1` investigada, `force.recipes["iron-plate"].productivity_bonus` = 0,1; m12 en cola; batir `copper-1` no repite m12; etiqueta del mapa cambiada. **Emsbach:** `/toc-sig-wake tallymans-crossing`; aparecen `rail-1` y `coal-2`; 1.300 de carbón/min → `coal-2` batida, m23 en cola, `toc-grade-coal` activa |
 | `e2e_gui` (ampliar) | Botón «Ledger», `/toc-ledger`, clic en una placa abre el libro y no la ventana del combinador; nada se cierra con error |
-| `e2e_act2` (ampliar) | Tallyman's en (1520, 900): cada raíl del spec existe (cuenta exacta; detecta raíles que fallan en silencio sobre agua), ninguno sobre agua; la solución de `ruins.lua` la despierta; xS2 en cola; la placa `rail-1` aparece |
+| `e2e_act2` (ampliar) | Tallyman's en (1520, 900): cada vía del spec existe (cuenta exacta; detecta vías que fallan en silencio sobre agua), ninguna sobre agua; la solución de `ruins.lua` la despierta; xS2 en cola; la placa `rail-1` aparece |
 | `e2e_progress` (ampliar) | Se llega andando a Tallyman's y a cada placa de los actos I y II; Tallyman's da xT1 y xT2 |
 | `e2e_soak` | Con todas las placas de los actos I y II contando, se mantienen 120 UPS |
 | Migración | Partida de v0.9.5 con el lavadero despierto y el acto II en versión 4: al cargar, placas destapadas, Tallyman's puesto, ningún mensaje viejo repetido |
@@ -360,7 +360,7 @@ Claves principales de `[toc-records]` (en / es-ES):
 | Recompensa: tramo al sur | x = 1, y 103 … 119, con tope | x = 1521, y 1003–1019, hasta la orilla |
 
 - **Qué choca y cómo se resuelve:**
-  - La línea de paso cruza el carbón de Emsbach (1510, 950; r 48) por su lado este. Se deja: los raíles van sobre la mena y los taladros caben a los lados. Si en la prueba molesta, se mueve el carbón 40 casillas al oeste en `layout-act2.lua` al siguiente horneado del mapa.
+  - La línea de paso cruza el carbón de Emsbach (1510, 950; r 48) por su lado este. Se deja: las vías van sobre la mena y las perforadoras caben a los lados. Si en la prueba molesta, se mueve el carbón 40 casillas al oeste en `layout-act2.lua` al siguiente horneado del mapa.
   - La vía vieja (solo suelo) llega a (1500, 880), junto a la caseta: el jugador que sigue la vía vieja desde el puente llega a la ruina.
   - El norte de la línea de paso (y 801–829) pasa sobre la boca de una ensenada: hace falta un terraplén.
 - **Agua:** hoy `engine.place` convierte en hierba toda el agua del recuadro de la ruina y **destruye todas las entidades** que hay en él (no solo árboles y rocas; `scripts/signals/engine.lua`); en Emsbach eso rellenaría un trozo de mar de unas 140 × 25 casillas. Se añade al spec un campo `dry` (lista de recuadros relativos) y, si existe, solo se rellenan esos. Para Tallyman's: `{{-3, -101}, {5, 121}}` (pasillo de la línea de paso y el tramo de recompensa) y `{{-131, -3}, {103, 5}}` (pasillo de la báscula). **Cambio de integración (17 dic 2026, Claude):** con `dry`, el motor también despeja entidades solo dentro de los pasillos, y solo cuenta como palancas las señales que caen dentro de ellos (hoy cuenta todas las del recuadro). Así Marrow Bank ([acto3.md](acto3.md)), que cae dentro del recuadro pero fuera de los pasillos, no se borra, y las señales que el jugador ponga para su estación no gastan palancas. Halfway Loop usa lo mismo.
@@ -390,7 +390,7 @@ Es `coal-2`: carbón, mejor año, 1.200/min, año 19, en (1569, 895), al norte d
 
 ### Sprites para arte
 
-Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra aparte, sin piezas vainilla tal cual. Nunca imitar un juego concreto.
+Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra aparte, sin piezas del juego base tal cual. Nunca imitar un juego concreto.
 
 | Sprite | Tamaño | Encargo |
 | --- | --- | --- |
@@ -406,9 +406,9 @@ Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra ap
 
 - **Calidad fija en el resultado de una receta (comprobación A).** Si no existe en 2.1, el plan B pide un banco nuevo, un sprite y un script; el récord del mejor año se retrasa.
 - **Fórmula de `get_flow_count` (comprobación C).** Si se lee mal, todas las placas se baten antes o nunca. La prueba de calibración es obligatoria antes de ajustar cifras.
-- **Cifras del mejor año en el acto II.** 1.200 de carbón/min son unos 40 taladros eléctricos: puede que nadie la bata en el acto II. Es una meta lejana, pero hay que medirla al jugar; [records.md](records.md) ya dice que las cifras se ajustan.
+- **Cifras del mejor año en el acto II.** 1.200 de carbón/min son unas 40 perforadoras eléctricas: puede que nadie la bata en el acto II. Es una meta lejana, pero hay que medirla al jugar; [records.md](records.md) ya dice que las cifras se ajustan.
 - **Productividad en `rail` y `concrete` (comprobación B).** Si hace falta `allow_productivity`, el cambio se ve también fuera del escenario.
-- **Tallyman's sobre el mapa real.** Comprobado en v0.9.10: la línea de la báscula no cierra ningún canal (terraplenes de unas 6 casillas en cada orilla), todos los raíles quedan en tierra o en los pasillos `dry`, y la línea de paso se acortó por el norte para no rellenar mar profundo (`e2e_act2`). Hollow Cross no usa `dry` y sigue igual.
+- **Tallyman's sobre el mapa real.** Comprobado en v0.9.10: la línea de la báscula no cierra ningún canal (terraplenes de unas 6 casillas en cada orilla), todos las vías quedan en tierra o en los pasillos `dry`, y la línea de paso se acortó por el norte para no rellenar mar profundo (`e2e_act2`). Hollow Cross no usa `dry` y sigue igual.
 - **Sitio para el acto III en Emsbach:** resuelto al integrar. Marrow Bank va en (1585, 832), dentro del recuadro de Tallyman's y fuera de sus pasillos `dry`; depende del cambio del motor de arriba.
 - **El tramo al sur de Tallyman's** no lleva a ningún sitio (el viaducto está al este, en y = 856). Se deja por ser lo decidido; se queda: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 - **Tallyman's dormida corta Emsbach.** Sus dos líneas cruzan la isla de lado a lado. Una vía del jugador que las cruce antes de despertarla se encuentra con los trenes fantasma. **Apuesta (18 dic 2026, Claude, v0.9.10):** se tolera; las pruebas solo corren con el jugador cerca, y al despertar las dos líneas son suyas.
@@ -425,7 +425,7 @@ Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra ap
 
 Para quien integre (todo **Apuesta (17 dic 2026, Claude, records-impl.md)**):
 
-- [records.md](records.md): el mejor año del hierro (900/min, año 31) se abre en el acto IV, en el horno alto, no en el III, para que cuadre con m39. Los sitios «Ermita Pit iron works» y «Low Furnaces» pasan a ser el muro de placas de Ermita Halt; «Brickfield road» son las caleras; «Valley line depot» es Tallyman's; «Signal works» es la caseta de Hollow Cross. Los comentarios de Morwen se atan a la placa que nombra su texto. Mejor año del carbón: año 19, en Emsbach. Productos de «Company grade» para carbón, ladrillo, raíl y hormigón.
+- [records.md](records.md): el mejor año del hierro (900/min, año 31) se abre en el acto IV, en el horno alto, no en el III, para que cuadre con m39. Los sitios «Ermita Pit iron works» y «Low Furnaces» pasan a ser el muro de placas de Ermita Halt; «Brickfield road» son las caleras; «Valley line depot» es Tallyman's; «Signal works» es la caseta de Hollow Cross. Los comentarios de Morwen se atan a la placa que nombra su texto. Mejor año del carbón: año 19, en Emsbach. Productos de «Company grade» para carbón, ladrillo, vía y hormigón.
 - [ruinas-senales.md](ruinas-senales.md): sitio de Tallyman's en Emsbach; «tramo de vía al sur» pasa a ser un tramo corto hasta la orilla; pistas xT1 y xT2; campo `dry` en el motor.
 - [radio-guion.md](radio-guion.md) y [radio.md](radio.md): xT1 y xT2 (fuera del guion); m18 cartografía Tallyman's.
 - [prototipo.md](prototipo.md): acto II versión 5; quitar de «Pendiente» Tallyman's, la placa de Emsbach y los sprites cuando se hagan.

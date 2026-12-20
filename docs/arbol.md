@@ -9,7 +9,7 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 
 ## Decisiones
 
-- **Tres clases de nodo.** Vainilla en el laboratorio (casi todo). **Llave:** tecnología de Factorio que sale del laboratorio y solo la devuelve una ruina. **Patente:** tecnología propia (prefijo `toc-`), pequeña, regalada por una ruina o abierta por un pueblo. Sin recetas base nuevas.
+- **Tres clases de nodo.** **Del juego base:** en el laboratorio (casi todo). **Llave:** tecnología de Factorio que sale del laboratorio y solo la devuelve una ruina. **Patente:** tecnología propia (prefijo `toc-`), pequeña, regalada por una ruina o abierta por un pueblo. Sin recetas base nuevas.
 - **Ocho llaves:** Railway, Elevated rail, Circuit network, Fluid wagon, Production science pack, Quality module, Rocket silo y los tres descubrimientos de planeta (cuentan como una).
 - **El mapa manda antes que el candado:** el crudo solo está en la marisma de Ebbwater (acto III), así que el petróleo y la ciencia azul llegan por el disparador normal, sin candado.
 - **Plano inclinado → Railway:** no hay trenes hasta cerrar el acto I; la ciencia verde sigue libre.
@@ -31,7 +31,7 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 | I | Casa de bombas | Patente | Drained seams | +10 % productividad minera |
 | I | Caleras | Patente | Company brickwork | +10 % productividad del ladrillo (ya en el mod) |
 | I | 8 ruinas menores | Mejora | Una mejora del ingeniero cada una | Ver arriba |
-| I | Plano inclinado (cierre) | Llave | Railway | Raíl, locomotora y vagón; 67 tecnologías dependen de ella |
+| I | Plano inclinado (cierre) | Llave | Railway | Vía, locomotora y vagón; 67 tecnologías dependen de ella |
 | II | Hollow Cross Junction | Llave | Elevated rail | Vías elevadas |
 | II | Grindle Row, etapa 2 | Pueblo | Company bakery | Aparece la investigación del pan |
 | II | Tallyman's Crossing | Vía | Tramo al sur | Sin tecnología; la báscula cuenta para récords |
@@ -43,7 +43,7 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 | IV | Horno alto | Llave | Quality module | Calidad de verdad tras la decisión final |
 | IV | Vieja plataforma de lanzamiento (cierre) | Llave | Rocket silo | Abre el epílogo |
 | Epílogo | Upcast Station | Space Age | Space platform, space science | Disparadores normales |
-| Epílogo | Llegada a Nauvis (cierre) | Llave | Vulcanus, Fulgora, Gleba | Luego Space Age normal |
+| Epílogo | Llegada a Nauvis (cierre) | Llave | Vulcano, Fulgora, Gleba | Luego Space Age normal |
 
 <table>
 <tr>
@@ -57,12 +57,12 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 
 Las llaves solo existen en el escenario: las partidas normales de Jorge no cambian.
 
-- `mod/the-old-company/key-list.lua`: la lista de llaves (id, tecnologías vainilla, ruina que la muestra). La leen data y control.
-- `data-final-fixes.lua`: crea `toc-key-<id>` por llave, con `research_trigger = {type = "scripted"}` (Factorio 2.0.69+), los efectos de la vainilla, `enabled = false` y oculta.
+- `mod/the-old-company/key-list.lua`: la lista de llaves (id, tecnologías del juego base, ruina que la muestra). La leen data y control.
+- `data-final-fixes.lua`: crea `toc-key-<id>` por llave, con `research_trigger = {type = "scripted"}` (Factorio 2.0.69+), los efectos de la tecnología del juego base, `enabled = false` y oculta.
 - `scripts/keys.lua`, solo en el escenario:
-  - `setup()` (al empezar y al actualizar el mod): apaga y oculta cada vainilla con llave que aún no esté investigada; lo que depende de ella queda bloqueado. Una partida vieja que ya la tenía cuenta como devuelta.
+  - `setup()` (al empezar y al actualizar el mod): apaga y oculta cada tecnología del juego base con llave que aún no esté investigada; lo que depende de ella queda bloqueado. Una partida vieja que ya la tenía cuenta como devuelta.
   - `tick()` (cada segundo): muestra la llave cuando su ruina cuenta como encontrada (`keys.finders` en `control.lua`: plano inclinado y pozo Maestro por su `discovered_tick`; Hollow Cross al acercarse a 110 casillas).
-  - `grant(nombre_vainilla)`: completa la llave con `LuaForce.script_trigger_research`, deja la vainilla investigada y avisa en el chat («Company patent recovered»). `lib.grant_tech` pasa por aquí, así que una ruina que dé una tecnología con llave la devuelve por su llave.
+  - `grant(nombre_vainilla)`: completa la llave con `LuaForce.script_trigger_research`, deja investigada la tecnología del juego base y avisa en el chat («Company patent recovered»). `lib.grant_tech` pasa por aquí, así que una ruina que dé una tecnología con llave la devuelve por su llave.
 - Textos en `[toc-key]` de `locale/en` y `locale/es-ES` (nombre, descripción y texto del disparador). `test/locale_check.py` comprueba los de cada llave de `key-list.lua`.
 - Para añadir una llave: una línea en `key-list.lua`, sus textos en los dos idiomas y `lib.grant_tech("<vainilla>")` donde despierte su ruina (y un `finder` en `control.lua` si se muestra al encontrarla).
 - Pruebas: `node test/run.js test/keys_test.lua` (cerrar, mostrar, devolver, los tres planetas, partida vieja), `test/data_test.lua` (las llaves en data, 2.0 y 2.1), `e2e_act1` (railway, circuit-network y ciencia morada cerradas al empezar; el plano inclinado devuelve railway) y `e2e_act2` (Hollow Cross devuelve elevated-rail por su llave).
@@ -73,13 +73,13 @@ Precedente oficial: en Fulgora, Recycling se abre al minar una vault ruin.
 
 ## Estado
 
-- Patentes Coal washing y Company brickwork: en el mod. Desde v0.9.9 (apuesta, 17 dic 2026, Claude) no se ven en el árbol hasta que su ruina las da: en gris confundieron en las rondas 1, 2 y 5 de partidas a ciegas («Coal washing» bloqueada parecía «aún no puedo hacer el lavadero», aunque la receta se sabe desde el principio). Las llaves vainilla no cambian.
+- Patentes Coal washing y Company brickwork: en el mod. Desde v0.9.9 (apuesta, 17 dic 2026, Claude) no se ven en el árbol hasta que su ruina las da: en gris confundieron en las rondas 1, 2 y 5 de partidas a ciegas («Coal washing» bloqueada parecía «aún no puedo hacer el lavadero», aunque la receta se sabe desde el principio). Las llaves del juego base no cambian.
 - Llaves (v0.9.1): Railway vuelve con el plano inclinado, Elevated rail con Hollow Cross y Circuit network al encontrar el pozo Maestro. Fluid wagon, Production science pack, Quality module, Rocket silo y los tres planetas están cerradas hasta que existan sus ruinas.
 - Patente Drained seams, mejoras de las ruinas menores e investigaciones de los pueblos: sin hacer.
 
 ## Descartado
 
-Ciencia verde detrás del plano inclinado; plano inclinado sin tecnología; llaves visibles desde el principio; calidad vainilla desde el acto III; ocultar la rama militar.
+Ciencia verde detrás del plano inclinado; plano inclinado sin tecnología; llaves visibles desde el principio; calidad del juego base desde el acto III; ocultar la rama militar.
 
 ## Pendiente
 
