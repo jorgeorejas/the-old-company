@@ -68,7 +68,7 @@ _Los diecisiete iconos del mod y las dos tecnologías, v0.9.5. Los del acto II (
 
 Hasta v0.14.0, los nombres y avisos del mundo eran letras sueltas en el aire (`rendering.draw_text`). Ahora:
 
-1. **El texto va sobre un letrero que se ve como objeto.** Nada flota suelto. Los nombres van pintados en la cara del letrero y se ven siempre, con Alt o sin él (desde v0.15.1; [abajo](#las-letras-siempre-v0152-20-dic-2026-claude)), y los sitios principales también en el mapa (como el nombre de una parada de tren, que Factorio 2.1 enseña en el mapa y al pasar el ratón, no en el suelo).
+1. **El texto va sobre un letrero que se ve como objeto.** Nada flota suelto. Los nombres van pintados en la cara del letrero y se ven siempre, con Alt o sin él (desde v0.15.1; [abajo](#las-letras-siempre-v0151-20-dic-2026-claude)), y los sitios principales también en el mapa (como el nombre de una parada de tren, que Factorio 2.1 enseña en el mapa y al pasar el ratón, no en el suelo).
 2. **Un letrero lleva nombres y avisos fijos, nada más.** Ni cifras, ni recuentos, ni relojes, ni encendido/apagado. El estado va al pasar el ratón (`custom_status`), a las metas, al Ledger, o a un instrumento o icono:
 
 | Qué era texto | Dónde está ahora |

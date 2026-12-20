@@ -108,7 +108,7 @@ Jorge, jugando: «los textos de las señales se ven solo con el alt» (su captur
 
 | Decisión | Dónde | Página |
 | --- | --- | --- |
-| **Apuesta (20 dic 2026, Claude):** las letras pintadas en un letrero (tablón, chapa, placa) y en la franja del tablero de estaciones del horno se ven **siempre, con Alt o sin él**: son parte del objeto, como su esmalte. El estilo aprobado el 19 dic no cambia. Los iconos y vistos encima de algo (el visto de una placa batida, los iconos de la pizarra del Maestro, el visto o la cruz de una parada) siguen **solo con Alt**. Las partidas viejas se repintan al cargar | Rama `signs-always` | [arte.md](arte.md#las-letras-siempre-v0152-20-dic-2026-claude) |
+| **Apuesta (20 dic 2026, Claude):** las letras pintadas en un letrero (tablón, chapa, placa) y en la franja del tablero de estaciones del horno se ven **siempre, con Alt o sin él**: son parte del objeto, como su esmalte. El estilo aprobado el 19 dic no cambia. Los iconos y vistos encima de algo (el visto de una placa batida, los iconos de la pizarra del Maestro, el visto o la cruz de una parada) siguen **solo con Alt**. Las partidas viejas se repintan al cargar | Rama `signs-always` | [arte.md](arte.md#las-letras-siempre-v0151-20-dic-2026-claude) |
 
 ## 20 dic 2026 (primera versión publicable, v0.15.0)
 
