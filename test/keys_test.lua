@@ -42,5 +42,11 @@ T("circuit-network", true); storage.keys = nil
 K.setup()
 check(techs["circuit-network"].researched and storage.keys.granted["circuit-network"], "already researched counts as granted")
 check(not techs["elevated-rail"].enabled, "others still locked")
+
+-- without Space Age there is no elevated rail research and no key for it: granting says nothing
+techs["elevated-rail"], techs["toc-key-elevated-rail"] = nil, nil
+local before = #printed
+check(K.grant("elevated-rail") == true, "still a key: the caller does not try the research itself")
+check(#printed == before, "no line in the chat for a key that is not in the game")
 print("keys:", K.status())
 print("OK keys")

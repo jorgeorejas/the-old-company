@@ -139,7 +139,7 @@ Cosas del Factorio de Steam en el Mac (para `--client`):
 
 ## Mapa guardado en los escenarios
 
-`python3 -m tools.factorio.bake` genera el terreno del Valle sin ruinas (escenario `valley-bake` del mod de pruebas), lo guarda y lo convierte con `--map2scenario`. Después copia el `blueprint.zip` a `the-old-company`, `act-1-debug`, `player-test`, `playthrough` y `blind-play`. Con `--dry-run` lo deja solo en `.factorio-test`. Hay que rehacerlo tras cambiar el terreno o la colocación, y pasar después los e2e. Detalles en [docs/herramientas.md](../../docs/herramientas.md).
+`python3 -m tools.factorio.bake` genera el terreno del Valle sin ruinas (escenario `valley-bake` del mod de pruebas), lo guarda y lo convierte con `--map2scenario`. Después guarda el `blueprint.zip` en `the-old-company`, la única copia en git, y lo reparte con `place_maps` (`server.py`): una copia a `act-1-debug` y un enlace a `player-test`, `playthrough`, `playthrough-villages` y `blind-play`, fuera de git. Cada prueba lo reparte también al arrancar; `python3 -m tools.factorio maps` lo hace solo. Con `--dry-run` lo deja solo en `.factorio-test`. Hay que rehacerlo tras cambiar el terreno o la colocación, y pasar después los e2e. Detalles en [docs/herramientas.md](../../docs/herramientas.md).
 
 ## Semillas del mapa
 

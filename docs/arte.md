@@ -177,6 +177,27 @@ Las seis capturas (1920×1080, zoom 1 y 0,5, con Alt, en inglés; JPG de menos d
 
 **Cargo Ships instalado:** su barca suelta cruzaría el mar entre actos. La tecnología `water_transport` (la barca y las vías de agua; las demás del mod la piden) queda apagada hasta que se abre el acto III (dependencia opcional `? cargo-ships` en `info.json`, `data-final-fixes.lua` y `lib.sea_tech`); hasta entonces sale bloqueada en el árbol. Sin el mod no cambia nada. Ver [mods-prueba.md](mods-prueba.md#con-cargo-ships).
 
+### Pantalán del petrolero (v0.14.10, 20 dic 2026, Claude)
+
+**Apuesta.** El juez a ciegas de las capturas de la quinta pasada vio el petrolero de Saint Orrin flotando a unas 8 casillas del muelle, sin pantalán ni tubo que lo uniera a tierra, y su cubierta roja desnuda (x 1000–1270, y 300–900 de `orrin-quay-tanker_z1.jpg`). Ahora:
+
+- **Pantalán de la Compañía** (`props.py`, `kind jetty`; `toc-prop-jetty`, 10 × 9,6 casillas a 64 px, capa `floor`): estribo de hormigón en el borde del muelle, caballete de madera sobre pilotes con barandilla roja, cabeza de hormigón con línea de algas, defensas de madera y caucho, cuatro bolardos, una caseta y una caja de mangueras. El tubo del petróleo pesado sale de la boca de la tubería subterránea en el borde, corre sobre caballetes con una válvula de compuerta y sube por la columna del brazo.
+- **Brazo de carga** amarillo (brazo interior con su contrapeso, codo, brazo exterior y acoplador), en dos sprites del mismo tamaño y anclaje que el pantalán, en la capa de encima del barco (`lower-object-overlay`): **desplegado** sobre el colector del petrolero mientras está en puerto (`jetty-arm-out`) y **recogido** sobre su columna cuando no (`jetty-arm-stowed`).
+- **Losas sobre el tubo enterrado** (`kind trench`; `toc-prop-pipe-trench`, 40 casillas, capa `floor`): una fila de losas de hormigón gastadas con una tapa de registro de hierro y la franja roja de la Compañía cada 10, del tanque de pesado al estribo. Lo que el jugador construya encima las tapa.
+- **El petrolero, más cerca** (x 2174–2183, a una casilla de la cabeza; era x 2177–2186, a 9 del muelle) y con el colector en la línea del tubo.
+- **Más cubierta en el petrolero:** de cada tubería de carga sale un ramal a cada tapa de tanque con su volante de válvula rojo; entre tapa y tapa, una tapa de limpieza atornillada y un tronco de expansión con su tubo de sondeo; el colector contra incendios rojo a lo largo de cada banda, con un hidrante por tanque; un chigre de amarre a cada extremo de la cubierta de tanques.
+
+Vista previa: [`art/props/tanker-jetty.jpg`](../art/props/tanker-jetty.jpg) (el petrolero a media escala, el pantalán con el brazo recogido y desplegado, las losas). `make_props.py <python con bpy> 48 ship-tanker jetty jetty-arm-stowed jetty-arm-out pipe-trench` los saca. Cómo funciona en el juego: [acto3.md](acto3.md#el-pantalán-del-petrolero-v01410).
+
+| | Antes (v0.14.7) | Ahora |
+| --- | --- | --- |
+| El muelle con el petrolero (zoom 0,5) | ![El petrolero a 8 casillas del muelle](../art/screens/ships/orrin-quay-tanker_z05.jpg) | ![El petrolero en el pantalán, el tubo desde el tanque de pesado](../art/screens/tanker/orrin-quay-tanker_z05.jpg) |
+| El atraque (zoom 1) | ![El petrolero suelto, zoom 1](../art/screens/ships/orrin-quay-tanker_z1.jpg) | ![El brazo de carga desplegado sobre el colector](../art/screens/tanker/orrin-quay-tanker_z1.jpg) |
+| Sin petrolero (zoom 0,5 y 1) | — | ![El pantalán con el brazo recogido, zoom 0,5](../art/screens/tanker/orrin-quay-away_z05.jpg) ![El pantalán con el brazo recogido, zoom 1](../art/screens/tanker/orrin-quay-away_z1.jpg) |
+| La cubierta y el tubo (zoom 1) | — | ![La cubierta del petrolero con ramales, válvulas y colector contra incendios](../art/screens/tanker/orrin-quay-tanker-deck_z1.jpg) ![Las losas del tubo enterrado, del tanque de pesado al pantalán](../art/screens/tanker/orrin-quay-pipe_z1.jpg) |
+
+Las seis capturas (1920×1080, zoom 1 y 0,5, con Alt, en inglés; JPG de menos de 300 KB) están en [`art/screens/tanker/`](../art/screens/tanker/).
+
 ### Medidas a escala real (19 dic 2026, Claude)
 
 Con el cliente de capturas a 1920×1080, sin el suavizado 2× (`--no-aa`, la pantalla no lo hace), en inglés, a zoom 1 y 0,5, con Alt y sin Alt (`tools/factorio/lettering_ref.py` y `screens --res --no-alt --locale --full`, ver [herramientas.md](herramientas.md#capturas)).

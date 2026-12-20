@@ -1,4 +1,40 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.10
+Date: 2026-12-20
+  Changes:
+    - The Company tanker at Saint Orrin quay berths at a jetty instead of floating off the shore: a timber trestle and
+      a concrete head with fenders, and a loading arm that swings out onto the tanker's manifold while it is in port.
+    - The heavy oil tank's oil runs to the jetty in a Company pipe, under the quay, with its cover slabs on the
+      ground.
+    - The tanker's deck has more on it: branch lines and valves to each tank, the fire main, mooring winches.
+  Bugfixes:
+    - A tanker brought in early no longer leaves a second ship drawn at the quay.
+  Info:
+    - Saves from older versions get the jetty and its pipe when loaded, and a tanker in port moves to the jetty.
+---------------------------------------------------------------------------------------------------
+Version: 0.14.9
+Date: 2026-12-20
+  Changes:
+    - Without Space Age there are no elevated rails, so Hollow Cross Junction is now built on the ground: the branch
+      runs south on its own track beside the main line instead of over a bridge. Same puzzle, levers, ghost trains,
+      solution and goal; with Space Age nothing changes.
+  Bugfixes:
+    - Without Space Age, Hollow Cross no longer fails to place its ramp and bridge.
+    - A Company key whose research isn't in the game (elevated rail or quality without Space Age) no longer prints an
+      unknown key in the chat when its ruin wakes.
+    - A game saved without Space Age by an older version, whose Hollow Cross could never wake (its bridge was missing),
+      gets the ground layout when it loads: the branch is laid to the south end with the Company's two signals, and
+      the track east that nothing reached is taken up. A Hollow Cross built on the ground keeps its layout in a game
+      loaded later with Space Age.
+    - The signal box at Hollow Cross on the ground no longer says a train on the main lines, or a signal north of the
+      junction, is "on the branch".
+---------------------------------------------------------------------------------------------------
+Version: 0.14.8
+Date: 2026-12-20
+  Info:
+    - The Valley map is kept once in the mod's source, in The Old Company scenario; the debug scenario gets its copy
+      when the mod is set up. Nothing changes in the game.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.7
 Date: 2026-12-19
   Changes:

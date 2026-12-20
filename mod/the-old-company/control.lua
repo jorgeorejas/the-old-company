@@ -289,6 +289,7 @@ script.on_init(function()
   storage.start_tick = game.tick
   storage.world_text = 3 -- words in the world are lettered on Company signs, instruments are props (lib.sign, lib.prop)
   storage.ships_art = 2   -- the ships of the fifth pass: the collier 10 wide, foam round both (lib.ship)
+  storage.jetty_art = 1   -- the tanker at Saint Orrin's jetty, its pipe to the heavy tank (0.14.10)
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
@@ -296,6 +297,10 @@ script.on_init(function()
     if level.level_name ~= "player-test" then valley_map.first(player) end
   end
 end)
+
+-- each signal ruin's code as it was built (Hollow Cross on the ground or over its bridge): code
+-- tables only, the same on every machine that loads the game
+script.on_load(function() sig.adopt() end)
 
 script.on_configuration_changed(function()
   init_storage()
@@ -337,6 +342,10 @@ script.on_configuration_changed(function()
       epilogue.setup()
     end
   end
+  -- 0.14.9: a signal ruin built by an older version or with other mods (Hollow Cross without
+  -- elevated rails gets its ground layout; one built on the ground keeps it)
+  local ok_sig, err_sig = pcall(sig.migrate)
+  if not ok_sig then log("[the-old-company] signal ruins migration: " .. tostring(err_sig)) end
   -- a save that heard m28 before the LIVE header existed gets it now
   local R = storage.radio
   if R and R.sent and (R.sent.m28a or R.sent.m28b or R.sent.m28c) and not R.live then lib.set_live() end
@@ -391,6 +400,12 @@ script.on_configuration_changed(function()
     pcall(act3.quay.after_ships)
   end
   storage.ships_art = 2
+  -- 0.14.10: the tanker jetty at Saint Orrin quay (apuesta, 20 dic 2026, Claude; docs/arte.md
+  -- «Pantalán»): the jetty and its pipe go in, and the tanker berths at it, not 9 tiles off the quay.
+  if storage.world_built and (storage.jetty_art or 0) < 1 then
+    pcall(act3.quay.after_jetty)
+  end
+  storage.jetty_art = 1
   lib.sea_tech()
   -- a lit house's window glows (review of v0.14.5; it was a flat square, also in the signs
   -- branch's own saves at world_text 3)

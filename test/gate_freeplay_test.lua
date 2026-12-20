@@ -14,6 +14,7 @@ defines = {
 local handlers, nth = {}, {}
 script = {level = {level_name = "freeplay", mod_name = nil},
   on_init = function(f) handlers.init = f end,
+  on_load = function(f) handlers.load = f end,
   on_configuration_changed = function(f) handlers.cc = f end,
   on_event = function(ev, f) handlers[ev] = f end,
   on_nth_tick = function(n, f) nth[n] = f end,

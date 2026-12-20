@@ -7,7 +7,7 @@ Qué cuesta The Old Company encima de la base de un jugador. Jorge preguntó «a
 - **Los scripts del mod cuestan 0,02–0,03 ms por tick** de media sobre una base de unos 5,3–6 ms por tick (170–190 UPS): menos del 0,5 % del tick. Con todo despierto (actos I–IV, la plataforma y Upcast) son 0,03 ms.
 - **El tick entero, con el mod y todo despierto, es el del juego base** dentro del ruido de la máquina: +2 % y +3 % en la última vuelta (−0,3 % y +5 % en la anterior); de una vuelta a otra, el mismo guardado varía hasta un 20 %. El mundo del mod solo (sin base) son 0,16 ms por tick.
 - **Había un tirón de 120 ms una vez por minuto** (los avisos, `scripts/reminders.lua`, buscaban en toda la superficie cinco veces en el mismo tick) y **otro de 9 ms cada segundo** mientras la guía de inicio espera el primer motor de vapor. Arreglados en v0.14.5: el peor tick de scripts pasa de 123 ms a 8,6 ms en la base grande (y de 57 a 9,8 ms en el mundo del mod solo).
-- **Un fallo sin Space Age** (no de rendimiento): sin el DLC no hay vías elevadas y Hollow Cross no puede poner su viaducto (`could not place rail-ramp`). **Pendiente.**
+- **Un fallo sin Space Age** (no de rendimiento): sin el DLC no hay vías elevadas y Hollow Cross no podía poner su viaducto (`could not place rail-ramp`). **Arreglado en v0.14.9:** sin vías elevadas, Hollow Cross se construye a nivel ([ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149)).
 
 ## La base de prueba
 
@@ -86,7 +86,7 @@ También comprueba que la base sigue entera tras el rodaje (la primera versión 
 
 ## Pendiente
 
-- **Hollow Cross sin Space Age:** sin el DLC el juego no tiene `rail-ramp` ni vías elevadas, y Hollow Cross no puede montar su viaducto (`[toc signals] hollow-cross: could not place rail-ramp`, en el registro, no un error que pare el juego). Las pruebas siempre corrían con Space Age; `e2e_perf` lo deja pasar sin Space Age como fallo conocido. O el mod pide Space Age, o Hollow Cross tiene un trazado sin vías elevadas.
+- ~~Hollow Cross sin Space Age~~ (hecho en v0.14.9, 20 dic): sin `rail-ramp`, Hollow Cross se construye con un trazado a nivel ([ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149)); `e2e_perf` ya no deja pasar «could not place» como fallo conocido, y `e2e_vanilla` lo comprueba. Medido tras el arreglo, `e2e_perf --only vanilla,toc-act1,toc-awake --machines 2000 --ticks 600`: 10/10, sin errores en el registro.
 - Medir en un PC de jugador corriente: las cifras de aquí son de un procesador rápido por núcleo.
 
 ## Pruebas de esta medida

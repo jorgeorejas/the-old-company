@@ -56,7 +56,7 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
 
 **Decidido (16 dic 2026, Jorge en tarjeta del chat del proyecto):** guardar el mapa en el escenario, como Story Missions.
 
-- Cada escenario que se juega en el Valle lleva su mapa en `blueprint.zip`: `the-old-company`, `act-1-debug` y, en el mod de pruebas, `player-test`.
+- Cada escenario que se juega en el Valle lleva su mapa en `blueprint.zip`: `the-old-company`, `act-1-debug` y, en el mod de pruebas, `player-test`, `playthrough`, `playthrough-villages` y `blind-play`. Desde v0.14.8 solo el de `the-old-company` está en git; las herramientas copian o enlazan los demás antes de cada prueba ([herramientas.md](herramientas.md#mapa-guardado-en-los-escenarios)).
 - Lo que se guarda es la zona de los actos I a IV (con Samar, Emsbach, Saltmouth y Number One Works) más 256 casillas de margen, sin pasar de los bordes del Valle: 10.224 chunks, 4512 × 2304 casillas (desde v0.10.2; antes, solo los actos I y II: 7797 chunks y 6,5 MB).
   - Ocupa 8,6 MB por escenario. Story Missions ocupa entre 4 y 14 MB por nivel.
   - Una partida nueva arranca en 1 s.

@@ -28,7 +28,7 @@ import sys
 import time
 from pathlib import Path
 
-from .server import MOD_DIR, MOD_NAME, MODS_ON, TEST_MOD_DIR, TEST_MOD_NAME, binary, data_dir
+from .server import MOD_DIR, MOD_NAME, MODS_ON, TEST_MOD_DIR, TEST_MOD_NAME, binary, data_dir, place_maps
 
 SPIKE_MOD_NAME = f"{MOD_NAME}-spike"
 SPIKE_MOD_DIR = Path(__file__).resolve().parent / "test-mod" / SPIKE_MOD_NAME
@@ -37,6 +37,7 @@ TICKS = 60 * 60 * 40
 
 
 def _prepare(g):
+    place_maps()
     (g / "data").mkdir(parents=True, exist_ok=True)
     mods = g / "mods"
     mods.mkdir(exist_ok=True)
