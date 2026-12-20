@@ -61,13 +61,11 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
   assert(kp and #kp.effects == 2 and kp.localised_name[1] == "toc-key.name-planets", "toc-key-planets")
   assert(data.raw.technology["toc-key-fluid-wagon"] == nil, "no key without its vanilla technology")
   print("  keys:", kr.name, kp.name, kr.localised_name[1])
-  -- Cargo Ships' boat stays out of reach until act III opens (lib.sea_tech turns it on)
+  -- Cargo Ships' boat: the data stage leaves it as Cargo Ships defines it, with the mod or without
+  -- (since 0.15.3; data is the same for every game). Our scenario locks it at runtime (lib.sea_tech).
   local wt = data.raw.technology.water_transport
-  if mods["cargo-ships"] then
-    assert(wt.enabled == false and wt.visible_when_disabled == true, "water_transport locked with Cargo Ships")
-  else
-    assert(wt.enabled == nil, "water_transport untouched without Cargo Ships")
-  end
+  assert(wt.enabled == nil and wt.visible_when_disabled == nil and wt.hidden == nil,
+    "water_transport untouched in the data stage (" .. (mods["cargo-ships"] and "with" or "without") .. " Cargo Ships)")
   print("  cargo-ships:", mods["cargo-ships"] or "-", "water_transport enabled:", tostring(wt.enabled))
   -- Company records (record-list.lua): a hidden technology per year's mark, a fixed-quality
   -- recipe per best year where there is quality, in a category only assembling machines take

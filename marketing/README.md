@@ -12,6 +12,7 @@ Lo que no se ha confirmado va como **apuesta**, igual que en [docs/](../docs/REA
 | --- | --- | --- |
 | Logline, pitch de 50 palabras y puntos fuertes | [en/copy.md](en/copy.md) | [es/copy.md](es/copy.md) |
 | Descripción larga para el portal de mods (markdown, ~300 palabras) | [en/mod-portal.md](en/mod-portal.md) | [es/mod-portal.md](es/mod-portal.md) |
+| Ficha del portal de mods lista para subir: resumen, página y galería (la sube `tools/publish.py`; [docs/publicar.md](../docs/publicar.md)) | [portal/](portal/) | [es/portal/](es/portal/) (solo referencia) |
 | Preguntas frecuentes (pacífico, Space Age, multijugador, otros mods) | [en/faq.md](en/faq.md) | [es/faq.md](es/faq.md) |
 | Changelog en el formato de Factorio | [mod/the-old-company/changelog.txt](../mod/the-old-company/changelog.txt) (el que enseña el juego) | [es/changelog.txt](es/changelog.txt) |
 | Posts para r/factorio, Bluesky/X y uno en español (borradores con la voz de Jorge) | [social.md](social.md) | [social.md](social.md) |
@@ -92,6 +93,7 @@ Nada de los textos está inventado; si algo cambia en el juego, cambia aquí.
 
 - **Apuesta:** el texto evita los giros de la radio (el canal en directo, dónde está el relé 7): son la sorpresa del juego.
 - **Apuesta:** se presenta como «story scenario» / «escenario con historia», porque así se juega (Un jugador > Nuevo juego > Escenarios de mods > The Old Company).
-- **Pendiente, decide Jorge:** si se publica en el portal (el PRD lo dejaba fuera de alcance) y si los posts cuentan que el código lo escribe Claude Code y que los sprites se repintan con Vertex AI ([social.md](social.md)).
+- **Publicar en el portal:** Jorge lo pidió el 20 dic 2026 y delegó licencia y ficha; la ficha está en [portal/](portal/) y dice que está hecho con Claude Code y que siete sprites del acto I son maquetas de Blender repintadas con IA (apuesta, [docs/publicar.md](../docs/publicar.md)). Aún no se ha subido.
+- **Pendiente, decide Jorge:** si los posts cuentan que el código lo escribe Claude Code y que los sprites se repintan con Vertex AI ([social.md](social.md)).
 - **Pendiente:** capturas del acto II (Grindle Row, Low Kessick, pozo Maestro) para la galería y el tráiler.
 - **Hecho (0.15.0):** el título de `info.json` es «The Old Company» y su descripción dice qué elegir; ya no dice «prototype».

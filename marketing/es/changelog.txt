@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.3
+Date: 2026-12-20
+  Bugfixes:
+    - Con el mod Cargo Ships instalado, su tecnología de transporte por agua quedaba bloqueada en todas las partidas,
+      también en el modo libre, no solo en The Old Company. Ahora solo se bloquea en el escenario de The Old Company,
+      hasta que se abre el acto III; en cualquier otra partida queda como la tiene Cargo Ships.
+  Info:
+    - Una partida fuera del escenario en la que una versión anterior (de la 0.14.7 a la 0.15.2) había bloqueado el
+      transporte por agua la recupera al cargarla con esta versión.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-20
   Bugfixes:

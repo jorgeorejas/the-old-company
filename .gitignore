@@ -16,3 +16,6 @@ art/icons/options/sheet-vs-official.png
 # the Valley map (tools/factorio/bake.py): tracked once, in the real scenario. The tools link it into
 # the test-mod scenarios, act-1-debug among them (tools/factorio/server.py place_maps).
 !mod/the-old-company/scenarios/the-old-company/blueprint.zip
+
+# the mod zip for the portal (tools/package.py)
+dist/

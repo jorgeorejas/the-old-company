@@ -1,0 +1,9 @@
+{
+  "name": "the-old-company-probe",
+  "version": "0.1.0",
+  "title": "The Old Company: Freeplay probe (tests only)",
+  "author": "Jorge",
+  "factorio_version": "2.1",
+  "description": "Test-only: in a Freeplay game, writes what The Old Company left in the world (surfaces, its GUI elements, drawings, entities, technologies) to script-output, so tools/factorio/e2e_package.py can check the packaged mod stays quiet there. Never installed for play.",
+  "dependencies": ["base", "? the-old-company"]
+}

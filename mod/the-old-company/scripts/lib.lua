@@ -1321,8 +1321,9 @@ end
 
 -- The sea between the acts with Cargo Ships installed (0.14.7; docs/mods-prueba.md): its boat
 -- (water_transport) would cross the sound of act I and the estuary of act III by water. The
--- technology is off from the start (data-final-fixes.lua) and comes on when act III opens (the
--- viaduct rebuilt); until then it shows locked. Nothing happens without the mod.
+-- technology is turned off here when our scenario starts or loads (only here: since 0.15.3 nothing
+-- in the data stage touches it, so other games keep it as Cargo Ships defines it) and comes on when
+-- act III opens (the viaduct rebuilt); until then it shows locked. Nothing happens without the mod.
 lib.SEA_TECHS = {"water_transport"}
 function lib.sea_tech()
   local open = storage.act3 and storage.act3.opened ~= nil
