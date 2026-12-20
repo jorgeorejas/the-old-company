@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.3
+Date: 2026-12-20
+  Bugfixes:
+    - El plano del Valle ya no se abre demasiado grande para la pantalla al empezar una partida (se cortaba en un Mac
+      con pantalla Retina): ocupa como mucho el 85 % del ancho y el 75 % del alto de la pantalla, y el texto de debajo
+      se parte en líneas. Se abre un momento después de llegar, cuando el juego ya sabe cómo es tu pantalla, y
+      vuelve a ajustarse si cambia la ventana o la escala de la interfaz.
+    - La decisión del horno, las ventanas de las obras del acto II, la guía de inicio y las metas no se salen de la
+      pantalla en pantallas pequeñas o con la interfaz muy grande.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.10
 Date: 2026-12-20
   Changes:

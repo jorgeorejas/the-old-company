@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.3
+Date: 2026-12-20
+  Bugfixes:
+    - The Valley map no longer opens too big for the screen at the start of a game (it was cut off on a Mac with a
+      Retina display): it takes at most 85% of the screen's width and 75% of its height, and its caption wraps under
+      it. It opens a moment after you arrive, once the game knows your screen, and fits itself again if the window
+      or the UI scale changes.
+    - The furnace decision, the works windows of Act II, the start guide and the goals stay on the screen on small
+      screens or with a large UI scale.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.10
 Date: 2026-12-20
   Changes:

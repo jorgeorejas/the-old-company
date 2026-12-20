@@ -840,3 +840,16 @@ No se han tocado las citas (lo que dijo Jorge, como «solo el pack ligero», y l
 Pruebas: la comprobación de enlaces de las docs sin enlaces rotos y `locale_check` sin problemas (el locale no cambia).
 
 En la revisión se arreglaron dos concordancias que dejó el cambio de género («las 207 vías, ninguna sobre agua», «más perforadoras… cuántas») y seis sitios donde «del juego base» nombraba algo que solo trae Space Age (la calidad, el centro de mando, el mecanismo de subir al cohete, el disparador de `space-platform`, el ritmo de los propulsores): ahí dice «de Space Age».
+
+## 20 dic: el plano del Valle cabe en la pantalla (v0.15.3)
+
+Jorge empezó una partida en su Mac (Retina, en español): «el mapa aparece demasiado grande al empezar una partida como si fueses a jugar normal». El plano se salía por la derecha y por abajo, y el texto de debajo iba en una sola línea.
+
+- **La causa.** El plano ya intentaba caber (resolución entre escala, menos un margen), pero se abría en `on_player_created`, y ahí el juego dice siempre 1920 × 1080 al 100 % (la API de `LuaPlayer.display_resolution` y `display_scale` lo pone así; los de verdad llegan justo después con `on_player_display_*_changed`). Con esos números salía a su tamaño natural, 1720 × 848, y en la ventana de Jorge (1205 × 756 puntos) no cabía. El texto no tenía ancho máximo y ensanchaba la ventana.
+- **El arreglo** (apuesta de Claude, [decisiones.md](../decisiones.md#20-dic-2026-apuestas-delegadas-v0153-el-plano-cabe-en-la-pantalla)): al llegar, el plano se apunta en `storage.map_due` y se abre en el primer aviso de la pantalla real o en el siguiente segundo (`valley_map.tick`, al final del `on_nth_tick(60)`). Ocupa como mucho el 85 % del ancho y el 75 % del alto en unidades de la interfaz, nunca más que su tamaño natural; el texto se parte al ancho del plano. Si cambia la ventana o la escala, se ajusta otra vez. Va por encima de la radio y de la guía, que se abren en el mismo segundo (antes la radio le tapaba una esquina).
+- **Las otras ventanas.** La decisión del horno y las obras del acto II se ponían a la derecha del centro sin mirar el borde: en la ventana de Jorge se salían. Ahora pasan por `lib.on_screen`, igual que la guía y las metas. Las medidas comunes están en `lib.screen_size` y `lib.fit_size`.
+- **Herramientas.** Con `--gui`, `--res` de `screens.py` fija también la ventana del cliente (`--window-size`). En este Mac el juego trabaja en puntos y la ventana no pasa de la pantalla (1512 × 982), así que no hay captura a 1920 × 1080; y la escala de la interfaz no se pudo fijar desde el `config.ini` del cliente.
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test`, `debug_test`, `gate_freeplay_test` y `keys_test` bien (`control_test` ya fallaba en `main`); `e2e_gui` 28/28 (el paso del plano espera a que se abra y comprueba que cabe), `e2e_act1` 15/15, `e2e_harness` 22/22.
+
+Capturas con el cliente, en español, en `art/screens/mapfit/`: `map-1205x756-es.jpg` (la ventana de Jorge, 2410 × 1512 píxeles, escala automática 75 %) y `map-1291x900-es.jpg`.
