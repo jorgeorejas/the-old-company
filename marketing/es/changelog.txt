@@ -1,4 +1,25 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.0
+Date: 2026-12-20
+  Major Features:
+    - Primera versión publicable: la historia completa, los actos I a IV, los récords de la Compañía y, con Space Age,
+      el epílogo.
+  Changes:
+    - Nuevo juego muestra un solo escenario, The Old Company: la historia completa, del aterrizaje al final. Su
+      descripción dice por dónde empezar, que no hay enemigos y que Space Age es opcional y añade el epílogo.
+    - El escenario de pruebas, con su kit inicial y sus órdenes, ya no está en el mod.
+    - Las órdenes que teletransportan (/toc-goto, /toc-goto-washery) y muestran el estado interno (/toc-status) ya
+      no están en el juego; /toc-map, /toc-radio, /toc-ledger y /toc-board se quedan.
+    - En el modo libre el mod avisa una vez, en el chat, de dónde está la historia. Nada más cambia en el modo libre.
+    - El título, la descripción, la imagen del escenario y el cartel ya no dicen «prototipo».
+    - Imagen del escenario nueva, nítida en Nuevo juego a 1920x1080 (era de 480x270): el petrolero de la Compañía
+      en el pantalán de Saint Orrin. Miniatura del mod nueva: la proa del carbonero con la bodega llena de carbón.
+      Las dos son capturas de la partida con el rótulo de la Compañía.
+  Locale:
+    - El final del acto I, el del acto IV y el ajuste de metas ya no hablan de un prototipo ni solo del acto II.
+  Info:
+    - Necesita base 2.1.0 o posterior.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.10
 Date: 2026-12-20
   Changes:

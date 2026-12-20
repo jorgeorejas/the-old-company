@@ -27,9 +27,10 @@ from pathlib import Path
 
 from . import server
 from .e2e_migrate import extract, use_mods
-from .server import MOD_NAME, Factorio, FactorioError
+from .server import MOD_NAME, TEST_MOD_NAME, Factorio, FactorioError
 
-MODS = ["base", MOD_NAME]
+# the test mod too: the debug scenario (act-1-debug) is in it since 0.15.0
+MODS = ["base", MOD_NAME, TEST_MOD_NAME]
 MINUTE = 3600
 STEP = 300
 WAKE = ["/toc-wake all", "/toc-wake maestro", "/toc-wake halfway", "/toc-wake wells", "/toc-wake quay",

@@ -15,7 +15,7 @@ USAGE = """usage: python -m tools.factorio <command>
   status                            tick, ruin states, radio
   save NAME                         save to the private saves folder
   log [N] [REGEX]                   last lines of the server logs
-  maps                              put the Valley map into act-1-debug and the test scenarios
+  maps                              put the Valley map into the test scenarios (act-1-debug...)
                                     (every test does it; this is for a checkout no test has run in)
   screens [SHOT...] [--at NAME=X,Y[@ZOOM]]... [--setup LUA] [--map] [--client] [--gui] [--branch B] [--save FILE] [--keep]
           [--res WxH] [--no-alt] [--locale L] [--full] [--no-aa]   (text judging: real client)

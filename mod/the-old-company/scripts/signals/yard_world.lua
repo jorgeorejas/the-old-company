@@ -2,7 +2,7 @@
 --
 -- A flat surface with signal ruins side by side, for the ones that are not in
 -- the Valley yet (acts III-IV). Two users:
---   * the debug scenario (act-1-debug): /toc-goto tallymans|longwall|halfway
+--   * the debug scenario (act-1-debug, test-only mod): /toc-goto tallymans|longwall|halfway
 --     builds the yard the first time and takes you there;
 --   * the automatic test scenario "signal-ruins" (tools/factorio/test-mod),
 --     which builds all four ruins at start.

@@ -8,7 +8,7 @@ Land in a valley a mining company abandoned thirty years ago, and bring its ruin
 
 ## Short pitch (50 words)
 
-The Old Company is a story scenario for Factorio 2.1. Its ruins are wordless puzzles: read each dead production line, build the missing piece, and it wakes. Morwen Hale talks you through the Valley by radio, and villages pay in Trust for coal, bricks and bread. Acts I–II are playable.
+The Old Company is a story scenario for Factorio 2.1. Its ruins are wordless puzzles: read each dead production line, build the missing piece, and it wakes. Morwen Hale talks you through the Valley by radio, and villages pay in Trust for coal, bricks and bread. Four acts, a decision at the end and, with Space Age, an epilogue in orbit.
 
 ## Feature bullets
 
@@ -24,4 +24,4 @@ The Old Company is a story scenario for Factorio 2.1. Its ruins are wordless puz
 
 ## Status line (for images and headers)
 
-Prototype · Acts I–II playable · Peaceful
+Four acts and an epilogue · Peaceful · Space Age optional

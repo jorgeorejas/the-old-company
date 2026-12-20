@@ -95,10 +95,36 @@ game = {tick = 0, surfaces = {}, planets = {["toc-valley"] = {create_surface = f
   forces = {player = {set_spawn_position = function() end, chart = function() end, technologies = setmetatable({}, {__index=function(t,k) techs[k]=techs[k] or {}; return techs[k] end})}},
   players = {}, connected_players = {player}, get_player = function() return player end}
 
+local said = {}
+player.print = function(m) said[#said + 1] = type(m) == "table" and m[1] or m end
+game.players = {player}
+
 dofile(MOD .. "control.lua")
--- Outside the mod's scenario nothing may be registered.
+-- In Freeplay (since 0.15.0, apuesta 20 Dec 2026): one chat line per player saying where the story
+-- is, and nothing else: no init, no ticks, no other event.
+local names = {}
+for k in pairs(handlers) do names[#names + 1] = tostring(k) end
+table.sort(names)
+print("freeplay: handlers registered =", table.concat(names, ","), "init =", handlers.init ~= nil)
+assert(#names == 2 and handlers.pc and handlers.cc, "in Freeplay only the hint: on_player_created and on_configuration_changed")
+assert(not handlers.init and next(nth) == nil, "no init and no ticks in Freeplay")
+handlers.pc({player_index = 1})
+assert(#said == 1 and said[1] == "toc-msg.freeplay-hint", "the new player gets the hint")
+handlers.cc({})
+handlers.pc({player_index = 1})
+assert(#said == 1, "the hint only once per player")
+-- a Freeplay save the mod is added to: the players there get it once
+storage = {}
+handlers.cc({})
+assert(#said == 2, "a save the mod is added to gets the hint")
+
+-- In any other game (here Sandbox) nothing at all may be registered.
+handlers = {}
+for k in pairs(nth) do nth[k] = nil end
+script.level = {level_name = "sandbox", mod_name = "base"}
+dofile(MOD .. "control.lua")
 local n = 0
 for _ in pairs(handlers) do n = n + 1 end
-print("freeplay: handlers registered =", n, "init =", handlers.init ~= nil)
-assert(n == 0, "the mod must stay quiet outside its scenario")
+print("sandbox: handlers registered =", n)
+assert(n == 0 and next(nth) == nil, "the mod must stay quiet outside its scenario and Freeplay")
 print("OK gate")

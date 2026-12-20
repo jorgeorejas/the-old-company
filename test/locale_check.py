@@ -47,6 +47,16 @@ for k in sorted(used):
         print('code uses missing key', k); bad += 1
 for k in sorted(u for u in used if u.startswith('toc-radio.')):
     if k not in en: print('radio message without text', k); bad += 1
+# Every folder in the mod's scenarios is an entry players see under Mod scenarios: since 0.15.0
+# there is one, The Old Company. A stray folder (a test scenario, or the map copy git leaves in
+# act-1-debug when a checkout crosses 0.15.0) would show up as a second entry.
+for d in sorted(glob.glob(f'{MOD}/scenarios/*')):
+    if os.path.basename(d) != 'the-old-company':
+        print('stray scenario folder in the mod (players would see it under Mod scenarios):', d); bad += 1
+for lang in ('en', 'es-ES'):
+    keys = load(f'{MOD}/scenarios/the-old-company/locale/{lang}')
+    for k in ('scenario-name', 'description'):
+        if k not in keys: print(f'scenario locale {lang}: missing {k}'); bad += 1
 langs = sorted(os.path.basename(d) for d in glob.glob(f'{MOD}/locale/*'))
 print('languages:', ', '.join(langs), '| keys:', len(en), '| problems:', bad)
 sys.exit(1 if bad else 0)

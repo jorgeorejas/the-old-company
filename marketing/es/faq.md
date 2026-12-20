@@ -2,8 +2,11 @@
 
 Versión inglesa: [../en/faq.md](../en/faq.md).
 
+**¿Cuál elijo?**
+Un jugador > Nuevo juego > Escenarios de mods > **The Old Company**. Es la historia completa y la única entrada que añade el mod.
+
 **¿Está terminado?**
-No del todo. Es un prototipo, pero el arco entero se puede jugar de principio a fin: los actos I a IV (Ermita Head; Cwm Doran, Samar y Emsbach; la costa de Saltmouth; Number One Works), los récords de la Compañía y, con Space Age, el epílogo en órbita, con sus dos finales. Falta pulirlo y probarlo con más gente.
+Sí: la versión 0.15.0 es la primera publicable. El arco entero se juega de principio a fin: los actos I a IV (Ermita Head; Cwm Doran, Samar y Emsbach; la costa de Saltmouth; Number One Works), los récords de la Compañía y, con Space Age, el epílogo en órbita, con sus dos finales.
 
 **¿Hay combate?**
 No. El escenario activa el modo pacífico en el Valle y no hay enemigos. El combate se dejó fuera del diseño a propósito.
@@ -15,7 +18,7 @@ No. Hace falta Factorio 2.1; Space Age es opcional. Con Space Age, el pan y las 
 El escenario está marcado como compatible con multijugador, pero está diseñado y probado para un jugador. El multijugador no es un objetivo y no lo hemos probado. Si lo pruebas, cuéntanos qué se rompe.
 
 **¿Cambia mis otras partidas?**
-No. El mod solo hace algo dentro de su escenario (Jugar > Escenarios > The Old Company). En el modo libre o en cualquier otro escenario no se mete: su planeta está oculto y sus recetas y tecnologías siguen apagadas.
+No. El mod solo hace algo dentro de su escenario (Nuevo juego > Escenarios de mods > The Old Company). En el modo libre o en cualquier otro escenario no se mete: su planeta está oculto y sus recetas y tecnologías siguen apagadas. En el modo libre avisa una vez, en el chat, de dónde está la historia, y nada más.
 
 **¿Puedo usar otros mods?**
 Probablemente, con un pero. Dentro del escenario, cualquier mod que añada recetas o tecnologías puede saltarse las llaves de la Compañía (trenes, vías elevadas, red de circuitos y algunas más solo vuelven con sus ruinas). Los mods de comodidad que no tocan recetas ni tecnologías deberían ir bien, pero no hemos probado una lista. Las conversiones totales (los *overhauls* grandes) no son compatibles.
