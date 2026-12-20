@@ -158,7 +158,7 @@ Lo que añade el epílogo:
 ## Paso 3: el lanzamiento
 
 - Con el cohete listo, la meta dice: «Board the rocket at the pad. Whatever you carry and whatever you load into the rocket goes up with you.» Upcast es la única plataforma en órbita, así que el silo la ofrece como destino.
-- El jugador sube con el mecanismo del juego base de Space Age (montar en el cohete desde el silo). `toc-upcast-boarding` le da el permiso sin investigar ningún planeta.
+- El jugador sube con el mecanismo de Space Age (montar en el cohete desde el silo). `toc-upcast-boarding` le da el permiso sin investigar ningún planeta.
 - E3 (`urgent`) cuando un cohete sale con el jugador dentro: en `on_cargo_pod_started_ascending`, si la cápsula lleva pasajero.
 - No hace falta llevar nada concreto. Si al jugador le falta algo arriba, puede pedirlo desde el centro de mando y el silo lo sube (ver paso 5).
 
@@ -183,7 +183,7 @@ Coordenadas de la superficie de la plataforma, centro de mando en (0, 0), proa a
 
 | Pieza | Posición | Estado | Al pasar el ratón |
 | --- | --- | --- | --- |
-| Centro de mando `space-platform-hub` | (0, 0) | **Funciona** | Juego base |
+| Centro de mando `space-platform-hub` | (0, 0) | **Funciona** | El de Space Age |
 | Puesto de Morwen `toc-relay-seven` | (8.5, −1.5) | Encendido | «Relay 7. Morwen Hale's post. Valley band, live.» |
 | 12 paneles solares | Filas y = −10.5 y −7.5, x = −8.5, −5.5, −2.5, 0.5, 3.5, 6.5 | Dormidos | «Dormant» |
 | 4 postes medianos | Uniendo paneles y línea | Dormidos | — |
@@ -205,7 +205,7 @@ Las tuberías se tienden leyendo las conexiones reales de cada prototipo (`fluid
 
 - `on_player_changed_surface` a la superficie de Upcast → E4 (`urgent`) y, 10 s después, E5 (`urgent`, `ask = 6`).
 - La ventana de la radio pasa de «LIVE» a «LIVE · Upcast Station».
-- Patentes al subir, con su aviso en el chat: `space-platform` (`lib.grant_tech`; su disparador del juego base no salta porque la plataforma no la creó el jugador) y `toc-upcast-propellant`. Con eso la receta del oxidante está abierta: **el acertijo no depende de investigar nada**.
+- Patentes al subir, con su aviso en el chat: `space-platform` (`lib.grant_tech`; su disparador de Space Age no salta porque la plataforma no la creó el jugador) y `toc-upcast-propellant`. Con eso la receta del oxidante está abierta: **el acertijo no depende de investigar nada**.
 - La llave de planetas se hace visible con «Reach Nauvis with Upcast Station» (`keys.finders.upcast` = el jugador ha estado a bordo).
 - Mientras Upcast sea ruina, los planos están prohibidos en ella: en `on_built_entity` / `on_space_platform_built_entity`, un fantasma puesto con un plano en el cursor (`player.is_cursor_blueprint()`) se quita y sale un texto flotante «The Company's drawing only». Lo demás se construye pieza a pieza.
 
@@ -408,7 +408,7 @@ Sin el juego: `test/epilogue_test.lua` (fengari) para el estado de los pasos, el
 8. **Asteroides.** Que un mediano rompa los propulsores o la línea en pleno vuelo. Hay que probarlo con la densidad elegida; si pasa, se bajan los medianos de la ruta.
 9. **Nauvis del escenario.** El mapa guardado borra los chunks de Nauvis, así que se genera al llegar. Falta comprobar que `no_enemies_mode` puesto en `start` se respeta, y qué hace `peaceful_mode` con los demoledores de Vulcano.
 10. **Flecha y marca en órbita.** La flecha de la guía y `add_chart_tag` sobre la superficie de una plataforma, con el jugador dentro del centro de mando: sin probar.
-11. **Recetas antes de tiempo.** La patente da las recetas de combustible y oxidante antes de `space-platform-thruster`. Construir propulsores nuevos sigue pidiendo la investigación, pero cambia un poco el ritmo del juego base.
+11. **Recetas antes de tiempo.** La patente da las recetas de combustible y oxidante antes de `space-platform-thruster`. Construir propulsores nuevos sigue pidiendo la investigación, pero cambia un poco el ritmo de Space Age.
 12. **Pistas a 10 y 20 min.** En órbita se aparta de la regla común de 20 y 40 ([ruinas.md](ruinas.md)). Jorge puede preferir la regla.
 13. **Space Age obligatorio** en `info.json`: las partidas sin la expansión dejan de cargar el mod.
 

@@ -29,7 +29,7 @@ Marcas que se usan en todas las páginas:
 - **Vosotros** para varios y **tú** para el jugador, con el género neutro («te doy la bienvenida», «llevar 10 minutos sin avanzar», no «bienvenido» ni «atascado»).
 - **Léxico de España:** cotilleo, en directo, de media, del juego base, cierre inesperado, gráficos; nada de calcos del inglés («Eso es sincero», «parecen cuidado»). Morwen habla un castellano llano de mayor de pueblo.
 
-**Apuesta (20 dic 2026, Claude):** la regla vale también para la prosa en español de estas docs; las citas, el código y los nombres en inglés que enseñan las pruebas se quedan como están ([decisiones.md](decisiones.md#20-dic-2026-castellano-en-las-docs)).
+**Apuesta (20 dic 2026, Claude):** la regla vale también para la prosa en español de estas docs; las citas, el código y los nombres en inglés que enseñan las pruebas se quedan como están; lo que solo trae Space Age se dice «de Space Age», no «del juego base» ([decisiones.md](decisiones.md#20-dic-2026-castellano-en-las-docs)).
 
 La auditoría que aplicó la regla a todo el texto (v0.14.6) está resumida en [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 

@@ -79,7 +79,7 @@ Precedente oficial: en Fulgora, Recycling se abre al minar una vault ruin.
 
 ## Descartado
 
-Ciencia verde detrás del plano inclinado; plano inclinado sin tecnología; llaves visibles desde el principio; calidad del juego base desde el acto III; ocultar la rama militar.
+Ciencia verde detrás del plano inclinado; plano inclinado sin tecnología; llaves visibles desde el principio; calidad de Space Age desde el acto III; ocultar la rama militar.
 
 ## Pendiente
 
