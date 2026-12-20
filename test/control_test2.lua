@@ -44,7 +44,8 @@ local function new_inv(size)
 end
 local function new_entity(spec)
   local e = {valid = true, name = spec.name, position = {x = spec.position.x or spec.position[1], y = spec.position.y or spec.position[2]},
-    direction = spec.direction or 0, type = TYPES[spec.name] or spec.name, products_finished = 0, fluid = 0}
+    direction = spec.direction or 0, type = TYPES[spec.name] or spec.name, products_finished = 0, fluid = 0,
+    unit_number = #entities + 1000}
   e.surface = spec.surface
   local fuel, chest = new_inv(), new_inv()
   e.destroy = function() e.valid = false end
@@ -202,13 +203,13 @@ inv.insert{name = "coal", count = 900}
 advance(2)
 print("after 2 s: used coal", V.used.coal, "trust", storage.act2.trust, "queue", table.concat(storage.radio.queue, ","))
 advance(20 * 60)
-print("after 20 min: stage", V.stage, "houses", #V.houses, "trust", storage.act2.trust, "m21 queued", storage.radio.queued.m21 or storage.radio.sent.m21)
+print("after 20 min: stage", V.stage, "houses", #V.houses, "trust", storage.act2.trust, "m21 before any brick (0.9.10: nil)", storage.radio.queued.m21 or storage.radio.sent.m21)
 local gf = player.gui.screen.toc_goals
 print("act goals:", storage.goals and storage.goals.cur, "window", gf ~= nil and gf.valid ~= false,
   "depot hover", V.depot.custom_status and V.depot.custom_status.label[1])
 inv.insert{name = "coal", count = 900}; inv.insert{name = "stone-brick", count = 700}
 for _ = 1, 1300 do advance(1); if storage.radio.sent.m21 then break end end
-print("m21 sent:", storage.radio.sent.m21 == true, "ask 2 open:", storage.asks_open[2])
+print("m21 sent once bricks are used:", storage.radio.sent.m21 == true, "bricks used", V.used["stone-brick"], "ask 2 open:", storage.asks_open[2])
 handlers.gc({element = {valid = true, name = "toc_ask_2_b"}, player_index = 1})
 inv.insert{name = "stone-brick", count = 400}
 advance(20 * 60)
@@ -249,3 +250,69 @@ advance(9); print("after run: shift", MS.shift, "state", MS.state, "cage coal", 
 net({{signal = {type = "item", name = "small-lamp"}, count = 5}}); advance(11); print("lamps: shift", MS.shift)
 net({{signal = {type = "item", name = "coal"}, count = 50}}); advance(11); print("coal again: shift", MS.shift, "state", MS.state, "m26", storage.radio.sent.m26 or storage.radio.queued.m26,
   "winder hover", MS.winder.custom_status and MS.winder.custom_status.label[1])
+
+-- COMPANY RECORDS (scripts/records.lua): plates, measuring with the production injected, rewards
+-- once, m12 once, m23 only with the Emsbach plate, the Ledger (radio button, click on a plate)
+local REC = storage.records
+local function st(id) return REC.plates[id] and REC.plates[id].state end
+print("records: wall built", REC.wall_built, "iron-1", st("iron-1"), "copper-1", st("copper-1"), "coal-1", st("coal-1"),
+  "brick-1", st("brick-1"), "coal-2", st("coal-2"))
+local flow = {}
+defines.flow_precision_index = {five_seconds = 0, one_minute = 1, ten_minutes = 2}
+game.forces.player.get_item_production_statistics = function()
+  return {get_flow_count = function(spec)
+    assert(spec.category == "input" and spec.count == false and spec.precision_index == 2, "rate: input, per minute, 10 min")
+    return flow[spec.name] or 0
+  end}
+end
+game.forces.player.add_chart_tag = function() return {valid = true} end
+local m12_before = storage.radio.sent.m12 or storage.radio.queued.m12
+storage.ruins.washery.state = "awake" -- the washery wakes: the Ermita Halt wall and coal-1 count
+local TECH = game.forces.player.technologies
+flow["iron-plate"] = 59; advance(10)
+print("iron 59/min ->", st("iron-1"), "last", REC.plates["iron-1"].last, "hover", REC.plates["iron-1"].entity.custom_status.label[1])
+flow["iron-plate"] = 70; advance(10)
+print("iron 70/min ->", st("iron-1"), "tech", TECH["toc-record-iron-1"].researched, "m12 queued", storage.radio.queued.m12 == true or storage.radio.sent.m12 == true, "before", m12_before)
+-- a second act I plate: no second m12
+storage.radio.queue = {}; storage.radio.queued.m12 = nil; storage.radio.sent.m12 = true
+flow["copper-plate"] = 50; advance(10)
+print("copper 50/min ->", st("copper-1"), "queue after", table.concat(storage.radio.queue, ","))
+flow["coal"] = 2000; advance(10)
+print("coal 2000/min -> coal-1", st("coal-1"), "coal-2 (Emsbach not reached)", st("coal-2"), "m23", storage.radio.queued.m23)
+-- reaching Emsbach (m18 heard): Tallyman's Crossing is in the Valley (since 0.10.0), so its
+-- plates wait for it to wake
+storage.radio.sent.m18 = true; advance(10)
+print("after m18 -> coal-2", st("coal-2"), "rail-1", st("rail-1"))
+assert(st("coal-2") == "absent" and st("rail-1") == "absent", "Emsbach plates wait for Tallyman's to wake")
+-- Tallyman's wakes: the Emsbach plate counts
+storage.sig.ruins["tallymans-crossing"].state = "awake"; advance(10)
+print("Tallyman's awake -> coal-2", st("coal-2"), "rail-1", st("rail-1"), "m23 queued", storage.radio.queued.m23 == true)
+-- rewards given once, and given back by setup if lost
+TECH["toc-record-iron-1"].researched = false
+lib_records = package.loaded["scripts.records"]
+lib_records.setup()
+print("setup gives back a lost reward:", TECH["toc-record-iron-1"].researched)
+-- the Ledger: the radio's button, then a click on a plate
+handlers.gc({element = {valid = true, name = "toc_radio_ledger"}, player_index = 1, button = defines.mouse_button_type.left})
+local lf = player.gui.screen.toc_ledger
+print("ledger button -> open", lf ~= nil and lf.valid, "found caption", lf and lf.toc_ledger_inner.toc_ledger_found.caption[1])
+handlers.gc({element = {valid = true, name = "toc_ledger_close"}, player_index = 1})
+print("close ->", lf.valid)
+handlers.go({entity = REC.plates["iron-1"].entity, player_index = 1})
+lf = player.gui.screen.toc_ledger
+print("click on a plate -> ledger", lf ~= nil and lf.valid)
+-- with the Ledger open, the 10 s reading changes the numbers in place (the list keeps its scroll)
+-- and rebuilds it only when a plate changes state
+flow["rail"] = 7; advance(10)
+local tbl2 = lf.toc_ledger_inner.toc_ledger_pane["toc_ledger_table_2"]
+local cell = tbl2 and tbl2["toc_ledger_you_rail-1"]
+local txt1 = cell and cell["toc_ledger_youtxt_rail-1"] and cell["toc_ledger_youtxt_rail-1"].caption[2]
+flow["rail"] = 12; advance(10)
+local tbl2b = lf.toc_ledger_inner.toc_ledger_pane["toc_ledger_table_2"]
+local txt2 = cell and cell.valid ~= false and cell["toc_ledger_youtxt_rail-1"] and cell["toc_ledger_youtxt_rail-1"].caption[2]
+print("ledger refresh in place:", tbl2 ~= nil and tbl2 == tbl2b, "rail now", txt1, "->", txt2)
+assert(tbl2 ~= nil and tbl2 == tbl2b and txt1 == "7.0" and txt2 == "12", "the Ledger updates its numbers in place")
+flow["rail"] = 40; advance(10)
+local tbl2c = lf.toc_ledger_inner.toc_ledger_pane["toc_ledger_table_2"]
+print("rail beaten -> ledger rebuilt:", tbl2c ~= tbl2b, REC.plates["rail-1"].state)
+assert(tbl2c ~= tbl2b and REC.plates["rail-1"].state == "beaten", "a plate beaten rebuilds the Ledger")

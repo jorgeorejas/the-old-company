@@ -60,7 +60,7 @@ Nada de los textos está inventado; si algo cambia en el juego, cambia aquí.
 | --- | --- |
 | Actos I y II jugables; III, IV, récords y epílogo sin construir | [prototipo.md](../docs/prototipo.md) («Pendiente»); PR 38 abierto con el diseño de III y IV |
 | «Treinta años» | Radio m4 y m15 (`locale/en/radio.cfg`) |
-| Ruinas: ratón, 60 s al ritmo, sin planos dentro, pistas a 20 y 40 min | [ruinas.md](../docs/ruinas.md), «Reglas comunes» |
+| Ruinas: ratón, 60 s al ritmo, sin planos dentro, pistas a 10 y 20 min (desde v0.9.6) | [ruinas.md](../docs/ruinas.md), «Reglas comunes» |
 | Morwen Hale, relé siete, habla de gente y no de mecánicas | [radio.md](../docs/radio.md) |
 | Pueblos, Confianza, tablón de obras, puente de Emsbach | [prototipo.md](../docs/prototipo.md), acto II |
 | Llaves: Railway, Elevated rail, Circuit network | [arbol.md](../docs/arbol.md) |

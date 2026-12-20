@@ -24,10 +24,16 @@ Probably, with a caveat. Inside the scenario, any mod that adds recipes or techn
 Anywhere except inside a ruin. Ruins are puzzles; outside them, build however you like.
 
 **I'm stuck on a ruin.**
-Hover over its machines: they show what goes in, what comes out and what each one accepts. If you are still stuck after 20 minutes, the radio has a hint, and a clearer one at 40.
+Hover over its machines: they show what goes in, what comes out and what each one accepts. If you are still stuck after 10 minutes, the radio has a hint, and a clearer one at 20. The start guide walks you through Act I one ruin at a time, and the Act goals window does the same for Act II.
+
+**Do I have to build trains?**
+Not to start. The first loads for a village can go on foot. From stage 3 a village uses nearly a backpack every half hour, and a train is the easy way: build a train stop within 30 tiles of a village's halt sign (it needs Automated rail transportation; a ring on the ground marks the zone) and another where the train loads. A train that has loaded at another stop is unloaded into the goods shed by the villagers, and what comes by rail earns half as much Trust again. A short line from the nearby ores is enough; a stop's hover says whether it counts.
+
+**Can I turn the help off?**
+Yes, each part on its own, in Settings > Mod settings: the start guide, the Act goals window and the reminders (drills out of ore or fuel, an empty goods shed, research standing still).
 
 **Which languages?**
 English and Spanish.
 
 **How long is it?**
-The full design aims at about 36 hours for the main story. The prototype covers the first two acts; we have not timed a human playthrough yet.
+The full design aims at about 36 hours for the main story. The prototype covers the first two acts; we have not timed a human playthrough yet. AI players testing it blind took between 1 h 08 min and 1 h 56 min of game time for Act I, and one finished Act II at about 4 hours of game time.

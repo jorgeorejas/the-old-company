@@ -1,4 +1,76 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.0
+Date: 2026-12-18
+  Features:
+    - Récords de la Compañía: placas de bronce junto a las viejas obras de la Compañía con la cifra que la Compañía
+      sacó allí, en media de diez minutos. Una placa cuenta cuando sus obras vuelven a funcionar; si la superas, lo
+      que sabía la Compañía es tuyo: +10 % de productividad en esa cadena, o una receta de la Compañía de calidad
+      fija por su mejor año.
+    - Actos I y II: un muro de placas en el apeadero de Ermita (hierro y cobre, se destapan cuando vuelve a
+      funcionar el lavadero), placas en el lavadero, las caleras, el pozo Maestro, Hollow Cross y Grindle Row, y la
+      placa de Emsbach, el mejor año del carbón.
+    - El libro de cuentas de la Compañía recoge cada placa que has encontrado, su cifra y la tuya: botón «Libro» en
+      la ventana de la radio, /toc-ledger o clic en una placa. Al pasar el ratón por una placa ves la meta y tu
+      mejor marca.
+    - Morwen comenta la primera placa que superas y la placa de Emsbach.
+    - La ventana de metas del acto cuenta las placas encontradas y batidas.
+    - Tallyman's Crossing, la segunda ruina de señales, ya está en Emsbach, donde acaba la vía vieja: un cruce a nivel
+      con una báscula de carbón, su caseta de señales, pistas de Morwen a los 10 y 20 minutos de atasco (con las señales
+      ya investigadas), una meta del acto II y, al despertar, el tramo de vía al sur hasta la orilla. Al despertar, sus
+      dos líneas son tuyas.
+    - Su caseta dice también qué señales admite y, si aún no puedes fabricarlas, qué investigación las da.
+    - En Tallyman's Crossing solo gastan palanca las señales sobre la vía de la ruina: las tuyas al lado, no.
+  Bugfixes:
+    - Un tren de una línea corta junto a un pueblo (un lazo con su parada de carga) ya se descarga en el apeadero.
+      Cuenta si ha parado en otra parada desde su última visita al apeadero; un vagón aparcado allí y llenado a mano
+      sigue sin contar.
+    - La nota del primer tren dice todo lo que descargó ese tren, no solo lo del primer segundo.
+    - «Una calle nueva con tus ladrillos» de Morwen espera a los primeros ladrillos que use Grindle Row.
+    - La nota de la piedra de Low Kessick dice distancia, dirección y coordenadas.
+  Changes:
+    - Las paradas cerca del cartel de un pueblo dicen, encima y al pasar el ratón, si son su apeadero. Un tren en el
+      apeadero que no se descarga dice por qué. La zona del apeadero se dibuja en el suelo y en el mapa.
+    - La meta del tren nombra Transporte ferroviario automatizado y dice dónde va cada parada.
+    - Las metas de carbón y ladrillos dicen cuántos minutos faltan y qué hacer mientras.
+    - El aviso de mena dice que es la mena, no el combustible; aviso nuevo de perforadoras sin combustible.
+    - Guía de inicio: la pieza del lavadero quema combustible; tu primer laboratorio enseña los packs de ciencia.
+    - Las vagonetas del plano inclinado dicen que el peso es el número de objetos y que guardan lo que llevan.
+    - El almacén y el huerto de la Compañía dicen su tamaño y lo que necesitan.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.9
+Date: 2026-12-17
+  Bugfixes:
+    - La máquina del pozo Maestro solo tira cuando el cable de la jaula lleva lo que pide la pizarra de turnos.
+    - El acto II acaba una vez, desde la ventana de metas, cuando están todas hechas.
+  Changes:
+    - En la etapa 3 los pueblos gastan mucho más; un tren parado en el apeadero de un pueblo se descarga en el
+      almacén, y lo que llega en tren da la mitad más de Confianza. Meta nueva: 500 mercancías en un apeadero.
+    - Coal washing y Company brickwork no se ven hasta que su ruina las da; Railway dice qué ruina la devuelve.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.8
+Date: 2026-12-17
+  Changes:
+    - Las metas del acto se abren al despertar el plano inclinado; la primera señala la vieja explanación en el mapa.
+    - La caseta de señales de Hollow Cross dice qué trenes se encontraron y dónde; las pruebas fallidas ya no salen
+      como errores.
+    - Marcas del cobre y de las menas de Cwm Doran. Avisos (ajuste propio): menas agotadas, almacenes vacíos,
+      investigación parada.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.7
+Date: 2026-12-17
+  Features:
+    - Ventana de metas del acto II (ajuste propio), con flecha, marca y progreso en vivo.
+  Bugfixes:
+    - Los botones de la primera pregunta de Morwen duraban un segundo.
+  Changes:
+    - El almacén y el tablón de pedidos dicen qué quiere el pueblo y cuánto le falta.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.6
+Date: 2026-12-17
+  Changes:
+    - La guía de inicio cubre todo el acto I (11 pasos). Las piezas dormidas dicen qué entra y qué sale.
+    - Pistas de la radio a los 10 y 20 minutos de atasco (eran 20 y 40). Las ruinas dicen qué devuelven al despertar.
+---------------------------------------------------------------------------------------------------
 Version: 0.9.5
 Date: 2026-12-16
   Features:

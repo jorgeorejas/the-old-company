@@ -34,6 +34,13 @@ for f in glob.glob(f'{MOD}/key-list.lua'):
     for kid, van in re.findall(r'id = "([\w-]+)", vanilla = \{([^}]*)\}', open(f).read()):
         used |= {f'toc-key.desc-{kid}', f'toc-key.trigger-{kid}'}
         if van.count('"') > 2: used.add(f'toc-key.name-{kid}')
+# Company records (record-list.lua): each plate names its chain and its site, and the ruin it
+# waits for (uncover.awake) is a site too
+for f in glob.glob(f'{MOD}/record-list.lua'):
+    text = open(f).read()
+    used |= {f'toc-record-chain.{c}' for c in re.findall(r'chain = "([\w-]+)"', text)}
+    used |= {f'toc-record-site.{a}' for a in re.findall(r'\bat = "([\w-]+)"', text)}
+    used |= {f'toc-record-site.{a}' for a in re.findall(r'awake = "([\w-]+)"', text)}
 used = {u for u in used if not u.endswith('-')}
 for k in sorted(used):
     if k not in en and not k.startswith('toc-state.') and not k.startswith('toc-radio.'):

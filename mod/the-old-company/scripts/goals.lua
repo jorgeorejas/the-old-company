@@ -33,11 +33,11 @@ local function ruin_at(id)
   end
 end
 
-local function hollow_cross()
+local function sig_ruin(id)
   local ok, rs = pcall(sig.ruins)
-  local R = ok and rs and rs["hollow-cross"]
-  return R
+  return ok and rs and rs[id] or nil
 end
+local function hollow_cross() return sig_ruin("hollow-cross") end
 
 local function nl(lines)
   local out = {""}
@@ -56,6 +56,28 @@ local function village_lines(d)
     {"toc-goals.shed-line", village.wants_text(d.id)},
     {"toc-goals.trust-line", village.trust()},
   }
+end
+
+-- How long the village still takes to grow, at its rate with a stocked shed, and something to do
+-- meanwhile (apuesta, 18 Dec 2026, Claude: round 6 found the two 20-minute waits of stages 1 and
+-- 2 felt like waiting; the numbers stay, the goal says how long and what else there is).
+local function wait_lines(d, meanwhile)
+  local l = village_lines(d)
+  local g = village.growth(d.id)
+  if g then
+    local per = village.rate(vstate(d.id).stage, g.good)
+    local left = math.max(0, g.need - g.used)
+    l[#l + 1] = {"toc-goals.wait-line", math.ceil(left / per), g.next, per, village.item_name(g.good)}
+  end
+  if meanwhile then l[#l + 1] = meanwhile() end
+  return l
+end
+
+local function meanwhile_coal() return {"toc-goals.meanwhile-coal"} end
+local function meanwhile_bricks()
+  local m = ruin_at("maestro")
+  return {"toc-goals.meanwhile-bricks", math.floor(lib.dist(GRINDLE, m) / 10 + 0.5) * 10,
+    {"toc-remind.dir-" .. village.compass(GRINDLE, m)}}
 end
 
 local function used(g)
@@ -117,12 +139,12 @@ GO.GOALS = {
    done = function() local v = vstate(GRINDLE.id) return v.first_seen ~= nil or v.first_delivery ~= nil end},
   {id = "coal", params = function() return {grow_need(1)} end, target = function() return shed(GRINDLE) end,
    pins = doran_pins({"coal", "stone", "iron-ore"}),
-   lines = function() return village_lines(GRINDLE) end,
+   lines = function() return wait_lines(GRINDLE, meanwhile_coal) end,
    done = function() return vstate(GRINDLE.id).stage >= 2 end},
   {id = "bricks", params = function() return {grow_need(2)} end, target = function() return shed(GRINDLE) end,
    pins = doran_pins({"coal", "stone"}),
    techs = {"toc-company-bakery"},
-   lines = function() return village_lines(GRINDLE) end,
+   lines = function() return wait_lines(GRINDLE, meanwhile_bricks) end,
    done = function() return vstate(GRINDLE.id).stage >= 3 end},
   {id = "lowkessick", reveal = {"lowkessick"}, target = function() return shed(KESSICK) end,
    lines = function() return village_lines(KESSICK) end,
@@ -139,9 +161,13 @@ GO.GOALS = {
   -- trains matter in act II (apuesta, 17 Dec 2026, Claude, after the round-5 blind playtests):
   -- stage 3 uses nearly a full backpack of coal and bricks every half hour, and the Halts
   -- unload trains into the sheds
+  -- since 0.9.10 it says train stops need Automated rail transportation (round 6 drove a wagon
+  -- to the Halt with no stop), lists that research, and rings the Halt zone on the ground
   {id = "rail", params = function()
-     return {village.rate(3, "coal"), village.rate(3, "stone-brick"), village.RAIL_GOAL}
+     return {village.rate(3, "coal"), village.rate(3, "stone-brick"), village.RAIL_GOAL, village.HALT_R}
    end,
+   techs = {"automated-rail-transportation"},
+   open = function() village.show_halt_zones() end,
    target = function() return halt(GRINDLE) end,
    pins = with_kessick_stone(doran_pins({"coal", "stone"})),
    lines = function()
@@ -162,6 +188,16 @@ GO.GOALS = {
    target = function() local b = L.south.bridge.board return {x = b.x + 0.5, y = b.y + 0.5, r = 8} end,
    lines = function() return {{"toc-goals.trust-of", village.trust(), L.south.bridge.cost}} end,
    done = function() return works.state(L.south.bridge.id).state ~= "broken" end},
+  -- Tallyman's Crossing in Emsbach, past the bridge (since 0.9.10, apuesta, 18 Dec 2026, Claude).
+  -- A save that could not place it (its track was built over) has nothing to wake: done.
+  {id = "tallymans", reveal = {L.tallymans.id}, pins = with_kessick_stone(),
+   target = function()
+     local R = sig_ruin(L.tallymans.id)
+     if R and R.box and R.box.valid then return {x = R.box.position.x, y = R.box.position.y, r = 30} end
+     local o = L.tallymans.origin
+     return {x = o.x - 20, y = o.y - 22, r = 30}
+   end,
+   done = function() local R = sig_ruin(L.tallymans.id) return R == nil or R.state == "awake" end},
   {id = "maestro", reveal = {"maestro"}, pins = with_kessick_stone(), target = function() return ruin_at("maestro") end,
    lines = function()
      local R = storage.ruins and storage.ruins.maestro or {}
@@ -271,6 +307,14 @@ local function show(player, P, idx)
   f.inner.body.caption = body
   f.head.count.caption = count_caption(S, idx)
   local lines = goal.lines and goal.lines()
+  -- the Company plates found so far, once there is one (0.10.0): a count, not a goal
+  local rec = lib.records
+  local found, beaten = 0, 0
+  if rec then found, beaten = rec.count() end
+  if found > 0 then
+    lines = lines or {}
+    lines[#lines + 1] = {"toc-goals.records-line", found, #rec.LIST, beaten}
+  end
   f.inner.lines.visible = lines ~= nil
   if lines then f.inner.lines.caption = nl(lines) end
   f.inner.list.visible = goal.techs ~= nil
@@ -340,6 +384,15 @@ function GO.tick()
     if goal and goal.reveal and not S.revealed[goal.id] then
       S.revealed[goal.id] = true
       lib.reveal(goal.reveal)
+    end
+    -- what a goal shows in the world from when it opens (the Halt ring); later goals keep it
+    for k = 1, (idx or (#GO.GOALS + 1)) do
+      local g = GO.GOALS[k]
+      if g and g.open and not S.opened then S.opened = {} end
+      if g and g.open and not S.opened[g.id] then
+        S.opened[g.id] = true
+        pcall(g.open)
+      end
     end
   end
   local over = not active or (not goal and game.tick - (S.cur_tick or 0) > END_SECONDS * 60)

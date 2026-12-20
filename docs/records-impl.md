@@ -19,7 +19,7 @@ Base: [records.md](records.md) (qué cuenta, ventana, 30 placas, recompensas, ra
 | 7 | «Company grade»: para cadenas cuyo producto no gana nada con calidad (carbón, ladrillo, raíl, hormigón), la receta de calidad da la máquina o pieza de esa cadena |
 | 8 | «The Company Ledger» es una ventana propia: botón en la radio, `/toc-ledger` y clic en cualquier placa |
 | 9 | Al destaparse, cada placa se marca en el mapa (etiqueta) y avisa en el chat; el aviso de las del lavadero espera a que acabe la guía de inicio |
-| 10 | Tallyman's tiene pistas de atasco nuevas, xT1 (20 min, la nombra y la marca) y xT2 (40 min); la caseta dice qué señales admite y qué investigación las da |
+| 10 | Tallyman's tiene pistas de atasco nuevas, xT1 (20 min, la nombra y la marca) y xT2 (40 min) — **en v0.9.10, 10 y 20 min y solo con las señales investigadas** (apuesta, 18 dic 2026, Claude); la caseta dice qué señales admite y qué investigación las da |
 
 ## 0. Comprobaciones antes de construir
 
@@ -32,6 +32,16 @@ Cinco preguntas a la API que deciden detalles. Se resuelven con una prueba corta
 | C | Qué devuelve `LuaFlowStatistics.get_flow_count{name, category = "input", precision_index = ten_minutes}` con `count = false` y con `count = true` | Se elige la fórmula que pasa la prueba de calibración (sección 9) | — |
 | D | ¿`custom_status` de una copia de combinador constante (como `toc-works-board`) sale al pasar el ratón? | Placa = copia de combinador | Placa = `simple-entity-with-owner` y todo el texto en el `draw_text` de encima |
 | E | ¿`player.set_controller{type = defines.controllers.remote, position = p}` abre la vista remota en 2.1? | Botón «Show on map» en el libro | El botón abre el mapa con `player.open_map` si existe; si no, se quita y queda la etiqueta del mapa |
+
+### Resultado de las comprobaciones (18 dic 2026, v0.10.0)
+
+| # | Resultado |
+| --- | --- |
+| A | Sí: `quality_min = quality_max` en el resultado ([epilogo-spike.md](epilogo-spike.md), prueba G). Sin plan B; recetas con `categories = {"toc-company-grade"}` en 2.1 |
+| B | No se probó aparte: se pone `allow_productivity = true` en toda receta que premia un récord (en el acto II solo cambia `rail`), como con `stone-brick`. **Apuesta (18 dic 2026, Claude, prototipo.md)** |
+| C | `count = false` en `ten_minutes` = unidades por minuto (prueba G del spike). Calibración en `e2e_records`: 4 hornos de piedra dan 77,6/min (esperado 75 ± 5 %) |
+| D | `custom_status` se guarda en la copia del combinador y `e2e_records` lo lee (tapada, contando, «hace falta investigar», batida en verde). Que salga al pasar el ratón con ventana falta verlo en una partida de prueba |
+| E | «Show on map» usa `set_controller{type = remote}`; si falla, `open_map`. Falta verlo con ventana |
 
 ## 1. Modelo de datos
 
@@ -64,7 +74,7 @@ return {
    at = "washery", pos = {-722, -211}, uncover = {awake = "washery"},
    reward = {productivity = {"toc-wash-coal"}}},
   {id = "iron-1", item = "iron-plate", mark = 1, act = 1, rate = 60, year = 12,
-   at = "halt", pos = {-972, -246}, uncover = {awake = "washery"}, covered = true,
+   at = "halt", pos = {-973, -246}, uncover = {awake = "washery"}, covered = true,
    reward = {productivity = {"iron-plate"}}},
   {id = "coal-2", item = "coal", mark = 2, act = 2, rate = 1200, year = 19,
    at = "tallymans-crossing", pos = {1569, 895}, uncover = {awake = "tallymans-crossing"},
@@ -111,8 +121,8 @@ Estados: `absent` (aún no está en el mundo), `covered` (está, tapada, no cuen
 | Placa | Cadena | Cifra | Año | Sitio | `pos` | Aparece |
 | --- | --- | --- | --- | --- | --- | --- |
 | `coal-1` | Coal | 90/min | 9 | Lavadero, al sur, junto a la bocamina | (−722, −211) | Al despertar el lavadero |
-| `iron-1` | Iron plate | 60/min | 12 | Muro de placas de Ermita Halt | (−972, −246) | Tapada desde el principio; se destapa al despertar el lavadero |
-| `copper-1` | Copper plate | 45/min | 14 | Muro de placas de Ermita Halt | (−968, −246) | Igual |
+| `iron-1` | Iron plate | 60/min | 12 | Muro de placas de Ermita Halt | (−973, −246) | Tapada desde el principio; se destapa al despertar el lavadero |
+| `copper-1` | Copper plate | 45/min | 14 | Muro de placas de Ermita Halt | (−967, −246) | Igual |
 | `brick-1` | Stone brick | 30/min | 16 | Caleras, al sureste | (−460, −515) | Al despertar las caleras |
 
 **Muro de placas de Ermita Halt.** El apeadero (−970, −236) es solo un nombre en el bosque (las dos partidas de prueba lo notaron). Se construye con el mundo: 6 trozos de `stone-wall` en y = −247,5, de x = −975 a −965 (bloqueados con `lib.lock`, como las ruinas menores), y las dos placas delante, tapadas. Rótulo «Ermita iron works · Low Furnaces» (los dos sitios de la tabla de [records.md](records.md), que no existen en el mapa: ahora son las dos placas del muro). La vía vieja pasa 8 casillas al sur.
@@ -280,10 +290,10 @@ Claves principales de `[toc-records]` (en / es-ES):
 | `plate-desc` | The Company's figure for one chain, as a ten-minute average. Beat it and the Company's know-how is yours. | La cifra de la Compañía para una cadena, en media de diez minutos. Si la superas, lo que sabía la Compañía es tuyo. |
 | `covered` | Under thirty years of soot. Uncovered when __1__ runs again. | Bajo treinta años de hollín. Se destapa cuando __1__ vuelva a funcionar. |
 | `counting` | __1__ · Company: __2__/min (year __3__) · You: __4__/min | __1__ · Compañía: __2__/min (año __3__) · Tú: __4__/min |
-| `beaten` | Beaten: __1__/min at __2__ | Batida: __1__/min a las __2__ |
+| `row-beaten` | Beaten: __1__/min, after __2__ of play | Batida: __1__/min, tras __2__ de partida |
 | `needs` | Needs research: __1__ | Hace falta investigar: __1__ |
 | `reward-prod` | +10 % productivity: __1__ | +10 % de productividad: __1__ |
-| `reward-grade` | Company grade recipe: __1__ (__2__) | Receta «Company grade»: __1__ (__2__) |
+| `reward-grade` | Company grade recipe: __1__ (__2__) | Receta de la Compañía: __1__ (__2__) |
 | `uncovered` | Company plates uncovered: __1__. The Ledger in the radio window lists them. | Placas de la Compañía destapadas: __1__. El libro de la ventana de la radio las recoge. |
 | `beat-note` | Company record beaten: __1__, __2__/min. __3__ | Récord de la Compañía batido: __1__, __2__/min. __3__ |
 | `best-later` | Best year: in the Company's books | Mejor año: en los libros de la Compañía |
@@ -342,6 +352,7 @@ Claves principales de `[toc-records]` (en / es-ES):
   - El norte de la línea de paso (y 801–829) pasa sobre la boca de una ensenada: hace falta un terraplén.
 - **Agua:** hoy `engine.place` convierte en hierba toda el agua del recuadro de la ruina y **destruye todas las entidades** que hay en él (no solo árboles y rocas; `scripts/signals/engine.lua`); en Emsbach eso rellenaría un trozo de mar de unas 140 × 25 casillas. Se añade al spec un campo `dry` (lista de recuadros relativos) y, si existe, solo se rellenan esos. Para Tallyman's: `{{-3, -101}, {5, 121}}` (pasillo de la línea de paso y el tramo de recompensa) y `{{-131, -3}, {103, 5}}` (pasillo de la báscula). **Cambio de integración (17 dic 2026, Claude):** con `dry`, el motor también despeja entidades solo dentro de los pasillos, y solo cuenta como palancas las señales que caen dentro de ellos (hoy cuenta todas las del recuadro). Así Marrow Bank ([acto3.md](acto3.md)), que cae dentro del recuadro pero fuera de los pasillos, no se borra, y las señales que el jugador ponga para su estación no gastan palancas. Halfway Loop usa lo mismo.
 - **Spec:** `M.tallymans_valley` en `scripts/signals/ruins.lua`, igual que `tallymans_crossing` pero con `dry`, la recompensa corta y las pistas. Se registra en el Valle como `hollow_cross_valley` y se quita de la lista del patio de pruebas (`yard.register(rest)`), con el mismo id `tallymans-crossing`. Las partidas viejas de `act-1-debug` que ya tenían Tallyman's en el patio se quedan así; las nuevas lo tienen en el Valle.
+- **Hecho en v0.9.10 (18 dic 2026, Claude):** construida como se describe aquí, con un cambio medido en el juego: la línea de paso empieza en −79 (y = 821) y los trenes de paso salen en −55, porque al norte de y ≈ 813–818 hay mar profundo y la tierra empieza en y ≈ 846 ([ruinas-senales.md](ruinas-senales.md)). La placa `coal-2` y la báscula de récords esperan a los récords.
 - **Partidas viejas (acto II versión 5):** antes de `sig.place`, se mira si hay entidades del jugador en el recuadro. Si no hay, se pone. Si hay, no se pone, se avisa en el registro, y la placa de Emsbach (`coal-2`) va a (1500, 900) (libre más cercano) y se destapa al llegar a Emsbach (m18).
 - **Al pasar el ratón por la caseta:** nombre; «Levers: 3 of 3 in use»; «Admits: rail signal, rail chain signal»; si el jugador aún no puede fabricar señales en cadena, «Rail chain signals come with Automated rail transportation (research)»; tras cada prueba fallida, lo que ya dice el motor («A through train waited 41 s; the limit is 15 s» o «Collision»). Dice qué admite cada pieza, como pide [ruinas.md](ruinas.md), sin decir cuál cambiar.
 - **Al pasar el ratón por cada señal de la Compañía:** «Company signal. Takes a lever.» (ya existe en el motor).
@@ -356,11 +367,13 @@ Claves principales de `[toc-records]` (en / es-ES):
 | Id | Cuándo | en | es-ES |
 | --- | --- | --- | --- |
 | xT1 | 20 min tras encontrarla (o tras despertar Hollow Cross sin encontrarla); `reveal` | Emsbach weighed every ton it sent out, at Tallyman's Crossing, past the channel. Rees kept the weighbridge and the signals both. He said a coal train never minded waiting, as long as it waited in the right place. | Emsbach pesaba cada tonelada que sacaba, en Tallyman's Crossing, al otro lado del canal. Rees llevaba la báscula y las señales. Decía que a un tren de carbón no le importa esperar, siempre que espere donde debe. |
-| xT2 | 40 min | Rees never let the second coal train up to the crossing until the first was off the weighbridge. A train held at his signal cost the Company a minute. A train stood across the through line cost it a great deal more. | Rees nunca dejaba que el segundo tren de carbón llegara al cruce hasta que el primero salía de la báscula. Un tren parado en su señal le costaba un minuto a la Compañía. Uno parado atravesado en la línea de paso le costaba mucho más. |
+| xT2 | 40 min | Rees never let the second coal train up to the crossing until the first was off the weighbridge. A train held at his signal cost the Company a minute. A train stood across the through line cost it a great deal more. | Rees nunca dejaba que el segundo tren de carbón llegara al cruce hasta que el primero salía de la báscula. Un tren parado en su señal le costaba un minuto a la Compañía. Uno atravesado en la línea de paso le costaba mucho más. |
 
 ### La placa de Emsbach (m23)
 
 Es `coal-2`: carbón, mejor año, 1.200/min, año 19, en (1569, 895), al norte de la báscula, junto a sus muros. Se destapa al despertar Tallyman's. Al batirla: m23 y la receta del lavadero poco común. Ver secciones 2, 4 y 6.
+
+**Apuesta (18 dic 2026, Claude, rama `records`, v0.10.0):** los récords se construyeron antes que Tallyman's en el Valle. Mientras Tallyman's no esté en el Valle (`records.in_valley`), `coal-2` y `rail-1` van a sus sitios nominales y se destapan al oír m18 (el jugador ha llegado a Emsbach), en vez de a (1500, 900) como decía el plan para partidas sin sitio. En cuanto Tallyman's entre en el Valle, esperan a que despierte; las ya destapadas siguen contando. Desde v0.10.0 (`records` junto con `tallymans`) Tallyman's está en el Valle: m18 solo destapa estas placas en una partida vieja que no pudo colocar la ruina.
 
 ### Sprites para arte
 
@@ -382,11 +395,11 @@ Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra ap
 - **Fórmula de `get_flow_count` (comprobación C).** Si se lee mal, todas las placas se baten antes o nunca. La prueba de calibración es obligatoria antes de ajustar cifras.
 - **Cifras del mejor año en el acto II.** 1.200 de carbón/min son unos 40 taladros eléctricos: puede que nadie la bata en el acto II. Es una meta lejana, pero hay que medirla al jugar; [records.md](records.md) ya dice que las cifras se ajustan.
 - **Productividad en `rail` y `concrete` (comprobación B).** Si hace falta `allow_productivity`, el cambio se ve también fuera del escenario.
-- **Tallyman's sobre el mapa real.** Las coordenadas salen de una vista a 4 casillas por píxel. Hay que comprobar en el juego que la línea de la báscula no corta del todo ninguno de los dos canales, que los raíles quedan en tierra o en los pasillos `dry`, y sacar captura. El campo `dry` es un cambio pequeño en `engine.place` que afecta a Hollow Cross si se usa mal.
+- **Tallyman's sobre el mapa real.** Comprobado en v0.9.10: la línea de la báscula no cierra ningún canal (terraplenes de unas 6 casillas en cada orilla), todos los raíles quedan en tierra o en los pasillos `dry`, y la línea de paso se acortó por el norte para no rellenar mar profundo (`e2e_act2`). Hollow Cross no usa `dry` y sigue igual.
 - **Sitio para el acto III en Emsbach:** resuelto al integrar. Marrow Bank va en (1585, 832), dentro del recuadro de Tallyman's y fuera de sus pasillos `dry`; depende del cambio del motor de arriba.
 - **El tramo al sur de Tallyman's** no lleva a ningún sitio (el viaducto está al este, en y = 856). Se deja por ser lo decidido; se puede quitar si Jorge quiere.
-- **Tallyman's dormida corta Emsbach.** Sus dos líneas cruzan la isla de lado a lado. Una vía del jugador que las cruce antes de despertarla se encuentra con los trenes fantasma. Hay que decidir al construir si se impide o se tolera (ver [acto3.md](acto3.md#riesgos-abiertos)).
-- **Pistas a los 20 y 40 min.** Las partidas de prueba se perdieron a los 15 min de acabar la guía. Para Tallyman's, xT1 llega 20 min después de Hollow Cross: puede ser tarde. Se mide con `e2e_progress` y con una partida de prueba.
+- **Tallyman's dormida corta Emsbach.** Sus dos líneas cruzan la isla de lado a lado. Una vía del jugador que las cruce antes de despertarla se encuentra con los trenes fantasma. **Apuesta (18 dic 2026, Claude, v0.9.10):** se tolera; las pruebas solo corren con el jugador cerca, y al despertar las dos líneas son suyas.
+- **Pistas a los 20 y 40 min.** Las partidas de prueba se perdieron a los 15 min de acabar la guía. Para Tallyman's, xT1 llega 20 min después de Hollow Cross: puede ser tarde. **Apuesta (18 dic 2026, Claude, v0.9.10):** se adelantan a 10 y 20 min, como el resto de pistas desde v0.9.6, y el reloj no corre hasta investigar Automated rail transportation. Queda medirlo en una partida de prueba.
 - **Placas que distraen.** Que una placa aparezca junto a una ruina recién despierta, en plena guía de inicio, puede despistar al novato. Por eso se retrasa el aviso; aun así, conviene mirarlo en la próxima partida de prueba.
 - **`act-1-debug` viejo** con Tallyman's en el patio: allí no aparece en el Valle. Solo afecta a partidas de depuración.
 - **Placas de los actos III y IV:** alineadas con [acto3.md](acto3.md) y [acto4.md](acto4.md) el 17 dic; si cambian esas páginas, cambia la tabla de la sección 2.

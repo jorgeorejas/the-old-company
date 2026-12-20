@@ -55,6 +55,40 @@ function M.setup(surface)
     if village.state().stage >= 2 then village.unlock(L.village.unlocks) end
     s.version = 4
   end
+  -- v5: Tallyman's Crossing, the second signal ruin, in Emsbach (0.9.10)
+  if (s.version or 1) < 5 then
+    M.place_tallymans(surface)
+    s.version = 5
+  end
+end
+
+-- Tallyman's Crossing in Emsbach. A save from before 0.9.10 may have built there: the ruin
+-- dries and clears its corridors under the track, so it is only placed if nothing of the
+-- player's stands in them (apuesta, 18 Dec 2026, Claude, docs/records-impl.md).
+function M.place_tallymans(surface)
+  local T = L.tallymans
+  local spec = sig_ruins.tallymans_valley
+  local o = T.origin
+  surface.request_to_generate_chunks({x = o.x - 15, y = o.y + 10}, 5)
+  surface.force_generate_chunk_requests()
+  local mine = 0
+  -- the corridors and the patch the engine clears for the signal box
+  local boxes = {}
+  for _, b in ipairs(spec.dry) do boxes[#boxes + 1] = b end
+  local bx, by = spec.box.x, spec.box.y
+  boxes[#boxes + 1] = {{bx - 3, by - 3}, {bx + 3, by + 3}}
+  for _, b in ipairs(boxes) do
+    local area = {{o.x + b[1][1], o.y + b[1][2]}, {o.x + b[2][1], o.y + b[2][2]}}
+    for _, e in pairs(surface.find_entities_filtered{area = area, force = "player"}) do
+      if e.valid and e.type ~= "character" then mine = mine + 1 end
+    end
+  end
+  if mine > 0 then
+    log(("[toc] Tallyman's Crossing not placed: %d of your entities stand on its track in Emsbach"):format(mine))
+    st().tallymans_skipped = mine
+    return nil
+  end
+  return sig.place(surface, spec, o)
 end
 
 function M.tick()
@@ -154,6 +188,9 @@ function M.goto_target(where)
   elseif where == "bridge" then
     local b = L.south.bridge.board
     return {x = b.x - 3, y = b.y + 3}
+  elseif where == "tallymans" or where == L.tallymans.id then
+    local o, bx = L.tallymans.origin, sig_ruins.tallymans_valley.box
+    return {x = o.x + bx.x, y = o.y + bx.y + 4}
   end
   for _, r in pairs(L.ruins) do
     if r.id == where then return {x = r.x, y = r.y + r.h / 2 + 4} end

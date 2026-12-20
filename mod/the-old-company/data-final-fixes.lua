@@ -79,3 +79,137 @@ for i, k in ipairs(require("key-list")) do
     }})
   end
 end
+
+-- Company records (record-list.lua, docs/records-impl.md) ------------------------------------
+-- Mark 1 (the year's mark): a technology per plate, toc-record-<id>, +10 % productivity on the
+-- chain's recipes; disabled and invisible until the scenario grants it (scripts/records.lua).
+-- Mark 2 and the hidden plates: a recipe of fixed quality, toc-grade-<chain>[-x], in a category
+-- of its own that only the assembling machines take (not furnaces: two smelting recipes for one
+-- ore confuse a furnace). Fixed quality = quality_min and quality_max on the result, as the
+-- epilogue spike measured in 2.1 (docs/epilogo-spike.md; quality_change does nothing there).
+-- Without quality (no Space Age) there are no grade recipes: the plate gives its note and radio.
+do
+  local RECORDS = require("record-list")
+  local function base_version()
+    local v = (mods and mods["base"]) or "2.0.0"
+    local a, b = v:match("^(%d+)%.(%d+)")
+    a, b = tonumber(a) or 2, tonumber(b) or 0
+    return a > 2 or (a == 2 and b >= 1)
+  end
+  local IS_21 = base_version()
+
+  -- the prototype that names an item: item, or the entity it places (steel-furnace, rail-support)
+  local function find_item(name)
+    for _, t in ipairs({"item", "rail-planner", "item-with-entity-data", "tool", "capsule", "module"}) do
+      local p = data.raw[t] and data.raw[t][name]
+      if p then return p end
+    end
+  end
+  local function item_icons(name)
+    local p = find_item(name)
+    if not p then return nil end
+    if p.icons then return util.table.deepcopy(p.icons) end
+    return {{icon = p.icon, icon_size = p.icon_size or 64}}
+  end
+  local function item_name(name)
+    return {"?", {"item-name." .. name}, {"entity-name." .. name}}
+  end
+
+  -- technologies: one per mark 1
+  for i, r in ipairs(RECORDS) do
+    if r.mark == 1 and r.reward and r.reward.productivity then
+      local effects = {}
+      for _, rec in ipairs(r.reward.productivity) do
+        local base = data.raw.recipe[rec]
+        if base then
+          effects[#effects + 1] = {type = "change-recipe-productivity", recipe = rec, change = 0.1}
+          -- a recipe's productivity bonus only counts where productivity is allowed (rail and
+          -- concrete are not, in vanilla); as with stone-brick in data.lua, this is global
+          base.allow_productivity = true
+        end
+      end
+      local icons = item_icons(r.item)
+      if #effects > 0 and icons then
+        data:extend({{
+          type = "technology",
+          name = "toc-record-" .. r.id,
+          localised_name = {"toc-records.tech-name", {"toc-record-chain." .. r.chain}, tostring(r.year)},
+          localised_description = {"toc-records.tech-desc", {"toc-record-site." .. r.at}},
+          icons = icons,
+          effects = effects,
+          unit = {count = 1, ingredients = {{"automation-science-pack", 1}}, time = 1},
+          enabled = false,
+          visible_when_disabled = false, -- the scenario shows it when the plate is beaten
+          order = "a-toc-r-" .. string.format("%02d", i),
+        }})
+      end
+    end
+  end
+
+  -- grade recipes: one per mark 2 and per hidden plate
+  local made = false
+  if data.raw.quality and data.raw.quality.uncommon then
+    for _, r in ipairs(RECORDS) do
+      local g = r.reward and r.reward.grade
+      local base = g and data.raw.recipe[g.product]
+      if g and base and data.raw.quality[g.quality] and find_item(g.product) then
+        local amount = 1
+        for _, res in ipairs(base.results or {}) do
+          if res.name == g.product then amount = res.amount or res.amount_max or 1 end
+        end
+        local ingredients = {}
+        for _, ing in ipairs(base.ingredients or {}) do
+          local c = util.table.deepcopy(ing)
+          c.amount = math.ceil((c.amount or 1) * g.times)
+          ingredients[#ingredients + 1] = c
+        end
+        local recipe = {
+          type = "recipe",
+          name = "toc-grade-" .. r.chain .. (r.mark == "x" and "-x" or ""),
+          localised_name = {"toc-records.grade-recipe", item_name(g.product), {"quality-name." .. g.quality}},
+          localised_description = {"toc-records.grade-desc", {"toc-record-site." .. r.at}},
+          enabled = false, -- the scenario turns it on when the plate is beaten
+          energy_required = (base.energy_required or 0.5) * (g.time_mult or 1),
+          ingredients = ingredients,
+          results = {{type = "item", name = g.product, amount = amount, quality_min = g.quality, quality_max = g.quality}},
+          main_product = g.product,
+          allow_productivity = false,
+          allow_quality = false,
+          allow_decomposition = false,
+          order = "z[toc-grade]-" .. r.id,
+        }
+        if IS_21 then recipe.categories = {"toc-company-grade"} else recipe.category = "toc-company-grade" end
+        data:extend({recipe})
+        made = true
+      end
+    end
+  end
+  if made then
+    data:extend({{type = "recipe-category", name = "toc-company-grade"}})
+    for _, n in ipairs({"assembling-machine-1", "assembling-machine-2", "assembling-machine-3"}) do
+      local m = data.raw["assembling-machine"] and data.raw["assembling-machine"][n]
+      if m then
+        m.crafting_categories = m.crafting_categories or {"crafting"}
+        table.insert(m.crafting_categories, "toc-company-grade")
+      end
+    end
+  end
+
+  -- the plates: copies of the constant combinator (hover text = custom_status), placed and
+  -- locked by script; a click opens the Ledger instead of the combinator's window
+  local cc = data.raw["constant-combinator"] and data.raw["constant-combinator"]["constant-combinator"]
+  if cc then
+    for _, name in ipairs({"toc-record-plate", "toc-record-plate-covered"}) do
+      local p = util.table.deepcopy(cc)
+      p.name = name
+      p.minable = nil
+      p.next_upgrade = nil
+      p.fast_replaceable_group = nil
+      p.placeable_by = nil
+      p.flags = {"placeable-neutral", "player-creation", "not-blueprintable", "not-deconstructable",
+        "not-upgradable", "no-copy-paste", "not-rotatable"}
+      p.hidden_in_factoriopedia = true
+      data:extend({p})
+    end
+  end
+end

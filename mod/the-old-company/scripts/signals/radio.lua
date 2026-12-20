@@ -2,7 +2,8 @@
 -- at load, so scripts/radio-messages.lua (owned by the acts) needs no edit.
 -- Words live in locale/*/signals.cfg under [toc-radio].
 -- m19 and m20 are from the approved radio script; xS2-xS4 are prototype
--- proposals for the three later signal ruins, not in the script yet.
+-- proposals for the three later signal ruins, not in the script yet; xT1 and xT2 are
+-- Tallyman's stuck hints (apuesta, 17 Dec 2026, Claude, docs/records-impl.md), and xT1 charts it.
 local MESSAGES = require("scripts.radio-messages")
 
 local LINES = {
@@ -11,6 +12,8 @@ local LINES = {
   xS2 = {n = "new", urgent = true},
   xS3 = {n = "new", urgent = true},
   xS4 = {n = "new", urgent = true},
+  xT1 = {n = "new", reveal = {"tallymans-crossing"}},
+  xT2 = {n = "new", reveal = {"tallymans-crossing"}},
 }
 for id, m in pairs(LINES) do
   if MESSAGES[id] == nil then MESSAGES[id] = m end

@@ -137,6 +137,9 @@ stops after 10 minutes of game time.
        make 50 steel plates) need no labs and finish when you do what they ask, whatever the labs
        are on.
   {"do": "cancel-research", "tech": "lamp"}    take it out of the queue (and what needs it)
+       "tech" takes the name the game shows too ("Company bakery").
+  {"do": "research-list"}                      show the research list in full this turn, each
+       technology with its name for "tech"
   {"do": "click", "button": "NAME"}            click a button on the screen, by the name shown
        as (button: NAME) in the observation. Add "right": true for a right click.
 
@@ -327,7 +330,25 @@ def _p(pos):
     return f"[{f(x)}, {f(y)}]"
 
 
-def render(o, prev=None):
+def tech_ids(actions):
+    """"tech" by the name the game shows ("Company bakery") becomes its internal name
+    (toc-company-bakery), as the research screen would find it (round 7 had to guess)."""
+    L = locale()
+    names = {}
+    for k, v in L.items():
+        if k.startswith("technology-name."):
+            names.setdefault(resolve(v).strip().casefold(), k[len("technology-name."):])
+    for a in actions or []:
+        if isinstance(a, dict) and a.get("do") in ("research", "cancel-research", "research-cancel") and isinstance(a.get("tech"), str):
+            t = a["tech"]
+            if not re.fullmatch(r"[a-z0-9_-]+", t) or t.casefold() in names:
+                hit = names.get(t.strip().casefold())
+                if hit:
+                    a["tech"] = hit
+    return actions
+
+
+def render(o, prev=None, full_research=False):
     """The observation in words. prev: the text of the turn before, so that what stands unchanged
     on the screen turn after turn (the radio's earlier messages, the research list) is said once,
     not again every turn."""
@@ -460,6 +481,10 @@ def render(o, prev=None):
             w("  (Only what you choose goes in the queue. Technologies marked \"done by itself\" below finish without labs"
               " when you do what they ask.)")
         av = R.get("available") or []
+
+        def tname(n):
+            shown = nm("technology", n)
+            return f"{shown} (\"tech\": \"{n}\")" if full_research and shown != n else shown
         if av:
             w("  You can research now:")
             for t in av:
@@ -470,11 +495,11 @@ def render(o, prev=None):
                     verb = {"craft-item": "make", "mine-entity": "mine", "build-entity": "build", "craft-fluid": "make",
                         "capture-spawner": "capture", "send-item-to-orbit": "launch", "create-space-platform": "create a space platform",
                         "scripted": "do what the story asks"}.get(t["trigger"], t["trigger"].replace("-", " "))
-                    w(f"    {nm('technology', t['name'])}: done by itself when you {verb}"
+                    w(f"    {tname(t['name'])}: done by itself when you {verb}"
                       + (f" {cnt}{nm(k, what)}" if what else ""))
                 else:
                     ing = " + ".join(f"{i['amount']} {nm('item', i['name'])}" for i in t.get("ingredients", []))
-                    w(f"    {nm('technology', t['name'])}: {t['units']} × ({ing}), {t['seconds']:g} s each")
+                    w(f"    {tname(t['name'])}: {t['units']} × ({ing}), {t['seconds']:g} s each")
         if R.get("locked"):
             w("  Locked (shown greyed out): " + ", ".join(nm("technology", n) for n in sorted(R["locked"])))
 
@@ -502,7 +527,7 @@ def render(o, prev=None):
     if o.get("map"):
         part("the map", lambda: _map(o["map"], w, nm))
     if prev:
-        out = _unchanged(out, prev)
+        out = _unchanged(out, prev, keep_research=full_research)
     return "\n".join(out)
 
 
@@ -528,19 +553,47 @@ def _crafting(cq, w, nm):
     w("Crafting (in this order): " + "; ".join(parts) + (f" — all done in {cq['seconds']:g} s" if cq.get("seconds") is not None and len(q) > 1 else ""))
 
 
-def _unchanged(out, prev):
-    """Long runs of screen lines that were on the last screen too become one line saying so."""
+# Windows whose lines are never folded into "unchanged": what the player is told to do next.
+NEVER_FOLD = ("(toc_goals,", "(toc_guide,")
+
+
+def _windows(lines):
+    """Each window on the screen (a line "  (name, root)") with its lines, by name."""
+    out, cur = {}, None
+    sec = None
+    for l in lines:
+        if l and not l.startswith(" "):
+            sec = l
+            cur = None
+            continue
+        if sec == "On the screen:" and l.startswith("  (") and not l.startswith("   "):
+            cur = l
+            out[cur] = []
+        elif cur is not None:
+            out[cur].append(l)
+    return out
+
+
+def _unchanged(out, prev, keep_research=False):
+    """Long runs of screen lines that were on the last screen too, in the same place of the same
+    window, become one line saying so. The act goals and the start guide are never folded (round 7
+    saw a changed goals line folded away as unchanged)."""
     old = set(prev.splitlines())
+    old_win = _windows(prev.splitlines())
     lines = "\n".join(out).split("\n")
     res = []
     i = 0
     section = None
+    window, w_start = None, 0
     while i < len(lines):
         l = lines[i]
         if l and not l.startswith(" "):
             section = l
-        # the research list, when it is the same as last turn
-        if l == "  You can research now:" and l in old:
+            window = None
+        if section == "On the screen:" and l.startswith("  (") and not l.startswith("   "):
+            window, w_start = l, i
+        # the research list, when it is the same as last turn (unless asked for in full)
+        if l == "  You can research now:" and l in old and not keep_research:
             j = i + 1
             while j < len(lines) and lines[j].startswith("    "):
                 j += 1
@@ -549,9 +602,17 @@ def _unchanged(out, prev):
                 res.append(f"  You can research now: the same {len(block)} as on your last screen")
                 i = j
                 continue
-        if section == "On the screen:":
+        if section == "On the screen:" and window and window.strip().startswith(NEVER_FOLD):
+            res.append(l)
+            i += 1
+            continue
+        if section == "On the screen:" and window and window in old_win and l != window:
+            # the same line in the same place of the same window, line by line
             j = i
-            while (j < len(lines) and lines[j].startswith("    ") and lines[j] in old and "(button:" not in lines[j]):
+            prev_lines = old_win[window]
+            start = i - w_start - 1
+            while (j < len(lines) and lines[j].startswith("    ") and "(button:" not in lines[j]
+                   and 0 <= start + (j - i) < len(prev_lines) and prev_lines[start + (j - i)] == lines[j]):
                 j += 1
             if j - i >= 6:
                 res.extend(lines[i:i + 2])
@@ -1062,6 +1123,8 @@ def play_turn(name, actions, fresh=False, kit=None):
     lock = _lock(g)
     try:
         turns = _load_turns(g)
+        actions = tech_ids(actions)
+        full_research = any(isinstance(a, dict) and a.get("do") == "research-list" for a in actions or [])
         turns.append({"actions": actions})
         o = _run(g, turns)
         warn = _check_replay(turns[:-1], o)
@@ -1069,8 +1132,8 @@ def play_turn(name, actions, fresh=False, kit=None):
         turns[-1]["fp"] = fps[-1] if fps else None
         # the screen in full is kept, to tell next turn what stood unchanged (the text shown says it once)
         prev = (turns[-2].get("full") or turns[-2].get("text")) if len(turns) > 1 else None
-        full = render(o)
-        text = render(o, prev)
+        full = render(o, full_research=full_research)
+        text = render(o, prev, full_research=full_research)
         foot = [f"(turn took {o['_wall_seconds']} s of real time)"]
         if warn:
             foot.append("WARNING: " + warn)

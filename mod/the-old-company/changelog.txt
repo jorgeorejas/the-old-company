@@ -1,4 +1,72 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.10.0
+Date: 2026-12-18
+  Features:
+    - Company records: bronze plates stand by the Company's old works with the figure the Company once made there,
+      as a ten-minute average. A plate counts once its works run again; beat it and the Company's know-how is
+      yours: +10 % productivity on that chain, or a Company grade recipe of fixed quality for its best year.
+    - Acts I and II: a wall of plates at Ermita Halt (iron and copper, uncovered when the washery runs again),
+      plates at the washery, the limekilns, the Maestro Pit, Hollow Cross and Grindle Row, and the Emsbach plate,
+      coal's best year.
+    - The Company Ledger lists every plate you have found, its figure and yours: Ledger button in the radio window,
+      /toc-ledger, or click a plate. Hover over a plate to see the target and your best.
+    - Morwen remarks on the first plate you beat, and on the Emsbach plate.
+    - The act goals window counts the plates found and beaten.
+    - Tallyman's Crossing, the second signal ruin, now stands in Emsbach, by the end of the old line: a flat crossing
+      with a coal weighbridge, its signal box, Morwen's hints after 10 and 20 minutes stuck (once signals are
+      researched), an act II goal, and the stretch of track south to the shore when it wakes. Both its lines are yours
+      once it is awake.
+    - Its signal box also says which signals it takes, and which research gives them if you can't make them yet.
+    - At Tallyman's Crossing only signals on the ruin's own track take a lever: your own signals beside it don't.
+  Bugfixes:
+    - A train on a short line by a village (a loop with its own loading stop) is now unloaded at the Halt. A train
+      counts once it has stopped at another train stop since its last visit to the Halt; a wagon parked there and
+      filled by hand still doesn't.
+    - The first-train note gives everything that train unloaded, not just the first second's worth.
+    - Morwen's "a new street with your bricks" waits for the first bricks Grindle Row uses.
+    - The note about Low Kessick's stone gives the distance, direction and coordinates.
+  Changes:
+    - Train stops near a village's halt sign say, above them and on hover, whether they are its Halt. A train at the
+      Halt that isn't unloaded says why. The Halt zone is drawn on the ground and the map.
+    - The train goal names Automated rail transportation and says where each stop goes.
+    - The coal and bricks goals say how many minutes are left and what to do meanwhile.
+    - The ore reminder says it's the ore, not the fuel; a new reminder for burner drills that ran out of fuel.
+    - Start guide: the washery's piece burns fuel; your first lab teaches automation science packs.
+    - The incline tubs say weight is the number of items, whatever they are, and that a tub keeps what it carries.
+    - The goods shed and the Company allotment say their size and what they need.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.9
+Date: 2026-12-17
+  Bugfixes:
+    - The Maestro Pit winder only pulls when the cage's own wire carries what the shift board asks.
+    - Act II ends once, from the goals window, when every goal is done.
+  Changes:
+    - Stage 3 villages use much more; a train standing at a village's Halt is unloaded into the goods shed, and
+      goods that come by rail earn half as much Trust again. New goal: 500 goods unloaded at a Halt.
+    - Coal washing and Company brickwork stay hidden until their ruin gives them; Railway shows which ruin gives it.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.8
+Date: 2026-12-17
+  Changes:
+    - The act goals open the moment the incline wakes; the first goal points to the old trackbed, pinned on the map.
+    - The Hollow Cross signal box says which trains met and where; failed runs are no longer printed as errors.
+    - Pins for copper and the Cwm Doran ores. Reminders (own setting): drills out of ore, empty sheds, idle research.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.7
+Date: 2026-12-17
+  Features:
+    - Act goals window for act II (own setting), with arrow, pin and live progress.
+  Bugfixes:
+    - Morwen's first question kept its answer buttons for only a second.
+  Changes:
+    - The goods shed and the demand board say what the village wants and how much is short.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.6
+Date: 2026-12-17
+  Changes:
+    - The start guide covers all of act I (11 steps). Dormant ruin pieces say what goes in and what comes out.
+    - Radio hints after 10 and 20 minutes stuck (were 20 and 40). Ruins say what they give back when they wake.
+---------------------------------------------------------------------------------------------------
 Version: 0.9.5
 Date: 2026-12-16
   Features:

@@ -47,23 +47,45 @@ M.hollow_cross_valley = geo.hollow_cross_spec{
 -- crossing on the weighbridge line must become a chain signal, or the second
 -- coal train stops with its tail across the through line.
 -- Wakes when the through line never waits over 15 s and nothing collides.
+--
+-- In the Valley since 0.9.10 (apuesta, 18 Dec 2026, Claude, docs/records-impl.md):
+-- Emsbach, origin (1520, 900). Emsbach's land runs from y ~846 to ~1033 under the
+-- through line, so the line starts at -79 (y 821), on an embankment over the shallow
+-- inlet, short of the deep sea (the closed design had -99, read off a 4-tiles-a-pixel
+-- view). Only the `dry` corridors under the track are dried and cleared, and only
+-- signals inside them take levers: Marrow Bank (act III) and the player's own
+-- signals in the ruin's box stay safe. The reward is the short stretch south to
+-- the shore (decided), and both lines become the player's track.
 ---------------------------------------------------------------------------
 do
   local X = 1           -- through line (southbound)
   local Y = 1           -- weighbridge line (eastbound)
   local WEIGH_X = 45
-  M.tallymans_crossing = {
+  local NORTH = -79     -- first rail of the through line
+  M.tallymans_valley = {
     id = "tallymans-crossing",
     levers = 3,
-    area = {{-135, -105}, {105, 105}},
+    area = {{-135, -105}, {105, 125}},
+    -- relative boxes: the through line and its reward stretch, the weighbridge line
+    dry = {{{X - 4, NORTH - 2}, {X + 4, 123}}, {{-131, Y - 4}, {103, Y + 4}}},
     box = {x = -20, y = -22},
     limit_s = nil,      -- coal trains may queue
     jam_s = 150,
     msgs = {wake = "xS2"},
-    places = {{X, Y, "crossing"}, {WEIGH_X, Y, "weighbridge"}, {X, -70, "north"}, {-70, Y, "west"},
+    -- stuck hints (apuesta, 17 Dec 2026, Claude, records-impl.md): after the player found it, or
+    -- after Hollow Cross woke if they have not found it yet, and only with signals researched.
+    -- 10 and 20 minutes, like every stuck hint since 0.9.6 (apuesta, 18 Dec 2026, Claude; the
+    -- plan had 20 and 40, from before the blind playtests moved them)
+    hints = {{id = "xT1", min = 10}, {id = "xT2", min = 20}},
+    hints_after = "hollow-cross",
+    hints_tech = "automated-rail-transportation",
+    -- what the box admits on hover, and the research that gives each signal
+    admits = {{name = "rail-signal", tech = "automated-rail-transportation"},
+      {name = "rail-chain-signal", tech = "automated-rail-transportation"}},
+    places = {{X, Y, "crossing"}, {WEIGH_X, Y, "weighbridge"}, {X, -60, "north"}, {-70, Y, "west"},
       {X, 70, "south"}, {90, Y, "east"}},
     build = function(ctx)
-      geo.line_ns(ctx, X, -99, 101)
+      geo.line_ns(ctx, X, NORTH, 101)
       geo.line_ew(ctx, Y, -129, 101)
       geo.signal(ctx, "rail-signal", X, -9, "south")   -- through entry
       geo.signal(ctx, "rail-signal", -9, Y, "east")    -- weighbridge entry (the one to change)
@@ -84,11 +106,16 @@ do
       ctx.label({"toc-sig.clue-frozen"}, X - 6, Y + 5, 1.2, {0.7, 0.8, 0.9, 0.8})
     end,
     reward = function(ctx)
-      geo.line_ns(ctx, X, 103, 181)
-      ctx.label({"toc-sig.restored"}, X + 6, 150, 1.4, {0.6, 0.95, 0.6})
+      -- the stretch south to the shore, with stone blocks for a buffer
+      geo.line_ns(ctx, X, 103, 119)
+      for dx = -1, 1 do ctx.make("stone-wall", X + dx + 0.5, 121.5, nil) end
+      ctx.label({"toc-sig.restored"}, X + 6, 112, 1.4, {0.6, 0.95, 0.6})
+      ctx.label({"toc-sig.to-coast"}, 97, Y - 4, 1.4, {0.6, 0.95, 0.6})
+      -- both lines are the player's now: their rails and the fixed signals can be taken up
+      ctx.hand_over()
     end,
     routes = {
-      through = {spawn = {x = X, y = -75}, dir = D.south, wagons = 2, limit_s = 15,
+      through = {spawn = {x = X, y = -55}, dir = D.south, wagons = 2, limit_s = 15,
         path = {{x = X, y = 95}}},
       coal = {spawn = {x = -100, y = Y}, dir = D.east, wagons = 3, limit_s = nil,
         path = {{x = WEIGH_X, y = Y, wait = 25 * SEC}, {x = 95, y = Y}}},
@@ -180,7 +207,7 @@ M.halfway_loop = geo.halfway_loop_spec{
 }
 
 M.list = {}
-for _, k in ipairs({"hollow_cross", "tallymans_crossing", "longwall_crossing", "halfway_loop"}) do
+for _, k in ipairs({"hollow_cross", "tallymans_valley", "longwall_crossing", "halfway_loop"}) do
   if M[k] then M.list[#M.list + 1] = M[k] end
 end
 

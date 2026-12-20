@@ -1,6 +1,6 @@
 # Diario de creación de The Old Company
 
-Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (17 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (18 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
 
 Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
 
@@ -164,9 +164,88 @@ Para ver si alguien que no conoce el diseño sabe jugar, Claude lanzó partidas 
 
 **Ronda 2 (guía de 11 pasos).** Los dos despertaron 2 de las 3 ruinas del acto I. El lavadero a los 5:54 y 8:35, y las caleras a los 20:54 y 23:47; las dos ya se entendían por los textos al pasar el ratón. Los dos llegaron a investigar Fluid handling (a la 1:40 y 1:45) y se pararon ante la casa de bombas por un límite del arnés, no del juego: el arnés no puede elegir la receta de una máquina de ensamblaje y el motor de la bomba solo sale de una. Puntos flojos que quedaron: la guía mandaba de las caleras a la casa de bombas y de vuelta (850 casillas cada vez), daba el vapor por hecho al poner la caldera y no al dar corriente, no nombraba la investigación de la bomba y no decía qué devuelve cada ruina. Esos cambios también entraron en v0.9.6 como apuestas, en la rama de las pruebas, aún sin PR.
 
-**Ronda 3:** _en curso; pendiente de resultados._
+**Ronda 3 (v0.9.6 con los cambios de las rondas 1 y 2).** Los dos acabaron el acto I: el veterano a la 1:08 de juego y el novato a la 1:34. El plano inclinado fue el único acertijo que confundió (la guía solo decía «míralo y pasa el ratón»). En el acto II se atascaron los dos: sin guía tras el plano inclinado, el tablón de pedidos no enseñaba qué quería el pueblo (dieron con el carbón probando), nada decía cuándo crecería ni para qué servía la Confianza, la primera pregunta de Morwen salió sin botones y caducó sola («Fine. Keep your secrets.»), y el pan horneado en la etapa 2 se pudrió en el almacén porque el pueblo no lo quería aún. El veterano lo dejó a las 2:29 tras 20 min «sin pista»; el novato, a las 3:45, con Grindle Row en la etapa 2. Jorge pidió que Claude jugara el juego él mismo y comprobara que de verdad guía, y todo eso entró en el PR 40 (v0.9.6) y el 41.
+
+**PR 40 (v0.9.6): la guía cubre el acto I.** Lo que salió de las tres primeras rondas, como apuestas: la guía en 11 pasos hasta el plano inclinado (las caleras primero, la casa de bombas con su lista de investigaciones que se marcan al acabar, sin nombrar la pieza), las piezas dormidas dicen qué entra y qué sale, el recuadro marcado dice que falta algo y de qué tamaño, cada ruina dice lo que devuelve al despertar, el vapor cuenta cuando da corriente y las pistas de la radio llegan a los 10 y 20 min. Con el PR llegó el arnés de partidas a ciegas (`tools/factorio/play.py`, escenario `blind-play` del mod de pruebas), que repite toda la partida en cada turno porque Factorio no guarda durante una prueba. Partida completa automática 92/92.
+
+![Paso 10 de la guía, con su lista de investigaciones](../../art/screens/playtest/guide-10-pumphouse.png)
+
+*La casa de bombas en la guía: la investigación nombrada y marcada al terminar, la pieza no (PR 40).*
+
+**PR 41 (v0.9.7): metas del acto II.** Ronda 4: un veterano ciego acabó el acto I en 1:21 y llegó a la meta 8 de 8 del acto II; se paró en el pozo Maestro porque el arnés aún no sabía unir cables. Jorge delegó en Claude las decisiones de diseño, y Claude añadió una ventana de metas para el acto II con flecha, marca y progreso en vivo, y su propio ajuste aparte de la guía; el almacén y el tablón dicen qué quiere el pueblo y cuánto falta, y se arregló el fallo de la pregunta 1: el pueblo usa carbón cada segundo y eso contaba como «respuesta en silencio», así que los botones se iban al segundo. Partida completa 104/104.
+
+![Meta de los ladrillos](../../art/screens/act2-guide/grindle-bricks-goal-goals.png)
+
+*La ventana de metas en Grindle Row, etapa 2 (PR 41).*
+
+**PR 42 (v0.9.8): el acto II se lee hasta el final.** Ronda 5: un veterano ciego **acabó los actos I y II** en 3:56 de juego, unos 330 turnos, sin poner una vía. El novato se quedó en el paso 5 por un fallo del arnés (marcas del mapa con icono de objeto), arreglado en el mismo PR. Cambios: las pruebas fallidas de Hollow Cross ya no salen como errores y la caseta de señales dice qué trenes se encontraron y dónde; las metas se abren en cuanto despierta el plano inclinado (antes había 20 min sin nada en pantalla); la primera meta propone el tren por la vieja explanación, con marcas; marcas de cobre y de las menas de Cwm Doran; avisos de perforadoras sin mena, almacenes vacíos e investigación parada. El arnés aprendió cables, combinadores, vías, paradas y horarios.
+
+**PR 43 (v0.9.9): el acto II cierra una vez y los trenes pagan.** Lo que dejó la ronda 5: el pozo Maestro despertaba con solo la pizarra cableada (la máquina sumaba sus dos cables; la revisión probó 13 cableados en el juego real), el Maestro decía «fin del acto II» con las metas en 4 de 8, y nadie necesitó un tren. Ahora el acto acaba desde las metas, la etapa 3 gasta casi una mochila cada media hora, y un tren parado en el apeadero de un pueblo se descarga solo en el almacén con la mitad más de Confianza; meta nueva de 500 mercancías en un apeadero. Las patentes de ruina ya no salen en gris hasta que se dan, y Railway dice qué ruina la devuelve. Partida completa 117/117.
+
+![Un tren en el apeadero](../../art/screens/act2-close/halt-train.png)
+
+*El primer tren descargado en el apeadero de Grindle Row (PR 43).*
+
+**Ronda 6 (v0.9.9).** Los dos tendieron vía y descargaron un tren en Grindle Row. El veterano acabó el acto I a la 1:23 y su primer tren llegó a las 2:20 («SURPRISE/DELIGHT moment», apuntó); el novato acabó el acto I a la 1:56, tendió 300 casillas de vía con el planificador y su tren llegó a las 2:54. Los dos pararon porque el arnés, con dos partidas a la vez y más de tres horas de juego, tardaba 15–20 min por turno. Quedaron pendientes: la meta no decía que el apeadero necesita una parada ni que la parada pide Automated rail transportation; la frase de la calle nueva sonaba sin ladrillos; «run out of Coal» en una perforadora de combustión parecía falta de combustible; un tren de 1.000 de carbón «descargó 200» y volvió vacío; y el arnés escondió los botones de la primera pregunta al resumir la radio.
+
+**PR 44: prueba de riesgos del epílogo.** El epílogo era lo más arriesgado del diseño (PR 38), así que se probó en el juego antes de construir los actos III y IV, sin ventana, con Space Age, en un escenario y un mod solo de pruebas. 38 de 42 comprobaciones pasan: el Valle como planeta al que se llega, la plataforma Upcast en órbita con ruta a Nauvis, lanzar al jugador en un cohete, la cápsula en un punto exacto, la llave de planetas, la pantalla de victoria, calidad fija para los récords y cables en postes bloqueados. Ninguno de los 4 fallos bloquea el epílogo; los cambios al diseño están en [epilogo-spike.md](../epilogo-spike.md) como apuestas.
 
 Las lecciones se aplicaron también al diseño de los actos III y IV que Jorge delegó en Claude ese día (PR 38, abierto, todo como apuesta): cada ruina dice al pasar el ratón qué entra y qué sale, el hueco dice que falta algo y siempre hay una meta siguiente visible.
+
+## 18 dic: un tren que no se descargaba (v0.9.10)
+
+**Ronda 7 (v0.9.9, un veterano al que le gustan los trenes).** Acabó el acto I a la 1:29 y llegó a la meta 6 de 9 del acto II, la del tren. Tendió un lazo de unas 170 vías junto a Grindle Row, una parada de carga «Doran pickup» con una cinta y una parada junto al cartel del apeadero, la renombró «Grindle Row Halt» y la movió hasta que el vagón quedó sobre el cartel. El tren llegó con 1.200 ladrillos y 30 conservas y no se descargó nada: contador 0 de 500, ningún aviso. Era la regla de v0.9.9 contra vagones llenados a mano, que pedía haber visto el tren a 100 casillas del cartel; un lazo local nunca llega. Se quedó ahí.
+
+La prueba del acto II reproduce ahora ese lazo (mismas paradas, la del apeadero en (681, −49)), y la regla es otra: un tren se descarga si ha parado en otra parada desde su última visita al apeadero. Cuenta cualquier línea honrada y sigue sin contar un vagón aparcado y llenado a mano. Las paradas cerca del cartel dicen si son el apeadero, un tren que no se descarga dice por qué, el círculo del apeadero se ve en el suelo, y la nota del primer tren dice el total (el «200» de la sexta ronda era solo el primer segundo; los 1.000 habían entrado en el almacén). Con lo que quedaba de la sexta ronda: la meta del tren nombra Automated rail transportation, la frase de la calle nueva espera a los ladrillos, las metas de carbón y ladrillos dicen cuánto falta y qué hacer mientras, el aviso de mena dice que es la mena y hay otro de perforadoras sin combustible, y el plano inclinado dice que cuenta objetos (se decidió decirlo y no pasar a pesos). En el arnés, `research` acepta el nombre que enseña el juego y `research-list` da la lista entera; el texto roto de las llaves («when you scripted») y el ratón que solo encontraba el almacén cerca de su centro están arreglados. Todo como apuesta ([prototipo.md](../prototipo.md), [pueblos.md](../pueblos.md)). Pruebas: acto II 27/27 (con el lazo), partida completa 120/120, acto I 14/14.
+
+La revisión de la misma versión encontró tres cosas. El nombre del almacén en el juego se había cambiado por su descripción entera (la descripción nueva iba en la línea del nombre); vuelve a llamarse «Goods shed» y la descripción va donde toca. Un tren con horario que esperaba ante una señal cerca del apeadero contaba como parado en él, y al llegar luego a la parada ya no se descargaba; ahora un tren con horario solo está en una parada cuando la parada lo retiene, y la búsqueda por cercanía queda para los trenes en manual. Y la primera parada puesta junto a un cartel se rotulaba dos veces. Una partida guardada con v0.9.9 (un tren aparcado con el registro viejo de «visto lejos») carga sin errores y el tren se descarga.
+
+## 18 dic: los récords de la Compañía (v0.10.0)
+
+Líneas 5 y 6 del orden de construcción ([prototipo.md](../prototipo.md)), en la rama `records`, con las decisiones de diseño delegadas en Claude. Un primer intento se cortó a medias por un error de red y dejó tres ficheros sin terminar (la lista de placas, el script y las recetas); se revisaron, se quedó casi todo y se acabó.
+
+- **Qué entró:** las 30 placas en una lista de datos (`record-list.lua`), las de los actos I y II en el mundo (un muro de placas en Ermita Halt, que hasta ahora era solo un nombre en el bosque, y la placa de Emsbach del mejor año del carbón), la medida (media de 10 min de lo producido en el Valle), las recompensas (tecnologías ocultas de +10 % y recetas de calidad fija), el libro de cuentas de la Compañía, m12 y m23, y una línea de placas en la ventana de metas.
+- **Lo que decidió la prueba de riesgos del epílogo:** la fórmula de la medida (`count = false` ya da unidades por minuto) y la calidad fija (`quality_min = quality_max`) venían comprobadas de [epilogo-spike.md](../epilogo-spike.md); aquí se calibró con cuatro hornos de piedra: 77,6/min para 75 esperados.
+- **Lo que pilló el juego real y no las pruebas sin juego:** el año de la placa iba como número en el nombre de la tecnología y Factorio no cargaba. Apuntado en las lecciones de [prototipo.md](../prototipo.md).
+- **Una pieza que faltaba:** Tallyman's Crossing aún no está en el Valle en esta rama, así que la placa de Emsbach espera a que el jugador llegue a Emsbach (m18) en vez de a la ruina (apuesta, [records-impl.md](../records-impl.md#la-placa-de-emsbach-m23)).
+- **Pruebas:** prueba nueva `e2e_records` (9/9), el libro en `e2e_gui` (22/22), las placas del acto I en la partida completa automática (118/118), y `e2e_act1` 14/14, `e2e_act2` 24/24, `e2e_progress` 39/39, `e2e_soak` 6/6.
+- **Revisión antes del commit** (otro agente, mismo día): una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas) cargada con el mod nuevo, sin errores, con y sin un cofre del jugador en el sitio del muro. Cambios: el libro abierto ya no se rehacía cada 10 s volviendo arriba la lista (ahora cambia las cifras en su sitio y solo se rehace cuando una placa cambia de estado); `setup()` vuelve a poner una placa que falte en el mundo; la primera captura con un cliente de verdad ([art/screens/records/](../../art/screens/records/)) enseñó que los textos de las dos placas del muro se pisaban, así que ahora son tres líneas cortas y las placas están a 6 casillas; el libro sale delante de la guía de inicio; en español, «Receta de la Compañía» en vez de «Company grade», «tras 1:23:45 de partida» en vez de «a las 1:23:45» (es tiempo de partida, no la hora) y «Tapada hasta que vuelva a funcionar: …».
+- **Pendiente de mirar jugando:** m12 dice «There's a bronze plate on that wall», pero suena con la primera placa del acto I batida, que puede ser la del lavadero o la de las caleras, que no están en el muro. Y si el texto al pasar el ratón y «Ver en el mapa» se ven bien en una partida con ventana.
+
+## 18 dic: Tallyman's Crossing en Emsbach
+
+### La segunda ruina de señales, en su sitio (v0.9.10)
+
+Tallyman's Crossing, la ruina de señales 2 (decidida por Jorge el 15 dic, [ruinas-senales.md](../ruinas-senales.md)), vivía solo en el patio de pruebas. Ahora está en Emsbach, origen (1520, 900), donde acaba la vía vieja, como planeaba [records-impl.md](../records-impl.md#tallymans-crossing-en-emsbach). Jorge había delegado en Claude estas decisiones, así que todo lo nuevo va como apuesta.
+
+- **El mapa mandó.** El plan salió de una vista a 4 casillas por píxel. Medido en el juego, bajo la línea de paso la tierra empieza en y ≈ 846 y al norte de y ≈ 813 hay mar profundo, que no se rellena nunca. La línea de paso empieza 20 casillas más al sur que en el plan, con un terraplén corto sobre la ensenada, y los trenes de paso salen antes. La línea de la báscula va de canal a canal sin cerrar ninguno.
+- **Pasillos `dry`.** El motor de señales secaba y vaciaba todo el recuadro de una ruina; en Emsbach eso habría rellenado un trozo de mar y borrado lo que hubiera. Ahora solo toca los pasillos bajo la vía y el sitio de la caseta, y solo cuenta como palanca una señal dentro de ellos: las señales del jugador junto a la vía no gastan palancas, y Marrow Bank (acto III) cabe en el mismo recuadro.
+- **La caseta dice qué admite** («Admits: Rail signal, Rail chain signal») y, si aún no se pueden fabricar, qué investigación las da, además de la última prueba fallida (v0.9.8). Pistas de Morwen a los 10 y 20 min de atasco (xT1, xT2), con el reloj parado hasta que las señales están investigadas; el plan decía 20 y 40, de antes de que las partidas a ciegas adelantaran todas las pistas, y m18 la marca en el mapa al entrar en Emsbach. Es una meta del acto II entre el puente y el pozo Maestro.
+- **Al despertar**, el tramo al sur hasta la orilla con un tope y las dos líneas pasan a ser del jugador.
+
+Pruebas: `e2e_signals` (la misma especificación en el patio), `e2e_act2` (en Emsbach: los 207 raíles en seco, nada sobre el puente, los apeaderos ni las menas, pistas, falla, despierta) y la partida completa automática, que ya la encuentra al llegar a Emsbach.
+
+![Tallyman's Crossing en Emsbach](../../art/screens/tallymans/tallymans-crossing.png)
+
+*Tallyman's Crossing dormida en Emsbach: la línea de paso, la de la báscula y la caseta (v0.9.10).*
+
+![Prueba fallida en Tallyman's Crossing](../../art/screens/tallymans/tallymans-dormant-test.png)
+
+*Una prueba de la Compañía en marcha: los dos trenes de carbón en la línea de la báscula y la caseta arriba a la izquierda (cliente, v0.9.10).*
+
+![El tramo al sur, despierta](../../art/screens/tallymans/tallymans-awake-south.png) ![La línea de la báscula hasta la costa](../../art/screens/tallymans/tallymans-awake-coast.png)
+
+*Despierta: el tramo al sur con su tope de muro y «Track restored», y el extremo este de la báscula con «To the coast» (cliente, v0.9.10).*
+
+En la revisión se cambiaron tres cosas: las pistas xT1 y xT2 a los 10 y 20 min (el plan decía 20 y 40, de antes de que las partidas a ciegas adelantaran todas las pistas) y con el reloj parado hasta investigar las señales; la comprobación de partidas viejas mira también el sitio de la caseta, y el tope de muro pasa al jugador con la vía. Se cargó una partida real de v0.9.9 con el mod nuevo: con Emsbach libre aparece la ruina, dormida y sin errores; con una vía del jugador sobre la línea de paso no se pone y la meta se da por hecha.
+
+## 18 dic: tres ramas en una (v0.10.0)
+
+`polish7` (v0.9.10, descarga en el apeadero), `records` (v0.10.0, los récords) y `tallymans` (v0.9.10, Tallyman's Crossing) se juntan en `polish7` como v0.10.0, con una sola entrada en los dos changelogs. Las tablas de [decisiones.md](../decisiones.md) y de versiones de [prototipo.md](../prototipo.md) llevan las filas de las tres.
+
+Lo único que cambió al juntarlas: `records` daba la placa de Emsbach y `rail-1` al oír m18 porque Tallyman's aún no estaba en el Valle. Ahora está, y esas dos placas esperan a que despierte, como pedía el plan ([records-impl.md](../records-impl.md#la-placa-de-emsbach-m23)); m18 solo las destapa en una partida vieja que no pudo colocar la ruina. `control_test2` y `e2e_records` lo comprueban así.
+
+Pruebas tras juntar: `locale_check` sin problemas, `control_test2`, `data_test` y `keys_test` bien, `e2e_records` 9/9, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_gui` 23/23, `e2e_playthrough` 123/123 (las metas cuentan «4 de 10»), `e2e_soak` 6/6.
 
 ## Lo que se tiró
 
@@ -181,9 +260,14 @@ Las lecciones se aplicaron también al diseño de los actos III y IV que Jorge d
 | Cartografiar la costa al empezar (PR 24) | 16 dic | Cerrado al pasar a Nauvis | PR 24 |
 | Capturas con cliente con ventana | 16 dic | Sin ventana ni sonido; el cliente solo para la interfaz | [herramientas.md](../herramientas.md) |
 | Guía de 8 pasos que acababa en «ve a ver dos ruinas» | 17 dic | Los dos jugadores a ciegas se perdieron justo después | [prototipo.md](../prototipo.md) |
+| El pozo Maestro como final del acto II | 17 dic | Decía «fin del acto» con metas abiertas (ronda 5) | [prototipo.md](../prototipo.md), Histórico |
+| Patentes de ruina en gris desde el principio | 17 dic | Se leían como un bloqueo en las rondas 1, 2 y 5 | [prototipo.md](../prototipo.md), Histórico |
+| Tren «visto a 100 casillas» para descargar en el apeadero | 18 dic | Un lazo junto al pueblo nunca contaba (ronda 7) | [pueblos.md](../pueblos.md), Descartado |
+| Línea de paso de Tallyman's desde y = 801 | 18 dic | En el juego, ahí hay mar profundo; empieza en y = 821 | [ruinas-senales.md](../ruinas-senales.md) |
 
 ## Cifras
 
-- Del primer commit a v0.9.5: dos días (15 y 16 dic). Versiones del mod de la 0.3 a la 0.9.5 ([prototipo.md](../prototipo.md)).
-- 96 commits en `main`. 38 PR: 35 mergeados, 2 cerrados (16 y 24) y 1 abierto (38).
-- Pruebas con el juego real en v0.9.5 (PR 37): partida completa 80/80, acto I 14/14, acto II 20/20, señales 18/18, interfaz 17/17, progreso 39/39.
+- Del primer commit a v0.9.5: dos días (15 y 16 dic). Versiones del mod de la 0.3 a la 0.9.5 ([prototipo.md](../prototipo.md)). Hasta v0.9.10, cuatro días (15 al 18 dic).
+- 96 commits en `main` a 18 dic, y 106 en `integration`. 44 PR: 35 mergeados, 2 cerrados (16 y 24) y 7 abiertos (38 a 44).
+- Pruebas con el juego real en v0.9.5 (PR 37): partida completa 80/80, acto I 14/14, acto II 20/20, señales 18/18, interfaz 17/17, progreso 39/39. En v0.9.9 (PR 43): partida completa 117/117 y acto II 24/24.
+- Siete rondas de partidas a ciegas en dos días (17 y 18 dic), 13 partidas. Ver [pruebas-a-ciegas.md](pruebas-a-ciegas.md).

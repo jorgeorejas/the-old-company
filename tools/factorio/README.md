@@ -31,7 +31,15 @@ Despierta cada ruina como lo haría un jugador (lavadero puesto y con carbón, b
 python3 -m tools.factorio.e2e_act2        # --keep deja el servidor abierto al acabar
 ```
 
-Comprueba el terreno al este del estrecho (el bajío de la vía vieja, el mar, las menas de Doran), que Grindle Row está construido (casas, almacén y tablón de pedidos), que el tablón marca lo que falta, que el pueblo gasta carbón y da Confianza, y que pasa a la etapa 2 con ladrillos tras usar 600 de carbón.
+Comprueba el terreno al este del estrecho (el bajío de la vía vieja, el mar, las menas de Doran), que Grindle Row está construido (casas, almacén y tablón de pedidos), que el tablón marca lo que falta, que el pueblo gasta carbón y da Confianza, y que pasa a la etapa 2 con ladrillos tras usar 600 de carbón. Desde v0.9.10, también Tallyman's Crossing en Emsbach: sus 207 raíles en seco, nada suyo sobre el puente, los apeaderos ni las menas de Emsbach, que una señal fuera de sus pasillos `dry` no gasta palanca, las pistas xT1 y xT2, que falla como la dejó la Compañía (y la caseta dice qué admite), que la solución la despierta y la recompensa (tramo al sur, líneas para el jugador).
+
+## Prueba de los récords
+
+```sh
+python3 -m tools.factorio.e2e_records     # --keep deja el servidor abierto al acabar
+```
+
+Comprueba el muro de placas de Ermita Halt con sus dos placas tapadas, que al despertar el lavadero cuentan `coal-1`, `iron-1` y `copper-1` cerca de su sitio y en tierra, la calibración (4 hornos de piedra = 75/min ± 5 % en `records.rate`), que `iron-1` se bate con su tecnología (+10 % de productividad) y m12, que `copper-1` se bate con producción inyectada sin repetir m12, y que la placa de Emsbach (`coal-2`) aparece al llegar a Emsbach y se bate con m23 y la receta del lavadero poco común.
 
 ## Prueba de las ruinas de señales
 
@@ -39,7 +47,7 @@ Comprueba el terreno al este del estrecho (el bajío de la vía vieja, el mar, l
 python3 -m tools.factorio.e2e_signals     # --keep deja el servidor abierto; o solo unas: hollow-cross halfway-loop
 ```
 
-Arranca el escenario `signal-ruins` (del mod de pruebas, ver abajo) y, en cada ruina, comprueba que se construye sin errores, que con las señales de la Compañía la prueba falla (choque, espera larga o atasco, y dónde), que la solución cabe en las palancas y que con ella la ruina despierta en menos de cinco minutos de juego. Como sin ventana no hay jugador cerca, activa `remote.call("toc_signals", "always_run", true)`, que solo existe para las pruebas.
+Arranca el escenario `signal-ruins` (del mod de pruebas, ver abajo) y, en cada ruina, comprueba que se construye sin errores, que con las señales de la Compañía la prueba falla (choque, espera larga o atasco, y dónde), que la solución cabe en las palancas y que con ella la ruina despierta en menos de cinco minutos de juego. En Tallyman's (la especificación del Valle, con pasillos `dry`), además, que una señal fuera de los pasillos no gasta palanca y que la caseta dice qué señales admite. Como sin ventana no hay jugador cerca, activa `remote.call("toc_signals", "always_run", true)`, que solo existe para las pruebas.
 
 ## Prueba del personaje
 

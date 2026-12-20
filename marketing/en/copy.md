@@ -13,8 +13,8 @@ The Old Company is a story scenario for Factorio 2.1. Its ruins are wordless puz
 ## Feature bullets
 
 - **Ruins you read.** Each ruin is a grey production line with a gap. Hover to see what goes in and what comes out, build what is missing, and keep it running at the right rate for 60 seconds. No help text, and no blueprints inside a ruin.
-- **A voice on the radio.** Morwen Hale, on relay seven, talks about the people who worked here, never about mechanics. Messages arrive with milestones, not on a timer, and if you get stuck she has a memory that might help, at 20 and 40 minutes.
-- **Villages that ask.** Grindle Row and Low Kessick want coal, then bricks, then bread and tins. Keep them supplied, they grow and give you Trust, and Trust rebuilds the Company's broken works, starting with the Emsbach bridge.
+- **A voice on the radio.** Morwen Hale, on relay seven, talks about the people who worked here, never about mechanics. Messages arrive with milestones, not on a timer, and if you get stuck she has a memory that might help, at 10 and 20 minutes.
+- **Villages that ask.** Grindle Row and Low Kessick want coal, then bricks, then bread and tins. Keep them supplied, they grow and give you Trust, and Trust rebuilds the Company's broken works, starting with the Emsbach bridge. Trains that stop at a village's Halt are unloaded by the villagers, and pay more.
 - **The Company kept the keys.** Railway, Elevated rail and Circuit network leave the lab: only their ruins give them back. No trains until the incline wakes.
 - **A fixed, hand-placed Valley.** Same map every game. Places appear on your map when the radio names them, and the sea is the wall of Act I.
 - **Our own buildings.** Coal washery, lime kiln, Company boiler, flooded shaft, pithead, incline tub and spoil heap are drawn for this mod.
