@@ -58,7 +58,7 @@ Nada de los textos está inventado; si algo cambia en el juego, cambia aquí.
 
 | Dato | Fuente |
 | --- | --- |
-| Actos I y II jugables; III, IV, récords y epílogo sin construir | [prototipo.md](../docs/prototipo.md) («Pendiente»); PR 38 abierto con el diseño de III y IV |
+| Actos I a IV, récords y epílogo jugables; primera versión publicable, 0.15.0 | [prototipo.md](../docs/prototipo.md) |
 | «Treinta años» | Radio m4 y m15 (`locale/en/radio.cfg`) |
 | Ruinas: ratón, 60 s al ritmo, sin planos dentro, pistas a 10 y 20 min (desde v0.9.6) | [ruinas.md](../docs/ruinas.md), «Reglas comunes» |
 | Morwen Hale, relé siete, habla de gente y no de mecánicas | [radio.md](../docs/radio.md) |
@@ -76,7 +76,7 @@ Nada de los textos está inventado; si algo cambia en el juego, cambia aquí.
 ## Apuestas y pendientes
 
 - **Apuesta:** el texto evita los giros de la radio (el canal en directo, dónde está el relé 7): son la sorpresa del juego.
-- **Apuesta:** se presenta como «story scenario» / «escenario con historia», porque así se juega (Jugar > Escenarios).
+- **Apuesta:** se presenta como «story scenario» / «escenario con historia», porque así se juega (Un jugador > Nuevo juego > Escenarios de mods > The Old Company).
 - **Pendiente, decide Jorge:** si se publica en el portal (el PRD lo dejaba fuera de alcance) y si los posts cuentan que el código lo escribe Claude Code y que los sprites se repintan con Vertex AI ([social.md](social.md)).
 - **Pendiente:** capturas del acto II (Grindle Row, Low Kessick, pozo Maestro) para la galería y el tráiler.
-- **Pendiente:** el título de `info.json` dice «(Acts I–II prototype)»; si se publica, revisar título y descripción con estos textos.
+- **Hecho (0.15.0):** el título de `info.json` es «The Old Company» y su descripción dice qué elegir; ya no dice «prototype».

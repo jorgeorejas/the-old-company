@@ -17,7 +17,7 @@ PROTOCOL = "2025-06-18"
 
 TOOLS = [
     {"name": "factorio_start",
-     "description": "Start the private headless Factorio. scenario: 'debug' (act-1-debug, default), 'act1' "
+     "description": "Start the private headless Factorio. scenario: 'debug' (act-1-debug, in the test-only mod; default), 'act1' "
                     "(the-old-company), 'signals' (test-only signal yard) or 'mod/name'; or save: path to a .zip. Stops any test server first "
                     "if restart is true. Returns tick, ruin states and radio counts.",
      "inputSchema": {"type": "object", "properties": {

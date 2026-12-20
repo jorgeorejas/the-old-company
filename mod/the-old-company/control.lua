@@ -1,19 +1,34 @@
--- The Old Company · Act I prototype · runtime
+-- The Old Company · runtime
 --
 -- Everything here runs only inside the mod's own scenario ("The Old Company",
--- under Play > Scenarios). In any other game (freeplay, Space Age, other
--- scenarios) the mod stays quiet, so normal games are not touched.
+-- under New game > Mod scenarios). In any other game the mod stays quiet, so
+-- normal games are not touched. The one exception (apuesta, 20 Dec 2026, Claude;
+-- docs/decisiones.md): in Freeplay each player gets one chat line saying where the
+-- story is, and nothing else happens.
 local level = script.level or {}
--- "the-old-company-tests" is a test-only mod with the scenarios that only the
--- automatic tests use (tools/factorio/test-mod); it is never installed for play.
-if level.mod_name ~= "the-old-company" and level.mod_name ~= "the-old-company-tests" then return end
+-- "the-old-company-tests" is a test-only mod with the test scenarios, act-1-debug
+-- among them since 0.15.0 (tools/factorio/test-mod); it is never installed for play.
+if level.mod_name ~= "the-old-company" and level.mod_name ~= "the-old-company-tests" then
+  if level.level_name == "freeplay" then
+    local function hint(player)
+      storage.toc_hint = storage.toc_hint or {}
+      if not (player and player.valid) or storage.toc_hint[player.index] then return end
+      storage.toc_hint[player.index] = true
+      player.print({"toc-msg.freeplay-hint"})
+    end
+    -- a new Freeplay game, a player joining one, and a Freeplay save the mod is added to
+    script.on_event(defines.events.on_player_created, function(event) hint(game.get_player(event.player_index)) end)
+    script.on_configuration_changed(function() for _, player in pairs(game.players) do hint(player) end end)
+  end
+  return
+end
 -- The "signal-ruins" test scenario is a yard of its own: hand over and stop here.
 if level.level_name == "signal-ruins" then
   require("scripts.signals.yard")
   return
 end
--- "act-1-debug" is the same world with a starting kit, a 1-minute radio gap,
--- /toc-wake to skip any ruin and the signal yard (/toc-goto longwall…).
+-- "act-1-debug" (test-only mod since 0.15.0) is the same world with a starting kit, a 1-minute
+-- radio gap, /toc-wake to skip any ruin and the signal yard (/toc-goto longwall…).
 -- "player-test" (test-only mod) is act-1-debug driven by scripts/player_test.lua under factorio --test-scenario
 -- (headless, with a player): tools/factorio/e2e_gui.py.
 local DEBUG = level.level_name == "act-1-debug" or level.level_name == "player-test"
@@ -667,7 +682,8 @@ script.on_event(defines.events.on_player_cursor_stack_changed, function()
 end)
 
 ---------------------------------------------------------------------------
--- Commands (for testing the prototype)
+-- Commands. /toc-map, /toc-radio, /toc-ledger and /toc-board are for players; everything
+-- else (teleports, state, wake, feed...) only in the test scenarios (DEBUG), since 0.15.0.
 ---------------------------------------------------------------------------
 commands.add_command("toc-map", {"toc-cmd.toc-map"}, function(cmd)
   local player = game.get_player(cmd.player_index)
@@ -724,10 +740,6 @@ commands.add_command("toc-ledger", {"toc-cmd.toc-ledger"}, function(cmd)
   if player then records.toggle(player) end
 end)
 
-commands.add_command("toc-goto", {"toc-cmd.toc-goto"}, function(cmd)
-  goto_place(game.get_player(cmd.player_index), cmd.parameter)
-end)
-
 -- The way up when Enter by the ready rocket does not take the player (v0.13.0; docs/epilogo-spike.md):
 -- in every scenario, since it only works by the woken pad with its rocket ready.
 commands.add_command("toc-board", {"toc-cmd.toc-board"}, function(cmd)
@@ -735,25 +747,27 @@ commands.add_command("toc-board", {"toc-cmd.toc-board"}, function(cmd)
   if player then epilogue.board(player) end
 end)
 
-commands.add_command("toc-goto-washery", {"toc-cmd.toc-goto-washery"}, function(cmd)
-  goto_place(game.get_player(cmd.player_index), "washery")
-end)
-
-commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
-  local player = game.get_player(cmd.player_index)
-  if not player then return end
-  for _, mod in pairs(RUINS) do player.print(mod.status()) end
-  for _, line in pairs(act2.status()) do player.print(line) end
-  player.print(act3.status())
-  player.print(act4.status())
-  player.print(epilogue.status())
-  player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
-  player.print("keys: " .. keys.status())
-  player.print(records.status())
-end)
-
 if DEBUG then
   yard.add_commands()
+  commands.add_command("toc-goto", {"toc-cmd.toc-goto"}, function(cmd)
+    goto_place(game.get_player(cmd.player_index), cmd.parameter)
+  end)
+  commands.add_command("toc-goto-washery", {"toc-cmd.toc-goto-washery"}, function(cmd)
+    goto_place(game.get_player(cmd.player_index), "washery")
+  end)
+
+  commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
+    local player = game.get_player(cmd.player_index)
+    if not player then return end
+    for _, mod in pairs(RUINS) do player.print(mod.status()) end
+    for _, line in pairs(act2.status()) do player.print(line) end
+    player.print(act3.status())
+    player.print(act4.status())
+    player.print(epilogue.status())
+    player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
+    player.print("keys: " .. keys.status())
+    player.print(records.status())
+  end)
   commands.add_command("toc-feed", {"toc-cmd.toc-feed"}, function(cmd)
     -- /toc-feed act4: Number One's bunkers and gas tank full
     if cmd.parameter == "act4" then

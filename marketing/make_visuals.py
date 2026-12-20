@@ -6,10 +6,14 @@ Writes:
   marketing/key-art.jpg                  1920x1080, title + logline over an in-game shot
   marketing/banner.jpg                   1280x720 (16:9) for the mod portal gallery
   mod/the-old-company/thumbnail.png      144x144, the mod list / portal thumbnail
+  mod/the-old-company/scenarios/the-old-company/image.png
+                                         480x270, the scenario's picture in New game
 
 Sources (no AI art, no Factorio graphics files):
   marketing/source/*.jpg   full-size (1920x1200) shots of the awake Act I ruins, drawn headless by
                            `python3 -m tools.factorio screens --at NAME=X,Y@ZOOM` (see marketing/README.md)
+  art/screens/ships/staithe-collier-loaded_z05.jpg   the ore staithe with a loaded collier alongside
+                           (act III), drawn the same way (tools/factorio/screens.py)
   mod/the-old-company/graphics/...   our own sprites and icons
 
 Fonts are the ones that ship with macOS (DIN Condensed, Charter, Avenir Next Condensed).
@@ -36,7 +40,7 @@ TITLE = "THE OLD COMPANY"
 KICKER = "A STORY SCENARIO FOR FACTORIO 2.1"
 LOGLINE = ("Land in a valley a mining company abandoned thirty years ago, and bring its "
            "ruined works back to life by working out what each one is missing.")
-STATUS = "PROTOTYPE  ·  ACTS I–II PLAYABLE  ·  PEACEFUL"
+STATUS = "FOUR ACTS AND AN EPILOGUE  ·  PEACEFUL  ·  SPACE AGE OPTIONAL"
 QUOTE = "“Don’t trust the maps on the walls; the Company drew them for shareholders.”"
 QUOTE_BY = "MORWEN HALE, RELAY SEVEN"
 
@@ -211,6 +215,29 @@ def thumbnail():
     return out
 
 
+def scenario_image():
+    """480x270, what New game shows beside the scenario: the ore staithe with a collier alongside
+    (an in-game shot, act III) and the title on the dark panel, readable at that size."""
+    W, H = 480, 270
+    S = 3  # drawn at 3x and scaled down, like the thumbnail
+    bg = Image.open(ROOT / "art" / "screens" / "ships" / "staithe-collier-loaded_z05.jpg").convert("RGB")
+    im = shade(grade(cover(bg, (W * S, H * S), focus=(0.47, 0.45))), left=0.95, hold=0.30, stop=0.62, bottom=0.0)
+    d = ImageDraw.Draw(im)
+    x, top = 30 * S, 64 * S
+    d.rectangle((x, top, x + 34 * S, top + 2 * S), fill=MINIO)
+    tracked(d, (x, top + 12 * S), "A STORY SCENARIO", avenir(11 * S, "Demi Bold"), MINIO, tracking=S)
+    tf = din(58 * S)
+    d.text((x - S, top + 30 * S), "THE OLD", font=tf, fill=PAPER)
+    d.text((x - S, top + 82 * S), "COMPANY", font=tf, fill=PAPER)
+    tracked(d, (x, top + 150 * S), "FOUR ACTS  ·  PEACEFUL", avenir(10 * S, "Medium"), DIM, tracking=S)
+    im = im.resize((W, H), Image.LANCZOS)
+    out = ROOT / "mod" / "the-old-company" / "scenarios" / "the-old-company" / "image.png"
+    im.convert("RGB").save(out, optimize=True)
+    return out
+
+
 if __name__ == "__main__":
-    for p in (key_art(), banner(), thumbnail()):
+    import sys
+    which = sys.argv[1:] or ["key_art", "banner", "thumbnail", "scenario_image"]
+    for p in (globals()[w]() for w in which):
         print(p.relative_to(ROOT), Image.open(p).size)

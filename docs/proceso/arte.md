@@ -107,6 +107,14 @@ El casco se levanta de secciones (y, media manga, altura de cubierta) de popa a 
 | ![El carbonero en el cargadero, antes](../../art/screens/maptext/a3-staithe-collier-after.jpg) | ![El carbonero cargado en el cargadero](../../art/screens/ships/staithe-collier-loaded_z05.jpg) |
 | ![El muelle de Saint Orrin, antes](../../art/screens/maptext/a3-orrin-quay-tanks-after.jpg) | ![El petrolero en el muelle de Saint Orrin](../../art/screens/ships/orrin-quay-tanker_z05.jpg) |
 
+### Imagen del escenario y cartel (v0.15.0)
+
+Para la primera versión publicable. La imagen que Factorio enseña junto al escenario en Nuevo juego era un recorte cenital del lavadero, cortado por los bordes sobre un marrón plano, y la misma en los dos escenarios: parecía de relleno. La nueva sale de una captura nuestra (el cargadero del acto III con un carbonero cargado, `art/screens/ships/staithe-collier-loaded_z05.jpg`) con el título en el panel oscuro, dibujada a 3× y reducida a 480 × 270 (`scenario_image` en `marketing/make_visuals.py`, sin IA). El cartel y el banner del portal cambian la línea de estado: de «Prototype · Acts I–II playable · Peaceful» a «Four acts and an epilogue · Peaceful · Space Age optional». La miniatura del mod (144 × 144, el lavadero con marco minio) se queda.
+
+| Antes (0.14.10) | Ahora (0.15.0) |
+| --- | --- |
+| ![La imagen del escenario antes](../../art/proceso/scenario-image-0.14.png) | ![La imagen del escenario ahora](../../mod/the-old-company/scenarios/the-old-company/image.png) |
+
 ## Antes y después
 
 El prototipo v0.3 (5cc5efd, PR 1) traía otro arte. El sprite del lavadero era la imagen isométrica generada por IA que se rechazó, y su icono era esa misma imagen encogida. Los demás iconos y las dos tecnologías salían de `art/sprites/draw_icons.py`: polígonos con contorno, dibujados con Pillow. Todo eso se sustituyó en el mismo día (15 dic 2026).

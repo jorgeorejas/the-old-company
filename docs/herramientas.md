@@ -172,12 +172,12 @@ python3 -m tools.factorio maps             # solo reparte el mapa (un checkout d
 
 **Una sola copia en git (desde v0.14.8).** Factorio solo lee el mapa de un escenario de su propia carpeta, así que cada escenario que se juega en el Valle necesita su `blueprint.zip`. Antes iban cinco copias iguales en git (más un enlace); ahora solo la de `the-old-company`, y las demás las pone `place_maps` (`tools/factorio/server.py`) antes de cada prueba (`_prepare` de `server.py`, `play.py` y `e2e_epilogue_spike.py`; `bake.py` al terminar):
 
-- `act-1-debug`, en el mod: una **copia de verdad**, porque el zip del mod para el portal necesita el fichero, no un enlace. Se vuelve a copiar cuando cambia la de `the-old-company`.
-- `player-test`, `playthrough`, `playthrough-villages` y `blind-play`, en el mod de pruebas: un **enlace simbólico** a la de `the-old-company`.
+- `act-1-debug`, `player-test`, `playthrough`, `playthrough-villages` y `blind-play`, en el mod de pruebas: un **enlace simbólico** a la de `the-old-company`. El mod de pruebas nunca se empaqueta, así que el enlace basta.
+- **Histórico (v0.14.8 a v0.14.10):** `act-1-debug` estaba en el mod y recibía una **copia de verdad**, porque el zip del mod para el portal necesita el fichero. Desde v0.15.0 está en el mod de pruebas ([decisiones.md](decisiones.md#20-dic-2026-primera-versión-publicable-v0150)); `place_maps` solo copia (`MAP_COPIES`) si la carpeta `scenarios/act-1-debug` existe en el mod, que es lo que pasa con las versiones viejas de `e2e_migrate`.
 
 Escribe primero un fichero temporal (`.blueprint-<pid>.zip`) y lo cambia por el bueno de un golpe, así que dos pruebas que arrancan a la vez, o un Factorio que está leyendo la copia vieja, nunca ven medio fichero.
 
-Las cinco quedan fuera de git (`*.zip` en `.gitignore`, con la excepción solo de `the-old-company`). En un checkout donde aún no ha corrido ninguna prueba (por ejemplo, el de Jorge tras un `git pull`), `act-1-debug` no tiene mapa hasta `python3 -m tools.factorio maps`: sin él, Factorio genera el Valle con la misma semilla, pero sin la garantía de las mismas casillas. Si algún día se empaqueta el mod para el portal, el empaquetador tiene que llamar antes a `place_maps` (o copiar el fichero) para que `act-1-debug` lleve su mapa. `e2e_migrate` también lo hace con las versiones viejas que saca de git: `place_maps` mira `MOD_DIR` y `TEST_MOD_DIR` al llamarse y deja como están las copias que esas versiones aún tenían en git.
+Los cinco enlaces quedan fuera de git (`*.zip` en `.gitignore`, con la excepción solo de `the-old-company`). El zip del mod para el portal ya no necesita nada: su único escenario, `the-old-company`, lleva su mapa en git. `e2e_migrate` también lo hace con las versiones viejas que saca de git: `place_maps` mira `MOD_DIR` y `TEST_MOD_DIR` al llamarse y deja como están las copias que esas versiones aún tenían en git.
 
 Tarda menos de un minuto (desde v0.10.2 genera por columnas de 8 chunks, porque toda la zona de los actos I a IV de una vez pasaba del tiempo de espera de RCON). Después se pasan todos los e2e: se ejecutan sobre el mapa guardado. Ver [mapa.md](mapa.md).
 

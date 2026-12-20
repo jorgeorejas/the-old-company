@@ -1,12 +1,12 @@
 {
   "name": "the-old-company",
-  "version": "0.14.10",
-  "title": "The Old Company (Acts I–II prototype)",
+  "version": "0.15.0",
+  "title": "The Old Company",
   "author": "Jorge",
   "factorio_version": "2.1",
-  "description": "Prototype. Start in the Valley and wake the dormant ruins of Ermita Head (Act I), then cross the sound to the three basins of Act II: keep Grindle Row and Low Kessick supplied and let their Trust rebuild the Company's works. Peaceful, story by radio.",
+  "description": "A story campaign for Factorio 2.1. Land in a valley an old mining company abandoned, and wake its ruined works by working out what each one is missing, with a voice on the radio to guide you. Four acts and a decision at the end; peaceful, no enemies. Space Age is optional and adds the epilogue. To play: Single player > New game > Mod scenarios > The Old Company. The mod does nothing in your other games.",
   "dependencies": [
-    "base >= 2.0.0",
+    "base >= 2.1.0",
     "? space-age",
     "? cargo-ships"
   ]
