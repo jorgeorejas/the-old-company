@@ -841,7 +841,7 @@ Pruebas: la comprobación de enlaces de las docs sin enlaces rotos y `locale_che
 
 En la revisión se arreglaron dos concordancias que dejó el cambio de género («las 207 vías, ninguna sobre agua», «más perforadoras… cuántas») y seis sitios donde «del juego base» nombraba algo que solo trae Space Age (la calidad, el centro de mando, el mecanismo de subir al cohete, el disparador de `space-platform`, el ritmo de los propulsores): ahí dice «de Space Age».
 
-## 20 dic: las letras de los letreros, también sin Alt (v0.15.2)
+## 20 dic: las letras de los letreros, también sin Alt (v0.15.1)
 
 Jorge, jugando, mandó una captura: «los textos de las señales se ven solo con el alt». El tablón «Ermita Coal Washery» estaba en blanco: las letras de los letreros se pintaban solo con Alt (`only_in_alt_mode`), como las etiquetas del juego, y sin Alt quedaba un tablón esmaltado vacío. Claude decidió (apuesta, [decisiones.md](../decisiones.md#20-dic-2026-apuestas-delegadas-v0152-las-letras-de-los-letreros-siempre)) que lo pintado en un letrero es parte del letrero y se ve siempre; el estilo que aprobó Jorge no cambia. Con la misma regla se miraron los otros tres dibujos con Alt: el visto de una placa de récord batida, los iconos de la pizarra del Maestro y el visto o la cruz de una parada son marcas encima de algo y siguen con Alt ([arte.md](../arte.md#las-letras-siempre-v0152-20-dic-2026-claude)).
 
@@ -856,4 +856,4 @@ Capturas sin Alt, 1920×1080, en inglés, en [`art/screens/signs-always/`](../..
 
 | <img src="../../art/screens/signs-always/washery-sign-noalt_z1.jpg" width="360" alt="El tablón del lavadero sin Alt, a zoom 1"> | <img src="../../art/screens/signs-always/orrin-quay-noalt_z05.jpg" width="360" alt="El muelle de Saint Orrin sin Alt, a zoom 0,5"> |
 |---|---|
-| _«Ermita Coal Washery» sin Alt, zoom 1, recorte a tamaño real (v0.15.2)_ | _Saint Orrin sin Alt, zoom 0,5: el tablón del muelle y las chapas de los tanques y del gas (v0.15.2)_ |
+| _«Ermita Coal Washery» sin Alt, zoom 1, recorte a tamaño real (v0.15.1)_ | _Saint Orrin sin Alt, zoom 0,5: el tablón del muelle y las chapas de los tanques y del gas (v0.15.1)_ |

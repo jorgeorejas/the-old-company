@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.15.2
+Version: 0.15.1
 Date: 2026-12-20
   Changes:
     - Los nombres pintados en los letreros, chapas y placas de la Compañía (y en el tablero de estaciones del horno)

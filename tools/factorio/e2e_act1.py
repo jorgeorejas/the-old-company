@@ -150,7 +150,7 @@ rcon.print(table.concat(o, '; '))""")
 
         # Words in the world (v0.14.5, apuesta 19 dic 2026): no text drawn in the air or on the map
         # but in the house style (painted over a sign or a plate, shown with Alt and without since
-        # 0.15.2); each act I name on
+        # 0.15.1); each act I name on
         # a Company sign (a display panel the player cannot mine, open or blueprint), painted, the
         # main ones shown on the map
         signs = f.lua("""

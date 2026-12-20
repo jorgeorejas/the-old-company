@@ -102,7 +102,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
-## 20 dic 2026 (apuestas delegadas, v0.15.2: las letras de los letreros, siempre)
+## 20 dic 2026 (apuestas delegadas, v0.15.1: las letras de los letreros, siempre)
 
 Jorge, jugando: «los textos de las señales se ven solo con el alt» (su captura: el tablón «Ermita Coal Washery» en blanco sin Alt). Claude, con las decisiones de diseño delegadas. Rama `signs-always`.
 

@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.15.2
+Version: 0.15.1
 Date: 2026-12-20
   Changes:
     - The names painted on Company signs, plates and plaques (and the furnace's station board) now show without Alt

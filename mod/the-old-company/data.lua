@@ -457,7 +457,7 @@ end
 -- never floating in the air (docs/arte.md, «Texto en el mundo»). Copies of the game's display
 -- panel: the sign's name on hover and, for the main sites, on the map (display_panel_show_in_chart);
 -- its icon drawn on the left of the face. The name on the face is lettered by the script
--- (lib.world_text, with Alt and without since 0.15.2): the panel's own caption is a few pixels high at any zoom.
+-- (lib.world_text, with Alt and without since 0.15.1): the panel's own caption is a few pixels high at any zoom.
 -- The Company's, not the player's: no item, no recipe, not minable, not blueprintable, no wires,
 -- collides with nothing.
 --   toc-sign-board-<W>[-i]  a site's name board, W tiles wide (3 to 10), 0.9 tiles of face

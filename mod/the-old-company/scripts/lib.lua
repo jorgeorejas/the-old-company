@@ -403,7 +403,7 @@ end
 -- the game's font (scripts/sign_widths.lua, tools/signs/widths.py).
 --
 -- The lettering (lib.world_text) sits on the sign's face: the game's own outlined lettering,
--- parchment, shown with Alt and without (0.15.2), world-sized (the size of the game's train stop
+-- parchment, shown with Alt and without (0.15.1), world-sized (the size of the game's train stop
 -- names at zoom 1 on a plate, a little larger on a board). The panel's own Alt caption is off: a
 -- few pixels at any zoom.
 --
@@ -1050,7 +1050,7 @@ function lib.migrate_world_text()
   return gone, signs
 end
 
--- Saves from before 0.15.2 (storage.letters_always < 1): the lettering on signs and boards was
+-- Saves from before 0.15.1 (storage.letters_always < 1): the lettering on signs and boards was
 -- Alt-only, and a render object keeps the flag it was drawn with. Every word of ours in the world
 -- (only lettering on a face is drawn as text there; the map's names are chart text) is shown always.
 -- Returns how many changed.
