@@ -579,6 +579,34 @@ function ACT.walk(a)
   local goal = P(a.to)
   local within = a.within or 0.5
   if player().vehicle then return nil, "you are riding the " .. player().vehicle.name .. ": get off first (\"leave\")" end
+  -- Aboard a space platform (v0.14.3, review of round 11): the character waits in the hub and the
+  -- keys only move the view. The pathfinder found no way and the walk drifted 50 tiles off into
+  -- empty space even after the pod had landed; now the view goes straight there and says so.
+  do
+    local p = player()
+    local here
+    pcall(function() here = p.physical_surface end)
+    if here and here.platform and p.controller_type ~= defines.controllers.character then
+      local t0, from, best, still = game.tick, p.position, math.huge, 0
+      local function halt() p.walking_state = {walking = false, direction = defines.direction.north} end
+      return {step = function()
+        local pos = p.position
+        local d = dist(pos, goal)
+        if d <= math.max(within, 1) or still > 30 or game.tick - t0 > 60 * 60 then
+          halt()
+          local over = ""
+          pcall(function()
+            if p.surface.get_tile(pos.x, pos.y).name == "empty-space" then over = " (over empty space: the platform's foundation is elsewhere)" end
+          end)
+          ok(string.format("aboard the platform your character waits in the hub: your view moved from %s to %s (%.0f s)%s",
+            fmt(from), fmt(pos), (game.tick - t0) / 60, over))
+          return true
+        end
+        if d < best - 0.05 then best, still = d, 0 else still = still + 1 end
+        p.walking_state = {walking = true, direction = walk_dir(goal.x - pos.x, goal.y - pos.y)}
+      end, on_cap = halt}
+    end
+  end
   local W = walker(goal, within)
   local t0, from = game.tick, player().position
   if dist(from, W.goal) <= W.radius then
@@ -1043,6 +1071,23 @@ function ACT.build(a)
       return true
     end}, 3)
   end
+  -- "recipe" (v0.14.3, round 11: "dir" was lost on an assembling machine 2 built without one, which
+  -- the game does not turn): the recipe chosen in its window right after building, then the turn
+  local want_recipe
+  if a.recipe then
+    if not (etype == "assembling-machine") then return nil, "\"recipe\" is for an assembling machine or a chemical plant; the " .. ent.name .. " has none to choose" end
+    local rec = p.force.recipes[a.recipe]
+    if not rec then return nil, "there is no recipe called \"" .. tostring(a.recipe) .. "\"" end
+    if not rec.enabled then return nil, "you don't know how to make " .. a.recipe .. " yet" end
+    local cats = ent.crafting_categories or {}
+    local okc = false
+    for _, c in pairs(rec.categories or {}) do if cats[type(c) == "string" and c or c.name] then okc = true end end
+    if not okc then
+      local m = machines_for(rec)
+      return nil, "the " .. ent.name .. " can't make " .. a.recipe .. (#m > 0 and (": it is made in " .. table.concat(m, ", ")) or "")
+    end
+    want_recipe = a.recipe
+  end
   local area = footprint(ent.name, pos, dir)
   local half = math.max(area[2][1] - area[1][1], area[2][2] - area[1][2]) / 2
   local after = {}
@@ -1147,8 +1192,31 @@ function ACT.build(a)
         ok(string.format("built %s at %s%s", e.name, fmt(e.position), extra))
         return true
       end
+      if e.type == "assembling-machine" then
+        if want_recipe then
+          local okr, why = pcall(function() return e.set_recipe(want_recipe) end)
+          if okr then extra = extra .. "; it makes " .. want_recipe .. " (chosen in its window)"
+          else extra = extra .. "; it would not take the recipe " .. want_recipe .. " (" .. tostring(why) .. ")" end
+        end
+        -- the turn asked for: a machine with a recipe turns (one with no fluid in its recipe looks
+        -- the same every way); one without a recipe doesn't, and the build says so
+        if a.dir and e.direction ~= dir then
+          for _ = 1, 3 do
+            if e.direction == dir then break end
+            if not e.rotate{by_player = p} then break end
+          end
+          if e.direction ~= dir then
+            if want_recipe then
+              extra = extra .. "; it doesn't turn with this recipe (no fluid goes in or out: it works the same every way), so it faces " .. (DIR_NAME[e.direction] or "?")
+            else
+              extra = extra .. "; it doesn't turn without a recipe, so it faces " .. (DIR_NAME[e.direction] or "?")
+                .. " (build it with \"recipe\", or \"set-recipe\" and then \"rotate\")"
+            end
+          end
+        end
+      end
       local okx, x = pcall(build_extra, e)
-      if okx and x then extra = "; " .. x end
+      if okx and x then extra = extra .. "; " .. x end
       local facing = ""
       if e.supports_direction and e.type ~= "pipe" and e.type ~= "electric-pole" then facing = " facing " .. (DIR_NAME[e.direction] or "?") end
       if travel then facing = facing .. (e.type == "train-stop" and " (a stop for trains travelling " or " (it signals trains travelling ") .. travel .. ")" end
@@ -4010,9 +4078,39 @@ local function fingerprint()
   return {tick = game.tick, x = round1(p.position.x), y = round1(p.position.y), items = n}
 end
 
+-- What may run while the character still rides a cargo pod (v0.14.3, round 11: a walk right after
+-- arriving on Upcast, the pod still in flight, took the character into empty space): looking,
+-- the mod's buttons, the research screen. Everything else waits for the pod to land, and says so.
+local IN_POD_OK = {wait = true, look = true, hover = true, click = true, close = true, map = true,
+  research = true, ["cancel-research"] = true, ["research-list"] = true, recipes = true}
+local POD_MAX = 120 * 60
+local pod_since -- tick an action began waiting for the pod
+
+local function in_pod(p)
+  local inside = false
+  pcall(function() inside = p.cargo_pod ~= nil and p.cargo_pod.valid end)
+  return inside
+end
+
+-- Morwen's open questions, by their buttons in the radio window (toc_ask_<q>_a)
+local function asks_open(p)
+  local out = {}
+  pcall(function()
+    local box = p.gui.screen.toc_radio.inner.toc_ask
+    for _, c in pairs(box.children) do
+      local q = c.name:match("^toc_ask_(%d+)_a$")
+      if q then out[q] = true end
+    end
+  end)
+  return out
+end
+local asks_before = {}
+
 local function begin_turn()
   results, stopped, events, task, A, want_map, want_recipes, hovers = {}, nil, {}, nil, 1, false, false, {}
   turn_start = game.tick
+  pod_since = nil
+  asks_before = asks_open(player())
   final = T >= #turns
   if final then
     -- the log from here on is this turn's (play.py reports only the errors after this line)
@@ -4090,9 +4188,25 @@ local function report_death()
   return end_turn()
 end
 
+
 local function step_turn()
   if death then return report_death() end
   local actions = turns[T] or {}
+  -- a question of Morwen's asked during the turn stops it (v0.14.3, round 11: one came in the middle
+  -- of a 444 s walk, and the player could not answer it before the walk ended)
+  do
+    local now = asks_open(player())
+    for q in pairs(now) do
+      if not asks_before[q] then
+        asks_before = now
+        pcall(function() player().walking_state = {walking = false, direction = defines.direction.north} end)
+        if task and task.on_cap then pcall(task.on_cap) end
+        stopped = "Morwen asked you something: her two answers are under her words in the radio window (\"click\" one, or say nothing)"
+        return end_turn()
+      end
+    end
+    asks_before = now
+  end
   -- at most a few actions start per tick (instant ones run back to back)
   for _ = 1, 20 do
     if game.tick - turn_start > cap_ticks then
@@ -4103,6 +4217,21 @@ local function step_turn()
     if not task then
       local a = actions[A]
       if not a then return end_turn() end
+      if in_pod(player()) and not IN_POD_OK[a["do"] or ""] then
+        pod_since = pod_since or game.tick
+        if game.tick - pod_since > POD_MAX then
+          pod_since = nil
+          if failed(a, "you are still in the cargo pod after 2 minutes: it hasn't landed") then return end_turn() end
+          A = A + 1
+          goto continue
+        end
+        return -- the pod is still coming down: next tick
+      end
+      if pod_since then
+        warn(string.format("you were still in the cargo pod: \"%s\" waited %d s for it to land", tostring(a["do"]),
+          math.floor((game.tick - pod_since) / 60)))
+        pod_since = nil
+      end
       local f = ACT[a["do"] or ""]
       local t, why
       if not f then
@@ -4164,6 +4293,11 @@ KITS["circuits-and-trains"] = {
 KITS["rail-geometry"] = {
   items = {rail = 600, ["train-stop"] = 12, ["rail-signal"] = 12, ["rail-chain-signal"] = 4},
   research = {"railway", "automated-rail-transportation", "rail-signals"},
+}
+-- machines built with a recipe and a turn (tools/factorio/e2e_harness.py, v0.14.3)
+KITS["machines"] = {
+  items = {["assembling-machine-2"] = 2, ["chemical-plant"] = 1},
+  research = {"automation-2", "oil-processing"},
 }
 local kit_tags -- a kit's map pins, put on the map once the ground there is charted
 give_kit = function(name)

@@ -26,6 +26,20 @@ end
 
 function A.answer(q) return answers()[q] end
 
+-- Every question stays open at least this long before its reaction may take silence for an answer
+-- (v0.14.3, eleventh blind round: question 4 reached the player half an hour late, behind the radio's
+-- gap, with its "next milestone" long past, and was decided one second later).
+A.MIN_S = 60
+
+-- May the reaction to question q come now? Yes once it is answered, or once it has been open for
+-- A.MIN_S; a question never delivered (an older save) does not hold anything up.
+function A.ready(q)
+  if answers()[q] then return true end
+  local since = storage.ask_since and storage.ask_since[q]
+  if not since then return true end
+  return game.tick - since >= A.MIN_S * 60
+end
+
 -- Questions still open: q -> true, from delivery until their reaction is queued.
 local function open_set()
   storage.asks_open = storage.asks_open or {}

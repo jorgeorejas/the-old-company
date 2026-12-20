@@ -124,6 +124,12 @@ end
 
 local function chain_name(r) return {"toc-record-chain." .. r.chain} end
 local function site_name(r) return {"toc-record-site." .. r.at} end
+-- which of a chain's plates: the year's mark, the best year or the last order
+local function mark_word(r)
+  if r.mark == 1 then return {"toc-records.mark-1"} end
+  if r.mark == 2 then return {"toc-records.mark-2"} end
+  return {"toc-records.mark-x"}
+end
 
 local function item_name(name)
   return {"?", {"item-name." .. name}, {"entity-name." .. name}}
@@ -428,8 +434,9 @@ local function announce()
   for _, id in ipairs(s.announce) do
     local r = BY_ID[id]
     if r then
+      -- with the plate's mark (v0.14.3): two plates of one chain read as two different plates
       parts[#parts + 1] = {#parts == 1 and "toc-records.uncovered-one" or "toc-records.uncovered-next",
-        chain_name(r), site_name(r)}
+        chain_name(r), mark_word(r), site_name(r)}
       show_tag(r, P(id))
     end
   end
@@ -538,12 +545,6 @@ function R.close(player)
   if f and f.valid then f.destroy() end
 end
 
-local function mark_word(r)
-  if r.mark == 1 then return {"toc-records.mark-1"} end
-  if r.mark == 2 then return {"toc-records.mark-2"} end
-  return {"toc-records.mark-x"}
-end
-
 local function row(tbl, r, p, focus)
   local icon = add(tbl, {type = "sprite", name = "toc_ledger_icon_" .. r.id, sprite = "item/" .. r.item,
     tooltip = reward_text(r)})
@@ -646,7 +647,7 @@ function R.fill(player, focus)
   -- the first ship to Nauvis (the epilogue's victory, v0.13.1): the same line as its plate
   local ep = storage.epilogue
   if ep and ep.won then
-    local m = math.floor((ep.played or ep.won) / 3600)
+    local m = math.floor(ep.won / 3600)
     local h = add(pane, {type = "label", name = "toc_ledger_first_ship", style = "caption_label",
       caption = {"toc-ending.ledger-line", string.format("%d:%02d", math.floor(m / 60), m % 60),
         {"toc-ending.ending-" .. (ep.ending == "finish" and "finish" or "villages")}}})

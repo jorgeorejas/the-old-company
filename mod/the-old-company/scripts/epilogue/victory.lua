@@ -35,13 +35,20 @@ local function clock(ticks)
 end
 W.clock = clock
 
--- How many of the six questions went unanswered or were met with silence.
+-- The radio line that asks each question (radio-messages.lua: `ask = q`).
+local ASKED_BY = {}
+for id, m in pairs(MESSAGES) do if m.ask then ASKED_BY[m.ask] = id end end
+
+-- How many of the six questions went unanswered or were met with silence. Only questions the radio
+-- really asked count (v0.14.3): a question never put to the player is not a silence of theirs.
 function W.silences()
   local A = storage.answers or {}
+  local sent = storage.radio and storage.radio.sent or {}
   local n = 0
   for q = 1, 6 do
     local a = A[q]
-    if a == nil or a == "c" then n = n + 1 end
+    local asked = ASKED_BY[q] == nil or sent[ASKED_BY[q]]
+    if asked and (a == nil or a == "c") then n = n + 1 end
   end
   return n
 end
@@ -93,7 +100,7 @@ function W.bullets()
     total = #RECORDS
   end
   return {
-    {"toc-ending.time", clock(s.played or s.won or game.ticks_played)},
+    {"toc-ending.time", clock(s.won or game.tick)},
     {"toc-ending.ruins", awake, all},
     {"toc-ending.records", beaten, total},
     {"toc-ending.villages", villages_line()},
@@ -109,7 +116,7 @@ local function place_plate(surface)
   lib.lock(e)
   s.plate = e
   lib.set(e, "custom_status", {diode = defines.entity_status_diode.green,
-    label = {"toc-ending.plate", clock(s.played or s.won), {"toc-ending.ending-" .. endings.ending()}}})
+    label = {"toc-ending.plate", clock(s.won), {"toc-ending.ending-" .. endings.ending()}}})
 end
 
 function W.screen()
@@ -135,8 +142,9 @@ function W.arrive(plat)
   if s.won or not (plat and plat.valid and plat == upcast.platform()) then return false end
   if s.phase ~= "go" then return false end
   s.won = game.tick
-  -- the play time as the victory screen's own "Time played" counts it (game.tick can differ)
-  s.played = game.ticks_played
+  -- one clock everywhere (v0.14.3, eleventh blind round): the map's, game.tick, as the chat, the
+  -- Ledger and the records show it. ticks_played (until 0.14.2) also counts ticks the game stood
+  -- paused by a script or a server, and said 3:26 for a game whose clock read 3:08.
   s.screen_at = game.tick + W.SCREEN_DELAY
   -- the radio: only E9 and the postcards from now on
   local R = storage.radio
@@ -156,7 +164,7 @@ function W.arrive(plat)
   local hub = plat.hub
   if hub and hub.valid then lib.set(hub, "destructible", true) end
   endings.frames_minable(true)
-  lib.note({"toc-msg.first-ship", clock(s.played)})
+  lib.note({"toc-msg.first-ship", clock(s.won)})
   -- the postcards' second line counts the villages' deliveries from here
   s.cards = s.cards or {base = {}}
   for _, d in ipairs(village.DEFS) do s.cards.base[d.id] = village.used_total(d.id) end

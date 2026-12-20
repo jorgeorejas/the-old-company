@@ -89,6 +89,15 @@ Empieza donde empieza el acto III: los actos I y II hechos por un guion (`tools/
 - **La primera pantalla de los capítulos `act4*` y `epilogue`** dice que el guion no tiende las uniones del acto III y que Halfway Loop pasa en los dos sentidos.
 - **Lento en la plataforma:** los turnos medidos a bordo de Upcast tardan 2 s cerca del principio de un capítulo. El coste de la décima ronda (3 a 10 min) venía de repetir 200 turnos y más de 2 h de juego desde el capítulo, no de la plataforma: no se ha recortado más.
 
+**Tras la undécima ronda** (v0.14.3, apuesta, 19 dic 2026, Claude, aquí; un veterano desde el capítulo `act4-control` hasta Nauvis):
+
+- **La cápsula de carga:** mientras el personaje va en una (subiendo en el cohete o bajando a la estación), todo menos `wait`, `look`, `hover`, `click`, `close`, `map`, `recipes` y la investigación espera a que aterrice, hasta 2 min, y el resultado lo dice («you were still in the cargo pod: "walk" waited 9 s for it to land»). Antes, andar nada más llegar a Upcast llevó al personaje al vacío.
+- **Andar a bordo de una plataforma** (revisión de v0.14.3): el personaje espera en el centro y las teclas solo mueven la vista. Aun con la cápsula ya en el suelo, `walk` no encontraba camino y la vista se iba 50 casillas al vacío; ahora va derecha al sitio pedido y lo dice («aboard the platform your character waits in the hub: your view moved from … to …», y si acaba sobre el vacío, también).
+- **Las preguntas de Morwen paran el turno:** si sale una mientras el turno juega (por ejemplo en mitad de un paseo largo), el turno se para y lo dice, para poder contestar.
+- **`build` con `recipe`:** una máquina de ensamblaje o una planta química se construye con la receta elegida en su ventana y luego se gira a su `dir`. Sin receta, la máquina no gira (así es el juego) y el resultado lo dice, con cómo hacerlo; con una receta sin fluidos, también dice que da igual hacia dónde mire.
+- **Las cajas del ratón y «Around you» dobles en la plataforma** no se reprodujeron en el diario de la partida: dos `hover` en un turno dan dos cajas, y un hueco sale en la lista junto a la máquina puesta encima (ver [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141)).
+- `e2e_harness` comprueba `recipe` y `dir`.
+
 Servidor de pruebas por RCON: `python3 -m tools.factorio start|status|lua|mod-lua|tick|save|log|stop`. `.mcp.json` registra el servidor MCP `factorio` para Claude Code.
 
 ## Capturas

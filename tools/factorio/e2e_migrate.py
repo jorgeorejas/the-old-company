@@ -15,7 +15,7 @@ decision, the old launch pad, Upcast Station), 5 more minutes; in the real game 
 Everything runs in its own folder under $TOC_FACTORIO_DATA (migrate/), so a test running in the
 main folder at the same time is not touched.
 
-    python -m tools.factorio.e2e_migrate                     # 0.10.0, 0.11.2, 0.12.1
+    python -m tools.factorio.e2e_migrate                     # 0.10.0, 0.11.2, 0.12.1, 0.14.1
     python -m tools.factorio.e2e_migrate act3                # one ref
 """
 import os
@@ -32,8 +32,12 @@ from .server import Factorio, FactorioError
 
 MINUTE = 3600
 # the versions the arc's saves come from: polish7 (0.10.0, records), act3 (0.11.2, act III
-# done), the merge of polish9 into act4 (0.12.1, act IV's furnace)
-REFS = [("0.10.0", "origin/polish7"), ("0.11.2", "act3"), ("0.12.1", "c1da624")]
+# done), the merge of polish9 into act4 (0.12.1, act IV's furnace), polish10 (0.14.1, the whole arc:
+# its debug game is also decided, "Finish the work", so the old launch pad is stirring when it loads,
+# from before the pad's drawing office of 0.14.3)
+REFS = [("0.10.0", "origin/polish7"), ("0.11.2", "act3"), ("0.12.1", "c1da624"), ("0.14.1", "d63d316")]
+# what an old debug game also does before it is saved, by version
+OLD_EXTRA = {"0.14.1": ["/toc-feed act4", "/toc-decide finish"]}
 OLD_WAKE = ["all", "maestro", "halfway", "wells", "quay", "staithe", "causeway", "furnace", "nocauseway"]
 NEW_WAKE = ["all", "maestro", "halfway", "wells", "quay", "staithe", "causeway", "furnace", "nocauseway"]
 
@@ -48,6 +52,16 @@ if a and a.village then t[#t + 1] = 'grindle=' .. tostring(a.village.stage) end
 local n = 0 for _ in pairs(storage.radio and storage.radio.sent or {}) do n = n + 1 end
 t[#t + 1] = 'radio=' .. n
 rcon.print(table.concat(t, ' '))
+"""
+
+OFFICE = """
+local R = storage.ruins and storage.ruins.launchpad or {}
+local t = game.forces.player.technologies['toc-company-rocket-fuel']
+-- the gap's "not researched yet" drawn by the old game named vanilla's Rocket fuel: now the patent
+local text = '-'
+pcall(function() if R.research_text and R.research_text.valid then text = serpent.line(R.research_text.text) end end)
+rcon.print('pad=' .. tostring(R.state) .. ' office=' .. tostring(R.office ~= nil and R.office.valid) .. ' patent=' .. tostring(t ~= nil and t.enabled)
+  .. ' names=' .. (text:find('toc-company-rocket-fuel', 1, true) and 'patent' or text))
 """
 
 AFTER = """
@@ -118,6 +132,8 @@ def main(argv):
             f = Factorio.start("debug")
             for w in OLD_WAKE:
                 f.command(f"/toc-wake {w}")
+            for c in OLD_EXTRA.get(ver, []):
+                f.command(c)
             f.run_ticks(2 * MINUTE, speed=1000)
             f.command("/toc-feed 2000")
             f.run_ticks(10 * MINUTE, speed=1000, timeout=600)
@@ -146,6 +162,10 @@ def main(argv):
                 f.run_ticks(10 * MINUTE, speed=1000, timeout=600)
                 errs = clean(f.errors())
                 row(f"{tag}: 10 min later, still no errors", not errs, errs[:300] or f.lua(SNAP, mod=True)[:200])
+                if kind == "debug" and ver in OLD_EXTRA:
+                    out = f.lua(OFFICE, mod=True)
+                    row(f"{tag}: the pad stirring from the old game gets its drawing office and the Company's rocket fuel patent,"
+                        " and the gap's text names the patent", "pad=stirring office=true patent=true names=patent" in out, out)
                 if kind == "debug":
                     for w in NEW_WAKE:
                         f.command(f"/toc-wake {w}")
@@ -157,7 +177,8 @@ def main(argv):
                     out = f.lua(AFTER, mod=True)
                     errs = clean(f.errors())
                     row(f"{tag}: play goes on to the end of the arc (act IV's furnace, the decision, the pad, Upcast)",
-                        not errs and "furnace=awake launchpad=awake upcast=awake ending=villages epilogue=true" in out, errs[:300] or out)
+                        not errs and ("furnace=awake launchpad=awake upcast=awake ending="
+                                      + ("finish" if ver in OLD_EXTRA else "villages") + " epilogue=true") in out, errs[:300] or out)
                 else:
                     t1 = f.tick()
                     f.run_ticks(20 * MINUTE, speed=1000, timeout=600)

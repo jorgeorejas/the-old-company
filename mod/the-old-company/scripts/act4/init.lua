@@ -160,7 +160,10 @@ function M.tick()
   -- question 4: the reaction at the next milestone after m37 (the first station lit), or 20 min
   if heard("m37") and not s.reacted4 then
     s.m37_tick = s.m37_tick or game.tick
-    if furnace.lit_count() > 0 or lib.is_awake(furnace.ID) or game.tick - s.m37_tick >= M.M38_WAIT * 60 then
+    -- never before the question has had its minute (ask.ready): with the furnace already lit when
+    -- m37 plays, the "next milestone" is behind it (v0.14.3, eleventh blind round: one second)
+    if (furnace.lit_count() > 0 or lib.is_awake(furnace.ID) or game.tick - s.m37_tick >= M.M38_WAIT * 60)
+      and ask.ready(4) then
       s.reacted4 = game.tick
       ask.reaction(4, "m38")
     end

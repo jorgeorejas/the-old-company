@@ -41,6 +41,15 @@ TURN = [
     {"do": "rail", "from": [-880, -320], "to": [-939, -295], "stop_on_fail": False},
 ]
 
+MACHINES = [
+    {"do": "build", "item": "assembling-machine-2", "at": [-924.5, -305.5], "dir": "south", "stop_on_fail": False},
+    {"do": "build", "item": "assembling-machine-2", "at": [-918.5, -305.5], "dir": "south", "recipe": "iron-gear-wheel",
+     "stop_on_fail": False},
+    {"do": "build", "item": "chemical-plant", "at": [-906.5, -305.5], "recipe": "iron-gear-wheel", "stop_on_fail": False},
+    {"do": "build", "item": "chemical-plant", "at": [-912.5, -305.5], "dir": "south", "recipe": "solid-fuel-from-petroleum-gas",
+     "stop_on_fail": False},
+]
+
 
 def main(argv):
     name = "e2e-harness-" + time.strftime("%H%M%S")
@@ -91,6 +100,22 @@ def main(argv):
           any("8 lines of earlier messages, as on your last screen" in l for l in folded)
           and "    Morwen: a new message, just in." in folded and not any("message number 3" in l for l in folded),
           " | ".join(folded))
+    # v0.14.3 (round 11: "dir" lost on an assembling machine 2 built with no recipe): "recipe" on build,
+    # then the turn; without a recipe the build says it doesn't turn
+    name2 = name + "-machines"
+    play.play_turn(name2, play.FIRST_TURN, fresh=True, kit="machines")
+    text = play.play_turn(name2, MACHINES)
+    happened = text.split("What happened:", 1)[-1].split("You are at", 1)[0]
+    ml = [l.strip() for l in happened.splitlines() if l.strip()]
+    m = lambda n: ml[n] if n < len(ml) else ""
+    check("an assembling machine with no recipe: built, and the build says it doesn't turn",
+          m(0).startswith("ok") and "doesn't turn without a recipe" in m(0) and "\"recipe\"" in m(0), m(0))
+    check("an assembling machine built with a recipe: the recipe chosen in its window",
+          m(1).startswith("ok") and "it makes iron-gear-wheel" in m(1), m(1))
+    check("a recipe the machine can't make is refused before building",
+          m(2).startswith("FAIL") and "can't make" in m(2), m(2))
+    check("a chemical plant built with a recipe and dir south faces south",
+          m(3).startswith("ok") and "facing south" in m(3) and "it makes solid-fuel-from-petroleum-gas" in m(3), m(3))
     bad = [w for w, ok in checks if not ok]
     print(f"\n{len(checks) - len(bad)} of {len(checks)} checks passed (game {name})")
     return 1 if bad else 0

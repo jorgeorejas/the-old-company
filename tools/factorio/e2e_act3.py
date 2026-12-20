@@ -761,6 +761,8 @@ def entry(f, row):
     f.run_ticks(70 * 60)
     out = f.lua(M29_AFTER, mod=True)
     row("entry: Saint Orrin's stage 2 asks question 3 (m29)", "stage=2" in out and "m29=true" in out and "open3=true" in out, out)
+    # 0.14.3: the silence is taken only after the question has had a minute (ask.ready)
+    f.run_ticks(60 * 60)
     f.lua(M30, mod=True)
     f.run_ticks(180)
     out = f.lua(M30_AFTER, mod=True)

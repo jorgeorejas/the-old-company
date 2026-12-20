@@ -35,6 +35,13 @@ M.SEEN = 30            -- tiles from the silo: the goal "go to the pad" is done
 M.HELP_S = 10          -- seconds by a ready rocket before the goal says how to board
 M.NUDGE_S = 8 * 60
 M.TECH = "rocket-fuel"
+-- v0.14.3 (apuesta, 19 Dec 2026, Claude, after blind round 11: Rocket fuel's 300 blue-pack units were
+-- a wall at the pad): the decision shows the Company's own patent and opens the pad's drawing office
+-- (a lab that needs no power) to research it, 50 units of red and green packs. Either research
+-- unlocks the rocket fuel recipe.
+M.PATENT = "toc-company-rocket-fuel"
+M.OFFICE = "toc-pad-office"
+M.OFFICE_AT = {x = 2433.5, y = 336.5}
 M.KEY = "rocket-silo"
 M.BOARDING = "toc-upcast-boarding"
 M.RECIPE = "toc-pad-rocket-part"
@@ -156,6 +163,13 @@ local function researched(name)
   return t ~= nil and t.researched
 end
 
+-- the rocket fuel recipe is known: the Company's patent or the vanilla research
+local function fuel_known()
+  local r = game.forces["player"].recipes["rocket-fuel"]
+  return (r ~= nil and r.enabled) or researched(M.TECH) or researched(M.PATENT)
+end
+M.fuel_known = fuel_known
+
 function M.parts()
   local S = R()
   local s = S.silo
@@ -184,9 +198,11 @@ function M.mark()
     end
   end
   -- under the gap, while Rocket fuel is not researched: "Not researched yet"
-  local show = S.state ~= "awake" and not researched(M.TECH)
+  local show = S.state ~= "awake" and not fuel_known()
   if show and not (S.research_text and S.research_text.valid) then
-    S.research_text = lib.draw("draw_text", {text = {"toc-epilogue.not-researched", {"technology-name." .. M.TECH}},
+    -- the Company's patent once the pad stirs (its drawing office is open), vanilla's before
+    local tech = (S.state == "stirring" and prototypes.technology[M.PATENT]) and M.PATENT or M.TECH
+    S.research_text = lib.draw("draw_text", {text = {"toc-epilogue.not-researched", {"technology-name." .. tech}},
       surface = s.surface, target = {P.gap.x, P.gap.y + 2.1}, color = {1, 0.65, 0.5, 0.95}, scale = 1.1,
       alignment = "center", vertical_alignment = "middle"})
   elseif not show and S.research_text then
@@ -198,6 +214,39 @@ end
 ---------------------------------------------------------------------------
 -- Stirring (the decision), the machine in the gap, waking
 ---------------------------------------------------------------------------
+-- The pad's drawing office and the Company's rocket fuel patent (v0.14.3): from the decision on, and
+-- on an older save already stirring, the next second. Says so once, in the chat.
+function M.open_office()
+  local S = R()
+  if not S.built or S.office_opened then return end
+  local f = game.forces["player"]
+  local t = f.technologies[M.PATENT]
+  if not (t and prototypes.entity[M.OFFICE]) then return end
+  local surface = S.silo and S.silo.valid and S.silo.surface
+  if not surface then return end
+  S.office_opened = game.tick
+  if not t.researched then
+    pcall(function() t.enabled = true; t.visible_when_disabled = true end)
+  end
+  -- an older save stirring before 0.14.3 drew "Rocket fuel: not researched yet" under the gap: from
+  -- here on it names the patent (M.mark draws it again)
+  lib.destroy_render(S.research_text); S.research_text = nil
+  -- never on top of what the player built there (create_entity does not check): with no room near
+  -- the fuel house, no office, and any lab of the player's does the patent
+  local pos = surface.find_non_colliding_position(M.OFFICE, M.OFFICE_AT, 10, 0.5, true)
+  local e = pos and lib.make(surface, M.OFFICE, pos)
+  if e then
+    lib.set(e, "minable_flag", false)
+    lib.set(e, "destructible", false)
+    pcall(function()
+      e.custom_status = {diode = defines.entity_status_diode.green, label = {"toc-hover.pad-office"}}
+    end)
+    S.office = e
+    lib.label(surface, {"toc-place.pad-office"}, {pos.x, pos.y - 2.2}, 1)
+  end
+  if not fuel_known() then lib.note({"toc-msg.pad-office", {"technology-name." .. M.PATENT}}) end
+end
+
 function M.stir()
   local S = R()
   if not S.built or S.state ~= "dormant" then return end
@@ -212,6 +261,8 @@ function M.stir()
     S.last_pf_tick = -1
   end
   S.silo_said = nil
+  -- the research text names the patent from here on (open_office draws it again)
+  M.open_office()
   M.mark()
 end
 
@@ -278,7 +329,9 @@ function M.tick()
       if p.surface.name == lib.SURFACE and lib.dist(p.position, P.silo) <= M.SEEN then S.seen = game.tick end
     end
   end
-  lib.watch(M.ID, P.silo, nil, "e2", "xE2", nil, {needs = M.TECH, held = function() return not started end})
+  lib.watch(M.ID, P.silo, nil, "e2", "xE2", nil, {needs = {M.PATENT, M.TECH}, held = function() return not started end})
+  -- an older save stirring before 0.14.3: its drawing office and patent now
+  if S.state == "stirring" and not S.office_opened then M.open_office() end
   M.mark()
   if S.state == "stirring" then
     local m = S.machine

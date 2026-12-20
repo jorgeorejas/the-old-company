@@ -320,7 +320,7 @@ function D.tick()
   if heard("m42") and not s.reacted5 then
     storage.ask_since = storage.ask_since or {}
     local since = storage.ask_since[5] or s.m42 or game.tick
-    if ask.answer(5) or game.tick - since >= D.M43_WAIT * 60 then
+    if (ask.answer(5) or game.tick - since >= D.M43_WAIT * 60) and ask.ready(5) then
       s.reacted5 = game.tick
       ask.reaction(5, "m43")
     end

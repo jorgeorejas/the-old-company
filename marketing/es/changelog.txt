@@ -1,4 +1,24 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.3
+Date: 2026-12-19
+  Changes:
+    - Decidir en el horno abre la oficina de dibujo de la vieja plataforma de lanzamiento, con la patente de
+      combustible de cohete de la Compañía: solo packs rojos y verdes, sin corriente. El combustible de cohete de
+      vainilla sigue valiendo. Las metas dicen dónde está.
+    - Antes del lanzamiento, las metas dicen qué subir (sin nombrarlo) y que el viaje tiene vuelta.
+    - Las preguntas de Morwen esperan siempre al menos un minuto una respuesta antes de tomar el silencio por una.
+    - Los mensajes de la puerta del horno y del libro de cuentas suenan enseguida, sin esperar la cola de la radio.
+    - Las placas de la Compañía destapadas dicen cuál de su cadena son (marca del año, mejor año, último pedido).
+    - Con «Terminar la obra», las metas del acto III que esperaban a que creciera un pueblo dicen por qué se cerraron.
+  Bugfixes:
+    - El tiempo de juego de la victoria es el mismo reloj que el del chat y los récords.
+    - La línea de Morwen sobre el plano da las baldosas que faltan (170), no la estación entera.
+    - «Nunca dijiste gran cosa» cuenta solo las preguntas que Morwen hizo.
+    - En una partida decidida antes de la 0.14.3, el letrero «sin investigar» del hueco de la plataforma nombra la
+      patente de la Compañía, no el combustible de cohete de vainilla.
+    - La oficina de dibujo de la plataforma nunca se pone encima de algo que el jugador haya construido junto a la
+      casa del combustible.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.1
 Date: 2026-12-19
   Changes:
