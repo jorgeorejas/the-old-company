@@ -75,7 +75,7 @@ Factorio puede cargar un escenario sin ventana **con un jugador** y correrlo has
 
 ## Escenarios que solo usan las pruebas
 
-En Jugar > Escenarios solo aparecen la partida (`the-old-company`) y el escenario de pruebas con órdenes (`act-1-debug`, que también tiene el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`). Los escenarios que solo usan las pruebas automáticas (`player-test`, `playthrough`, `blind-play`, `signal-ruins` y `valley-bake`, el de la herramienta del mapa) viven en un mod aparte, `test-mod/the-old-company-tests/`, que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio. El mod de pruebas tiene además su propio `control.lua`, que solo hace algo en `blind-play` (el conductor de la partida a ciegas).
+En Jugar > Escenarios solo aparecen la partida (`the-old-company`) y el escenario de pruebas con órdenes (`act-1-debug`, que también tiene el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`). Los escenarios que solo usan las pruebas automáticas (`player-test`, `playthrough`, `blind-play`, `signal-ruins` y `valley-bake`, el de la herramienta del mapa) viven en un mod aparte, `test-mod/the-old-company-tests/`, que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. La base grande de `e2e_perf` la construye otro mod aparte, `test-mod/the-old-company-perf/` (solo depende de `base`, con su escenario `perf-vanilla` para medir sin el mod), que solo carga esa prueba. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio. El mod de pruebas tiene además su propio `control.lua`, que solo hace algo en `blind-play` (el conductor de la partida a ciegas).
 
 El escenario `epilogue-spike` necesita además prototipos de prueba (el planeta del Valle sin ocultar, la ruta a Nauvis, una copia del silo, recetas de calidad fija): están en un tercer mod, `test-mod/the-old-company-spike/`, que solo carga `e2e_epilogue_spike` en su propia carpeta (`.factorio-test/epilogue-spike/mods`), para que las demás pruebas no lo vean.
 
@@ -156,10 +156,13 @@ No genera ni un chunk: pide al juego la elevación y los acantilados que usaría
 ```sh
 python3 -m tools.factorio.e2e_progress    # escenario real: fabricar, llegar andando, pistas de atasco
 python3 -m tools.factorio.e2e_soak        # 1 h de juego, todo despierto, guardar y cargar, 2.000 UPS o más
+python3 -m tools.factorio.e2e_perf        # lo que cuesta el mod encima de una base grande (unos 15 min)
 python3 -m tools.factorio.e2e_migrate     # partidas de 0.10.0, 0.11.2 y 0.12.1 cargadas con esta versión
 ```
 
 `e2e_migrate` (v0.14.0) saca de git el mod y el mod de pruebas de cada versión vieja (`git archive`), juega y guarda dos partidas con ellos y las carga en copia con el mod de ahora; corre en su propia carpeta, `<datos>/migrate`, con los mods viejos en `<datos>/migrate-src`.
+
+`e2e_perf` (v0.14.5) construye una base grande por script (mod de pruebas `the-old-company-perf`: 24.000 máquinas, 50 trenes, 500 robots, 80 laboratorios) en la franja vacía al oeste del Valle, o en Nauvis para vanilla, y mide con `factorio --benchmark` el mismo mapa en vanilla, con Space Age, al inicio del acto I y con todo despierto: ms por tick y el tiempo de los scripts. Pide scripts por debajo de 0,5 ms por tick de media, 2 ms en el p99 y 20 ms en el peor tick. Corre en `<datos>/perf`; cifras en [docs/rendimiento.md](../../docs/rendimiento.md).
 
 `e2e_progress` no mete nada en las ruinas: calcula, con las recetas y tecnologías que el jugador puede desbloquear en cada momento (llaves incluidas), si cada meta se puede fabricar a partir de las menas y el agua, y pide al pathfinder del juego un camino a pie (caja de colisión del personaje) desde la cápsula a cada mena, ruina y pueblo, cruzando el bajío antes del plano inclinado. `e2e_soak` corre el escenario real una hora, luego `act-1-debug` con todo despierto, guarda, carga y sigue.
 

@@ -23,6 +23,10 @@ Date: 2026-12-19
     - La oficina de dibujo de la vieja plataforma de lanzamiento tiene su nombre en una chapa de la Compañía. Mientras
       no se conozca el combustible de cohete, su hueco enseña el combustible de cohete tachado, y al pasar el ratón por
       el hueco dice qué investigación falta (la patente de la Compañía en cuanto la plataforma despierta).
+  Optimizations:
+    - Se acabó el tirón de una vez por minuto en una base grande: los avisos miran el mapa por franjas, una cada
+      10 segundos, en vez de entero cinco veces en el mismo tick. La guía de inicio busca tu primera máquina de
+      vapor funcionando cada 5 segundos en vez de cada segundo.
   Bugfixes:
     - Un letrero de la Compañía ya no queda sobre una vía tendida después (el de la puerta de Number One estaba sobre
       la vía de su calzada): se mueve a la casilla libre más cercana.

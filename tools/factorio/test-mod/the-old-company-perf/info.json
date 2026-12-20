@@ -1,0 +1,9 @@
+{
+  "name": "the-old-company-perf",
+  "version": "0.1.0",
+  "title": "The Old Company: big synthetic base for the performance test (tests only)",
+  "author": "Jorge",
+  "factorio_version": "2.1",
+  "description": "Test-only: builds a big player base by script (remote.call('toc_perf', 'build', surface)) so tools/factorio/e2e_perf.py can measure what The Old Company costs on top of it, against the same base in plain freeplay (scenario perf-vanilla). Only e2e_perf loads it, in its own folder; never installed for play.",
+  "dependencies": ["base"]
+}

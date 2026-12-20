@@ -102,6 +102,16 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.14.5: rendimiento)
+
+De Claude, con las decisiones de diseño delegadas por Jorge, a partir de su pregunta en el chat: «a nivel rendimiento qué tal funcionará?». Medido con `e2e_perf` sobre una base grande hecha por script; cifras en [rendimiento.md](rendimiento.md).
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (19 dic 2026, Claude):** los avisos («Reminders») buscan perforadoras, calderas, generadores y laboratorios en una sola búsqueda, por franjas del mapa, una cada 10 s, y comprueban al tener el minuto entero (antes, cinco búsquedas de toda la superficie en el mismo tick: 120–155 ms una vez por minuto en una base grande); las máquinas cortas de corriente, solo mientras algún generador del jugador da todo lo que puede, y sin contar los insertadores. Descartado: llevar la cuenta de cada pieza con los eventos de construir (más código y se pierde lo que pone otro mod sin avisar) | Rama `signs` | [rendimiento.md](rendimiento.md), [prototipo.md](prototipo.md) |
+| **Apuesta (19 dic 2026, Claude):** el paso «power» de la guía de inicio busca la máquina de vapor del jugador cada 5 s, no cada segundo (9–20 ms cada vez); la respuesta se guarda en `storage`, para que todos en una partida multijugador vean lo mismo | Rama `signs` | [rendimiento.md](rendimiento.md), [prototipo.md](prototipo.md) |
+| **Apuesta (19 dic 2026, Claude):** umbrales de `e2e_perf` con el mod sobre la base grande: scripts por debajo de 0,5 ms por tick de media (medido 0,02–0,03), 2 ms en el p99 (medido 1,0) y 20 ms en el peor tick (medido 8; antes del arreglo, 123), y el tick entero a menos de un 50 % del de vanilla, holgado porque la máquina varía hasta un 20 % | Rama `signs` | [rendimiento.md](rendimiento.md#la-prueba-e2e_perf), [herramientas.md](herramientas.md) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.14.5)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge, a partir de su pregunta en el chat: «¿No hay algo tipo carteles?», con el mod [sign-post](https://mods.factorio.com/mod/sign-post) de Quezler, de donde sale la idea. Rama `maptext` (numerada allí 0.14.2, sobre 0.14.0), llevada en un solo commit encima de v0.14.4 en la rama `signs`. La segunda revisión (mismo día) sale de la revisión a ciegas de las 23 parejas de capturas antes y después; la tercera pasada, de las reglas del líder tras medir el texto a 1920×1080 (`art/screens/maptext-v1/`, en la historia de `maptext`).
@@ -387,6 +397,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 
 ## Sin confirmar que conviene llevar a Jorge
 
+- Sin Space Age, Hollow Cross no puede montar su viaducto (no hay vías elevadas sin el DLC): ¿el mod pide Space Age, o Hollow Cross tiene otro trazado? Lo encontró `e2e_perf`, 19 dic ([rendimiento.md](rendimiento.md#pendiente)).
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).
