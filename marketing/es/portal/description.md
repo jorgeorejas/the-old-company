@@ -2,6 +2,8 @@
 
 > «...relé siete, grabando. Si oyes esto, la baliza de tu cápsula ha encontrado nuestro viejo relé, y el relé te ha encontrado a ti. Te doy la bienvenida al Valle. No te fíes de los mapas de las paredes; la Compañía los dibujó para los accionistas.»
 
+**Cómo está hecho.** No sé dibujar nada, pero tenía clarísimo el aspecto que quería: una vieja compañía minera junto al mar, hollín, ladrillo y letreros esmaltados. Así que lo hice con herramientas de IA y guiando cada paso. El código y la historia están escritos con Claude Code; yo lo dirigí, lo jugué y lo revisé. En siete edificios del acto I (lavadero, horno de cal, caldera, pozo inundado, bocamina, vagoneta del plano inclinado y escombrera), las maquetas de Blender fijan la forma, la cámara y la sombra, y Gemini las repintó: yo elegí las tomas y pedí repetirlas hasta que se parecían a lo que tenía en la cabeza. El resto del arte son renders de Blender sin repintar, iconos y el plano del Valle dibujados con código, y capturas del juego; ni la miniatura ni la galería enseñan ninguno de esos siete. Si prefieres versiones sin repintar, dímelo en Discussion.
+
 ### Cómo se juega
 
 **Un jugador > Nuevo juego > Escenarios de mods > The Old Company.** Es la historia completa, del aterrizaje al final, y la única entrada que hay que elegir. Una guía de inicio te lleva por el acto I de ruina en ruina, y una ventana de metas por el resto, con flecha, marca en el mapa y progreso en directo. Las dos se quitan en Ajustes > Configuración de mods.
@@ -30,8 +32,6 @@ Pacífico, sin enemigos. En inglés y en español.
 
 ### Créditos
 
-Lo ha hecho Jorge con [Claude Code](https://claude.com/claude-code): el código y los textos están escritos con ayuda de IA, y los han probado jugadores a ciegas (también IA) y el propio Jorge.
-
-Arte: los edificios, letreros, barcos y objetos son maquetas nuestras de Blender; los siete sprites de edificios del acto I son esos renders de Blender repintados con un modelo de imagen de IA (Gemini) y recortados con la silueta exacta de Blender. Los iconos y el plano del Valle están dibujados con código. La imagen del escenario, la miniatura, las postales y la galería son capturas del juego. Ninguna imagen la ha generado una IA desde cero, y el mod no copia ningún archivo gráfico de Factorio.
+Lo ha hecho Jorge con [Claude Code](https://claude.com/claude-code) (ver «Cómo está hecho», arriba). Lo han probado jugadores a ciegas (también IA) y el propio Jorge. El mod no copia ningún archivo gráfico de Factorio.
 
 Licencia: MIT.

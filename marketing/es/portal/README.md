@@ -8,7 +8,6 @@ Copia en castellano de [../../portal/](../../portal/), solo de referencia: el po
 
 | # | Pie |
 | --- | --- |
-| 1 | The Old Company: la casa de bombas del acto I, despierta. Un escenario con historia para Factorio 2.1. |
-| 2 | El petrolero en el pantalán de Saint Orrin, en la costa de Saltmouth (acto III). |
-| 3 | La primera ruina, el lavadero de carbón de Ermita, dormida: le falta una pieza en el cuadro marcado, y la guía de inicio. |
-| 4 | El carbonero en el cargadero de mineral, cargado de carbón, y el mareógrafo en el muelle (acto III). |
+| 1 | El petrolero en el pantalán de Saint Orrin, en la costa de Saltmouth (acto III). |
+| 2 | El carbonero en el cargadero de mineral, cargado de carbón, y el mareógrafo en el muelle (acto III). |
+| 3 | Un tren parado en el apeadero de Grindle Row, donde lo descargan los vecinos (acto II). |
