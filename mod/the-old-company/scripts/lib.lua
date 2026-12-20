@@ -934,14 +934,43 @@ end
 
 -- A Company ship alongside (the collier at the staithe, the tanker at the quay), drawn in the box b
 -- (its bow north): a rendered hull, deck, holds, bridge and funnel (fourth pass; it was a vector
--- shape, a debug overlay). opts.style: "collier" or "tanker" (by default, the box's width).
--- Returns the render objects (a list).
+-- shape, a debug overlay), and since the fifth pass (0.14.7) the foam lapping round it at the
+-- waterline, its own sprite under the ship. opts.style: "collier" or "tanker" (by default, the
+-- box's width). Returns the render objects (a list: the foam, the ship, and the collier's rigging).
 function lib.ship(surface, b, opts)
   opts = opts or {}
   local x1, y1, x2, y2 = b.left_top.x, b.left_top.y, b.right_bottom.x, b.right_bottom.y
-  local style = opts.style or ((x2 - x1) >= 12 and "collier" or "tanker")
-  local o = lib.prop(surface, "ship-" .. style, {(x1 + x2) / 2, (y1 + y2) / 2}, {layer = "lower-object"})
-  return {o}
+  local style = opts.style or ((x2 - x1) >= 10 and "collier" or "tanker")
+  local at = {(x1 + x2) / 2, (y1 + y2) / 2}
+  local out = {}
+  if PROPS["ship-" .. style .. "-wake"] then
+    out[#out + 1] = lib.prop(surface, "ship-" .. style .. "-wake", at, {layer = "floor"})
+  end
+  out[#out + 1] = lib.prop(surface, "ship-" .. style, at, {layer = "lower-object"})
+  -- the collier's masts and derricks over the ore in its holds (a layer above it; sixth pass)
+  if PROPS["ship-" .. style .. "-rig"] then
+    out[#out + 1] = lib.prop(surface, "ship-" .. style .. "-rig", at, {layer = "lower-object-overlay"})
+  end
+  return out
+end
+
+-- Saves from before the fifth pass of the ships (storage.ships_art < 2): the collier was 16 tiles
+-- wide (it is 10 now, alongside the staithe's pier) and neither ship had its foam. Each module
+-- draws its ship again where one is alongside (control.lua calls them); here, any ship sprite left
+-- over from an older drawing goes, and the ore in a collier's holds. Returns how many went.
+function lib.clear_ships()
+  local ok, objs = pcall(rendering.get_all_objects, script.mod_name)
+  if not ok then return 0 end
+  local gone = 0
+  for _, o in pairs(objs) do
+    if o.valid and o.type == "sprite" then
+      local sp = o.sprite
+      if type(sp) == "string" and (sp:find("^toc%-prop%-ship%-") or sp == "toc-prop-ore-hold") then
+        o.destroy(); gone = gone + 1
+      end
+    end
+  end
+  return gone
 end
 
 -- Saves from before the fourth pass (world_text < 3): a ruin's gap had a white outline (its
@@ -1232,6 +1261,26 @@ end
 
 function lib.open_landfill()
   lib.lock_landfill(false)
+end
+
+-- The sea between the acts with Cargo Ships installed (0.14.7; docs/mods-prueba.md): its boat
+-- (water_transport) would cross the sound of act I and the estuary of act III by water. The
+-- technology is off from the start (data-final-fixes.lua) and comes on when act III opens (the
+-- viaduct rebuilt); until then it shows locked. Nothing happens without the mod.
+lib.SEA_TECHS = {"water_transport"}
+function lib.sea_tech()
+  local open = storage.act3 and storage.act3.opened ~= nil
+  for _, force in pairs(game.forces) do
+    for _, name in pairs(lib.SEA_TECHS) do
+      local tech = force.technologies and force.technologies[name]
+      if tech then
+        pcall(function()
+          tech.enabled = open
+          tech.visible_when_disabled = true
+        end)
+      end
+    end
+  end
 end
 
 ---------------------------------------------------------------------------

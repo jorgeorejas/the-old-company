@@ -234,3 +234,17 @@ do
   end
 end
 require("data-epilogue")
+
+-- Cargo Ships (an optional dependency, "? cargo-ships", so this runs after it): its boat would
+-- cross the sea between the acts. Its first technology, water_transport (the boat, the water
+-- ways; every other of its technologies needs it), is off until act III opens (lib.sea_tech).
+-- apuesta, 19 dic 2026, Claude (docs/decisiones.md, docs/mods-prueba.md).
+if mods and mods["cargo-ships"] then
+  for _, name in pairs({"water_transport"}) do
+    local t = data.raw.technology and data.raw.technology[name]
+    if t then
+      t.enabled = false
+      t.visible_when_disabled = true
+    end
+  end
+end

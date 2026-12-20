@@ -767,3 +767,18 @@ Jorge también dijo «Las decisiones abiertas decídelas tú», así que Claude 
 *El capítulo `act4-pad` con el cliente en español: la radio con su historial, las metas («paquetes de ciencia») y el letrero «Mando del horno» (v0.14.6).*
 
 Una segunda lectura de todo el es-ES, como jugador de España, encontró aún unos cuantos calcos: «para dar ejemplo» por *to make a point* (dice lo contrario; ahora «como escarmiento»), «Bobinando» por *Winding* (ahora «Izando»), «Ponlo como un horario» (ahora «Ponle un horario, como a un tren»), «Es de quemador», «una caja de las cuentas» y «a medio parar» en el portal. También «Ese eres tú subiendo», que tenía género (ahora «Ahí vas tú, subiendo»), «el valle» en minúscula en el epílogo, «Hollow Cross Junction» en el letrero de la ruina cuando las metas y el Ledger dicen «Nudo de Hollow Cross», y «__1__ de cimiento enviadas» sin «baldosas».
+
+## 19 dic: los barcos, mejorados en vez de prestados (v0.14.7)
+
+Jorge vio los barcos de v0.14.5 y dijo: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». La investigación (Cargo Ships y sus gráficos, licencias, tamaños, su fotograma 0 junto al nuestro) dio para una apuesta: **mejorar los nuestros en Blender**. Su barco mide 4,3 × 22 casillas y lleva las bodegas cerradas; el nuestro tiene que llenar un atraque de 40 y enseñar el mineral. Y 83 MB de gráficos que casi nadie tendrá.
+
+- **Casco nuevo** en `props.py`: arrufo, castillo, toldilla, popa redonda, la flotación en z = 0 (ya no asoma el fondo rojo), chapa remachada con óxido, hollín y la franja de la Compañía en la chimenea.
+- **Carbonero de 10 × 40** (era 16 × 40), a una casilla del muelle: bodegas abiertas con sus tapas apiladas, dos palos con plumas de carga, botes, ventiladores, molinete. **Petrolero** con pasarela elevada, colector de tuberías, tapas de tanque y el puente en medio.
+- **Espuma** alrededor de los dos, sprite aparte debajo del barco. Todo a **64 px por casilla**.
+- **Mineral en las bodegas**: un montón que llena la bodega, en la capa de encima del barco. En la primera captura cargada solo salían dos bodegas de cuatro: las de proa quedaban debajo del casco.
+- **Partidas viejas**: los barcos y el mineral de antes se quitan y el barco atracado se dibuja de nuevo en su sitio (`storage.ships_art`). `e2e_migrate` carga partidas de `c68a1c0` (0.14.5) guardadas con el petrolero en puerto y, la de depuración, con un carbonero atracado; `e2e_act3` mira el carbonero (espuma, barco en x 2120, una bodega por cuarto) mientras se carga.
+- **Cargo Ships instalado**: `water_transport` apagada hasta el acto III (`? cargo-ships`, `data-final-fixes.lua`, `lib.sea_tech`), con su prueba en `data_test`.
+
+Capturas en `art/screens/ships/`; antes y después en [arte.md](arte.md#barcos-v0147-quinta-pasada).
+
+Pruebas: `locale_check` sin problemas (1.073 claves); `data_test` (con y sin Cargo Ships), `control_test2`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act3` 57/57 (con la fila nueva del carbonero), `e2e_migrate c68a1c0` 15/15.

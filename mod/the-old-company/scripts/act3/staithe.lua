@@ -264,6 +264,16 @@ function M.after_migrate()
   if S.built and S.next then M.readings(S) end
 end
 
+-- Saves from before the fifth pass of the ships (0.14.7): the collier alongside is drawn again,
+-- narrower and with its foam, its holds where they are now (the old sprites are gone already,
+-- lib.clear_ships).
+function M.after_ships()
+  local S = R()
+  if not S then return end
+  S.hull, S.ore, S.hold_bar = nil, nil, nil
+  if S.built and S.alongside then hull(S, true) end
+end
+
 -- The holds: the i-th of four heaped once the hold is (i - 1/2) quarters full.
 function M.fill_bar(S)
   if not S.ore then return end
@@ -279,7 +289,9 @@ function M.fill_bar(S)
     local full = f >= (i - 0.5) / #ys
     local o = S.ore[i]
     if full and not (o and o.valid) then
-      S.ore[i] = lib.prop(surface, "ore-hold", {cx, cy + dy}, {layer = "lower-object"})
+      -- above the ship whatever its row: on one layer the game draws what stands further south
+      -- on top, so a hold north of the ship's middle hid its ore under the hull (fifth pass)
+      S.ore[i] = lib.prop(surface, "ore-hold", {cx, cy + dy}, {layer = "lower-object-above-shadow"})
     elseif not full and o then
       lib.destroy_render(o); S.ore[i] = nil
     end

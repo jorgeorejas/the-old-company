@@ -102,6 +102,15 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.14.7)
+
+Jorge, al ver los barcos de v0.14.5: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». Claude, con las decisiones de diseño delegadas.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (19 dic 2026, Claude):** se mejoran nuestros barcos en Blender (casco con arrufo, castillo y toldilla, flotación sin fondo rojo, anillo de espuma aparte, chapa, óxido y hollín, bodegas abiertas con sus tapas apiladas, palos con plumas, botes, ventiladores; el petrolero con pasarela elevada y colector), a 64 px por casilla, y el carbonero pasa de 16 a 10 casillas de manga. **No se usan los dibujos de Cargo Ships**, ni por defecto ni cuando esté instalado. Por qué: (1) **tamaño**: su barco mide unas 4,3 × 22 casillas y nuestro atraque 16 × 40; para llenarlo habría que ampliarlo ×1,8 (unos 21 px de origen por casilla, contra nuestros 64) y se vería borroso, y la manga no llegaría; (2) **bodegas cerradas**: su carbonero lleva las tapas puestas y el nuestro tiene que enseñar el mineral que carga el jugador; adaptarlo (sus puertas, anclas nuevas, otra escala) costaba casi lo mismo que mejorar el nuestro; (3) **estilo**: texturas fotográficas casi cenitales junto a letreros y atrezo en la vista 3/4 con la luz de `studio.py`; (4) **83 MB** de PNG (`cargo-ships-graphics`) que casi ningún jugador tendrá; (5) la **licencia** no era el problema: `cargo-ships-graphics` es LGPLv3 y apuntar a sus ficheros con una dependencia opcional, sin copiarlos, habría sido legal. Si tras el juicio a ciegas el nuestro se lee peor, el plan B es ese cambio opcional | Hilo de los barcos, rama `ships` | [arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude) |
+| **Apuesta (19 dic 2026, Claude):** con `cargo-ships` instalado, su tecnología `water_transport` (la barca suelta, que cruza el mar del acto I) queda apagada hasta que se abre el acto III; dependencia opcional `? cargo-ships` | Rama `ships` | [arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude), [mods-prueba.md](mods-prueba.md#con-cargo-ships) |
+
 ## 19 dic 2026 (castellano y decisiones abiertas, v0.14.6)
 
 Jorge, en el chat: «Los textos deben ser en castellano no en español latino» y «Las decisiones abiertas decídelas tú». Rama `castellano`, sobre `signs`. Las decisiones que quedaban en [Sin confirmar](#sin-confirmar-que-conviene-llevar-a-jorge) las toma Claude; salvo publicar, ya no están abiertas.
@@ -417,5 +426,6 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 
 - Publicar el kit de marketing en el portal de mods y en redes, y si los posts cuentan cómo está hecho (con Claude Code): es de Jorge ([marketing/README.md](../marketing/README.md)). Los textos de `marketing/es/` están al día (v0.14.6) y no se ha publicado nada.
 - Sin Space Age, Hollow Cross no puede montar su viaducto (no hay vías elevadas sin el DLC): ¿el mod pide Space Age, o Hollow Cross tiene otro trazado? Lo encontró `e2e_perf`, 19 dic ([rendimiento.md](rendimiento.md#pendiente)).
+- Los barcos de la quinta pasada (19 dic, v0.14.7, Claude): mejorar los nuestros en vez de usar Cargo Ships, el carbonero de 10 casillas de manga y `water_transport` apagada hasta el acto III con Cargo Ships instalado ([arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude)).
 
 El resto de lo que había aquí (las ruinas de señales 3 y 4, los detalles del acto II, los mensajes de radio fuera del guion, la guía de inicio, lo de las rondas de partidas a ciegas, el petróleo, el cierre del acto III y la decisión del acto IV) lo decidió Claude el 19 dic 2026, porque Jorge lo delegó: ver [19 dic 2026 (castellano y decisiones abiertas)](#19-dic-2026-castellano-y-decisiones-abiertas-v0146).

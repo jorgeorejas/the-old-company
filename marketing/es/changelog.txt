@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.7
+Date: 2026-12-19
+  Changes:
+    - Los barcos de la Compañía están redibujados: un casco con forma, con la proa y la popa levantadas, metido en el
+      agua, la espuma alrededor y la chapa remachada con óxido y hollín. El carbonero es más estrecho (10 casillas),
+      con las bodegas abiertas y sus tapas apiladas al lado, palos con plumas de carga, botes y ventiladores; el
+      petrolero tiene una pasarela elevada y un colector de tuberías. Los dos, con la misma resolución que los
+      edificios.
+    - El mineral llena cada bodega del carbonero, y se ven todas las bodegas cargadas.
+    - Con el mod Cargo Ships instalado, su investigación de transporte por agua queda bloqueada hasta el acto III, para
+      que su barca no cruce el mar entre actos.
+  Info:
+    - Las partidas de versiones anteriores vuelven a dibujar el barco atracado al cargarlas.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.6
 Date: 2026-12-19
   Locale:

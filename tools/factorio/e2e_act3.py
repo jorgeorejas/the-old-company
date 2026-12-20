@@ -1042,6 +1042,22 @@ rcon.print('act3 v' .. storage.act3.version .. ' staithe=' .. ST.state .. ' bunk
 """
 
 CLOSE_FILL = CLOSE_MOD + "topup() rcon.print(ore())"
+# the collier alongside (v0.14.7, the ships' fifth pass): its foam and the ship, centred in the
+# 10-tile berth off the pier, and a hold heaped for each quarter loaded
+CLOSE_SHIP = CLOSE_MOD + """
+local names, x = {}, '-'
+for _, o in pairs(ST.hull or {}) do
+  if o.valid then
+    names[#names + 1] = o.sprite
+    if o.sprite == 'toc-prop-ship-collier' then x = o.target.position.x end
+  end
+end
+local n = 0 for _, o in pairs(ST.ore or {}) do if o.valid then n = n + 1 end end
+local f = math.max(0, math.min(1, (ST.hold or 0) / SL.hold))
+local want = 0 for i = 1, 4 do if f >= (i - 0.5) / 4 then want = want + 1 end end
+rcon.print('alongside=' .. tostring(ST.alongside) .. ' sprites=' .. table.concat(names, ',') .. ' x=' .. tostring(x)
+  .. ' holds=' .. n .. '/' .. want .. ' hold=' .. math.floor(ST.hold or 0))
+"""
 CLOSE_STATE = CLOSE_MOD + """
 rcon.print('state=' .. ST.state .. ' streak=' .. (ST.streak or 0) .. ' ships=' .. (ST.ships or 0) .. ' spilled=' .. math.floor(ST.spilled_total or 0)
   .. ' loaded=' .. math.floor(ST.loaded or 0) .. ' last=' .. tostring(ST.last and ST.last.hold) .. '/' .. tostring(ST.last and ST.last.spilled) .. ' ore=' .. ore())
@@ -1202,11 +1218,19 @@ def close(f, row):
     row("close: the gauge wired to the tipple, the last Company pole taken down: the clock is cut",
         "wired=true" in out and "mined=true" in out and "clock_cut=true" in out and "green_same=true" in out, out)
     st, used = f.lua(CLOSE_STATE, mod=True), 0
+    ships = []
     while "state=awake" not in st and used < 25 * MINUTE:
         f.run_ticks(60 * 60)
         used += 60 * 60
+        s = f.lua(CLOSE_SHIP, mod=True)
+        if "alongside=true" in s:
+            ships.append(s)
         f.lua(CLOSE_FILL, mod=True)
         st = f.lua(CLOSE_STATE, mod=True)
+    seen_ship = [s for s in ships if "sprites=toc-prop-ship-collier-wake,toc-prop-ship-collier,toc-prop-ship-collier-rig " in s and " x=2120 " in s]
+    holds_ok = all(s.split("holds=")[1].split()[0].split("/")[0] == s.split("holds=")[1].split()[0].split("/")[1] for s in ships)
+    row("close: the collier alongside: its foam under it, the ship in its 10-tile berth (x 2120), a hold heaped for each quarter loaded",
+        bool(seen_ship) and holds_ok and any(" holds=0/" not in s for s in ships), "; ".join(ships[:4]))
     f.run_ticks(660)
     awake = f.lua(CLOSE_AWAKE, mod=True)
     row("close: on the tide three colliers sail full with nothing spilled: the staithe wakes (15 min at least)",

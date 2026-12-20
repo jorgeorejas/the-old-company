@@ -94,6 +94,19 @@ Tres maquetas en Blender (`art/blender/sign.py`): un tablón esmaltado oscuro co
 
 Maquetas en Blender (`art/blender/props.py`) con la cámara y la luz de los letreros: barcos (casco negro, cubierta de madera, puente, chimenea; el carbonero con escotillas y una pila de mineral por bodega), esfera de instrumento en un pilar, lámpara de hierro con cristal (el color lo pone el juego), marco de palancas de 1 a 6 con palancas echadas o atrás, tablero de estaciones con cinco cristales, boca de pozo con brocal, zapatas de hormigón con pernos, rollo de cable y chapa de número. `make_props.py` las saca con su sombra en `graphics/entity/props/` y escribe `prototypes/props_list.lua`. Vista previa: `art/props/preview.png` ([arte.md](../arte.md#atrezo-de-la-compañía-cuarta-pasada-19-dic-2026-claude)).
 
+### Barcos (v0.14.7, quinta pasada)
+
+Jorge: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». Antes de tocar nada, una investigación sin tocar el repositorio: las licencias y los ficheros de Cargo Ships (`cargo-ships` GPLv3, `cargo-ships-graphics` LGPLv3, 83 MB), el fotograma 0 de su carbonero y su petrolero (para mirarlo, nunca para copiarlo) y nuestro `props.py`. Salió mejorar los nuestros ([decisiones.md](../decisiones.md#19-dic-2026-apuestas-delegadas-v0147)).
+
+El casco se levanta de secciones (y, media manga, altura de cubierta) de popa a proa en vez de extruir un contorno plano: así salen el arrufo, el castillo y la toldilla (una sección doble en cada escalón hace el mamparo), y el casco empieza en la flotación. La chapa es una textura de ladrillo muy alargada con las juntas en relieve, y el óxido, ruido apretado en horizontal y estirado en vertical. La espuma es una tercera pasada del mismo render, con la misma cámara, solo de unos anillos alrededor de la flotación: sale como sprite propio del mismo tamaño. Tres vueltas de render a 8 muestras (40 s cada una) antes de la definitiva a 48 (6 min los dos barcos, con 4 hilos): la primera tenía la popa como un bloque negro de dos casillas (se bajó el francobordo y los escalones) y la espuma demasiado ancha y borrosa; en la partida, el mineral de las dos bodegas de proa no salía (quedaba debajo del casco por el orden de dibujo de su capa) y el montón redondo parecía una tarta.
+
+![Los barcos de la cuarta pasada (0.14.5, a la izquierda) y los de la quinta (0.14.7), a la misma escala](../../art/proceso/ships-before-after.jpg)
+
+| Antes (0.14.5) | Ahora (0.14.7) |
+| --- | --- |
+| ![El carbonero en el cargadero, antes](../../art/screens/maptext/a3-staithe-collier-after.jpg) | ![El carbonero cargado en el cargadero](../../art/screens/ships/staithe-collier-loaded_z05.jpg) |
+| ![El muelle de Saint Orrin, antes](../../art/screens/maptext/a3-orrin-quay-tanks-after.jpg) | ![El petrolero en el muelle de Saint Orrin](../../art/screens/ships/orrin-quay-tanker_z05.jpg) |
+
 ## Antes y después
 
 El prototipo v0.3 (5cc5efd, PR 1) traía otro arte. El sprite del lavadero era la imagen isométrica generada por IA que se rechazó, y su icono era esa misma imagen encogida. Los demás iconos y las dos tecnologías salían de `art/sprites/draw_icons.py`: polígonos con contorno, dibujados con Pillow. Todo eso se sustituyó en el mismo día (15 dic 2026).
