@@ -196,7 +196,7 @@ Vista previa: [`art/props/ships.png`](../art/props/ships.png) (carbonero vacío,
 
 Las seis capturas (1920×1080, zoom 1 y 0,5, con Alt, en inglés; JPG de menos de 300 KB) están en [`art/screens/ships/`](../art/screens/ships/).
 
-**Cargo Ships instalado:** su barca suelta cruzaría el mar entre actos. La tecnología `water_transport` (la barca y las vías de agua; las demás del mod la piden) queda apagada hasta que se abre el acto III (dependencia opcional `? cargo-ships` en `info.json`, `data-final-fixes.lua` y `lib.sea_tech`); hasta entonces sale bloqueada en el árbol. Sin el mod no cambia nada. Ver [mods-prueba.md](mods-prueba.md#con-cargo-ships).
+**Cargo Ships instalado:** su barca suelta cruzaría el mar entre actos. La tecnología `water_transport` (la barca y las vías de agua; las demás del mod la piden) queda apagada en nuestro escenario hasta que se abre el acto III (dependencia opcional `? cargo-ships` en `info.json` y `lib.sea_tech`; desde v0.15.3 en la partida, no en los datos, así que las demás partidas no se tocan); hasta entonces sale bloqueada en el árbol. Sin el mod no cambia nada. Ver [mods-prueba.md](mods-prueba.md#con-cargo-ships).
 
 ### Pantalán del petrolero (v0.14.10, 20 dic 2026, Claude)
 

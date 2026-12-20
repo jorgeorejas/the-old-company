@@ -7,6 +7,6 @@
 | 1 | `marketing/key-art.jpg` | The Old Company: the pump house of Act I, awake. A story scenario for Factorio 2.1. |
 | 2 | `mod/the-old-company/scenarios/the-old-company/image.png` | The tanker at Saint Orrin's jetty, on the Saltmouth coast (Act III). |
 | 3 | `art/screens/playtest/guide-02-washery.png` | The first ruin, Ermita Coal Washery, asleep: one piece missing in the marked square, and the start guide. |
-| 4 | `art/screens/act2-close/halt-train.png` | A train at Grindle Row Halt: the villagers unload it. Morwen on the radio and the Act goals window above the train. |
-| 5 | `art/screens/act4-0.12.2/control-question.png` | Number One's blast furnace: Morwen's question, and the decision only you can make. |
-| 6 | `art/screens/ships/staithe-collier-loaded_z1.jpg` | The collier at the ore staithe, loaded with coal, and the tide gauge on the quay (Act III). |
+| 4 | `art/screens/ships/staithe-collier-loaded_z1.jpg` | The collier at the ore staithe, loaded with coal, and the tide gauge on the quay (Act III). |
+
+The train at Grindle Row Halt (Act II) and the furnace's question (Act IV) are out since 0.15.3: older 960 px shots whose minimap showed a debug label. Four images are enough; a clean capture of each can come back later (`tools/factorio/screens.py`).

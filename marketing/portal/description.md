@@ -24,9 +24,8 @@ Peaceful, no enemies. English and Spanish.
 
 - **Factorio 2.1.** Space Age is optional: with it, bread and tins spoil and the epilogue plays; without it, nothing spoils and the story ends at the decision in Act IV.
 - **Single player; multiplayer untested.**
-- **Leaves your other games alone.** The mod only acts inside its own scenario (one exception with Cargo Ships, below). In Freeplay it says once, in the chat, where the story is, and that's all.
+- **Leaves your other games alone.** The mod only acts inside its own scenario. In Freeplay it says once, in the chat, where the story is, and that's all.
 - **Other mods:** inside the scenario, mods that add recipes or technologies can get around the Company keys. Big overhauls are not supported.
-- **Known issue: Cargo Ships.** With Cargo Ships installed, its Water transport technology stays locked until Act III, and that lock also applies in your other games while The Old Company is enabled. Turn The Old Company off for those games.
 - **Quest Book (untested).** It probably turns on inside the scenario too, where its generic quests would overlap the story's goals. Disable it for this scenario.
 
 ### Credits

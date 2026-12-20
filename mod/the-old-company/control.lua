@@ -9,6 +9,24 @@ local level = script.level or {}
 -- "the-old-company-tests" is a test-only mod with the test scenarios, act-1-debug
 -- among them since 0.15.0 (tools/factorio/test-mod); it is never installed for play.
 if level.mod_name ~= "the-old-company" and level.mod_name ~= "the-old-company-tests" then
+  -- 0.15.3: versions 0.14.7 to 0.15.2 turned Cargo Ships' water_transport off in the data stage,
+  -- so in every game, not only ours. Since 0.15.3 only our scenario locks it (lib.sea_tech). A game
+  -- elsewhere that one of those versions ran in gets it back once, on updating, if Cargo Ships
+  -- itself has it on (its prototype) and nothing has researched it: what we turned off, and only that.
+  local function sea_tech_back(event)
+    local change = event and event.mod_changes and event.mod_changes["the-old-company"]
+    local old = change and change.old_version
+    if not old then return end
+    local a, b, c = old:match("^(%d+)%.(%d+)%.(%d+)")
+    local v = tonumber(a or 0) * 10000 + tonumber(b or 0) * 100 + tonumber(c or 0)
+    if v < 1407 or v >= 1503 then return end
+    local proto = prototypes.technology["water_transport"]
+    if not (proto and proto.enabled) then return end
+    for _, force in pairs(game.forces) do
+      local tech = force.technologies["water_transport"]
+      if tech and not tech.enabled and not tech.researched then tech.enabled = true end
+    end
+  end
   if level.level_name == "freeplay" then
     local function hint(player)
       storage.toc_hint = storage.toc_hint or {}
@@ -18,7 +36,13 @@ if level.mod_name ~= "the-old-company" and level.mod_name ~= "the-old-company-te
     end
     -- a new Freeplay game, a player joining one, and a Freeplay save the mod is added to
     script.on_event(defines.events.on_player_created, function(event) hint(game.get_player(event.player_index)) end)
-    script.on_configuration_changed(function() for _, player in pairs(game.players) do hint(player) end end)
+    script.on_configuration_changed(function(event)
+      sea_tech_back(event)
+      for _, player in pairs(game.players) do hint(player) end
+    end)
+  else
+    -- any other game: only that one repair, when the mod is updated
+    script.on_configuration_changed(sea_tech_back)
   end
   return
 end

@@ -1,4 +1,14 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.3
+Date: 2026-12-20
+  Bugfixes:
+    - With the Cargo Ships mod installed, its Water transport technology was locked in every game, Freeplay too, not
+      only in The Old Company. It is now locked only in The Old Company's scenario, until Act III opens; in any other
+      game it is as Cargo Ships has it.
+  Info:
+    - A game outside the scenario where an older version (0.14.7 to 0.15.2) had locked Water transport gets it back
+      when loaded with this version.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.2
 Date: 2026-12-20
   Bugfixes:

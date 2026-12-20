@@ -1,0 +1,9 @@
+{
+  "name": "cargo-ships",
+  "version": "0.0.1",
+  "title": "Cargo Ships stub (tests only)",
+  "author": "Jorge",
+  "factorio_version": "2.1",
+  "description": "Test-only stand-in for Cargo Ships: one technology, water_transport, enabled as Cargo Ships defines it, so tools/factorio/e2e_cargo_ships.py can check The Old Company locks it only in its own scenario. Never installed for play; the folder is linked as mods/cargo-ships.",
+  "dependencies": ["base"]
+}

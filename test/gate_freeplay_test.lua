@@ -118,13 +118,57 @@ storage = {}
 handlers.cc({})
 assert(#said == 2, "a save the mod is added to gets the hint")
 
--- In any other game (here Sandbox) nothing at all may be registered.
+
+-- Cargo Ships' water_transport (0.15.3): 0.14.7 to 0.15.2 turned it off in the data stage, so in
+-- every game. A game outside our scenario gets it back once, on updating from one of those
+-- versions, if Cargo Ships has it on; nothing else is ever touched.
+local function sea(proto_on, tech)
+  prototypes.technology = {water_transport = proto_on ~= nil and {enabled = proto_on} or nil}
+  techs.water_transport = tech
+  return tech
+end
+local function update(from) return {mod_changes = {["the-old-company"] = {old_version = from, new_version = "0.15.3"}}} end
+local t = sea(true, {enabled = false, researched = false})
+said = {}
+handlers.cc(update("0.15.2"))
+assert(t.enabled == true, "Freeplay updated from 0.15.2: water_transport back on")
+assert(#said == 0, "the players there had the hint already")
+t = sea(true, {enabled = false, researched = false})
+handlers.cc(update("0.14.7"))
+assert(t.enabled == true, "updated from 0.14.7 (the first version that turned it off): back on")
+for _, from in ipairs({"0.14.6", "0.15.3", "0.16.0"}) do
+  t = sea(true, {enabled = false, researched = false})
+  handlers.cc(update(from))
+  assert(t.enabled == false, "updated from " .. from .. ": not ours to turn on")
+end
+t = sea(true, {enabled = false, researched = false})
+handlers.cc({mod_changes = {["cargo-ships"] = {old_version = "2.1.8", new_version = "2.1.9"}}})
+assert(t.enabled == false, "another mod's update: untouched")
+t = sea(false, {enabled = false, researched = false})
+handlers.cc(update("0.15.2"))
+assert(t.enabled == false, "Cargo Ships (or another mod) has it off itself: untouched")
+sea(nil, nil)
+techs.water_transport = nil
+prototypes.technology = {}
+handlers.cc(update("0.15.2"))   -- without Cargo Ships: nothing, and no error
+print("freeplay: water_transport repair on updating from 0.14.7..0.15.2 only")
+
+-- In any other game (here Sandbox): only that repair, on configuration change; no init, no events,
+-- no ticks.
 handlers = {}
 for k in pairs(nth) do nth[k] = nil end
 script.level = {level_name = "sandbox", mod_name = "base"}
 dofile(MOD .. "control.lua")
-local n = 0
-for _ in pairs(handlers) do n = n + 1 end
-print("sandbox: handlers registered =", n)
-assert(n == 0 and next(nth) == nil, "the mod must stay quiet outside its scenario and Freeplay")
+names = {}
+for k in pairs(handlers) do names[#names + 1] = tostring(k) end
+print("sandbox: handlers registered =", table.concat(names, ","))
+assert(#names == 1 and handlers.cc and next(nth) == nil, "outside its scenario and Freeplay, only the one-time repair")
+storage = {}
+said = {}
+t = sea(true, {enabled = false, researched = false})
+handlers.cc({})
+handlers.cc({mod_changes = {}})
+assert(t.enabled == false and #said == 0 and next(storage) == nil, "nothing happens without an update from 0.14.7..0.15.2")
+handlers.cc(update("0.15.0"))
+assert(t.enabled == true and #said == 0 and next(storage) == nil, "sandbox updated from 0.15.0: back on, nothing kept")
 print("OK gate")
