@@ -39,7 +39,7 @@ CATEGORY = "scenarios"
 TAGS = ["trains"]
 LICENSE = "default_mit"
 # the repo goes public later (docs/publicar.md, «Repo público»): source_url is sent only with --source
-REPO_URL = "https://github.com/jorgeorejas/herencia-arte"
+REPO_URL = "https://github.com/jorgeorejas/the-old-company"
 SOURCE_URL = None
 HOMEPAGE = None
 

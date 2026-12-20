@@ -125,7 +125,7 @@ Cada foto se saca a 1920 × 1200 y se guarda entera en `.factorio-test/screens/`
 **En la descripción de un PR**, la imagen se enlaza con la ruta del archivo en el commit y `?raw=true`:
 
 ```md
-![lavadero despierto](https://github.com/jorgeorejas/herencia-arte/blob/<sha>/art/screens/<rama>/washery-after.png?raw=true)
+![lavadero despierto](https://github.com/jorgeorejas/the-old-company/blob/<sha>/art/screens/<rama>/washery-after.png?raw=true)
 ```
 
 Con `<sha>` el commit que sube la captura (o el nombre de la rama, mientras no se borre). Ni rutas relativas ni `raw.githubusercontent.com`: mientras el repo fue privado salían rotas en la descripción del PR, y esta forma vale también con el repo público.
