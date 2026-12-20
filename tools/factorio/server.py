@@ -62,7 +62,9 @@ def place_maps(mod_dir=None, test_mod_dir=None):
         if dst.is_symlink():
             dst.unlink()
         if not (dst.is_file() and filecmp.cmp(src, dst, shallow=True)):
-            shutil.copy2(src, dst)
+            tmp = dst.with_name(f".blueprint-{os.getpid()}.zip")
+            shutil.copy2(src, tmp)
+            os.replace(tmp, dst)  # a Factorio reading the old copy, or another test placing it, never sees half a file
             done.append(dst)
     for parts in MAP_LINKS:
         folder = test_mod_dir.joinpath(*parts)
@@ -73,9 +75,11 @@ def place_maps(mod_dir=None, test_mod_dir=None):
             continue
         if dst.is_file() and not dst.is_symlink() and filecmp.cmp(src, dst, shallow=False):
             continue  # an old version's own tracked copy
-        if dst.is_symlink() or dst.exists():
-            dst.unlink()
-        dst.symlink_to(os.path.relpath(src, folder))
+        tmp = folder / f".blueprint-{os.getpid()}.zip"
+        if tmp.is_symlink() or tmp.exists():
+            tmp.unlink()
+        tmp.symlink_to(os.path.relpath(src, folder))
+        os.replace(tmp, dst)  # atomic: two tests starting at once can't both unlink and then clash
         done.append(dst)
     return done
 
