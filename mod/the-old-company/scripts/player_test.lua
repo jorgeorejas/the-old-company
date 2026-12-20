@@ -198,13 +198,28 @@ steps = {
   end,
   function() -- the Valley map: opens for a new player, closes with its x
     local p = player()
-    storage.map_shown = storage.map_shown or {}
-    storage.map_shown[p.index] = nil -- as a player who has just arrived
-    api.valley_map.first(p)
+    if not data.map_at then
+      storage.map_shown = storage.map_shown or {}
+      storage.map_shown[p.index] = nil -- as a player who has just arrived
+      api.valley_map.first(p)
+      data.map_at = game.tick
+      -- not at once: the game knows the player's real screen only after on_player_created (0.15.2)
+      data.map_now = p.gui.screen.toc_valley_map and p.gui.screen.toc_valley_map.valid
+      return
+    end
     local f = p.gui.screen.toc_valley_map
     local opened = f and f.valid
-    rec("Valley map opens on arrival", opened, opened and ("sprite " .. api.valley_map.sprite(p)) or "no toc_valley_map frame")
+    if not opened and game.tick < data.map_at + 150 then return end
+    rec("Valley map opens on arrival, a moment later", opened and not data.map_now,
+      opened and string.format("sprite %s after %d ticks", api.valley_map.sprite(p), game.tick - data.map_at)
+        or "no toc_valley_map frame")
     if not opened then return true end
+    -- it fits the screen: the picture and its hint no wider than 85% of it (GUI units)
+    local sw, sh = api.lib.screen_size(p)
+    local pw, ph = f.inner.pic.style.minimal_width, f.inner.pic.style.minimal_height
+    local hw = f.inner.hint.style.maximal_width
+    rec("Valley map fits the screen", pw <= sw * 0.85 + 1 and ph <= sh * 0.75 + 1 and hw == pw,
+      string.format("picture %dx%d, hint %d wide, screen %dx%d", pw, ph, hw, sw, sh))
     local close
     local function search(el)
       if el.name == "toc_map_close" then close = el end
@@ -216,7 +231,9 @@ steps = {
     rec("Valley map closes with its x", close ~= nil and gone, close and (gone and "closed" or "still open") or "no toc_map_close button")
     api.valley_map.first(p)
     local again = p.gui.screen.toc_valley_map
-    rec("Valley map opens once only", not (again and again.valid), again and again.valid and "opened a second time" or "")
+    local due = storage.map_due and storage.map_due[p.index]
+    rec("Valley map opens once only", not (again and again.valid) and not due,
+      (again and again.valid and "opened a second time") or (due and "due to open again") or "")
     return true
   end,
   function() -- m13 names the incline and the causeway: their chunks get charted on the game map

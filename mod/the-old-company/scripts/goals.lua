@@ -374,7 +374,7 @@ local function frame(player)
     local scale = player.display_scale
     -- where the start guide stands, right of the radio (at 440 the radio's Map and close
     -- buttons went under it at a small UI scale)
-    f.location = {x = math.floor(480 * scale), y = math.floor(110 * scale)}
+    f.location = lib.on_screen(player, 480 * scale, 110 * scale, 340, 260)
   end)
   return f
 end

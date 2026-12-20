@@ -172,7 +172,8 @@ local function open(player)
     f = player.gui.screen.add{type = "frame", name = "toc_furnace", direction = "vertical", caption = {"toc-act4.decide-title"}}
     pcall(function() f.style.maximal_width = 420 end)
     local res, sc = player.display_resolution, player.display_scale
-    pcall(function() f.location = {math.floor(res.width / 2 + 220 * sc), math.floor(res.height / 2 - 160 * sc)} end)
+    -- right of the centre, but kept on a small or high-scale screen (lib.on_screen, 0.15.2)
+    pcall(function() f.location = lib.on_screen(player, res.width / 2 + 220 * sc, res.height / 2 - 160 * sc, 420, 360) end)
   end
   f.tags = {view = v}
   fill(player, f, v)

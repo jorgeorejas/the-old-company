@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.2
+Date: 2026-12-20
+  Bugfixes:
+    - The Valley map no longer opens too big for the screen at the start of a game (it was cut off on a Mac with a
+      Retina display): it takes at most 85% of the screen's width and 75% of its height, and its caption wraps under
+      it. It opens a moment after you arrive, once the game knows your screen, and fits itself again if the window
+      or the UI scale changes.
+    - The Valley map at the start of a game is in your language: in a Spanish game it showed the English picture,
+      because the game only says the player's language a moment after they arrive.
+    - No name on the Valley map is cut by its frame (Brookhead Smithy, in the corner), and in Spanish the washery and
+      incline names no longer touch.
+    - The furnace decision, the works windows of Act II, the start guide and the goals stay on the screen on small
+      screens or with a large UI scale.
+---------------------------------------------------------------------------------------------------
 Version: 0.15.1
 Date: 2026-12-20
   Changes:

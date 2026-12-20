@@ -243,7 +243,7 @@ local function frame(player)
     if at then f.location = at return end
     local scale = player.display_scale
     -- right of the radio window, so the two never cover each other
-    f.location = {x = math.floor(480 * scale), y = math.floor(110 * scale)}
+    f.location = lib.on_screen(player, 480 * scale, 110 * scale, 340, 260)
   end)
   return f
 end

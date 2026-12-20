@@ -1108,6 +1108,37 @@ local function add_el(parent, spec)
 end
 lib.add_el = add_el
 
+-- The player's screen in GUI units (style sizes are in those; display_resolution and a frame's
+-- location are in pixels, display_scale is the UI scale). During on_player_created the game
+-- reports 1920x1080 at 100% for every screen, so whatever is sized from this then must be
+-- sized again later (valley_map.first waits for the real screen; since 0.15.2).
+function lib.screen_size(player)
+  local res, scale = player.display_resolution, player.display_scale
+  if not (scale and scale > 0) then scale = 1 end
+  return res.width / scale, res.height / scale, scale
+end
+
+-- A picture of native size w0 x h0, made to fit the screen: at most fw of its width and fh of
+-- its height, less the window's own chrome {w, h} around it, and never bigger than native.
+function lib.fit_size(player, w0, h0, fw, fh, chrome)
+  local sw, sh = lib.screen_size(player)
+  chrome = chrome or {w = 0, h = 0}
+  local k = math.min(1, math.min(sw * fw, sw - chrome.w) / w0, math.min(sh * fh, sh - chrome.h) / h0)
+  k = math.max(k, 0.2)
+  return math.floor(w0 * k), math.floor(h0 * k)
+end
+
+-- A location {x, y} in pixels moved so a window of about w x h GUI units stays on the screen,
+-- with a margin; for windows placed by hand beside the centre (the furnace decision, the works).
+function lib.on_screen(player, x, y, w, h, margin)
+  local res = player.display_resolution
+  local _, _, scale = lib.screen_size(player)
+  local m = (margin or 12) * scale
+  x = math.min(x, res.width - w * scale - m)
+  y = math.min(y, res.height - h * scale - m)
+  return {x = math.floor(math.max(m, x)), y = math.floor(math.max(m, y))}
+end
+
 -- The radio's header: "RELAY 7 · recording" until m28, then "RELAY 7 · LIVE" with a red dot,
 -- and never back (act III's turn, docs/acto3.md).
 function lib.radio_title()
@@ -1204,6 +1235,9 @@ function lib.radio_frame(player)
   end)
   -- a question still open gets its buttons back in the new window (lib.on_radio_built: ask.restore)
   if lib.on_radio_built then pcall(lib.on_radio_built, player) end
+  -- the Valley map, open on arrival when the first message comes in, stays over the radio (0.15.2)
+  local map = screen.toc_valley_map
+  if map and map.valid then pcall(function() map.bring_to_front() end) end
   if was_visible ~= nil then
     f.visible = was_visible
     local log_ = storage.radio and storage.radio.log or {}

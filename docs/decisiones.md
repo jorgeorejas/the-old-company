@@ -102,6 +102,14 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 20 dic 2026 (apuestas delegadas, v0.15.2: el plano cabe en la pantalla)
+
+Jorge, al empezar una partida en su Mac (Retina, interfaz en español): «el mapa aparece demasiado grande al empezar una partida como si fueses a jugar normal». El plano del Valle se salía por la derecha y por abajo, y el texto de debajo iba en una sola línea. Claude, con las decisiones de diseño delegadas. Rama `mapfit`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el plano del Valle ocupa como mucho el **85 % del ancho y el 75 % del alto** de la pantalla (en unidades de la interfaz, resolución entre escala), nunca más que su tamaño natural (1720 × 848), y el texto de debajo se parte en líneas al ancho del plano. Al llegar no se abre en el mismo instante: se abre en cuanto el juego dice cómo es la pantalla del jugador, o un segundo después, y vuelve a ajustarse si cambia la ventana o la escala de la interfaz; si el idioma del jugador llega después (`on_player_locale_changed`), cambia al dibujo de ese idioma. Las ventanas que se ponen a mano junto al centro (la decisión del horno, las obras del acto II) y la guía y las metas se mueven para no salirse de la pantalla | Rama `mapfit` | [mapa.md](mapa.md#barrera-plano-del-valle-y-revelado-pr-30-v090) |
+
 ## 20 dic 2026 (apuestas delegadas, v0.15.1: las letras de los letreros, siempre)
 
 Jorge, jugando: «los textos de las señales se ven solo con el alt» (su captura: el tablón «Ermita Coal Washery» en blanco sin Alt). Claude, con las decisiones de diseño delegadas. Rama `signs-always`.

@@ -33,6 +33,9 @@ real screen, `--no-alt` for Alt mode off (game.take_screenshot's show_entity_inf
 on by default), `--locale en` for the client's language (else the client takes
 Steam's), `--full` to keep the repo copy at full size (a 960 px copy halves every
 letter), `--no-aa` to skip the 2x supersampling, which the game on screen does not do.
+With --gui, `--res` is also the client's window size (--window-size), to see a window on a
+smaller screen. On a Mac the game works in points (Native DPI off): the window is that many
+points, never bigger than the screen (macOS cuts it), and the shot is display_resolution.
 
 Full-size PNGs go to <data>/screens/; 960 px copies go to art/screens/<branch>/
 to commit and embed in a PR; the act1 set also writes a contact sheet to
@@ -94,7 +97,7 @@ class Client:
         self.f = f
         self.dir = data_dir() / "client"
 
-    def start(self, timeout=120, locale=None):
+    def start(self, timeout=120, locale=None, window=None):
         if _client_pids():
             self.stop()
         others = [l for l in other_factorio() if "--start-server" not in l]
@@ -105,7 +108,8 @@ class Client:
         (self.dir / "data").mkdir(parents=True, exist_ok=True)
         (self.dir / "config.ini").write_text(
             f"[path]\nwrite-data={self.dir / 'data'}\n[graphics]\nfullscreen=false\n"
-            + (f"[general]\nlocale={locale}\n" if locale else "") + MUTED)
+            + (f"[general]\nlocale={locale}\n" if locale else "")
+            + MUTED)
         pd = self.dir / "data" / "player-data.json"
         # A fresh name each launch, so a client left over from another run never gets
         # "User with your name is already in the game"; and the version this binary is,
@@ -122,7 +126,8 @@ class Client:
         env = dict(os.environ, SteamAppId=STEAM_APP_ID, SteamGameId=STEAM_APP_ID)
         with open(self.dir / "client.out", "w") as out:
             subprocess.Popen([str(binary()), "--config", str(self.dir / "config.ini"),
-                              "--disable-audio", "--mod-directory", str(data_dir() / "mods"), "--mp-connect", f"127.0.0.1:{port}"],
+                              "--disable-audio", "--mod-directory", str(data_dir() / "mods"), "--mp-connect", f"127.0.0.1:{port}"]
+                             + (["--window-size", f"{window[0]}x{window[1]}"] if window else []),
                              stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, env=env)
         deadline = time.time() + timeout
         while time.time() < deadline:
@@ -353,7 +358,8 @@ def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_bra
     cl = Client(f) if client else None
     try:
         if cl:
-            cl.start(locale=locale)
+            # a GUI shot is as big as the client's window: with --gui, --res sets that window
+            cl.start(locale=locale, window=parse_res(res) if (res and gui) else None)
             s = Shooter(f, cl, out_branch, res=parse_res(res) if res else None, alt=alt, full_copy=full,
                         anti_alias=aa)
         else:
