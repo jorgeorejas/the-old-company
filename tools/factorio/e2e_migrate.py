@@ -41,15 +41,19 @@ MINUTE = 3600
 # per Company plate on the map; decided) and polish12 (0.14.4, a pin and a label with figures per
 # site, the drawing office's name and the gap's patent drawn in the air; decided) and the signs
 # branch on top of it (0.14.5, c68a1c0: the fourth pass's ships, the collier 16 wide and no foam;
-# its debug game is saved with a collier alongside)
+# its debug game is saved with a collier alongside), and main at 0.14.7 (d6a2608: the fifth pass's
+# ships, the tanker 9 tiles off Saint Orrin quay with no jetty; its debug game is saved with the
+# tanker in port)
 REFS = [("0.10.0", "origin/polish7"), ("0.11.2", "act3"), ("0.12.1", "c1da624"), ("0.14.1", "d63d316"),
         ("0.14.2-cut1", "cfd8e87"), ("0.14.2-cut3", "31d203b"), ("0.14.2-cut4", "515b97a"),
-        ("0.14.3", "e23b956"), ("0.14.4", "a33e7c8"), ("0.14.5", "c68a1c0")]
+        ("0.14.3", "e23b956"), ("0.14.4", "a33e7c8"), ("0.14.5", "c68a1c0"), ("0.14.7", "d6a2608")]
 # what an old debug game also does before it is saved, by version
 DECIDE = ["/toc-feed act4", "/toc-decide finish"]
 OLD_EXTRA = {"0.14.1": DECIDE, "0.14.3": DECIDE, "0.14.4": DECIDE, "0.14.5": DECIDE}
 # versions whose debug game waits for a collier alongside before it is saved
 SHIP_ALONGSIDE = {"0.14.5"}
+# versions whose debug game waits for the tanker in port at Saint Orrin before it is saved
+TANKER_IN_PORT = {"0.14.7"}
 ALONGSIDE = """
 local S = storage.ruins and storage.ruins.staithe
 local Q = storage.ruins and storage.ruins['orrin-quay']
@@ -160,6 +164,43 @@ local n1, n2 = S.alongside and 1 or 0, Q.tanker_in and 1 or 0
 local ok = c == n1 and cw == n1 and t == n2 and tw == n2 and ore == want and (n1 == 0 or x == 2120)
 rcon.print('ok=' .. tostring(ok) .. ' alongside=' .. tostring(S.alongside) .. ' collier=' .. c .. '+' .. cw .. ' x=' .. tostring(x)
   .. ' holds=' .. ore .. '/' .. want .. ' tanker=' .. tostring(Q.tanker_in) .. ' ' .. t .. '+' .. tw .. ' art=' .. tostring(storage.ships_art))
+"""
+
+# the tanker jetty (v0.14.10): a built quay has the jetty, one loading arm (out with the tanker in
+# port, stowed without it), the Company's pipe from the heavy tank (a pipe and two underground
+# heads, fluid-connected to the tank) and the tanker, if in port, drawn at the jetty (x 2178.5)
+JETTY = """
+local Q = storage.ruins and storage.ruins['orrin-quay'] or {}
+local n = {}
+local tx = '-'
+for _, o in pairs(rendering.get_all_objects(script.mod_name)) do
+  if o.valid and o.type == 'sprite' and type(o.sprite) == 'string' and o.sprite:find('^toc%-prop%-') then
+    n[o.sprite] = (n[o.sprite] or 0) + 1
+    if o.sprite == 'toc-prop-ship-tanker' then tx = o.target.position.x end
+  end
+end
+local pipes = 0
+for _, e in pairs(Q.jetty_pipes or {}) do if e.valid then pipes = pipes + 1 end end
+local function nb(a, b)
+  if not (a and a.valid and b and b.valid) then return false end
+  for _, list in pairs(a.fluidbox_neighbours or {}) do
+    for _, e in pairs(list) do if e == b then return true end end
+  end
+  return false
+end
+local JP = Q.jetty_pipes or {}
+local linked = nb(Q.heavy, JP[1]) and nb(JP[1], JP[2]) and nb(JP[2], JP[3])
+local j, out, st = n['toc-prop-jetty'] or 0, n['toc-prop-jetty-arm-out'] or 0, n['toc-prop-jetty-arm-stowed'] or 0
+local tr = n['toc-prop-pipe-trench'] or 0
+local ok
+if Q.built and Q.entities then
+  ok = j == 1 and tr == 1 and out + st == 1 and (out == 1) == (Q.tanker_in == true) and pipes == 3 and linked
+    and (not Q.tanker_in or tx == 2178.5)
+else
+  ok = j == 0 and tr == 0 and out + st == 0
+end
+rcon.print('ok=' .. tostring(ok) .. ' built=' .. tostring(Q.built) .. ' jetty=' .. j .. ' arm=' .. out .. '/' .. st .. ' pipes=' .. pipes
+  .. ' linked=' .. tostring(linked) .. ' tanker=' .. tostring(Q.tanker_in) .. ' x=' .. tostring(tx) .. ' art=' .. tostring(storage.jetty_art))
 """
 
 WORDS = """
@@ -303,6 +344,12 @@ def main(argv):
                     if "alongside=true" in st and "hold=0 " not in st:
                         break
                     f.run_ticks(15 * 60, speed=1000)
+            if ver in TANKER_IN_PORT:
+                # on until the tanker is in port (a minute in every four), so the save has it to move
+                for _ in range(20):
+                    if "tanker=true" in f.lua(ALONGSIDE, mod=True):
+                        break
+                    f.run_ticks(15 * 60, speed=1000)
             snap = f.lua(SNAP, mod=True)
             path, _ = f.save(f"migrate-{ver.replace('.', '_')}-debug")
             time.sleep(2)
@@ -330,6 +377,11 @@ def main(argv):
                 row(f"{tag}: the ships as this version draws them, none left from the old drawing"
                     + (" (a collier alongside)" if must else ""),
                     "ok=true" in ships and (not must or "alongside=true" in ships), ships)
+                jetty = f.lua(JETTY, mod=True)
+                must = kind == "debug" and ver in TANKER_IN_PORT
+                row(f"{tag}: the tanker jetty at Saint Orrin quay, its arm and the pipe to the heavy tank"
+                    + (" (the tanker in port, at the jetty)" if must else ""),
+                    "ok=true" in jetty and (not must or "tanker=true" in jetty), jetty)
                 words = f.lua(WORDS, mod=True)
                 row(f"{tag}: no words left in the air, the names on Company signs", words_ok(words), words)
                 f.run_ticks(10 * MINUTE, speed=1000, timeout=600)

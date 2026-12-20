@@ -552,6 +552,43 @@ elif KIND == 'ship':
                     cyl(s * 2.0, y, z + 0.27, 0.34, 0.06, iron, 20)
                     rod((s * 3.0, y, z), (s * 3.0, y, z + 0.7), 0.05, paint, 6)
                     rod((s * 3.0, y, z + 0.7), (s * 2.8, y - 0.15, z + 0.55), 0.05, paint, 6)
+                    # (tanker pass, v0.14.10) the branch from the cargo line to the lid, its valve
+                    # wheel, and a tank-cleaning plate between the lids
+                    rod((s * 0.86, y, z + 0.25), (s * 1.62, y, z + 0.25), 0.06, steel, 8)
+                    rod((s * 1.62, y, z + 0.25), (s * 1.62, y, z + 0.12), 0.06, steel, 8)
+                    rod((s * 1.2, y, z + 0.25), (s * 1.2, y, z + 0.6), 0.02, iron, 6)
+                    bpy.ops.mesh.primitive_torus_add(major_radius=0.12, minor_radius=0.02, location=(s * 1.2, y, z + 0.62))
+                    fin(bpy.context.object, minio)
+                    if i < k - 1:
+                        yb = y + (y2 - y1) / k / 2
+                        cyl(s * 2.0, yb, z + 0.03, 0.2, 0.05, iron, 16)
+                        for a in range(6):
+                            t = a * math.pi / 3
+                            cyl(s * 2.0 + 0.16 * math.cos(t), yb + 0.16 * math.sin(t), z + 0.07, 0.025, 0.04, black, 6)
+                        # expansion trunk and its ullage pipe, outboard of the plate
+                        box(s * 3.35, yb, z, 0.42, 0.62, 0.22, coaming, 0.01)
+                        cyl(s * 3.35, yb + 0.16, z + 0.32, 0.05, 0.22, iron, 8)
+            # the fire main along each side, red, on saddles, a hydrant at every tank
+            for s in (-1, 1):
+                fx = lambda y: s * (half_width(P, y) - 0.62)
+                for i in range(n):
+                    y, y2_ = pts[i], pts[i + 1]
+                    rod((fx(y), y, deck_z(P, y, raised=False) + 0.16), (fx(y2_), y2_, deck_z(P, y2_, raised=False) + 0.16), 0.05, minio, 8)
+                for i in range(0, n + 1, 2):
+                    box(fx(pts[i]), pts[i], deck_z(P, pts[i], raised=False), 0.16, 0.08, 0.12, iron, 0.0)
+                for i in range(k):
+                    y = y1 + (y2 - y1) * (i + 0.5) / k + 0.6
+                    z = deck_z(P, y, raised=False)
+                    cyl(fx(y) - s * 0.12, y, z + 0.3, 0.06, 0.28, minio, 10)
+                    cyl(fx(y) - s * 0.12, y, z + 0.46, 0.08, 0.04, brass, 10)
+            # a mooring winch at each end of the tank deck, its drum across the ship
+            for ye in ((y2 - 0.7) if y2 > 0 else (y1 + 0.7),):
+                z = deck_z(P, ye, raised=False)
+                for s in (-1, 1):
+                    box(s * 2.4, ye, z, 1.1, 0.55, 0.22, iron, 0.02)
+                    cyl(s * 2.4, ye, z + 0.42, 0.2, 0.8, black, 16, rot=(0, math.radians(90), 0))
+                    cyl(s * 2.4, ye, z + 0.42, 0.24, 0.06, iron, 16, rot=(0, math.radians(90), 0))
+                    box(s * 1.75, ye, z, 0.3, 0.4, 0.5, coaming, 0.01)
         # the manifold: three cargo pipes across the deck, valves and flanges at each side
         ym = b2 + 0.9
         z = deck_z(P, ym, raised=False)
@@ -712,6 +749,108 @@ elif KIND == 'numberplate':
     box(0, -0.056, 0.38, 0.4, 0.005, 0.32, enamel, 0.0)
     frame = (1.0, -0.4, 1.0)
     extra['face'] = (0, 0.056 - 0.54)
+elif KIND == 'jetty':
+    # Saint Orrin's tanker jetty (tanker pass, v0.14.10, 20 dic 2026, Claude; docs/arte.md
+    # «Pantalán»): origin on the quay's pipe line, 2 tiles west of the quay edge's water; x east.
+    # The quay edge is x -2 (land west of it), the ship's port side x 4, its manifold's flange
+    # x 4.55 at deck height + 0.35 (1.2). part: base (the jetty, the pipe and the riser), stowed
+    # (the loading arm folded up on its riser) or out (the arm swung out onto the manifold).
+    part = ARGS[0]
+    RX, RZ = 2.3, 2.3                                          # the riser's top
+    concrete = mat('quaycrete', lin(108, 104, 96), 0.9, kind='noise', c2=lin(84, 80, 74), scale=9, bump=0.5)
+    if part == 'base':
+        DZ = 0.3                                               # the trestle's deck
+        # the abutment on the quay: a concrete slab and the coping at the edge
+        box(-3.1, 0, 0, 2.2, 3.2, 0.06, concrete, 0.01)
+        box(-2.08, 0, 0, 0.24, 3.4, 0.3, concrete, 0.02)
+        # the trestle: timber piles, braces, stringers, a plank deck and its rails
+        for x in (-1.5, -0.3, 0.9):
+            for yy in (-0.85, 0.85):
+                cyl(x, yy, DZ / 2, 0.11, DZ, timber, 10)
+            rod((x, -0.85, 0.02), (x, 0.85, DZ - 0.04), 0.03, iron, 6)
+        for yy in (-0.8, 0.8):
+            box(-0.5, yy, DZ - 0.12, 3.2, 0.16, 0.12, timber, 0.01)
+        import random
+        random.seed(11)
+        for k in range(16):
+            x = -1.95 + k * 0.19
+            box(x, random.uniform(-0.03, 0.03), DZ, 0.17, 2.0, 0.05, boards if k % 3 else timber, 0.005)
+        for yy in (-0.96, 0.96):
+            for x in (-1.9, -0.9, 0.1, 0.95):
+                box(x, yy, DZ + 0.05, 0.07, 0.07, 0.75, iron, 0.0)
+            box(-0.48, yy, DZ + 0.75, 2.95, 0.06, 0.05, minio, 0.0)
+            box(-0.48, yy, DZ + 0.42, 2.95, 0.04, 0.04, iron, 0.0)
+        # the head: a concrete block on the water, its fenders and bollards, a little hut
+        box(2.3, 0, 0, 2.6, 6.4, 0.42, concrete, 0.03)
+        box(2.3, 0, 0, 2.66, 6.46, 0.08, rust, 0.0)                         # the weed line
+        for yy in (-2.3, -0.9, 0.9, 2.3):
+            box(3.72, yy, 0, 0.22, 0.5, 0.6, timber, 0.02)                 # the fender piles
+            cyl(3.72, yy, 0.42, 0.13, 0.48, black, 14, rot=(math.radians(90), 0, 0))
+        for x, yy in ((1.4, 2.85), (3.2, 2.85), (1.4, -2.85), (3.2, -2.85)):
+            cyl(x, yy, 0.42 + 0.14, 0.11, 0.28, black, 12)
+            cyl(x, yy, 0.42 + 0.3, 0.15, 0.05, black, 12)
+        box(1.75, -2.0, 0.42, 0.9, 1.0, 0.85, paint, 0.02)                  # the jetty hut
+        box(1.75, -2.0, 1.27, 1.04, 1.14, 0.06, roof, 0.01)
+        box(1.75, -2.505, 0.62, 0.36, 0.02, 0.5, glass, 0.0)
+        box(2.9, 1.9, 0.42, 0.7, 0.5, 0.35, coaming, 0.01)                  # a hose box
+        # the pipe: up out of the Company's underground pipe at the quay edge, along the trestle
+        # on saddles, a gate valve, across the head to the riser
+        PZ = DZ + 0.3
+        rod((-2.45, 0, 0.3), (-2.1, 0, 0.3), 0.12, steel, 12)
+        rod((-2.1, 0, 0.3), (-1.95, 0, PZ), 0.12, steel, 12)
+        rod((-1.95, 0, PZ), (RX, 0, PZ), 0.12, steel, 12)
+        for x in (-1.5, -0.3, 0.9, 1.6):
+            box(x, 0, DZ if x < 1 else 0.42, 0.14, 0.34, PZ - (DZ if x < 1 else 0.42) - 0.08, iron, 0.0)
+        for x in (-1.0, 1.3):
+            cyl(x, 0, PZ, 0.17, 0.08, iron, 14, rot=(0, math.radians(90), 0))   # flanges
+        cyl(0.3, 0, PZ, 0.2, 0.32, iron, 14, rot=(0, math.radians(90), 0))     # the gate valve
+        rod((0.3, 0, PZ), (0.3, 0, PZ + 0.5), 0.03, iron, 6)
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.03, location=(0.3, 0, PZ + 0.52))
+        fin(bpy.context.object, minio)
+        cyl(RX, 0, 0.42 + 0.05, 0.32, 0.1, iron, 16)                        # the riser's foot
+        rod((RX, 0, 0.42), (RX, 0, RZ), 0.14, steel, 14)
+        rod((RX - 0.2, 0, PZ), (RX, 0, PZ), 0.12, steel, 12)
+        cyl(RX, 0, RZ, 0.22, 0.16, iron, 16)                                 # its swivel
+        frame = (10.0, -4.0, 5.6)
+    else:
+        # the loading arm: an inner arm on the riser's swivel with its counterweight behind, the
+        # outer arm from the knuckle, the coupler at its foot
+        arm = mat('arm', lin(214, 168, 52), 0.5, 0.2, kind='noise', c2=lin(150, 112, 40), scale=6, bump=0.05)
+        if part == 'stowed':
+            knee = (RX + 0.1, 0, RZ + 1.5)
+            foot = (RX + 0.42, 0, RZ - 0.3)
+            back = (RX - 0.55, 0, RZ + 0.3)
+        else:
+            knee = (RX + 1.0, 0, RZ + 1.2)
+            foot = (4.55, 0, 1.85)
+            back = (RX - 0.7, 0, RZ - 0.35)
+        rod((RX, 0, RZ), knee, 0.12, arm, 12)
+        rod((RX, 0, RZ), back, 0.08, arm, 10)
+        bx, _, bz = back
+        box(bx, 0, bz - 0.25, 0.45, 0.4, 0.5, black, 0.02)                   # the counterweight
+        cyl(knee[0], 0, knee[2], 0.17, 0.3, iron, 14, rot=(math.radians(90), 0, 0))
+        rod(knee, foot, 0.1, arm, 12)
+        cyl(foot[0], 0, foot[2], 0.15, 0.22, iron, 14, rot=(math.radians(90), 0, 0))   # the elbow
+        rod(foot, (foot[0], 0, foot[2] - 0.5), 0.1, steel, 12)
+        cyl(foot[0], 0, foot[2] - 0.55, 0.17, 0.1, iron, 14)                # the coupler
+        rod((RX, 0, RZ + 0.1), (knee[0], 0, knee[2] + 0.25), 0.02, black, 6)   # the hydraulic ram
+        frame = (10.0, -4.0, 5.6)
+elif KIND == 'trench':
+    # the cover slabs over the Company's pipe from the heavy tank to the jetty (tanker pass,
+    # v0.14.10): N tiles of worn concrete slabs, flush with the ground, along x; a cast-iron
+    # inspection cover every 10 tiles with the Company's red band
+    import random
+    random.seed(5)
+    N = int(ARGS[0])
+    slab = mat('slab', lin(104, 100, 92), 0.9, kind='noise', c2=lin(78, 74, 68), scale=7, bump=0.6)
+    for k in range(N):
+        x = -N / 2 + 0.5 + k
+        box(x + random.uniform(-0.02, 0.02), random.uniform(-0.03, 0.03), 0, 0.94, 0.86, 0.035 + random.uniform(0, 0.015),
+            slab, 0.01, rz=math.radians(random.uniform(-1.2, 1.2)))
+        if k % 10 == 5:
+            box(x, 0, 0.04, 0.5, 0.5, 0.02, iron, 0.005)
+            box(x, 0, 0.06, 0.5, 0.08, 0.004, minio, 0.0)
+    frame = (N + 1.0, -1.0, 1.0)
 else:
     raise SystemExit('unknown kind ' + KIND)
 

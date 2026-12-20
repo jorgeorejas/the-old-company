@@ -47,7 +47,9 @@ Oil section (slice 9, v0.11.1): the Ebbwater Wells, Ebbwater, Saint Orrin quay, 
     patent Marsh wells, xW, gas lamps lit, the oil plate uncovered, Oil processing researched by
     its own trigger (the pumpjack's first crude);
   * Ebbwater burns solid fuel, never coal (said once), and grows after 300;
-  * the quay: found, the Fluid wagon key shows; the tanker takes the heavy oil; light oil
+  * the quay: found, the Fluid wagon key shows; the tanker takes the heavy oil, berthed at the
+    jetty (v0.14.10) with the loading arm out on its manifold and the Company's pipe from the
+    heavy tank to the jetty fluid-connected (stowed again when it sails); light oil
     cracking on the footing wakes it: the key is given back, xQ;
   * /toc-goto wells, quay and ebbwater land by the right place.
 
@@ -887,6 +889,31 @@ local before = (Q.heavy.get_fluid(1) or {amount = 0}).amount
 rcon.print(tostring(math.floor(before)))
 """
 QUAY_TANKER_AFTER = OIL_MOD + "rcon.print('took=' .. math.floor(Q.tanker_took or 0) .. ' heavy=' .. math.floor((Q.heavy.get_fluid(1) or {amount = 0}).amount) .. ' in=' .. tostring(Q.tanker_in))"
+# the tanker jetty (v0.14.10): the jetty, the arm (out while the tanker is in port), the tanker at
+# the jetty (x 2178.5), and the Company's pipe fluid-connected from the heavy tank to the quay edge's head
+QUAY_JETTY = OIL_MOD + """
+local n, tx = {}, '-'
+for _, o in pairs(rendering.get_all_objects(script.mod_name)) do
+  if o.valid and o.type == 'sprite' and type(o.sprite) == 'string' and o.sprite:find('^toc%-prop%-') then
+    n[o.sprite] = (n[o.sprite] or 0) + 1
+    if o.sprite == 'toc-prop-ship-tanker' then tx = o.target.position.x end
+  end
+end
+local J = L3.quay.jetty
+local head = s.find_entity('toc-jetty-pipe', {J.under[2].x, J.under[2].y})
+local function nb(a, b)
+  if not (a and a.valid and b and b.valid) then return false end
+  for _, list in pairs(a.fluidbox_neighbours or {}) do
+    for _, e in pairs(list) do if e == b then return true end end
+  end
+  return false
+end
+local JP = Q.jetty_pipes or {}
+local linked = nb(Q.heavy, JP[1]) and nb(JP[1], JP[2]) and nb(JP[2], JP[3])
+rcon.print('trench=' .. (n['toc-prop-pipe-trench'] or 0) .. ' jetty=' .. (n['toc-prop-jetty'] or 0) .. ' out=' .. (n['toc-prop-jetty-arm-out'] or 0) .. ' stowed=' .. (n['toc-prop-jetty-arm-stowed'] or 0)
+  .. ' x=' .. tostring(tx) .. ' pipes=' .. #JP .. ' head=' .. tostring(head ~= nil and head == JP[3]) .. ' linked=' .. tostring(linked)
+  .. ' tanker=' .. tostring(Q.tanker_in))
+"""
 
 CRACK = OIL_MOD + """
 local g = L3.quay.gap
@@ -978,6 +1005,14 @@ def oil(f, row):
     out = f.lua(QUAY_TANKER_AFTER, mod=True)
     row("oil: the Company tanker takes the quay's heavy oil", "in=true" in out and "took=0" not in out,
         f"heavy before={before}; {out}")
+    jet = f.lua(QUAY_JETTY, mod=True)
+    f.lua(OIL_MOD + "Q.tanker_t0 = game.tick - 61 * 60 rcon.print('ok')", mod=True)
+    f.run_ticks(120)
+    sailed = f.lua(QUAY_JETTY, mod=True)
+    row("oil: the tanker at the jetty, the loading arm out on its manifold, the Company's pipe from the heavy tank to it;"
+        " the arm stowed when it sails",
+        "trench=1 jetty=1 out=1 stowed=0 x=2178.5 pipes=3 head=true linked=true tanker=true" in jet
+        and "jetty=1 out=0 stowed=1 x=- " in sailed and "tanker=false" in sailed, f"{jet}; {sailed}")
 
     out = f.lua(CRACK, mod=True)
     st, used = f.lua(QUAY_STATE, mod=True), 0

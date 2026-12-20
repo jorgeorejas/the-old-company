@@ -102,6 +102,16 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 20 dic 2026 (apuestas delegadas, v0.14.10)
+
+El juez a ciegas de las capturas de v0.14.7: el petrolero de Saint Orrin flota a unas 8 casillas del muelle sin pantalán ni tubo, y su cubierta roja está desnuda. Claude, con las decisiones de diseño delegadas. Rama `tanker`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el petrolero atraca en un **pantalán de la Compañía** (Blender: estribo, caballete de madera, cabeza de hormigón con defensas y bolardos) a una casilla de su cabeza, con el colector en la línea del tubo; un **brazo de carga** que se despliega sobre el colector mientras el barco está en puerto y se recoge cuando se va. Se descartó solo mover el barco a la orilla: el acertijo lo permitía (el petrolero es de script), pero seguía sin tubo | Rama `tanker` | [acto3.md](acto3.md#el-pantalán-del-petrolero-v01410), [arte.md](arte.md#pantalán-del-petrolero-v01410-20-dic-2026-claude) |
+| **Apuesta (20 dic 2026, Claude):** el petróleo pesado va del tanque al pantalán por un **tubo de verdad**: un tubo en la salida sur del tanque y una tubería subterránea de la Compañía de 41 casillas (`toc-jetty-pipe`, alcance 45) bajo la refinería y el muelle, con una fila de losas encima (dibujo en el suelo, debajo de lo que se construya). Bajo tierra para no partir el suelo del muelle. El petrolero sigue llevándose el pesado por script: el acertijo no cambia | Rama `tanker` | [acto3.md](acto3.md#el-pantalán-del-petrolero-v01410) |
+| **Apuesta (20 dic 2026, Claude):** más detalle en la cubierta del petrolero: ramales con volante a cada tapa, tapas de limpieza, troncos de expansión, colector contra incendios rojo con hidrantes, chigres de amarre | Rama `tanker` | [arte.md](arte.md#pantalán-del-petrolero-v01410-20-dic-2026-claude) |
+
 ## 20 dic 2026 (apuestas delegadas, v0.14.9: sin Space Age)
 
 Claude, con las decisiones de diseño delegadas por Jorge. Lo encontró `e2e_perf` el 19 dic: sin Space Age, Hollow Cross no podía montar su viaducto. Rama `hollowcross`.
@@ -442,6 +452,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 ## Sin confirmar que conviene llevar a Jorge
 
 - Publicar el kit de marketing en el portal de mods y en redes, y si los posts cuentan cómo está hecho (con Claude Code): es de Jorge ([marketing/README.md](../marketing/README.md)). Los textos de `marketing/es/` están al día (v0.14.6) y no se ha publicado nada.
+- El pantalán del petrolero en Saint Orrin y su tubo enterrado (20 dic, v0.14.10, Claude) ([acto3.md](acto3.md#el-pantalán-del-petrolero-v01410)).
 - Los barcos de la quinta pasada (19 dic, v0.14.7, Claude): mejorar los nuestros en vez de usar Cargo Ships, el carbonero de 10 casillas de manga y `water_transport` apagada hasta el acto III con Cargo Ships instalado ([arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude)).
 
 El resto de lo que había aquí (las ruinas de señales 3 y 4, los detalles del acto II, los mensajes de radio fuera del guion, la guía de inicio, lo de las rondas de partidas a ciegas, el petróleo, el cierre del acto III y la decisión del acto IV) lo decidió Claude el 19 dic 2026, porque Jorge lo delegó: ver [19 dic 2026 (castellano y decisiones abiertas)](#19-dic-2026-castellano-y-decisiones-abiertas-v0146). Hollow Cross sin Space Age (si el mod pedía Space Age o la ruina tenía otro trazado) lo decidió Claude el 20 dic 2026: ver [20 dic 2026 (sin Space Age)](#20-dic-2026-apuestas-delegadas-v0149-sin-space-age).

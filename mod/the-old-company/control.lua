@@ -289,6 +289,7 @@ script.on_init(function()
   storage.start_tick = game.tick
   storage.world_text = 3 -- words in the world are lettered on Company signs, instruments are props (lib.sign, lib.prop)
   storage.ships_art = 2   -- the ships of the fifth pass: the collier 10 wide, foam round both (lib.ship)
+  storage.jetty_art = 1   -- the tanker at Saint Orrin's jetty, its pipe to the heavy tank (0.14.10)
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
@@ -399,6 +400,12 @@ script.on_configuration_changed(function()
     pcall(act3.quay.after_ships)
   end
   storage.ships_art = 2
+  -- 0.14.10: the tanker jetty at Saint Orrin quay (apuesta, 20 dic 2026, Claude; docs/arte.md
+  -- «Pantalán»): the jetty and its pipe go in, and the tanker berths at it, not 9 tiles off the quay.
+  if storage.world_built and (storage.jetty_art or 0) < 1 then
+    pcall(act3.quay.after_jetty)
+  end
+  storage.jetty_art = 1
   lib.sea_tech()
   -- a lit house's window glows (review of v0.14.5; it was a flat square, also in the signs
   -- branch's own saves at world_text 3)
