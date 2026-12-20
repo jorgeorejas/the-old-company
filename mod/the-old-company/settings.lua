@@ -15,4 +15,13 @@ data:extend({
     default_value = true,
     order = "b",
   },
+  -- Act goals (scripts/goals.lua): apart from the start guide, so turning the tutorial off
+  -- still shows where act II goes
+  {
+    type = "bool-setting",
+    name = "toc-goals",
+    setting_type = "runtime-per-user",
+    default_value = true,
+    order = "c",
+  },
 })

@@ -223,6 +223,114 @@ function V.refresh_status(id)
   end
 end
 
+---------------------------------------------------------------------------
+-- What the shed and the board say on hover (apuesta, 17 Dec 2026, Claude: in two blind
+-- playtests nobody could tell what Grindle Row wanted, when it would grow, or why the bread
+-- sat in the shed until it spoiled). The same status line as act I's hover notes.
+---------------------------------------------------------------------------
+function V.item_name(g)
+  local ok, n = pcall(function() return prototypes.item[g].localised_name end)
+  if ok and n then return n end
+  return {"item-name." .. g}
+end
+
+-- A list of localised parts joined with ", " (nested so it never passes 20 parameters).
+local function join(parts)
+  if #parts == 0 then return "" end
+  local out = parts[1]
+  for k = 2, #parts do out = {"", out, ", ", parts[k]} end
+  return out
+end
+V.join = join
+
+-- Each wanted good with what the shed is short of: "[coal] Coal 588 short".
+function V.wants_text(id)
+  local v = S(id)
+  local miss = V.missing(id)
+  local parts = {}
+  for _, g in ipairs(STAGES[v.stage].goods) do
+    if is_item(g) then
+      if (miss[g] or 0) > 0 then
+        parts[#parts + 1] = {"toc-village.want-short", g, V.item_name(g), miss[g]}
+      else
+        parts[#parts + 1] = {"toc-village.want-ok", g, V.item_name(g)}
+      end
+    end
+  end
+  return join(parts)
+end
+
+-- How far the village is from its next stage: {good, used, need, next stage} or nil at the last.
+function V.growth(id)
+  local v = S(id)
+  local gr = STAGES[v.stage].grow
+  if not gr then return nil end
+  return {good = gr.good, used = math.min(v.used[gr.good] or 0, gr.used), need = gr.used, next = v.stage + 1}
+end
+
+function V.grow_text(id)
+  local g = V.growth(id)
+  if not g then return {"toc-village.grow-last"} end
+  return {"toc-village.grow-next", g.next, g.need, V.item_name(g.good), g.used}
+end
+
+-- Goods a later stage wants, each with its stage; nil if none.
+function V.later(id)
+  local v = S(id)
+  local now, out = {}, {}
+  for _, g in ipairs(STAGES[v.stage].goods) do now[g] = true end
+  for st = v.stage + 1, #STAGES do
+    for _, g in ipairs(STAGES[st].goods) do
+      if not now[g] and is_item(g) then
+        now[g] = true
+        out[#out + 1] = {good = g, stage = st}
+      end
+    end
+  end
+  return out
+end
+
+function V.later_text(id)
+  local parts = {}
+  for _, l in ipairs(V.later(id)) do parts[#parts + 1] = {"toc-village.later-good", l.good, V.item_name(l.good), l.stage} end
+  if #parts == 0 then return "" end
+  return {"toc-village.later", join(parts)}
+end
+
+function V.shed_status(id)
+  local v = S(id)
+  return {"toc-village.shed-status", v.stage, V.trust(), V.wants_text(id), V.grow_text(id), V.later_text(id)}
+end
+
+local function update_hover(v)
+  local miss = V.missing(v.id)
+  local short, all_empty = false, true
+  for g, n in pairs(miss) do
+    if is_item(g) then
+      if n > 0 then short = true end
+      if n < GOODS[g].rate * RESERVE_MIN then all_empty = false end
+    end
+  end
+  local diode = defines.entity_status_diode
+  local d = (not short) and diode.green or (all_empty and diode.red or diode.yellow)
+  local label = V.shed_status(v.id)
+  for _, e in pairs({v.depot, v.signal}) do
+    if e and e.valid then lib.set(e, "custom_status", {diode = d, label = label}) end
+  end
+end
+
+-- A good a later stage wants, found in the shed: say once that it will wait there (and may spoil).
+local function warn_early(d, v, i)
+  v.warned = v.warned or {}
+  for _, l in ipairs(V.later(v.id)) do
+    if not v.warned[l.good] and have(i, l.good) > 0 then
+      v.warned[l.good] = true
+      local key = GOODS[l.good].fresh and "toc-msg.village-not-yet-stale" or "toc-msg.village-not-yet"
+      lib.note({key, {PLACE[d.id]}, V.item_name(l.good), l.stage})
+    end
+  end
+end
+
 local function unlock(name)
   if not name then return end
   pcall(function()
@@ -247,8 +355,13 @@ local function grow(d, v)
   end
   local place = {PLACE[d.id]}
   lib.note({"toc-msg.village-stage", place, v.stage})
+  v.stage_tick = v.stage_tick or {}
+  v.stage_tick[v.stage] = game.tick
   if v.stage == 2 then
     if d.id == V.ID then lib.enqueue("m21") end
+    -- what it wants now and when bread comes (the playtests baked bread an hour too early)
+    local g = V.growth(d.id)
+    lib.note({"toc-msg.village-stage2", place, g and g.need or 600})
     unlock(d.unlocks)
   elseif v.stage == 3 then
     lib.note({"toc-msg.village-stage3", place})
@@ -333,6 +446,8 @@ local function tick_one(d)
   if gr and (v.used[gr.good] or 0) >= gr.used then grow(d, v) end
   update_lights(d, v)
   update_signal(v)
+  update_hover(v)
+  warn_early(d, v, i)
   V.refresh_status(d.id)
 end
 

@@ -46,20 +46,27 @@ few iron plates and some wood: see your inventory); nothing else is given to you
   python3 -m tools.factorio.play new GAME | act GAME 'ACTIONS' | look GAME | undo GAME | help
 
 Coordinates are tiles: x grows to the east, y grows to the SOUTH (north is -y).
-Actions are a JSON list. They run in order; if one fails, the rest of the turn is skipped and
-you are told why ("FAIL"). Lines marked "note" are things you notice that don't stop the turn
-(taking from something empty, say). A turn stops after 10 minutes of game time.
+Actions are a JSON list. They run in order; if one fails, the rest of the turn is skipped (what
+comes after usually needed it) and you are told why ("FAIL") and which actions were not played.
+To go on after a failure, add "stop_on_fail": false to the action that may fail: its failure is
+reported and the next action runs (a "wait" after a "build" that may not fit, say). Lines marked
+"note" are things you notice that don't stop the turn (taking from something empty, say). A turn
+stops after 10 minutes of game time.
 
   {"do": "walk", "to": [x, y]}                 walk there (finds a way round trees, buildings, forests
        and cliffs, heading part of the way first when it must; takes real time). If the spot is
-       water you walk to the nearest land. If you can't get there you are told where you got to.
+       water you walk to the nearest land. Caught in a pocket (between trees or buildings), you go
+       back the way you came to a spot with room and find another way. If you can't get there you
+       are told where you got to.
   {"do": "mine", "at": [x, y], "seconds": 20}  walk up and mine by hand what is there: ore, stone,
                                                coal, a tree, a rock, or one of your own buildings.
        or "count": 10 instead of seconds (stop after that many items). Ore with neither: 10 s.
        You walk close enough to reach it (ore: within your ore reach, shown under "You are at").
   {"do": "recipes"}                            open the crafting menu (E): every recipe you know and
        can make by hand, by group, with what goes in, how long it takes and how many you can make
-       now (* = you lack ingredients). Every screen also lists recipes you learnt since last turn.
+       now (* = you lack ingredients); then the ones only a machine makes, with the machines
+       (bread: made in a stone furnace...). Every screen also lists recipes you learnt since last
+       turn, with the machines for those you can't make by hand.
   {"do": "craft", "recipe": "stone-furnace", "count": 2}      queue a hand craft (it takes time;
        crafting goes on while you do other things). Add "wait": true to wait until these are done
        (the queue is crafted in order, so whatever you queued before them comes first).
@@ -67,9 +74,15 @@ you are told why ("FAIL"). Lines marked "note" are things you notice that don't 
        your hand (stepping aside first if you stand on the spot). dir: north (default), east,
        south, west. An offshore pump's dir is the side the water is on: the screen lists the
        shore ("Shore") and where a pump fits; if it doesn't fit, you are told the nearest place.
-       An inserter's dir is the side it takes FROM: dir east takes from the tile east of it and
-       drops on the tile west. Building one (and hovering it) tells you where it takes from and
-       drops into. A pump's dir is the way it pumps: it lets fluid out on that side.
+       An inserter's dir is the side it takes FROM: dir north takes from the tile north of it
+       (y - 1) and drops on the tile south (y + 1); dir east takes from x + 1, drops on x - 1.
+       Building one (and hovering it) always says which side and tile it takes from and drops
+       into, and what is there. A mining drill's dir is the side it drops what it mines on: the
+       build and its info box say the tile and what is there (a furnace, a belt, or the ground).
+       An electric pole's build says which poles its wire joined (or the nearest one, if none)
+       and its network; its info box lists its wires, and anything electric says which network
+       it is on and whether power flows in it. A pump's dir is the way it pumps: it lets fluid
+       out on that side.
   {"do": "rotate", "at": [x, y]}               turn a building (add "reverse": true for the other way)
   {"do": "insert", "item": "coal", "count": 5, "into": [x, y]}  put items into a building by hand
        (into the slot the game picks; or say "slot": "fuel" | "input"). No count: all you have.
@@ -93,11 +106,15 @@ you are told why ("FAIL"). Lines marked "note" are things you notice that don't 
        mouse rests on it for a tick; every info box you hover in a turn is shown, in order.
   {"do": "close"}                              close the open window, and the mod's windows (radio,
        map) as their "x" would
-  {"do": "research", "tech": "automation"}     choose research (labs with science packs do it)
+  {"do": "research", "tech": "automation"}     choose research: it goes at the end of the research
+       queue (labs with science packs work on the first). Nothing else adds to the queue; the
+       screen shows it every turn. Technologies "done by itself" (steel axe: make 50 steel plates)
+       need no labs and finish when you do what they ask, whatever the labs are on.
   {"do": "click", "button": "NAME"}            click a button on the screen, by the name shown
        as (button: NAME) in the observation. Add "right": true for a right click.
   {"do": "map"}                                look at the map (M): named places, ore fields,
-       pins. "radius": 400 by default (tiles around you).
+       pins. "radius": 400 by default (tiles around you). (The Company's survey map, the picture
+       in the radio's "Map" window, is told in words whenever that window is on the screen.)
   {"do": "wait", "seconds": 60}                let time pass
   {"do": "look"}                               do nothing, just look
 
@@ -214,6 +231,8 @@ def resolve(ls):
     if key not in L:
         return f"Unknown key: \"{key}\""
     vals = [resolve(p) for p in params]
+    if key == "toc-ui.ask-you" and vals and not vals[0].strip():
+        vals[0] = "You"  # the player's name: a headless test player has none
     text = _plural(L[key], vals)
     for i, v in enumerate(vals, 1):
         text = text.replace(f"__{i}__", v)
@@ -272,11 +291,18 @@ def render(o):
       + f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g}).")
     heard = o.get("heard") or []
     ev = o.get("events") or []
+    said = set()  # what the chat said this turn: the radio window shows the same words again
     if heard or ev:
         w("")
         w("New in the chat:")
+        seen = set()
         for h in sorted(heard + ev, key=lambda h: h["tick"]):
-            w(f"  [{_clock(h['tick'])}] " + resolve(h["msg"]).replace("\n", "\n      "))
+            text = resolve(h["msg"])
+            if (h["tick"], text) in seen:
+                continue  # one line, one time
+            seen.add((h["tick"], text))
+            said.add(_bare(text))
+            w(f"  [{_clock(h['tick'])}] " + text.replace("\n", "\n      "))
     # screen GUI
     w("")
     w("On the screen:")
@@ -285,7 +311,7 @@ def render(o):
         for el in root["children"]:
             any_gui = True
             w(f"  ({el.get('name') or el['type']}, {root['root']})")
-            _gui(el, 2, w)
+            _gui(el, 2, w, said)
     if not any_gui:
         w("  (no windows)")
     if o.get("arrow"):
@@ -296,7 +322,14 @@ def render(o):
     hv = o.get("hovered") or []
     if isinstance(hv, dict):
         hv = [hv]
+    shown = []
+    if o.get("opened"):
+        shown.append(_hover_key(o["opened"]))
     for h in hv:
+        k = _hover_key(h)
+        if shown and shown[-1] == k:
+            continue  # the same info box again (hovered twice, or the open window itself): shown once
+        shown.append(k)
         _opened(h, w, nm, f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse")
     # inventory
     w("")
@@ -311,18 +344,24 @@ def render(o):
     new = o.get("new_recipes") or []
     if new:
         w("")
-        w("New recipes you know now: " + ", ".join(nm("recipe", r["name"]) + ("" if r.get("hand") else " [machine only]")
+        w("New recipes you know now: " + ", ".join(nm("recipe", r["name"]) + ("" if r.get("hand") else
+            " [not by hand: made in " + (", ".join(nm("entity", m) for m in r.get("machines") or []) or "a machine") + "]")
                                                   for r in new))
     if o.get("recipes") is not None:
         _recipes(o["recipes"], w, nm)
+        _machine_recipes(o.get("machine_recipes") or [], w, nm)
     # research
     R = o.get("research") or {}
     w("")
+    q = R.get("queue") or []
     if R.get("current"):
         w(f"Research: {nm('technology', R['current']['name'])}, {R['current']['progress']}% done"
-          + (f"; queued after it: {', '.join(R['queue'][1:])}" if len(R.get("queue", [])) > 1 else ""))
+          + (f"; queued after it: {', '.join(nm('technology', n) for n in q[1:])}" if len(q) > 1 else "; nothing queued after it"))
     else:
-        w("Research: none chosen.")
+        w("Research: none chosen (the research queue is empty; labs stand idle).")
+    if any(t.get("trigger") for t in R.get("available") or []):
+        w("  (Only what you choose goes in the queue. Technologies marked \"done by itself\" below finish without labs"
+          " when you do what they ask.)")
     av = R.get("available") or []
     if av:
         w("  You can research now:")
@@ -362,6 +401,16 @@ def render(o):
     return "\n".join(out)
 
 
+def _bare(text):
+    """A chat line without the speaker's name and colours: to know the radio window's words again."""
+    return re.sub(r"\s+", " ", text.split(": ", 1)[-1]).strip()
+
+
+def _hover_key(d):
+    d = {k: v for k, v in d.items() if k != "tick"}
+    return json.dumps(d, sort_keys=True)
+
+
 def _recipes(lst, w, nm):
     w("")
     w("Crafting menu (E): what you can make by hand, by group as the menu shows it"
@@ -383,7 +432,25 @@ def _recipes(lst, w, nm):
         w("  (nothing)")
 
 
-def _gui(el, depth, w):
+def _machine_recipes(lst, w, nm):
+    if not lst:
+        return
+    w("")
+    w("Recipes you know that only a machine makes (not in the crafting menu; the Factoriopedia shows where each is made):")
+    barrels = [r for r in lst if r["name"].endswith("-barrel") and "barrel" in {i["name"] for i in r["ingredients"] + (r.get("products") or [])}]
+    if len(barrels) > 3:
+        lst = [r for r in lst if r not in barrels]
+        names = sorted({r["name"].removeprefix("empty-").removesuffix("-barrel").replace("-", " ") for r in barrels})
+        w(f"    Filling and emptying barrels ({len(barrels)} recipes: {', '.join(names)}), 0.2 s; made in "
+          + ", ".join(nm("entity", m) for m in barrels[0]["machines"]))
+    for r in lst:
+        ins = " + ".join(f"{i['amount']:g} {nm(i['type'], i['name'])}" for i in r["ingredients"]) or "nothing"
+        outs = " + ".join(f"{i['amount']:g} {nm(i['type'], i['name'])}" for i in r.get("products") or [])
+        w(f"    {nm('recipe', r['name'])}: {ins} → {outs}, {r['seconds']:g} s; made in "
+          + ", ".join(nm("entity", m) for m in r["machines"]))
+
+
+def _gui(el, depth, w, said=()):
     pad = "  " * depth
     t = el["type"]
     bits = []
@@ -394,9 +461,13 @@ def _gui(el, depth, w):
         label = cap or (el.get("sprite") or "").split("/")[-1]
         bits.append(f"[{label}] (button: {el.get('name') or '?'})")
     elif t == "label" and cap:
-        bits.append(cap)
+        if len(cap) > 60 and re.sub(r"\s+", " ", cap).strip() in said:
+            bits.append("(the same words as the radio line in \"New in the chat\" above)")
+        else:
+            bits.append(cap)
     elif t == "sprite" and el.get("sprite"):
-        bits.append(f"picture {el['sprite']}" + _picture_hint(el["sprite"]))
+        hint = _picture_hint(el["sprite"])
+        bits.append(f"picture {el['sprite']}" + (":\n" + hint if hint else ""))
     elif t in ("textfield", "text-box"):
         bits.append(f"text box \"{el.get('text', '')}\"")
     elif t == "progressbar":
@@ -413,15 +484,16 @@ def _gui(el, depth, w):
         w(pad + " ".join(bits).replace("\n", "\n" + pad + "    "))
         depth += 1
     for c in el.get("children") or []:
-        _gui(c, depth, w)
+        _gui(c, depth, w, said)
+
+
+CAPTION = Path(__file__).resolve().parent / "valley-map-caption.txt"
 
 
 def _picture_hint(sprite):
-    if sprite.startswith("toc-valley-map"):
-        lang = sprite.rsplit("-", 1)[-1]
-        f = MOD_DIR / "graphics" / "gui" / f"valley-map-{lang}.png"
-        if f.exists():
-            return f" — the picture is the file {f} (open it to look at it)"
+    """What a picture shows, in words (a blind player may not open the file)."""
+    if sprite.startswith("toc-valley-map") and CAPTION.exists():
+        return "What the picture shows (the Company's survey map of the Valley):\n" + CAPTION.read_text(encoding="utf-8").rstrip()
     return ""
 
 
@@ -430,7 +502,7 @@ def _opened(d, w, nm, title):
     if d.get("kind") != "entity":
         w(f"{title}: {d.get('kind')}")
         return
-    w(f"{title}: {nm('entity', d['name'])} at {_p(d['pos'])}" + (f", facing {d['dir']}" if d.get("dir") else "") + _status(d))
+    w(f"{title}: {nm('entity', d['name'])} at {_p(d['pos'])}" + (f", facing {d['dir']}" if d.get("dir") and not d.get("hand") else "") + _status(d))
     desc = resolve(d.get("description")) if d.get("description") else ""
     if desc and not desc.startswith("Unknown key"):
         w("  " + desc.replace("\n", "\n  "))
@@ -458,6 +530,25 @@ def _opened(d, w, nm, title):
             w(f"    {kind}connection ({c['flow']}) at {_p(c['at'])} towards {_p(c['to'])}: {joined}")
     if d.get("hand"):
         w("  " + _hand(d["hand"], nm))
+    if d.get("drop"):
+        w("  " + _drop(d["drop"], nm))
+    if "network" in d:
+        n = d["network"]
+        if not n:
+            w("  electricity: on no electric network (no pole's supply area covers it)" if d.get("type") != "electric-pole"
+              else "  electricity: joined to no network")
+        else:
+            kw = n.get("kw")
+            w(f"  electricity: electric network #{n['id']}" + ("" if kw is None else
+              f", power flowing ({kw} kW now)" if kw > 0 else ", no power flowing in it now"))
+    if d.get("type") == "electric-pole":
+        wires = d.get("wires") or []
+        reach = f"; its wire reaches {d['wire_reach']:g} tiles" if d.get("wire_reach") else ""
+        sup = f", it powers what stands within {d['supply']:g} tiles of it" if d.get("supply") else ""
+        if wires:
+            w("  wired to: " + ", ".join(f"the {nm('entity', x['name'])} at {_p(x['pos'])} ({x['d']:g} tiles)" for x in wires) + reach + sup)
+        else:
+            w("  wired to: no other pole" + reach + sup)
     if d.get("can_make") is not None:
         lst = d["can_make"]
         w("  no recipe chosen; it can make (\"set-recipe\"): " + (", ".join(nm("recipe", r) for r in lst) if lst else "nothing you know yet"))
@@ -466,9 +557,16 @@ def _opened(d, w, nm, title):
 
 
 def _hand(h, nm):
-    def side(pos, what):
-        return _p(pos) + (f" (the {nm('entity', what)})" if what else " (nothing there)")
-    return f"takes from {side(h.get('from'), h.get('from_what'))}, drops into {side(h.get('to'), h.get('to_what'))}"
+    def side(pos, what, s, ground):
+        where = (f"the {s} side, " if s else "") + _p(pos)
+        return where + (f" (the {nm('entity', what)})" if what else f" ({ground})")
+    return (f"takes from {side(h.get('from'), h.get('from_what'), h.get('from_side'), 'nothing there')}, "
+            f"drops into {side(h.get('to'), h.get('to_what'), h.get('to_side'), 'nothing there: on the ground')}")
+
+
+def _drop(d, nm):
+    return (f"drops what it mines on the {d['side']} side, {_p(d['to'])} "
+            + (f"(into the {nm('entity', d['what'])})" if d.get("what") else "(nothing there: on the ground)"))
 
 
 def _open_ends(b):
@@ -542,6 +640,7 @@ def _view(V, w, nm):
             d = f", facing {b['dir']}" if b.get("dir") else ""
             lock = ", doesn't open" if b.get("locked") and b.get("type") not in ("wall", "simple-entity-with-owner") else ""
             hand = f"; {_hand(b['hand'], nm)}" if b.get("hand") else ""
+            hand += f"; {_drop(b['drop'], nm)}" if b.get("drop") else ""
             w(f"    {nm('entity', b['name'])} at {_p(b['pos'])}{d}{_status(b)}{lock}{_open_ends(b)}{hand}")
         if len(things) > 60:
             w(f"    … and {len(things) - 60} more")

@@ -1,0 +1,57 @@
+An old ink-on-paper survey map, north up (a north arrow at the top right). Title box: "THE VALLEY",
+"Survey of the Company's lands · relay 7 copy". It has no grid; the places below are where its marks
+sit, in tiles, roughly.
+West half: ERMITA HEAD, hilly land with contour lines and a band of cliff hatching that runs from
+north of the Limekilns south-west past the Ermita Coal Washery and on down towards the Pumphouse
+and the south-west coast. "your pod" is a red ring in the middle of it.
+A dashed line (the old Company line) starts at Ermita Halt, runs east past the Coal Washery,
+south-east to below Gatekeeper's Lodge, then east-north-east across the water to Grindle Row and on
+east beyond it.
+Water: a long inlet comes down from the north between Ermita Head and the east, widening into
+"Ermita Sound" (written on the water); a big bay fills the south-west below Ermita Head; another
+inlet reaches up from the south in the middle; open sea fills the north-east, with a few small
+islands.
+East half: CWM DORAN, land beyond Ermita Sound. Grindle Row (a row of small black squares: houses)
+sits on its north shore where the dashed line lands; a small inlet bites into it in the middle;
+Maestro Pit and Hollow Cross Junction are small squares to the south-east.
+
+Marks on it, west to east (x grows east, y grows south):
+  Brookhead Smithy (a small square): about [-1330, -610]
+  Ermita Pumphouse (a small square): about [-1200, -70]
+  Ermita Halt (the name only): about [-970, -240]
+  your pod (a red ring): about [-910, -310]
+  Ermita Coal Washery (a small square): about [-710, -230]
+  The Limekilns (a small square): about [-470, -530]
+  Gatekeeper's Lodge (a small square): about [-350, 30]
+  Ermita Incline (a small square): about [-250, -120]
+  Grindle Row (a row of small black squares): about [690, 10]
+  Maestro Pit (a small square): about [860, 390]
+  Hollow Cross Junction (a small square): about [1140, 500]
+  the words "Ermita Sound" written on the water: about [400, -180]
+  ERMITA HEAD written large about [-1000, -480]; CWM DORAN about [720, 90]
+
+A sketch of the picture (~ water, . land; letters are the marks):
+  +-------------------------------------------------------------------------+
+  |..............................~~~~~~~~...................................|
+  |..............................~~~~~~~~~..................................|
+  |...B............................~~~~~~~~~~.....~~..~~~~~~~~~~~~~~~~~~~~~~|
+  |.........................L.......~~~~~~~~~......~..~~~~~~~~~~~~~~~~~~~~~.|
+  |...................................~~~~~~~~.......~~~~~~~~~~~~~~~~~.~~~~~|
+  |....................................~~~~~~~.........~~~~~~~~~~~~~~~~~~~~~|
+  |..............P......................~......~~~~....~~~~~~~~~~~~~~~~~~~~~|
+  |............H......W........................~~~~~~~~~~~~~~~~~~~~~...~~~~~|
+  |...............................I............~~~~~~~~~~~~~~~~~~~~.....~~~~|
+  |......U......................................~~~~~..................~~~~~|
+  |.......................~....G.................~~~......R............~~~~~|
+  |......................~~......................~~....................~~~~~|
+  |....................~~~~~.....~~.............~~~~.......~..........~~~~~~|
+  |.............~~~~~~~~~~~~~~~~~~~~~............~~~.......~.........~~~~~~~|
+  |............~~~~~~~~~~~~~~~~~~~~~~~...........~~~.......~...........~~~~~|
+  |..........~~~~~~~~~~~~~~~~~~~~~~~~............~~~~~~~~~~~~.M..........~~~|
+  |.........~~~~~~~~~~~~~~~~~~~~~~~~~...........~~~~~~~~~~~~~~~......X....~~|
+  |........~~~~~~~~~~~~~~~~~~~~~~~~~~.........~~~~~~~~~~~~~~~~~..........~~~|
+  |.......~~~~~~~~~~~~~~~~~~~~~~~~~~~.........~~~~~~~~~~~~~~~~~..........~~~|
+  |..~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.......~~~~~~~~~~~~~~~~.~.........~~~~|
+  +-------------------------------------------------------------------------+
+  P your pod; B Brookhead Smithy; L The Limekilns; H Ermita Halt; W Ermita Coal Washery; I Ermita Incline; U Ermita Pumphouse; G Gatekeeper's Lodge; R Grindle Row; M Maestro Pit; X Hollow Cross Junction
+  (the picture spans x -1500 to 1420, y -820 to 760; each character is about 40 tiles wide, 79 tall)

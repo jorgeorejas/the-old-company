@@ -188,8 +188,13 @@ game.players = {player}
 player.position = {x = -200, y = -190}; advance(1)
 player.position = {x = 690, y = 8}; advance(1)
 print("queued after walking in:", table.concat(storage.radio.queue, ","))
-advance(1300)
+for _ = 1, 1300 do advance(1); if storage.radio.sent.m9 then break end end
 print("m9 sent:", storage.radio.sent.m9 == true, "ask open:", storage.asks_open and storage.asks_open[1], "buttons:", player.gui.screen.toc_radio.inner.toc_ask ~= nil)
+-- 0.9.7: the village using coal every second must not close the question (round-3 playtests)
+V.depot.get_inventory().insert{name = "coal", count = 100}
+advance(60)
+print("after 60 s of coal used, unanswered: buttons", player.gui.screen.toc_radio.inner.toc_ask ~= nil
+  and player.gui.screen.toc_radio.inner.toc_ask.valid ~= false, "reacted", storage.act2.reacted1 == true)
 handlers.gc({element = {valid = true, name = "toc_ask_1_a"}, player_index = 1})
 print("answer 1:", storage.answers[1], "buttons gone:", not player.gui.screen.toc_radio.inner.toc_ask.valid)
 local inv = V.depot.get_inventory()
@@ -198,6 +203,9 @@ advance(2)
 print("after 2 s: used coal", V.used.coal, "trust", storage.act2.trust, "queue", table.concat(storage.radio.queue, ","))
 advance(20 * 60)
 print("after 20 min: stage", V.stage, "houses", #V.houses, "trust", storage.act2.trust, "m21 queued", storage.radio.queued.m21 or storage.radio.sent.m21)
+local gf = player.gui.screen.toc_goals
+print("act goals:", storage.goals and storage.goals.cur, "window", gf ~= nil and gf.valid ~= false,
+  "depot hover", V.depot.custom_status and V.depot.custom_status.label[1])
 inv.insert{name = "coal", count = 900}; inv.insert{name = "stone-brick", count = 700}
 for _ = 1, 1300 do advance(1); if storage.radio.sent.m21 then break end end
 print("m21 sent:", storage.radio.sent.m21 == true, "ask 2 open:", storage.asks_open[2])

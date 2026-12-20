@@ -395,6 +395,8 @@ function lib.radio_frame(player)
     -- Top left, under the mod buttons, so it never covers the minimap or research.
     f.location = {x = math.floor(12 * scale), y = math.floor(110 * scale)}
   end)
+  -- a question still open gets its buttons back in the new window (lib.on_radio_built: ask.restore)
+  if lib.on_radio_built then pcall(lib.on_radio_built, player) end
   if was_visible ~= nil then
     f.visible = was_visible
     local log_ = storage.radio and storage.radio.log or {}
@@ -491,6 +493,11 @@ local function place_area(id)
   end
   if id == "grindle" then return around(L2.village.x, L2.village.y, 96) end
   if id == "doran" then return around(L2.doran.x, L2.doran.y, L2.doran.radius + 40) end
+  if id == "lowkessick" then return around(L2.low_kessick.x, L2.low_kessick.y, 96) end
+  if id == "bridge" then
+    local b = L2.south.bridge
+    return {{b.from.x - 48, b.from.y - 48}, {b.to.x + 48, b.to.y + 48}}
+  end
   for _, rs in pairs({layout.ruins, L2.ruins}) do
     for _, r in pairs(rs) do
       if r.id == id then
@@ -530,6 +537,17 @@ function lib.enqueue(id)
   if not MESSAGES[id] or R.sent[id] or R.queued[id] then return end
   R.queued[id] = true
   R.queue[#R.queue + 1] = id
+end
+
+-- A queued line that no longer fits (what it says has already happened): never played.
+function lib.drop(id)
+  local R = storage.radio
+  if not (R and R.queued[id]) then return end
+  for i = #R.queue, 1, -1 do
+    if R.queue[i] == id then table.remove(R.queue, i) end
+  end
+  R.queued[id] = nil
+  R.sent[id] = true
 end
 
 local function deliver(id)

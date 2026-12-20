@@ -648,6 +648,18 @@ steps = {
 
   -- ACT I · the incline: the radio has to point the player at it first (m13 charts it)
   revealed("incline"),
+  -- 0.9.7: the tubs say the rule of the rope on hover, with both loads
+  until_("incline tubs say the rule of the rope and both loads on hover", function()
+    local I = R("incline")
+    local l
+    pcall(function() l = I.top.custom_status.label end)
+    return type(l) == "table" and l[1] == "toc-hover.incline-tub" and tonumber(l[3]) == 600
+  end, 5, function()
+    local I = R("incline")
+    local l
+    pcall(function() l = I.top.custom_status.label end)
+    return serpent.line(l)
+  end),
   function()
     local I = R("incline")
     if I.state == "awake" then rec("incline wakes", true, "runs=" .. tostring(I.runs)) return true end
@@ -669,6 +681,15 @@ steps = {
       .. " landfill research open=" .. tostring(f.technologies["landfill"].enabled))
     return true
   end,
+
+  -- 0.9.7: the act goals take over a minute after the start guide ends, pointing at Grindle Row
+  until_("act goals take over after the start guide: Grindle Row, with an arrow and a pin", function()
+    local f = player().gui.screen.toc_goals
+    local P = storage.goals and storage.goals.players[1]
+    local gf = player().gui.screen.toc_guide
+    return f and f.valid and storage.goals.cur == "grindle" and P and P.arrow and P.arrow.valid and P.tag and P.tag.valid
+      and not (gf and gf.valid)
+  end, 90, function() return tostring(storage.goals and storage.goals.cur) end),
 
   -- ACT II · Grindle Row: wade the strait, feed the village by hand
   step_smelt("stone", "stone-brick", 700, "stone into bricks for Grindle Row"),
@@ -694,8 +715,67 @@ steps = {
     rec("Grindle Row: coal into the goods shed by hand", got > 0, why)
     return got > 0 and true or "stop"
   end,
+  until_("act goals move on to Grindle Row's coal, with live progress", function()
+    local f = player().gui.screen.toc_goals
+    local c = f and f.valid and f.inner.lines.visible and f.inner.lines.caption
+    return storage.goals.cur == "coal" and type(c) == "table"
+  end, 10, function() return tostring(storage.goals.cur) end),
+  -- 0.9.7: the shed and the board say on hover what the village wants, its stage and what comes later
+  until_("the goods shed and the demand board say what Grindle Row wants on hover", function()
+    local v = storage.act2.village
+    local a, b
+    pcall(function() a = v.depot.custom_status.label end)
+    pcall(function() b = v.signal.custom_status.label end)
+    return type(a) == "table" and a[1] == "toc-village.shed-status" and type(b) == "table" and b[1] == a[1]
+      and a[6] ~= ""
+  end, 5, function()
+    local l
+    pcall(function() l = storage.act2.village.depot.custom_status.label end)
+    return serpent.line(l)
+  end),
+  -- 0.9.7: Morwen's first question keeps its buttons while the village uses coal (round-3 bug:
+  -- they went away a second after they appeared), and an answer gets its reaction
+  until_("Morwen asks question 1 (m9)", function() return storage.radio.sent.m9 end, 45 * 60,
+    function()
+      local ids = {} for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id .. "@" .. math.floor(l.tick / 3600) end
+      return "queue " .. table.concat(storage.radio.queue, ",") .. "; heard " .. table.concat(ids, ",")
+        .. "; now " .. math.floor(game.tick / 3600) .. " last " .. math.floor(storage.radio.last_tick / 3600)
+        .. " gap " .. tostring(storage.radio_gap_ticks)
+    end),
+  function()
+    local f = player().gui.screen.toc_radio
+    local box = f and f.inner.toc_ask
+    rec("question 1 shows its two answers", box and box.valid and box.toc_ask_1_a and box.toc_ask_1_b and true,
+      "coal used " .. tostring(storage.act2.village.used.coal))
+    data.asked = game.tick
+    -- the radio queue can bring the question after the first coal has run out: top the shed up
+    local v = storage.act2.village
+    mine("coal", 300)
+    go(v.depot.position.x, v.depot.position.y + 3)
+    hand(v.depot, "coal", 300)
+    return true
+  end,
+  function()
+    if game.tick - data.asked < 90 * 60 then return end
+    local p = player()
+    local box = p.gui.screen.toc_radio.inner.toc_ask
+    local up = box and box.valid and box.toc_ask_1_a
+    rec("question 1 still has its answers after 90 s of the village using coal", up and true,
+      "coal used " .. tostring(storage.act2.village.used.coal))
+    if not up then return true end
+    api.on_gui_click({element = box.toc_ask_1_a, player_index = p.index, button = defines.mouse_button_type.left,
+      alt = false, control = false, shift = false, name = defines.events.on_gui_click, tick = game.tick})
+    return true
+  end,
+  until_("answering question 1 brings Morwen's reaction (m10a)", function()
+    return storage.answers and storage.answers[1] == "a" and (storage.radio.queued.m10a or storage.radio.sent.m10a)
+  end, 30, function() return serpent.line(storage.answers) end),
   until_("Grindle Row grows to stage 2", function() return storage.act2.village.stage >= 2 end, 30 * 60,
     function() return "stage " .. storage.act2.village.stage .. " trust " .. math.floor(storage.act2.trust or 0) end),
+  until_("act goals move on to bricks and list the bakery patent", function()
+    local f = player().gui.screen.toc_goals
+    return storage.goals.cur == "bricks" and f and f.valid and f.inner.list.visible
+  end, 10, function() return tostring(storage.goals.cur) end),
   function()
     local v = storage.act2.village
     local a = hand(v.depot, "stone-brick", 700)
@@ -709,6 +789,12 @@ steps = {
       return "stage " .. storage.act2.village.stage .. " trust " .. math.floor(storage.act2.trust or 0)
         .. " bakery patent shown=" .. tostring(f["toc-company-bakery"].enabled)
     end),
+
+  until_("act goals move on to Low Kessick and chart it", function()
+    return storage.goals.cur == "lowkessick" and storage.revealed and storage.revealed.lowkessick
+  end, 10, function() return tostring(storage.goals.cur) end),
+  until_("radio beat once Grindle Row uses bricks (xG2)", function()
+    return storage.radio.queued.xG2 or storage.radio.sent.xG2 end, 5, function() return "" end),
 
   -- ACT II · the Maestro Pit: finding it gives circuits; wire the cage, three shifts by hand
   function()
@@ -795,6 +881,13 @@ steps = {
     local f = player().gui.screen.toc_guide
     rec("start guide went through every step in order and closed", table.concat(seen, ",") == table.concat(want, ",")
       and not (f and f.valid), table.concat(seen, ","))
+    -- the act goals went through the village goals in order and still show the next one
+    local gseen = {}
+    for _, h in ipairs(storage.goals.history or {}) do gseen[#gseen + 1] = h.id end
+    gseen[#gseen + 1] = storage.goals.cur
+    local gf = player().gui.screen.toc_goals
+    rec("act goals went grindle, coal, bricks, Low Kessick in order and stay up",
+      table.concat(gseen, ",") == "grindle,coal,bricks,lowkessick" and gf and gf.valid, table.concat(gseen, ","))
     return true
   end,
 }

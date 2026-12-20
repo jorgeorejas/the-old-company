@@ -78,6 +78,20 @@ Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro.
 | 25 | Pista: 40 min en el pozo Maestro | The winder at the Maestro reads the cage. Send it something it recognises and it'll pull. Send it anything else and it waits, the way it waited the night of the fall. |
 | 26 | Se despierta el pozo Maestro | The Maestro's turning. That wheel's the last thing half this Valley saw of their fathers, and now it's working for you. Make it worth something. The coast is open. |
 
+**Apuesta (17 dic 2026, Claude, tras la tercera ronda de partidas a ciegas, v0.9.7):** las dos partidas pasaron más de una hora sin oír nada después de la etapa 2 de Grindle Row. Frases nuevas fuera del guion aprobado, en el tramo largo de los pueblos (`scripts/act2/init.lua`, `M.beats`; texto en `locale/*/act2.cfg` y `act2-south.cfg`):
+
+| Id | Momento | Texto |
+| --- | --- | --- |
+| xG2 | Grindle Row usa sus primeros ladrillos | Bricks. Grindle Row hasn't laid a new course since the Company left. They'll want the whole street up and lived in before they think about anything else. |
+| xBk | Panadería de la Compañía investigada antes de la etapa 3 | The chapel ledger had it all written down: grain from the allotments, bread from any furnace. Hold on to it, though. Grindle Row won't take bread until the new street's lived in, and a loaf left in a shed goes stale before the gossip does. |
+| xG3 | Grindle Row llega a la etapa 3 | Grindle Row's third row has its roofs on. Now they want bread on the table and tins in the cupboard, like before the Company left. Low Kessick knows about tins; ask them. |
+| xK1 | 10 min después de la etapa 2 de Grindle Row sin haber pisado Low Kessick (lo marca en el mapa) | There's another terrace south of the Maestro, in Samar: Low Kessick. Lamps in every window, every night. They'll have heard about Grindle Row by now, and they'll want the same from you. |
+| xT | Los pueblos tienen la Confianza del puente de Emsbach y sigue roto (lo marca en el mapa) | The villages have been counting what they owe you. The Emsbach bridge has been down since the winter the piers went; they reckon they could put it back now, if you asked them at the Company's board by the channel. |
+
+Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle Row ya está en la etapa 3, xK1 si ya se ha pisado Low Kessick, xT si el puente ya está rehecho. Una partida de antes de v0.9.7 que ya pasó esos momentos no las oye tarde.
+
+**Arreglo (17 dic 2026, Claude, v0.9.7):** la reacción a la pregunta 1 (mensaje 10) llegaba «en la siguiente entrega que usa Grindle Row», y el pueblo usa carbón cada segundo: los botones desaparecían un segundo después de salir y la respuesta quedaba en silencio sin que el jugador pudiera elegir (las dos partidas de la tercera ronda). Ahora llega con el siguiente carbón usado después de contestar, o a los 5 min si el jugador calla.
+
 ## Acto III: la costa de Saltmouth
 
 Aquí llega el primer giro: el canal pasa de RECORDING a LIVE. Cierra con el cargadero de mineral.

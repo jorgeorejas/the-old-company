@@ -27,6 +27,11 @@ for name, v in pairs(defines.direction) do DIR_NAME[v] = name end
 local STATUS_NAME = {}
 for name, v in pairs(defines.entity_status) do STATUS_NAME[v] = name end
 
+-- Things on the ground that are not things a player points at (corpses, smoke, ghosts...).
+local SKIP_TYPES = {character = true, ["character-corpse"] = true, corpse = true, ["highlight-box"] = true,
+  ["flying-text"] = true, ["smoke-with-trigger"] = true, ["particle-source"] = true, projectile = true,
+  ["entity-ghost"] = false, ["item-request-proxy"] = true, ["deconstructible-tile-proxy"] = true}
+
 local VIEW_W, VIEW_H = 30, 17 -- half of a 1080p screen at the default zoom, in tiles
 
 local payload
@@ -146,9 +151,87 @@ local function detour_points(s, from, goal)
   return out
 end
 
+-- Room round a spot: no tree, rock or building within `r` of it (a wider berth than the
+-- character's own box: a spot where the keys can turn round).
+local CHAR_LAYERS
+local function roomy(s, pos, r)
+  if not CHAR_LAYERS then
+    CHAR_LAYERS = {}
+    for layer in pairs(prototypes.entity["character"].collision_mask.layers) do CHAR_LAYERS[#CHAR_LAYERS + 1] = layer end
+  end
+  local okc, n = pcall(function()
+    local k = 0
+    for _, e in pairs(s.find_entities_filtered{area = {{pos.x - r, pos.y - r}, {pos.x + r, pos.y + r}}, collision_mask = CHAR_LAYERS}) do
+      if e.valid and e.type ~= "character" and e.type ~= "resource" and not SKIP_TYPES[e.type] then k = k + 1 end
+    end
+    return k
+  end)
+  return okc and n == 0 and not unwalkable(s, pos)
+end
+
+-- The keys walk in eight directions only. Heading slantwise into a corner (a one-tile gap, the
+-- turn of a narrow way) the character snags on it; a person then taps the straight key along the
+-- wall, then the other one. So: when a slantwise step made no headway on the last tick, walk
+-- straight along one of its two axes for a few ticks (the longer way first, then the other).
+local function steer(W, pos, dx, dy)
+  local want = walk_dir(dx, dy)
+  local diag = math.abs(dx) > 0.05 and math.abs(dy) > 0.05
+  local moved = W.prev_pos and dist(pos, W.prev_pos) or 1
+  W.prev_pos = pos
+  local sl = W.slide
+  if sl and game.tick < sl.till then
+    -- a straight key that makes no headway for a few ticks: the other one
+    if moved < 0.01 then sl.still = sl.still + 1 else sl.still = 0 end
+    if sl.still >= 4 then sl.dir, sl.alt, sl.still = sl.alt, sl.dir, 0 end
+    return sl.dir
+  end
+  W.slide = nil
+  if diag and W.prev_dir == want and moved < 0.01 then
+    W.still = (W.still or 0) + 1
+  else
+    W.still = 0
+  end
+  W.prev_dir = want
+  if W.still >= 3 then
+    W.still = 0
+    local ax = dx > 0 and defines.direction.east or defines.direction.west
+    local ay = dy > 0 and defines.direction.south or defines.direction.north
+    local first, other = ax, ay
+    if math.abs(dy) > math.abs(dx) then first, other = ay, ax end
+    W.slide = {dir = first, alt = other, till = game.tick + 24, still = 0}
+    return first
+  end
+  return want
+end
+
+local MAX_BACKS = 4
+
+-- Giving up: say what is in the way (the nearest tree, rock or building), and step back out of
+-- the pocket so the next action doesn't start wedged in it.
+local function blocked_here(p, pos)
+  local near = {}
+  for _, e in pairs(p.surface.find_entities_filtered{position = pos, radius = 1.5}) do
+    if e.valid and e ~= p.character and not SKIP_TYPES[e.type] and e.type ~= "resource" and e.type ~= "item-entity" then
+      near[#near + 1] = {e = e, d = dist(e.position, pos)}
+    end
+  end
+  table.sort(near, function(a, b) return a.d < b.d end)
+  local parts, minable = {}, false
+  for i = 1, math.min(2, #near) do
+    local e = near[i].e
+    parts[#parts + 1] = string.format("the %s at %s", e.name, fmt(e.position))
+    if e.type == "tree" or e.type == "simple-entity" then minable = true end
+  end
+  local what = #parts > 0 and (": " .. table.concat(parts, " and ") .. (#parts > 1 and " are" or " is") .. " in the way"
+    .. (minable and " (mine it, or go round)" or "")) or ""
+  return "something blocks your way at " .. fmt(pos) .. what
+end
+
+local TRAIL = {} -- where the character has walked lately (every walk adds to it): the way back out
+
 local function walker(goal, radius)
   local W = {goal = P(goal), radius = radius or 0.5, phase = "plan", tries = 0, level = 1, replans = 0, extra = 0,
-    wiggles = 0, hops = 0}
+    wiggles = 0, hops = 0, crumbs = TRAIL, backs = 0}
   local s = player().surface
   if unwalkable(s, W.goal) then
     local land = s.find_non_colliding_position("character", W.goal, 60, 0.5)
@@ -163,7 +246,10 @@ local function walker(goal, radius)
     W.phase, W.tries, W.level, W.extra = "plan", 0, 1, 0
   end
   -- No path: the next thing to try, or a reason to give up.
+  local back_out
   local function no_path(p)
+    -- wedged in a pocket (no room round you): back out the way you came first
+    if back_out and not roomy(s, p.position, 1.0) and back_out(p) then return nil end
     if W.wiggles < 2 then
       -- pressed against a cliff or between trees, the pathfinder sees no start: step about first
       W.wiggles = W.wiggles + 1
@@ -191,11 +277,61 @@ local function walker(goal, radius)
     end
     return "you can't find a way there on foot"
   end
+  -- Stuck in a pocket (between trees or buildings the route squeezed into): go back the way you
+  -- came, to the last spot with room round it, and plan again from there with a wider berth.
+  back_out = function(p)
+    if W.backs >= MAX_BACKS or #W.crumbs == 0 then return false end
+    local pos = p.position
+    local trail, target = {}, nil
+    for i = #W.crumbs, 1, -1 do
+      local c = W.crumbs[i]
+      trail[#trail + 1] = c
+      if dist(c, pos) >= 2 and roomy(s, c, 1.2) then target = c break end
+      if #trail >= 40 then break end
+    end
+    if not target then
+      if #trail == 0 then return false end
+      target = trail[#trail] -- as far back as the trail goes
+    end
+    W.backs = W.backs + 1
+    W.back = {trail = trail, k = 1, t0 = game.tick, last = pos, still = 0}
+    W.phase = "back"
+    return true
+  end
   function W.step()
     local p = player()
     if not p.character then return "you have no body to walk with" end
     local pos = p.position
     if dist(pos, W.goal) <= W.radius then stop(p) return true end
+    if W.phase == "walk" or W.phase == "back" then
+      local last = W.crumbs[#W.crumbs]
+      if W.phase == "walk" and (not last or dist(last, pos) >= 0.7) then
+        W.crumbs[#W.crumbs + 1] = {x = pos.x, y = pos.y}
+        if #W.crumbs > 300 then table.remove(W.crumbs, 1) end
+      end
+    end
+    if W.phase == "back" then
+      local B = W.back
+      local c = B.trail[B.k]
+      while c and dist(pos, c) < 0.35 do B.k = B.k + 1; c = B.trail[B.k] end
+      if not c or game.tick - B.t0 > 600 then
+        -- back at a spot with room: forget the trail up to here, plan again with a wide berth
+        stop(p)
+        if W.final_msg then return W.final_msg .. "; you stepped back out to " .. fmt(pos) end
+        for _ = 1, math.min(B.k - 1, #W.crumbs) do W.crumbs[#W.crumbs] = nil end
+        W.phase, W.tries, W.extra, W.stuck = "plan", 0, 0, 0
+        W.level = #PATH_BOXES
+        W.replans = 0
+        return nil
+      end
+      p.walking_state = {walking = true, direction = walk_dir(c.x - pos.x, c.y - pos.y)}
+      if game.tick % 30 == 0 then
+        if dist(pos, B.last) < 0.3 then B.still = B.still + 1 else B.still = 0 end
+        B.last = pos
+        if B.still >= 2 then B.k = #B.trail + 1 end -- can't go back further: plan from here
+      end
+      return nil
+    end
     if W.phase == "wiggle" then
       local g = W.wig
       if game.tick - g.t0 < WIGGLE_TICKS then
@@ -247,7 +383,7 @@ local function walker(goal, radius)
       if dist(pos, W.goal) <= W.radius + W.extra + 0.5 then return true end
       return "you stopped " .. string.format("%.0f", dist(pos, W.goal)) .. " tiles short of it"
     end
-    p.walking_state = {walking = true, direction = walk_dir(wp.x - pos.x, wp.y - pos.y)}
+    p.walking_state = {walking = true, direction = steer(W, pos, wp.x - pos.x, wp.y - pos.y)}
     if game.tick - W.last_check >= 30 then
       if dist(pos, W.last_pos) < 0.5 then
         W.stuck = (W.stuck or 0) + 1
@@ -260,10 +396,17 @@ local function walker(goal, radius)
             W.note = (W.note and (W.note .. "; ") or "") .. string.format("you got as close as you could: %.1f tiles from %s", dist(pos, W.goal), fmt(W.goal))
             return true
           end
+          if W.replans >= 2 and back_out(p) then stop(p) return nil end
           if W.replans > 6 then
             stop(p)
             if W.wiggles < 2 then W.replans = 0; return no_path(p) end
-            return "something blocks your way at " .. fmt(pos)
+            local msg = blocked_here(p, pos)
+            if not W.final_msg then
+              -- out of the pocket first, so the next action doesn't start wedged in it
+              W.backs = math.min(W.backs, MAX_BACKS - 1)
+              if back_out(p) then W.final_msg = msg; return nil end
+            end
+            return msg
           end
           W.level = math.min(#PATH_BOXES, W.level + 1)
           W.phase = W.via and "plan_via" or "plan"
@@ -282,9 +425,6 @@ end
 ---------------------------------------------------------------------------
 -- What is at a spot
 ---------------------------------------------------------------------------
-local SKIP_TYPES = {character = true, ["character-corpse"] = true, corpse = true, ["highlight-box"] = true,
-  ["flying-text"] = true, ["smoke-with-trigger"] = true, ["particle-source"] = true, projectile = true,
-  ["entity-ghost"] = false, ["item-request-proxy"] = true, ["deconstructible-tile-proxy"] = true}
 
 local function entity_at(pos, want_resource)
   local p = player()
@@ -528,6 +668,31 @@ local function by_hand(rec, cats)
   return false
 end
 
+-- The machines that can make a recipe (the buildings whose crafting categories include one of
+-- its own), as the recipe's tooltip lists them: only ones a player can build.
+local machines_cache = {}
+local function machines_for(rec)
+  local key = rec.name
+  if machines_cache[key] then return machines_cache[key] end
+  local want = {}
+  for _, c in pairs(rec.categories or {}) do want[type(c) == "string" and c or c.name] = true end
+  local out = {}
+  for _, t in pairs({"assembling-machine", "furnace", "rocket-silo"}) do
+    for name, ep in pairs(prototypes.get_entity_filtered{{filter = "type", type = t}}) do
+      local buildable = false
+      pcall(function() buildable = #(ep.items_to_place_this or {}) > 0 and not ep.hidden end)
+      if buildable then
+        for c in pairs(ep.crafting_categories or {}) do
+          if want[c] and c ~= "parameters" then out[#out + 1] = name; break end
+        end
+      end
+    end
+  end
+  table.sort(out)
+  machines_cache[key] = out
+  return out
+end
+
 local crafted_watch = {}   -- crafts being waited for ("wait": true)
 local queued_before, ahead_before
 script.on_event(defines.events.on_player_crafted_item, function(e)
@@ -551,7 +716,10 @@ function ACT.craft(a)
     rcats[#rcats + 1] = cn
     if cats[cn] then hand = true end
   end
-  if not hand then return nil, name .. " can't be made by hand (it needs a machine: " .. table.concat(rcats, ", ") .. ")" end
+  if not hand then
+    local m = machines_for(rec)
+    return nil, name .. " can't be made by hand: it is made in " .. (#m > 0 and table.concat(m, ", ") or ("a machine (" .. table.concat(rcats, ", ") .. ")"))
+  end
   -- what is in the queue already (crafted first: the queue goes in order)
   queued_before, ahead_before = {}, 0
   for _, c in pairs(p.crafting_queue or {}) do
@@ -591,7 +759,14 @@ function ACT.craft(a)
 end
 
 local DIR4 = {"north", "east", "south", "west"}
-local inserter_hand_text -- defined with the observation
+local inserter_hand_text, build_extra -- defined with the observation
+
+-- Which side of `c` (north, east, south, west) the spot `q` is on.
+local function side_of(c, q)
+  local dx, dy = q.x - c.x, q.y - c.y
+  if math.abs(dx) > math.abs(dy) then return dx > 0 and "east" or "west" end
+  return dy > 0 and "south" or "north"
+end
 
 -- Where an offshore pump fits (as the game's ghost would show it): tile centres near `pos`,
 -- with the direction the game takes (the side the water is on). Nearest first.
@@ -725,10 +900,24 @@ function ACT.build(a)
     if e and e.valid then
       local extra = ""
       if e.type == "inserter" then
+        -- "dir" is the side it takes from, whatever the game's own idea of an inserter's direction
+        -- (it has changed between versions): turn it until its hand picks up on that side
+        local want = a.dir or "north"
+        for _ = 1, 3 do
+          local okp, side = pcall(function() return side_of(e.position, e.pickup_position) end)
+          if not okp or side == want then break end
+          e.rotate{by_player = p}
+        end
         local okh, h = pcall(inserter_hand_text, e)
         if okh and h then extra = "; " .. h end
+        ok(string.format("built %s at %s%s", e.name, fmt(e.position), extra))
+        return true
       end
-      ok(string.format("built %s at %s facing %s%s", e.name, fmt(e.position), DIR_NAME[e.direction] or "?", extra))
+      local okx, x = pcall(build_extra, e)
+      if okx and x then extra = "; " .. x end
+      local facing = ""
+      if e.supports_direction and e.type ~= "pipe" and e.type ~= "electric-pole" then facing = " facing " .. (DIR_NAME[e.direction] or "?") end
+      ok(string.format("built %s at %s%s%s", e.name, fmt(e.position), facing, extra))
       return true
     end
     return "you tried to build " .. item .. " at " .. fmt(pos) .. " but nothing was built"
@@ -929,9 +1118,16 @@ function ACT.research(a)
     local verb = ({["craft-item"] = "make", ["mine-entity"] = "mine", ["build-entity"] = "build"})[trig.type] or trig.type:gsub("-", " ")
     return nil, a.tech .. " isn't researched in labs: it completes by itself when you " .. verb .. what
   end
+  for _, q in pairs(f.research_queue or {}) do
+    if q.name == t.name then return nil, a.tech .. " is already in the research queue" end
+  end
   local r = f.add_research(t)
   if not r then return nil, "the game didn't take " .. a.tech .. " into the research queue" end
-  ok("research queued: " .. a.tech)
+  -- the research queue: what labs work on, in order (the harness never adds to it by itself)
+  local q = {}
+  for _, x in pairs(f.research_queue or {}) do q[#q + 1] = x.name end
+  if #q <= 1 then ok("research chosen: " .. a.tech .. " (the labs work on it now)")
+  else ok("research queued: " .. a.tech .. " (the queue is now: " .. table.concat(q, ", ") .. "; the labs work on the first)") end
   return {step = function() return true end}
 end
 
@@ -1048,7 +1244,8 @@ ACT["set-recipe"] = function(a)
       local can = {}
       for c in pairs(cats) do if c ~= "parameters" then can[#can + 1] = c end end
       table.sort(can)
-      return nil, "the " .. e.name .. " can't make " .. name .. " (it makes recipes of: " .. table.concat(can, ", ") .. ")"
+      local m = machines_for(rec)
+      return nil, "the " .. e.name .. " can't make " .. name .. (#m > 0 and (": it is made in " .. table.concat(m, ", ")) or (" (it makes recipes of: " .. table.concat(can, ", ") .. ")"))
     end
   end
   return approach_then(e, "reach", {step = function()
@@ -1094,8 +1291,21 @@ end
 ---------------------------------------------------------------------------
 -- Events the player is told about
 ---------------------------------------------------------------------------
+-- Research the game finishes. A trigger technology (steel axe: "make 50 steel plates") finishes
+-- by itself, without labs and whatever the labs are on: say so, so it isn't taken for the queue.
 script.on_event(defines.events.on_research_finished, function(e)
-  events[#events + 1] = {tick = game.tick, msg = {"", "Research completed: ", e.research.localised_name, " (" .. e.research.name .. ")"}}
+  local how = ""
+  pcall(function()
+    local trig = e.research.prototype.research_trigger
+    if trig then
+      local it = trig.item and (type(trig.item) == "string" and trig.item or trig.item.name)
+      local verb = ({["craft-item"] = "made", ["mine-entity"] = "mined", ["build-entity"] = "built", ["craft-fluid"] = "made"})[trig.type]
+      how = " — it needs no labs: it finished by itself because you " .. (verb and (verb .. " " .. (trig.count and (trig.count .. " ") or "") .. (it or trig.entity or "")) or "did what it asks")
+    elseif e.by_script then
+      how = " — given by the story, not by your labs"
+    end
+  end)
+  events[#events + 1] = {tick = game.tick, msg = {"", "Research completed: ", e.research.localised_name, " (" .. e.research.name .. ")" .. how}}
 end)
 
 ---------------------------------------------------------------------------
@@ -1199,8 +1409,8 @@ end
 local function inserter_hand(e)
   if e.type ~= "inserter" then return nil end
   local h = {}
-  pcall(function() h.from = rpos(e.pickup_position) end)
-  pcall(function() h.to = rpos(e.drop_position) end)
+  pcall(function() h.from = rpos(e.pickup_position); h.from_side = side_of(e.position, e.pickup_position) end)
+  pcall(function() h.to = rpos(e.drop_position); h.to_side = side_of(e.position, e.drop_position) end)
   pcall(function() local t = e.pickup_target if t and t.valid then h.from_what = t.name; lname("entity", t.name) end end)
   pcall(function() local t = e.drop_target if t and t.valid then h.to_what = t.name; lname("entity", t.name) end end)
   if not h.from_what or not h.to_what then
@@ -1208,8 +1418,9 @@ local function inserter_hand(e)
     for _, k in pairs({{"from", "from_what"}, {"to", "to_what"}}) do
       if h[k[1]] and not h[k[2]] then
         pcall(function()
-          for _, x in pairs(e.surface.find_entities_filtered{position = P(h[k[1]]), radius = 0.3}) do
-            if x.valid and x ~= e and not SKIP_TYPES[x.type] and x.type ~= "resource" then h[k[2]] = x.name; lname("entity", x.name) break end
+          local q = P(h[k[1]])
+          for _, x in pairs(e.surface.find_entities_filtered{area = {{q.x - 0.05, q.y - 0.05}, {q.x + 0.05, q.y + 0.05}}}) do
+            if x.valid and x ~= e and not SKIP_TYPES[x.type] and x.type ~= "resource" and x.type ~= "item-entity" then h[k[2]] = x.name; lname("entity", x.name) break end
           end
         end)
       end
@@ -1221,8 +1432,107 @@ end
 inserter_hand_text = function(e)
   local h = inserter_hand(e)
   if not h then return nil end
-  return "it takes from " .. fmt(P(h.from)) .. (h.from_what and (" (the " .. h.from_what .. ")") or "")
-    .. " and drops into " .. fmt(P(h.to)) .. (h.to_what and (" (the " .. h.to_what .. ")") or "")
+  return "it takes from the " .. h.from_side .. " side, " .. fmt(P(h.from)) .. " (" .. (h.from_what and ("the " .. h.from_what) or "nothing there") .. ")"
+    .. ", and drops into the " .. h.to_side .. " side, " .. fmt(P(h.to)) .. " (" .. (h.to_what and ("the " .. h.to_what) or "nothing there: it drops on the ground") .. ")"
+end
+
+-- What lies on a tile, as the eye sees it: a building (not the ore under it), else nothing.
+local function thing_on(s, pos, except)
+  -- what covers the spot (its box, not only its middle: a furnace is two tiles wide)
+  for _, x in pairs(s.find_entities_filtered{area = {{pos.x - 0.05, pos.y - 0.05}, {pos.x + 0.05, pos.y + 0.05}}}) do
+    if x.valid and x ~= except and not SKIP_TYPES[x.type] and x.type ~= "resource" and x.type ~= "item-entity" then
+      lname("entity", x.name)
+      return x
+    end
+  end
+end
+
+-- A mining drill's output: the tile it drops on and what is there (as its arrow shows).
+local function drill_drop(e)
+  if e.type ~= "mining-drill" then return nil end
+  local d = {}
+  local okp = pcall(function() d.to = rpos(e.drop_position); d.side = side_of(e.position, e.drop_position) end)
+  if not okp then return nil end
+  local t
+  pcall(function() t = e.drop_target end)
+  if not (t and t.valid) then t = thing_on(e.surface, P(d.to), e) end
+  if t and t.valid then d.what = t.name; lname("entity", t.name) end
+  return d
+end
+
+local function drop_text(d)
+  return "it drops what it mines on the " .. d.side .. " side, " .. fmt(P(d.to)) .. " ("
+    .. (d.what and ("into the " .. d.what) or "nothing there: on the ground") .. ")"
+end
+
+-- An electric pole's copper wires: the poles it is joined to.
+local function pole_wires(e)
+  local out = {}
+  pcall(function()
+    local c = e.get_wire_connector(defines.wire_connector_id.pole_copper, false)
+    for _, cn in pairs(c and c.connections or {}) do
+      local o = cn.target and cn.target.owner
+      if o and o.valid and o ~= e and o.type == "electric-pole" then
+        lname("entity", o.name)
+        out[#out + 1] = {name = o.name, pos = rpos(o.position), d = round1(dist(o.position, e.position))}
+      end
+    end
+  end)
+  table.sort(out, function(x, y) return x.d < y.d end)
+  return out
+end
+
+-- The electric network something is on: its number, and whether anything makes power in it now
+-- (as the network's window shows). nil when it is on no network.
+local function network_of(e)
+  local id
+  pcall(function() id = e.electric_network_id end)
+  if not id then return nil end
+  local n = {id = id}
+  pcall(function()
+    local st = e.electric_network_statistics
+    local made = 0
+    for name in pairs(st.input_counts) do
+      made = made + st.get_flow_count{name = name, category = "input", precision_index = defines.flow_precision_index.five_seconds, count = false}
+    end
+    n.kw = math.floor(made * 60 / 1000 + 0.5) -- joules per tick → kW
+  end)
+  return n
+end
+
+local function wire_reach(e)
+  local r
+  pcall(function() r = e.prototype.get_max_wire_distance() end)
+  if not r then pcall(function() r = e.prototype.max_wire_distance end) end
+  return r
+end
+
+-- What the build result adds for a pole or a mining drill.
+build_extra = function(e)
+  if e.type == "mining-drill" then
+    local d = drill_drop(e)
+    return d and drop_text(d)
+  end
+  if e.type == "electric-pole" then
+    local w = pole_wires(e)
+    local parts = {}
+    for _, x in pairs(w) do parts[#parts + 1] = string.format("the %s at %s (%.1f tiles)", x.name, fmt(P(x.pos)), x.d) end
+    local txt
+    if #parts > 0 then
+      txt = "its wire joined " .. table.concat(parts, ", ")
+    else
+      local reach = wire_reach(e)
+      local best, bd
+      for _, o in pairs(e.surface.find_entities_filtered{type = "electric-pole", position = e.position, radius = 40}) do
+        if o ~= e and o.valid then local dd = dist(o.position, e.position) if not bd or dd < bd then best, bd = o, dd end end
+      end
+      txt = "its wire joined no other pole" .. (reach and string.format(" (a %s's wire reaches %g tiles", e.name, reach) or " (")
+        .. (best and string.format("; the nearest pole is the %s at %s, %.1f tiles away)", best.name, fmt(best.position), bd) or "; there is no other pole near)")
+    end
+    local n = network_of(e)
+    if n then txt = txt .. string.format("; electric network #%d, %s", n.id, (n.kw or 0) > 0 and string.format("power flowing (%d kW now)", n.kw) or "no power flowing in it now") end
+    return txt
+  end
 end
 
 local function entity_brief(e, p)
@@ -1244,6 +1554,8 @@ local function entity_brief(e, p)
   local open, joined = open_fluid_ends(e)
   if open then b.open_fluid = open; b.pipe_joined = joined end
   b.hand = inserter_hand(e)
+  if b.hand then b.dir = nil end -- its hand says which way it works
+  b.drop = drill_drop(e)
   return b
 end
 
@@ -1290,6 +1602,16 @@ local function entity_detail(e, opened)
   pcall(function() d.fluid_boxes = fluid_boxes(e) end)
   pcall(function() if e.electric_buffer_size and e.electric_buffer_size > 0 then d.power = math.floor(e.energy / e.electric_buffer_size * 100) end end)
   pcall(function() if e.type == "mining-drill" and e.mining_target then d.mining = e.mining_target.name; lname("entity", d.mining) end end)
+  -- electricity: the network it is on (a pole also lists its wires and how far they reach)
+  local okn, net = pcall(network_of, e)
+  local electric = false
+  pcall(function() electric = e.prototype.electric_energy_source_prototype ~= nil or e.type == "electric-pole" end)
+  if okn and net then d.network = net elseif electric then d.network = false end
+  if e.type == "electric-pole" then
+    d.wires = pole_wires(e)
+    d.wire_reach = wire_reach(e)
+    pcall(function() d.supply = e.prototype.get_supply_area_distance() end)
+  end
   -- an assembling machine's window with no recipe chosen shows the recipes it can make
   if opened and e.type == "assembling-machine" and not d.recipe then
     pcall(function()
@@ -1666,6 +1988,28 @@ local function crafting_menu(p)
   return list
 end
 
+-- Recipes the player knows that only a machine makes (the crafting menu shows them greyed, with
+-- the machines in their tooltip).
+local function machine_recipes(p)
+  local cats = hand_categories(p)
+  local list = {}
+  for name, r in pairs(p.force.recipes) do
+    if r.enabled and not r.hidden and not by_hand(r, cats) then
+      local m = machines_for(r)
+      if #m > 0 then
+        lname("recipe", name)
+        local e = {name = name, seconds = r.energy, ingredients = {}, products = {}, machines = m}
+        for _, mm in pairs(m) do lname("entity", mm) end
+        for _, i in pairs(r.ingredients) do lname(i.type, i.name); e.ingredients[#e.ingredients + 1] = {name = i.name, amount = i.amount, type = i.type} end
+        for _, i in pairs(r.products) do lname(i.type, i.name); e.products[#e.products + 1] = {name = i.name, amount = i.amount or i.amount_max, type = i.type} end
+        list[#list + 1] = e
+      end
+    end
+  end
+  table.sort(list, function(a, b) return a.name < b.name end)
+  return list
+end
+
 local function guide_arrow(p)
   local okr, objs = pcall(rendering.get_all_objects, "the-old-company")
   if not okr then return nil end
@@ -1723,12 +2067,15 @@ local function observe()
     for name in pairs(known_recipes(p)) do
       if not recipes_before[name] then
         lname("recipe", name)
-        O.new_recipes[#O.new_recipes + 1] = {name = name, hand = by_hand(p.force.recipes[name], cats)}
+        local r = p.force.recipes[name]
+        local e = {name = name, hand = by_hand(r, cats)}
+        if not e.hand then e.machines = machines_for(r); for _, m in pairs(e.machines) do lname("entity", m) end end
+        O.new_recipes[#O.new_recipes + 1] = e
       end
     end
     table.sort(O.new_recipes, function(x, y) return x.name < y.name end)
   end
-  if want_recipes then O.recipes = crafting_menu(p) end
+  if want_recipes then O.recipes = crafting_menu(p); O.machine_recipes = machine_recipes(p) end
   O.events = events
   O.arrow = guide_arrow(p)
   O.tags = {}
@@ -1794,6 +2141,24 @@ local function end_turn()
   begin_turn()
 end
 
+-- An action failed. It stops the turn (what came after it usually needed it), unless the action
+-- said "stop_on_fail": false; the actions left unplayed are listed, so the player knows.
+local function failed(a, msg)
+  fail(msg)
+  if a and a.stop_on_fail == false then return false end
+  local actions = turns[T] or {}
+  local rest = {}
+  for i = A + 1, #actions do
+    local b = actions[i]
+    local what = tostring(b["do"])
+    if b["do"] == "wait" then what = "wait " .. tostring(b.seconds or 1) .. " s"
+    elseif b.item or b.recipe or b.tech or b.button then what = what .. " " .. tostring(b.item or b.recipe or b.tech or b.button) end
+    rest[#rest + 1] = what
+  end
+  stopped = "an action failed" .. (#rest > 0 and ("; not played: " .. table.concat(rest, ", ")) or "")
+  return true
+end
+
 local function step_turn()
   local actions = turns[T] or {}
   -- at most a few actions start per tick (instant ones run back to back)
@@ -1806,34 +2171,34 @@ local function step_turn()
       local a = actions[A]
       if not a then return end_turn() end
       local f = ACT[a["do"] or ""]
+      local t, why
       if not f then
-        fail("unknown action \"" .. tostring(a["do"]) .. "\" (see: play help)")
-        stopped = "an action failed"
-        return end_turn()
-      end
-      local okf, t, why = pcall(f, a)
-      if not okf then
-        fail("action " .. A .. " (" .. tostring(a["do"]) .. ") broke: " .. tostring(t))
-        stopped = "an action failed"
-        return end_turn()
+        why = "unknown action \"" .. tostring(a["do"]) .. "\" (see: play help)"
+      else
+        local okf
+        okf, t, why = pcall(f, a)
+        if not okf then why = "action " .. A .. " (" .. tostring(a["do"]) .. ") broke: " .. tostring(t); t = nil end
       end
       if not t then
-        fail(why or "that didn't work")
-        stopped = "an action failed"
-        return end_turn()
+        if failed(a, why or "that didn't work") then return end_turn() end
+        A = A + 1
+        goto continue
       end
       task = t
     end
-    local okf, r = pcall(task.step)
-    if not okf then r = "it broke: " .. tostring(r) end
-    if r == nil then return end -- still busy: next tick
-    task = nil
-    if r ~= true then
-      fail(r)
-      stopped = "an action failed"
-      return end_turn()
+    do
+      local okf, r = pcall(task.step)
+      if not okf then r = "it broke: " .. tostring(r) end
+      if r == nil then return end -- still busy: next tick
+      task = nil
+      if r ~= true then
+        pcall(function() player().walking_state = {walking = false, direction = defines.direction.north} end)
+        pcall(function() player().mining_state = {mining = false} end)
+        if failed(actions[A], r) then return end_turn() end
+      end
+      A = A + 1
     end
-    A = A + 1
+    ::continue::
   end
 end
 
