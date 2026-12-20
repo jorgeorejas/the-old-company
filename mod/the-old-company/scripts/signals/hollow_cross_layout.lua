@@ -25,15 +25,6 @@
 -- Without elevated rails (no Space Age) the branch stays on the ground: see below.
 local N, E, S, W = 0, 4, 8, 12
 
-local L = {}
-
--- Lever area: the bridge (or, on the ground, that stretch of the branch) and the junction, tight.
-L.area = {{-12, -50}, {24, 6}}
-L.box = {x = -22, y = -30}
-
-local rails = {}
-local function add(name, x, y, dir) rails[#rails + 1] = {name, x, y, dir} end
-
 -- The layout is chosen when the ruin is built: with elevated rails (the elevated-rails mod,
 -- which Space Age brings) the branch climbs over the northbound track; without them there is no
 -- rail-ramp and no elevated rail, so the branch stays on the ground and runs south on its own
@@ -47,8 +38,20 @@ local function has_elevated()
   local mods = script and script.active_mods
   return mods ~= nil and mods["elevated-rails"] ~= nil
 end
-L.elevated = has_elevated()
-L.layout = L.elevated and "elevated" or "ground"
+
+-- Both layouts can be made: a ruin keeps the one it was built with (geo.hollow_cross_spec,
+-- spec.use), so a game started without Space Age and loaded with it keeps its ground track.
+local function make(elevated)
+local L = {}
+L.elevated = elevated
+L.layout = elevated and "elevated" or "ground"
+
+-- Lever area: the bridge (or, on the ground, that stretch of the branch) and the junction, tight.
+L.area = {{-12, -50}, {24, 6}}
+L.box = {x = -22, y = -30}
+
+local rails = {}
+local function add(name, x, y, dir) rails[#rails + 1] = {name, x, y, dir} end
 
 -- the two main tracks
 for y = -149, 149, 2 do
@@ -143,10 +146,21 @@ if L.elevated then
   L.places[#L.places + 1] = {-1, 0, "bridge"}
   L.places[#L.places + 1] = {-7, -22, "ramp"}
 else
-  -- the branch on the ground, and the two main lines beside it
-  -- (every 10 tiles, so the nearest place along x=-7 is the branch and along the mains the mains)
-  for y = -40, 140, 10 do L.places[#L.places + 1] = {-8, y, "branch"} end
-  for y = 0, 100, 10 do L.places[#L.places + 1] = {-1, y, "mains"} end
+  -- the branch on the ground, and the two main lines beside it. The branch is only 4 tiles from
+  -- the southbound main and 8 from the northbound, so every track gets its own points, every
+  -- 4 tiles, on the track itself: the nearest place to a train is then on the track it is on.
+  -- North of the junction both mains (and the return branch's last stretch) are the junction's;
+  -- past y=100 the south end's.
+  local function along(key, x, y1, y2)
+    for y = y1, y2, 4 do L.places[#L.places + 1] = {x, y, key} end
+  end
+  along("branch", -7, -44, 100)
+  along("mains", -3, -18, 100)
+  along("mains", 1, -14, 100)
+  along("junction", 1, -50, -30)
+  along("junction", -3, -42, -26)
+  for x = 8, 26, 6 do L.places[#L.places + 1] = {x, -15, "junction"} end
+  L.places[#L.places + 1] = {-3, -50, "switch"}
   -- the train for the branch, as the ruin labels it, and Morwen's 20-minute hint
   L.route_keys = {sb_branch = "sb_branch_ground"}
   L.hint20 = "m19g"
@@ -163,5 +177,9 @@ for y = -229, -151, 2 do
 end
 L.reward_rails = reward
 L.reward_label = {x = 10, y = -190}
-
 return L
+end
+
+local M = make(has_elevated())
+M.make = make
+return M

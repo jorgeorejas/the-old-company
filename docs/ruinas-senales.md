@@ -52,7 +52,14 @@ En la ruina 1, poner señales en cadena en las entradas de la unión atasca el h
 
 La meta del acto II, la placa del Ledger (`circuit-1`, en el sitio `hollow-cross`), la caseta, el vagón volcado, el letrero y la marca del mapa son los mismos. La ruina guarda su trazado en `R.layout` («elevated» o «ground»). Descartado: un cruce a nivel del ramal sobre la principal hacia el norte (otro peligro y otra solución, con más palancas) y llevar el ramal al oeste (pisa la vía vieja del sur, en x ≈ 1000, y sale de la caja que el terreno despeja).
 
-Sin probar: una partida empezada con Space Age y cargada sin él (el juego quita las vías elevadas al cargar y la ruina se queda con su trazado elevado a medias).
+**Partidas de otra versión o con otros mods (revisión de v0.14.9, 20 dic 2026, Claude; apuesta).** Una ruina conserva el trazado con el que se construyó: al cargar la partida (`on_load` y `on_configuration_changed`), `engine.adopt` le da a la ruina el código de su `R.layout` (`spec.use` en `geo.hollow_cross_spec`; `hollow_cross_layout.make(elevated)` hace los dos trazados). Así:
+
+- Una partida **sin Space Age guardada con una versión anterior** (v0.14.7 o antes) tenía un Hollow Cross a medias (el ramal hasta y = −31, sin rampa ni puente, las dos señales de la Compañía sin vía y un tramo hacia el este en y = 1 al que no llegaba nada): el tren del ramal no tenía camino y la ruina no podía despertar. Al cargarla con v0.14.9, si la ruina duerme, `spec.migrate` pone el ramal a nivel hasta el extremo sur y las dos señales en él, quita las señales que no están sobre ninguna vía y el tramo del este. Lo mismo con una partida con Space Age cargada sin él (el juego quita las vías elevadas). Una ruina ya despierta se queda como está.
+- Una partida **empezada sin Space Age y cargada con él** conserva su Hollow Cross a nivel (con el código del trazado elevado, el tren del ramal habría buscado el puente, que no existe).
+
+Prueba: el paso 5 de `e2e_vanilla` (una partida de v0.14.7 sin Space Age cargada con esta versión, y una a nivel cargada con Space Age: las dos fallan y despiertan).
+
+**Los sitios que nombra la caseta, a nivel.** El ramal está a 4 casillas de la principal hacia el sur y a 8 de la principal hacia el norte, y la caseta nombra el sitio más cercano de su lista. Con un punto cada 10 casillas solo en el ramal (primera versión de la rama), un tren parado en la principal hacia el norte al norte del empalme, o la señal de salida de la solución en (2,5; −45,5), salían «en el ramal». Ahora cada vía tiene sus puntos cada 4 casillas, sobre la vía: el ramal (x = −7), las principales al sur del empalme (x = −3 y x = 1), y al norte del empalme las dos principales y el último tramo de la vuelta son del empalme.
 
 <img src="../art/screens/hollowcross/hollowcross-ground.png" width="720" alt="Hollow Cross a nivel, sin Space Age">
 

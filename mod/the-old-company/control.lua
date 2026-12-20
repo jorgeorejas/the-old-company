@@ -297,6 +297,10 @@ script.on_init(function()
   end
 end)
 
+-- each signal ruin's code as it was built (Hollow Cross on the ground or over its bridge): code
+-- tables only, the same on every machine that loads the game
+script.on_load(function() sig.adopt() end)
+
 script.on_configuration_changed(function()
   init_storage()
   -- 0.14.5: no words in the air (apuesta, 19 dic 2026, Claude; docs/arte.md «Texto en el mundo»).
@@ -337,6 +341,10 @@ script.on_configuration_changed(function()
       epilogue.setup()
     end
   end
+  -- 0.14.9: a signal ruin built by an older version or with other mods (Hollow Cross without
+  -- elevated rails gets its ground layout; one built on the ground keeps it)
+  local ok_sig, err_sig = pcall(sig.migrate)
+  if not ok_sig then log("[the-old-company] signal ruins migration: " .. tostring(err_sig)) end
   -- a save that heard m28 before the LIVE header existed gets it now
   local R = storage.radio
   if R and R.sent and (R.sent.m28a or R.sent.m28b or R.sent.m28c) and not R.live then lib.set_live() end

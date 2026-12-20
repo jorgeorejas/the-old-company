@@ -797,3 +797,11 @@ Pruebas: `locale_check` sin problemas (1.073 claves); `data_test` (con y sin Car
 *Hollow Cross a nivel, sin Space Age, en una prueba con las señales de la Compañía: el ramal a la izquierda con sus dos señales, las principales y los trenes fantasma chocando en el empalme (cliente sin sonido, 1920 × 1080, Alt; v0.14.9).*
 
 Pruebas: `locale_check` sin problemas; `keys_test`, `control_test2`, `data_test`, `debug_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes); `e2e_signals` 26/26 con Space Age y 26/26 con `--vanilla`; `e2e_vanilla` 10/10; `e2e_act2` 33/33; `e2e_perf --only vanilla,toc-act1,toc-awake` (2.000 máquinas) 10/10.
+
+**Revisión de la rama (Claude, el mismo día).** Tres fallos:
+
+- **Las partidas viejas sin Space Age seguían rotas.** Hollow Cross se construye al montar el acto II, así que una partida sin Space Age de antes ya tenía la ruina a medias (sin puente, el tren del ramal sin camino): no podía despertar, y el trazado nuevo solo servía para partidas nuevas. Ahora, al cargarla, la ruina dormida recibe el ramal a nivel y sus señales.
+- **Una partida empezada sin Space Age y cargada con él** cogía el código del trazado elevado sobre la vía a nivel, y el tren del ramal buscaba un puente que no existe. Ahora cada ruina conserva su trazado (`R.layout`, `engine.adopt` al cargar).
+- **La caseta decía «en el ramal»** de un tren en la principal hacia el norte al norte del empalme, y de la señal de salida de la solución: los puntos del ramal estaban más cerca que el del empalme. Ahora cada vía tiene sus puntos.
+
+`e2e_vanilla` tiene un paso más que carga esas dos partidas: 16/16. `e2e_signals` 26/26 con y sin Space Age, `e2e_act2` 33/33, `e2e_migrate 0.14.5` 15/15; los `*_test.lua` que cargan `control.lua` saben ya de `script.on_load`.

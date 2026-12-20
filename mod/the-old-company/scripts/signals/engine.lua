@@ -1032,6 +1032,31 @@ function M.refresh_all()
   end
 end
 
+-- A ruin built by an older version: its spec lays what that build is missing (spec.migrate),
+-- once (on_configuration_changed; v0.14.9: Hollow Cross on the ground without Space Age).
+function M.migrate()
+  for id, R in pairs(S().ruins or {}) do
+    local spec = SPECS[id]
+    local surface = type(R) == "table" and surface_of(R)
+    if spec and spec.migrate and surface then
+      spec.migrate(make_ctx(surface, R))
+      pcall(refresh_box, R)
+    end
+  end
+  M.adopt()
+end
+
+-- Each ruin's spec as the ruin was built (spec.use(R.layout): Hollow Cross keeps its ground track
+-- in a game loaded with Space Age). Only code tables change, never storage: on_load and after
+-- M.migrate, the same on every machine.
+function M.adopt()
+  local st = storage.sig -- read only: on_load may not write storage
+  for id, R in pairs(st and st.ruins or {}) do
+    local spec = SPECS[id]
+    if spec and spec.use and type(R) == "table" and R.layout then spec.use(R.layout) end
+  end
+end
+
 -- Testing: do what a player would do (spec.solution: signals to take away and
 -- to place, relative to the origin), then restart the test.
 function M.apply_solution(id)
