@@ -174,6 +174,7 @@ python3 -m tools.factorio maps             # solo reparte el mapa (un checkout d
 
 - `act-1-debug`, `player-test`, `playthrough`, `playthrough-villages` y `blind-play`, en el mod de pruebas: un **enlace simbólico** a la de `the-old-company`. El mod de pruebas nunca se empaqueta, así que el enlace basta.
 - **Histórico (v0.14.8 a v0.14.10):** `act-1-debug` estaba en el mod y recibía una **copia de verdad**, porque el zip del mod para el portal necesita el fichero. Desde v0.15.0 está en el mod de pruebas ([decisiones.md](decisiones.md#20-dic-2026-primera-versión-publicable-v0150)); `place_maps` solo copia (`MAP_COPIES`) si la carpeta `scenarios/act-1-debug` existe en el mod, que es lo que pasa con las versiones viejas de `e2e_migrate`.
+- **Checkouts que cruzan la v0.15.0:** git quita los ficheros de `act-1-debug` del mod pero deja su `blueprint.zip`, que está ignorado, y Factorio enseñaría esa carpeta como un segundo escenario sin nombre en «Escenarios de mods». `place_maps` borra la carpeta si solo queda ese mapa (nunca si tiene otra cosa), y `test/locale_check.py` falla si en `mod/the-old-company/scenarios/` hay algo más que `the-old-company`. En un checkout sin pruebas, a mano: `rm -r mod/the-old-company/scenarios/act-1-debug`.
 
 Escribe primero un fichero temporal (`.blueprint-<pid>.zip`) y lo cambia por el bueno de un golpe, así que dos pruebas que arrancan a la vez, o un Factorio que está leyendo la copia vieja, nunca ven medio fichero.
 

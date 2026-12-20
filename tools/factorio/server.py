@@ -70,8 +70,17 @@ def place_maps(mod_dir=None, test_mod_dir=None):
         return []
     done = []
     for parts in MAP_COPIES:
-        if not mod_dir.joinpath(*parts).is_dir():
+        folder = mod_dir.joinpath(*parts)
+        if not folder.is_dir():
             continue  # since 0.15.0 act-1-debug is in the test mod
+        if not (folder / "control.lua").is_file():
+            # A checkout updated across 0.15.0 keeps the untracked map copy (ignored, so git leaves it)
+            # in an otherwise empty act-1-debug, and Factorio would list that folder as a second,
+            # nameless scenario. Take the leftover away; never a folder with anything else in it.
+            if all(f.name == "blueprint.zip" or f.name.startswith(".blueprint-") for f in folder.iterdir()):
+                shutil.rmtree(folder)
+                done.append(folder)
+            continue
         dst = mod_dir.joinpath(*parts, "blueprint.zip")
         if dst.is_symlink():
             dst.unlink()
