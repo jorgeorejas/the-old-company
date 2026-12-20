@@ -4,8 +4,8 @@ A player who downloads The Old Company from the portal gets one zip in their mod
 checks that zip on its own, in a fresh write-data folder (never the player's Factorio folder and
 never .factorio-test), with no repo symlinks and no test mod:
 
-1. the zip: named {mod}_{version}.zip, one top folder, info.json and the one player scenario with a
-   real map (blueprint.zip, not a link), nothing from the repo that is not for the game;
+1. the zip: named {mod}_{version}.zip, one top folder, info.json, the MIT LICENSE and the one
+   player scenario with a real map (blueprint.zip, not a link), nothing from the repo that is not for the game;
 2. with Space Age, quality and elevated rails (as the game ships them): the scenario
    "the-old-company/the-old-company" starts headless (as tools/factorio/server.py starts one), the
    Valley is built, the radio starts, ~600 ticks run, and no Lua error is in the log;
@@ -141,6 +141,7 @@ def check_zip(zip_path, row):
         tops = {n.split("/")[0] for n in names}
         top = next(iter(tops))
         info = json.loads(z.read(f"{top}/info.json"))
+        lic = z.read(f"{top}/LICENSE").decode() if f"{top}/LICENSE" in names else ""
         scen = sorted({n.split("/")[2] for n in names if n.startswith(f"{top}/scenarios/") and n.count("/") >= 3
                        and n.split("/")[2]})
         bp = z.getinfo(f"{top}/scenarios/{MOD_NAME}/blueprint.zip")
@@ -151,6 +152,8 @@ def check_zip(zip_path, row):
     row("one top folder", len(tops) == 1 and top == f"{MOD_NAME}_{ver}", ", ".join(sorted(tops)))
     row("info.json in the zip", info.get("name") == MOD_NAME and info.get("version") == ver,
         f"{info.get('name')} {info.get('version')}, factorio {info.get('factorio_version')}")
+    row("LICENSE in the zip (MIT)", lic.startswith("MIT License") and "Jorge Orejas" in lic,
+        f"{len(lic)} chars" if lic else "missing")
     row("one scenario, the player's", scen == [MOD_NAME], ", ".join(scen))
     row("the map is a real file", not bp_is_link and inner_ok and bp.file_size > 1_000_000,
         f"blueprint.zip {bp.file_size} bytes, a zip: {inner_ok}")

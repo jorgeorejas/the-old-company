@@ -19,3 +19,7 @@ art/icons/options/sheet-vs-official.png
 
 # the mod zip for the portal (tools/package.py)
 dist/
+
+# local, never in the repo: Claude Code's own settings and the Vertex project (vertex-gen.sh)
+.claude/settings.local.json
+vertex.local.env

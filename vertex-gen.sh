@@ -3,11 +3,21 @@
 #   ./vertex-gen.sh <modelo> "<prompt>" <salida.png> [entrada.png ...]
 # Modelos Gemini (gemini-*-image*): admite imágenes de entrada para editar o como referencia.
 # Modelos Imagen (imagen-*): solo texto.
-# Variables: VERTEX_PROJECT (my-gcp-project), VERTEX_LOCATION (global para Gemini, us-central1 para Imagen),
-#            ASPECT (1:1), SIZE (1K | 2K | 4K, solo Gemini 3).
+# Variables: VERTEX_PROJECT (obligatoria: tu proyecto de Google Cloud), VERTEX_LOCATION (global para
+#            Gemini, us-central1 para Imagen), ASPECT (1:1), SIZE (1K | 2K | 4K, solo Gemini 3).
+# VERTEX_PROJECT y VERTEX_LOCATION pueden ir en vertex.local.env junto a este script (está en .gitignore).
 set -euo pipefail
 MODEL="${1:?modelo}"; PROMPT="${2:?prompt}"; OUT="${3:?salida.png}"; shift 3
-PROJECT="${VERTEX_PROJECT:-my-gcp-project}"; ASPECT="${ASPECT:-1:1}"
+LOCAL_ENV="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/vertex.local.env"
+if [[ -f "$LOCAL_ENV" ]]; then
+  # El entorno manda sobre el fichero local.
+  _P="${VERTEX_PROJECT:-}"; _L="${VERTEX_LOCATION:-}"
+  # shellcheck disable=SC1090
+  source "$LOCAL_ENV"
+  VERTEX_PROJECT="${_P:-${VERTEX_PROJECT:-}}"; VERTEX_LOCATION="${_L:-${VERTEX_LOCATION:-}}"
+fi
+PROJECT="${VERTEX_PROJECT:?define VERTEX_PROJECT (o ponlo en vertex.local.env; ver docs/arte.md#vertex-ai)}"
+ASPECT="${ASPECT:-1:1}"
 TOKEN="$(gcloud auth application-default print-access-token --quiet 2>/dev/null || gcloud auth print-access-token --quiet)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 

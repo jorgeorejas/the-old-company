@@ -2,7 +2,9 @@
 
     python3 tools/publish.py publish [--dry-run]   # first release: init_publish + upload with the page
     python3 tools/publish.py upload  [--dry-run]   # a new version of the published mod
-    python3 tools/publish.py details [--dry-run]   # the page: summary, description, category, tags, license
+    python3 tools/publish.py details [--dry-run] [--source]
+                                                   # the page: summary, description, category, tags, license;
+                                                   # --source also sends source_url (the GitHub repo)
     python3 tools/publish.py images  [--dry-run]   # the gallery (marketing/portal/gallery.md), in order
 
 The zip is dist/the-old-company_<version>.zip, built again by tools/package.py on every run.
@@ -36,7 +38,9 @@ KEY_FILE = Path.home() / ".config" / "factorio" / "mod-portal-api-key"
 CATEGORY = "scenarios"
 TAGS = ["trains"]
 LICENSE = "default_mit"
-SOURCE_URL = None  # the repo is private
+# the repo goes public later (docs/publicar.md, «Repo público»): source_url is sent only with --source
+REPO_URL = "https://github.com/jorgeorejas/herencia-arte"
+SOURCE_URL = None
 HOMEPAGE = None
 
 
@@ -194,6 +198,9 @@ def main(argv):
         print(__doc__)
         return 2
     dry = "--dry-run" in argv
+    if "--source" in argv:
+        global SOURCE_URL
+        SOURCE_URL = REPO_URL
     if dry:
         print(f"dry run: nothing is sent. API key: {'found' if api_key(False) else 'not found'} "
               f"(env FACTORIO_API_KEY or {KEY_FILE})\n")

@@ -102,6 +102,14 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 20 dic 2026 (apuestas delegadas, v0.15.4: el repo público)
+
+Jorge quiere hacer público el repo de GitHub. Antes, tres revisiones solo leyendo (secretos, datos personales y del trabajo, contenido y licencias) de todas las ramas, y la limpieza de lo que hay hoy en el repo. Claude, con las decisiones delegadas. Rama `opensource`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** repo público con MIT para todo (código, textos del juego, sprites e iconos propios, guiones de Blender), «Copyright (c) 2026 Jorge Orejas», en `LICENSE` en la raíz y en el mod (va en el zip), con una nota: Factorio y lo que sale en las capturas es de Wube, y siete sprites del acto I están repintados con Vertex AI. `vertex-gen.sh` pide el proyecto en `VERTEX_PROJECT` o en `vertex.local.env`; fuera `vertex-test/`; `publish.py details --source` manda `source_url`. El historial queda como está: lo que pediría reescribirlo, en publicar.md | Rama `opensource` | [publicar.md](publicar.md#repo-público) |
+
 ## 20 dic 2026 (apuestas delegadas, v0.15.3: Cargo Ships solo en nuestro escenario)
 
 La revisión del paquete antes de subirlo al portal encontró un fallo de verdad: con Cargo Ships instalado, `water_transport` quedaba bloqueada también en las demás partidas (el modo libre, otros escenarios), porque v0.14.7 la apagaba en `data-final-fixes.lua`, que vale para todas. La ficha promete que el mod no hace nada en tus otras partidas. Claude, con las decisiones delegadas. Rama `package`.

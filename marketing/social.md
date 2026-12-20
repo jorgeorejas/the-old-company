@@ -1,10 +1,10 @@
 # Posts para redes (borradores, sin publicar)
 
-**Pendiente:** nada de esto está publicado ni programado. Son borradores escritos con la voz de Jorge (`~/.claude/writing-style.md`: corto, directo, sin saludo corporativo, sin punto final, emojis contados) porque saldrían a su nombre. Los publica él, si quiere y cuando quiera.
+**Pendiente:** nada de esto está publicado ni programado. Son borradores escritos con la voz de Jorge (corto, directo, sin saludo corporativo, sin punto final, emojis contados) porque saldrían a su nombre. Los publica él, si quiere y cuando quiera.
 
 Antes de publicar:
 
-- El mod no está en el portal: el enlace va como `[enlace]` hasta que haya dónde apuntar. El repo es privado.
+- El enlace: la página del portal, <https://mods.factorio.com/mod/the-old-company> (donde pone `[enlace]`). El código, cuando el repo sea público: <https://github.com/jorgeorejas/herencia-arte> ([publicar.md](../docs/publicar.md#repo-público)).
 - El PRD dejaba fuera la publicación ([prd.md](../docs/prd.md), «Fuera de alcance»); esto es material preparado por si cambia.
 - **Decide Jorge:** si se cuenta cómo está hecho. El código lo escribe Claude Code y Jorge dirige ([docs/README.md](../docs/README.md)); los sprites salen de Blender repintados con Vertex AI ([arte.md](../docs/arte.md)). r/factorio y el portal suelen preguntar por esto; el borrador de Reddit lo dice en una línea y se puede quitar.
 - Imágenes: [key-art.jpg](key-art.jpg) o [banner.jpg](banner.jpg), y capturas reales de [art/screens/](../art/screens/).
