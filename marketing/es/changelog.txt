@@ -16,6 +16,12 @@ Date: 2026-12-20
     - La caseta de Hollow Cross a nivel ya no dice «en el ramal» de un tren que está en las vías principales ni de una
       señal al norte del empalme.
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.8
+Date: 2026-12-20
+  Info:
+    - El mapa del Valle se guarda una sola vez en el código del mod, en el escenario The Old Company; el escenario de
+      depuración recibe su copia al preparar el mod. En el juego no cambia nada.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.7
 Date: 2026-12-19
   Changes:

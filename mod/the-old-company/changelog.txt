@@ -16,6 +16,12 @@ Date: 2026-12-20
     - The signal box at Hollow Cross on the ground no longer says a train on the main lines, or a signal north of the
       junction, is "on the branch".
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.8
+Date: 2026-12-20
+  Info:
+    - The Valley map is kept once in the mod's source, in The Old Company scenario; the debug scenario gets its copy
+      when the mod is set up. Nothing changes in the game.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.7
 Date: 2026-12-19
   Changes:

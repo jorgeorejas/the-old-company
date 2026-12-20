@@ -113,6 +113,12 @@ Claude, con las decisiones de diseño delegadas por Jorge. Lo encontró `e2e_per
 | **Apuesta (20 dic 2026, Claude):** una llave cuya investigación no está en la partida (Elevated rail o Quality module sin Space Age) se da por devuelta sin decir nada en el chat (antes salía «llave desconocida») | Rama `hollowcross` | [arbol.md](arbol.md) |
 | **Apuesta (20 dic 2026, Claude, revisión de la rama):** Hollow Cross conserva el trazado con el que se construyó. Una partida sin Space Age de una versión anterior (ruina a medias, que no podía despertar) recibe al cargarla el trazado a nivel si la ruina duerme; una partida a nivel cargada después con Space Age sigue a nivel | Rama `hollowcross` | [ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149) |
 
+## 20 dic 2026 (un solo mapa guardado, v0.14.8)
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el mapa guardado del Valle (`blueprint.zip`, 8,6 MB) va en git una sola vez, en el escenario `the-old-company`. Las herramientas lo reparten antes de cada prueba (`place_maps` en `server.py`): una copia de verdad a `act-1-debug` (el zip del mod para el portal necesita el fichero, no un enlace; Factorio solo lee el mapa de la carpeta del propio escenario) y un enlace simbólico a los cuatro escenarios del mod de pruebas que se juegan en el Valle, todo fuera de git. Si un día se empaqueta el mod, el empaquetador reparte antes | Rama `dedup` | [herramientas.md](herramientas.md#mapa-guardado-en-los-escenarios) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.14.7)
 
 Jorge, al ver los barcos de v0.14.5: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». Claude, con las decisiones de diseño delegadas.
