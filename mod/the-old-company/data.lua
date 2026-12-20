@@ -457,14 +457,14 @@ end
 -- never floating in the air (docs/arte.md, «Texto en el mundo»). Copies of the game's display
 -- panel: the sign's name on hover and, for the main sites, on the map (display_panel_show_in_chart);
 -- its icon drawn on the left of the face. The name on the face is lettered by the script
--- (lib.world_text, Alt-mode): the panel's own caption is a few pixels high at any zoom.
+-- (lib.world_text, with Alt and without since 0.15.2): the panel's own caption is a few pixels high at any zoom.
 -- The Company's, not the player's: no item, no recipe, not minable, not blueprintable, no wires,
 -- collides with nothing.
 --   toc-sign-board-<W>[-i]  a site's name board, W tiles wide (3 to 10), 0.9 tiles of face
 --   toc-sign-plate-<W>[-i]  a small name or a notice, W tiles wide (2 to 10), 0.75 tiles of face
 --                           (-i: with the cream roundel the sign's icon is drawn on)
 --   toc-sign-plaque-<W>     a story clue: dark bronze, W tiles wide (2 to 10), its title on the
---                           face in Alt, the clue on hover
+--                           face, the clue on hover
 --   toc-sign-plaque         the third pass's one-post plaque: kept so those saves load
 --   toc-sign            the 0.14.5 first cut (a 1-tile plate): kept so older saves load; each one
 --                       is replaced on load (lib.migrate_signs)

@@ -840,3 +840,20 @@ No se han tocado las citas (lo que dijo Jorge, como «solo el pack ligero», y l
 Pruebas: la comprobación de enlaces de las docs sin enlaces rotos y `locale_check` sin problemas (el locale no cambia).
 
 En la revisión se arreglaron dos concordancias que dejó el cambio de género («las 207 vías, ninguna sobre agua», «más perforadoras… cuántas») y seis sitios donde «del juego base» nombraba algo que solo trae Space Age (la calidad, el centro de mando, el mecanismo de subir al cohete, el disparador de `space-platform`, el ritmo de los propulsores): ahí dice «de Space Age».
+
+## 20 dic: las letras de los letreros, también sin Alt (v0.15.2)
+
+Jorge, jugando, mandó una captura: «los textos de las señales se ven solo con el alt». El tablón «Ermita Coal Washery» estaba en blanco: las letras de los letreros se pintaban solo con Alt (`only_in_alt_mode`), como las etiquetas del juego, y sin Alt quedaba un tablón esmaltado vacío. Claude decidió (apuesta, [decisiones.md](../decisiones.md#20-dic-2026-apuestas-delegadas-v0152-las-letras-de-los-letreros-siempre)) que lo pintado en un letrero es parte del letrero y se ve siempre; el estilo que aprobó Jorge no cambia. Con la misma regla se miraron los otros tres dibujos con Alt: el visto de una placa de récord batida, los iconos de la pizarra del Maestro y el visto o la cruz de una parada son marcas encima de algo y siguen con Alt ([arte.md](../arte.md#las-letras-siempre-v0152-20-dic-2026-claude)).
+
+- `lib.world_text` pinta sin `only_in_alt_mode`; vale para todos los letreros y para el título del tablero de estaciones del horno.
+- **Partidas viejas**: un objeto dibujado guarda su opción, así que al cargar se repinta cada letrero (`lib.signs_refresh`, que ya corría en cada actualización) y `lib.letters_always` pasa a siempre cualquier otro texto del mod en el mundo (`storage.letters_always`).
+- **De lejos**: las letras son del tamaño del mundo y menguan con el tablón; a zoom 0,25 son una raya clara sobre el esmalte. `LuaRendering` no tiene límite de zoom para un texto, y no hizo falta.
+- **El cuadrado rojo** de la misma captura, junto al jugador en el paso 3 de 11: no lo dibuja el mod. Ningún script dibuja allí un rectángulo ni un sprite rojo (el único dibujo cerca del lavadero es la zapata del hueco y el nombre del letrero), y no salió en las capturas del escenario real en ese mismo paso, con y sin Alt. Lo más probable es algo del propio juego que el cliente pinta junto al personaje (la vista previa en rojo de algo que no se puede poner, o el aviso de una máquina sin combustible), que `take_screenshot` no dibuja. Queda apuntado para que Jorge diga qué tenía en la mano o qué ve al pasar el ratón por encima.
+
+Pruebas: `locale_check` sin problemas; `data_test`, `control_test2`, `debug_test`, `gate_freeplay_test` y `keys_test` bien (`control_test` ya fallaba en `main`); `e2e_act1` 15/15 y `e2e_act3` 58/58, `e2e_harness` 22/22, `e2e_migrate` 180/180. `e2e_act1` y `e2e_migrate` cuentan ahora como letra suelta cualquier texto del mod que siga solo con Alt.
+
+Capturas sin Alt, 1920×1080, en inglés, en [`art/screens/signs-always/`](../../art/screens/signs-always/):
+
+| <img src="../../art/screens/signs-always/washery-sign-noalt_z1.jpg" width="360" alt="El tablón del lavadero sin Alt, a zoom 1"> | <img src="../../art/screens/signs-always/orrin-quay-noalt_z05.jpg" width="360" alt="El muelle de Saint Orrin sin Alt, a zoom 0,5"> |
+|---|---|
+| _«Ermita Coal Washery» sin Alt, zoom 1, recorte a tamaño real (v0.15.2)_ | _Saint Orrin sin Alt, zoom 0,5: el tablón del muelle y las chapas de los tanques y del gas (v0.15.2)_ |

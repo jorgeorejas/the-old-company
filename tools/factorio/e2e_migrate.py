@@ -206,9 +206,10 @@ rcon.print('ok=' .. tostring(ok) .. ' built=' .. tostring(Q.built) .. ' jetty=' 
 WORDS = """
 local texts = 0
 for _, o in pairs(rendering.get_all_objects('the-old-company')) do
-  -- the house style on a sign, or a Company plates site's name on the map (one per site, v0.14.5)
+  -- the house style on a sign (shown with Alt and without, 0.15.2), or a Company plates site's name
+  -- on the map (one per site, v0.14.5)
   local site = o.type == 'text' and o.render_mode == 'chart' and type(o.text) == 'table' and o.text[1] == 'toc-records.map-site'
-  if o.type == 'text' and not site and not (o.font == 'default-game' and o.only_in_alt_mode and o.render_mode == 'game') then texts = texts + 1 end
+  if o.type == 'text' and not site and not (o.font == 'default-game' and not o.only_in_alt_mode and o.render_mode == 'game') then texts = texts + 1 end
 end
 local signs, lost, chart, bare, wet, onrail = 0, 0, 0, 0, 0, 0
 local wets = ''
