@@ -29,25 +29,36 @@ local limekilns = require("scripts.limekilns")
 local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
+local act3_terrain = require("scripts.act3.terrain")
+local act3 = require("scripts.act3.init")
+local act4_terrain = require("scripts.act4.terrain")
+local act4 = require("scripts.act4.init")
 local keys = require("scripts.keys")
 local guide = require("scripts.guide")
 local goals = require("scripts.goals")
 local reminders = require("scripts.reminders")
 local records = require("scripts.records")
+local epilogue = require("scripts.epilogue.init")
+local death = require("scripts.death")
 lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
 lib.records = records -- the act goals show the plates found (scripts/goals.lua)
+lib.epilogue = epilogue -- the decision at the furnace starts the epilogue (scripts/act4/decision.lua)
+lib.act4 = act4 -- /toc-epilogue takes the decision first (scripts/epilogue/init.lua)
 local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 sig.register(sig_ruins.hollow_cross_valley)
 sig.register(sig_ruins.tallymans_valley)
+sig.register(sig_ruins.halfway_loop_valley)
 -- failed test runs are written to the log only in the debug scenarios (never in a real game)
 sig.debug = DEBUG
 -- Debug: the signal ruins that are not in the Valley yet, on their own yard.
 local yard = DEBUG and require("scripts.signals.yard_world")
 if yard then
   -- Hollow Cross (act II) and Tallyman's Crossing (Emsbach, since 0.9.10) are in the Valley
-  local valley = {[sig_ruins.hollow_cross_valley.id] = true, [sig_ruins.tallymans_valley.id] = true}
+  -- and Halfway Loop is on the coast since 0.11.0 (act III)
+  local valley = {[sig_ruins.hollow_cross_valley.id] = true, [sig_ruins.tallymans_valley.id] = true,
+    [sig_ruins.halfway_loop_valley.id] = true}
   local rest = {}
   for _, spec in ipairs(sig_ruins.list) do
     if not valley[spec.id] then rest[#rest + 1] = spec end
@@ -55,7 +66,10 @@ if yard then
   yard.register(rest)
 end
 require("scripts.signals.radio")
-lib.on_deliver = function(id, msg) act2.ask.on_deliver(id, msg) end
+lib.on_deliver = function(id, msg)
+  act2.ask.on_deliver(id, msg)
+  goals.on_deliver(id, msg)
+end
 lib.on_radio_built = function(player) act2.ask.restore(player) end
 
 local SURFACE = lib.SURFACE
@@ -72,8 +86,8 @@ local TERRAIN = require("terrain")
 local function configure_mapgen(surface)
   local mgs = surface.map_gen_settings
   mgs.seed = TERRAIN.SEED
-  mgs.width = 4000
-  mgs.height = 2500
+  mgs.width = TERRAIN.MAP_SIZE.width
+  mgs.height = TERRAIN.MAP_SIZE.height
   -- the map was chosen with Nauvis's starting island here (terrain.lua), not at the capsule
   mgs.starting_points = {{x = TERRAIN.START.x, y = TERRAIN.START.y}}
   mgs.no_enemies_mode = true
@@ -115,6 +129,9 @@ local function get_or_create_valley()
   return surface, true
 end
 
+local coast = require("scripts.coast")
+local COAST_VERSION = coast.VERSION
+
 local function build_world(surface)
   local wrecks = {
     {"crash-site-spaceship-wreck-big-1", -5, -3}, {"crash-site-spaceship-wreck-medium-1", 4, -4},
@@ -128,8 +145,8 @@ local function build_world(surface)
   minor.build(surface)
   mapgen.make_pond(surface)
   storage.pond = true
-  lib.label(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
-  lib.label(surface, {"toc-place.gorge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y}, 2.5)
+  lib.sign(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3})
+  lib.sign(surface, {"toc-place.gorge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y})
 end
 
 local function setup_valley()
@@ -144,13 +161,19 @@ local function setup_valley()
   if not created and not storage.world_built then
     -- the scenario's saved map (tools/factorio/bake.py): its ground is already shaped
     act2.terrain.mark_shaped(surface)
+    act3_terrain.mark_shaped(surface)
+    act4_terrain.mark_shaped(surface)
   end
+  if created or not storage.world_built then storage.coast_terrain = COAST_VERSION end
   if created or not storage.world_built then
     build_world(surface)
     storage.world_built = true
     storage.world_version = 2
   end
   act2.setup(surface)
+  act3.setup(surface)
+  act4.setup(surface)
+  epilogue.setup()
   local force = game.forces["player"]
   pcall(force.set_spawn_position, {CAPSULE.x + 2, CAPSULE.y + 2}, surface)
   pcall(force.chart, surface, {{CAPSULE.x - 256, CAPSULE.y - 256}, {CAPSULE.x + 256, CAPSULE.y + 256}})
@@ -194,6 +217,21 @@ keys.finders = {
     end
     return false
   end,
+  -- Saint Orrin quay (act III, v0.11.1): found within 45 tiles of it once the act is open
+  ["orrin-quay"] = function()
+    return lib.ruin("orrin-quay").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
+  end,
+  -- the ore staithe (act III close, v0.11.2): the same, within 45 tiles of its yard
+  staithe = function()
+    return lib.ruin("staithe").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
+  end,
+  -- the blast furnace (act IV, v0.12.0): found on going in through the open gate (m36); walking
+  -- in by the postern before the gate is worked does not count
+  furnace = function() return storage.act4 ~= nil and storage.act4.entered ~= nil end,
+  -- the old launch pad (v0.13.0): found once the decision has started the epilogue (E1 names it)
+  launchpad = function() return epilogue.started() end,
+  -- Upcast Station: the Planets key shows on arriving there (it is given at Nauvis, slice 14)
+  upcast = function() return epilogue.arrived() end,
 }
 
 local function unlock_for_scenario()
@@ -248,6 +286,7 @@ script.on_init(function()
   setup_valley()
   records.setup()
   storage.start_tick = game.tick
+  storage.world_text = 3 -- words in the world are lettered on Company signs, instruments are props (lib.sign, lib.prop)
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
@@ -258,6 +297,31 @@ end)
 
 script.on_configuration_changed(function()
   init_storage()
+  -- 0.14.5: no words in the air (apuesta, 19 dic 2026, Claude; docs/arte.md «Texto en el mundo»).
+  -- First, before anything new is painted: what read an old word goes (the furnace control's
+  -- "Lit" or "Out"), then every word goes and the names come back as Company signs where they
+  -- stood; at the end of the handler, what replaces each readout.
+  local migrate_words = storage.world_built and (storage.world_text or 0) < 1
+  -- the first cut of the signs (world_text 1): 1-tile plates, names painted wider than them and
+  -- readings on some; they come down and go up again as boards, plates and plaques (second pass,
+  -- 19 dic 2026, Claude), and what read a figure goes to its instrument or hover
+  local migrate_signs = storage.world_built and (storage.world_text or 0) == 1
+  -- the fourth pass (world_text 3, 19 dic 2026, Claude): the Company's instruments and fittings are
+  -- drawn objects (art/blender/props.py); the flat shapes of older saves go, and each module draws
+  -- its prop again at the end of the handler
+  local migrate_props = storage.world_built and (storage.world_text or 0) < 3
+  if migrate_props then
+    storage.props_migrated = {gone = lib.migrate_props(), tick = game.tick}
+  end
+  if migrate_words then
+    pcall(act4.furnace.after_migrate)
+    local gone, signs = lib.migrate_world_text()
+    storage.world_text_migrated = {gone = gone, signs = signs, tick = game.tick}
+  elseif migrate_signs then
+    local down, up = lib.migrate_signs()
+    pcall(act4.furnace.after_migrate)
+    storage.world_text_migrated = {down = down, signs = up, tick = game.tick}
+  end
   unlock_for_scenario()
   if storage.world_built then
     local surface = game.surfaces[lib.SURFACE]
@@ -266,8 +330,14 @@ script.on_configuration_changed(function()
       -- hover notes and the hoverable gap (0.9.6) on ruins built by an older version
       for _, mod in pairs(RUINS) do if mod.notes then pcall(mod.notes, surface) end end
       act2.setup(surface)
+      act3.setup(surface)
+      act4.setup(surface)
+      epilogue.setup()
     end
   end
+  -- a save that heard m28 before the LIVE header existed gets it now
+  local R = storage.radio
+  if R and R.sent and (R.sent.m28a or R.sent.m28b or R.sent.m28c) and not R.live then lib.set_live() end
   -- Company records (0.10.0): the Ermita Halt wall, plates whose ruin already woke, rewards
   records.setup()
   -- Remove the dark rectangle that older versions drew over dormant ruins.
@@ -279,26 +349,107 @@ script.on_configuration_changed(function()
     storage.pond = true
     mapgen.make_pond(game.surfaces[lib.SURFACE], true)
   end
+  if storage.world_built and (storage.coast_terrain or 0) < COAST_VERSION and game.surfaces[lib.SURFACE] then
+    coast.upgrade(game.surfaces[lib.SURFACE])
+  end
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end
+  -- 0.14.5: no words in the air, the rest of the handler (records, every sign) after it
+  if migrate_words or migrate_signs then
+    pcall(records.after_signs)
+    pcall(act2.village.halt_zones_again)
+    pcall(act2.village.remark_stops)
+    pcall(act2.maestro.show_board)
+    pcall(act2.works.hover_all)
+    pcall(act3.staithe.after_migrate)
+    pcall(act3.quay.tank_hover)
+    pcall(act4.furnace.board_again)
+    pcall(act4.pad.mark)
+    pcall(sig.refresh_all)
+  end
+  if migrate_props then
+    -- the signs of another width first, so what a site keeps a hand on is the sign that stays up
+    lib.signs_refresh()
+    pcall(act2.maestro.after_props)
+    pcall(act3.staithe.after_migrate)
+    pcall(act3.quay.after_props)
+    pcall(act4.furnace.board_again)
+    pcall(act4.furnace.after_props)
+    pcall(act4.pad.after_props)
+    pcall(sig.refresh_all)
+  end
+  storage.world_text = 3
+  -- a lit house's window glows (review of v0.14.5; it was a flat square, also in the signs
+  -- branch's own saves at world_text 3)
+  if storage.world_built then pcall(act2.village.lights_again) end
+  -- every sign lettered as this version letters it (on its face, not the panel's caption)
+  lib.signs_refresh()
+  lib.signs_joined()
 end)
 
 script.on_event(defines.events.on_chunk_generated, function(event)
   mapgen.on_chunk_generated(event)
   act2.terrain.on_chunk_generated(event)
+  act3_terrain.on_chunk_generated(event)
+  act4_terrain.on_chunk_generated(event)
+  lib.signs_chunk(event)
 end)
+
+-- A chapter start (blind play only: tools/factorio/chapter.py): the save was built with acts I
+-- and II done and the player's character left standing where the chapter begins. The first
+-- player to join takes that character over, with what it carries.
+local function take_chapter(player)
+  if level.level_name ~= "blind-play" then return false end
+  local C = storage.chapter
+  local c = C and C.stand_in
+  if not (c and c.valid) or C.taken then return false end
+  local old = player.character
+  local ok = pcall(function() player.set_controller{type = defines.controllers.character, character = c} end)
+  if not ok or player.character ~= c then
+    -- move what it carries instead
+    player.teleport(c.position, c.surface)
+    local from, to = c.get_main_inventory(), player.get_main_inventory()
+    if from and to then
+      for i = 1, #from do if from[i].valid_for_read then to.insert(from[i]) end end
+    end
+    c.destroy()
+  elseif old and old.valid then
+    old.destroy()
+  end
+  C.taken = player.index
+  C.stand_in = nil
+  -- seen already, long ago: no survey map over the screen at the start
+  storage.map_shown = storage.map_shown or {}
+  storage.map_shown[player.index] = true
+  return true
+end
 
 script.on_event(defines.events.on_player_created, function(event)
   local player = game.get_player(event.player_index)
-  bring_to_valley(player)
+  if not take_chapter(player) then bring_to_valley(player) end
   lib.ensure_toggle(player)
   give_debug_kit(player)
   if level.level_name ~= "player-test" then valley_map.first(player) end
+  lib.signs_joined()
 end)
+
+-- Company signs: their words are translated for the first player in the game (lib.sign)
+script.on_event(defines.events.on_string_translated, lib.on_string_translated)
+script.on_event(defines.events.on_player_joined_game, function() lib.signs_joined() end)
 
 script.on_event(defines.events.on_player_respawned, function(event)
   bring_to_valley(game.get_player(event.player_index))
+end)
+
+-- A death is never silent (v0.14.1, scripts/death.lua): what killed you, where, a pin on the corpse
+script.on_event(defines.events.on_pre_player_died, function(event)
+  if BAKE then return end
+  death.on_pre_player_died(event)
+end)
+script.on_event(defines.events.on_player_died, function(event)
+  if BAKE then return end
+  death.on_player_died(event)
 end)
 
 local function on_built(event)
@@ -307,6 +458,11 @@ local function on_built(event)
   if e.type == "rail-signal" or e.type == "rail-chain-signal" then sig.on_built(event) return end
   if e.type == "locomotive" then lib.enqueue("m7") return end
   if e.type == "train-stop" then act2.village.on_built_stop(e) return end
+  if e.type == "entity-ghost" then epilogue.upcast.on_ghost(event) return end
+  if e.type == "assembling-machine" or e.type == "furnace" then
+    epilogue.pad.on_built(e)
+    epilogue.upcast.on_built(e)
+  end
   washery.on_built(e)
   pumphouse.on_built(e)
   limekilns.on_built(e)
@@ -320,25 +476,56 @@ local build_filters = {
   {filter = "type", type = "mining-drill"},
   {filter = "type", type = "rail-signal"},
   {filter = "type", type = "rail-chain-signal"},
+  -- the old launch pad's fuel house and Upcast's oxidiser plant (v0.13.0), and ghosts on Upcast
+  {filter = "type", type = "assembling-machine"},
+  {filter = "type", type = "entity-ghost"},
 }
 for _, ev in pairs({
   defines.events.on_built_entity,
   defines.events.on_robot_built_entity,
+  defines.events.on_space_platform_built_entity,
   defines.events.script_raised_built,
   defines.events.script_raised_revive,
 }) do
-  script.on_event(ev, on_built, build_filters)
+  if ev then script.on_event(ev, on_built, build_filters) end
 end
+
+-- The epilogue (v0.13.0): a rocket ordered up from the old pad, a player arriving on Upcast
+script.on_event(defines.events.on_rocket_launch_ordered, function(event)
+  if BAKE then return end
+  epilogue.on_rocket_launch_ordered(event)
+end)
+script.on_event(defines.events.on_player_changed_surface, function(event)
+  if BAKE then return end
+  epilogue.on_player_changed_surface(event)
+end)
+-- slice 14 (v0.13.1): Upcast held, on its way, at Nauvis; the villages' pods landing; new planets
+script.on_event(defines.events.on_space_platform_changed_state, function(event)
+  if BAKE then return end
+  epilogue.on_platform_state(event)
+end)
+script.on_event(defines.events.on_cargo_pod_delivered_cargo, function(event)
+  if BAKE then return end
+  epilogue.endings.on_delivered(event)
+end)
+script.on_event(defines.events.on_surface_created, function(event)
+  if BAKE then return end
+  epilogue.postcards.on_surface_created(event)
+end)
 
 script.on_event(defines.events.on_object_destroyed, function()
   washery.on_destroyed()
   pumphouse.on_destroyed()
+  epilogue.pad.on_destroyed()
+  epilogue.upcast.on_destroyed()
 end)
 
-script.on_event(defines.events.on_gui_opened, function(event)
+local function on_gui_opened(event)
   if records.on_gui_opened(event) then return end
+  if act4.on_gui_opened(event) then return end
   minor.on_gui_opened(event)
-end)
+end
+script.on_event(defines.events.on_gui_opened, on_gui_opened)
 
 -- Signal ruins (Hollow Cross in act II): the engine in scripts/signals.
 local sig_filter = {{filter = "type", type = "rail-signal"}, {filter = "type", type = "rail-chain-signal"}}
@@ -364,6 +551,10 @@ script.on_nth_tick(60, function()
     for _, mod in pairs(RUINS) do mod.tick() end
   end
   act2.tick()
+  act3.tick()
+  act4.tick()
+  if storage.epilogue then epilogue.endings.steer_pods() end
+  epilogue.tick()
   keys.tick()
   sig.on_second()
   lib.radio_pump()
@@ -374,8 +565,16 @@ end)
 script.on_nth_tick(600, function()
   if BAKE then return end
   for _, mod in pairs(RUINS) do mod.upkeep() end
+  epilogue.upkeep()
+  death.upkeep()
   reminders.tick()
   records.tick()
+end)
+
+-- Act III: the player's first train into Saint Orrin is the LIVE turn (m28)
+script.on_event(defines.events.on_train_changed_state, function(event)
+  if BAKE then return end
+  act3.on_train_changed_state(event)
 end)
 
 script.on_event(defines.events.on_resource_depleted, function(event)
@@ -390,14 +589,20 @@ local function on_gui_click(event)
   if act2.ask.on_gui_click(el, player) then return end
   if act2.works.on_gui_click(el, player) then return end
   if records.on_gui_click(el, player) then return end
+  if goals.on_gui_click(el, player) then return end
+  if act4.decision.on_gui_click(el, player) then return end
+  if epilogue.endings.on_gui_click(el, player) then return end
   if el.name == "toc_radio_close" then
     lib.radio_frame(player).visible = false
   elseif el.name == "toc_radio_toggle" then
     if event.button == defines.mouse_button_type.right then
       lib.show_history(player, true) -- right-click: straight to the history
     else
+      -- a window made by this click (a player who joined after the last message, as at a chapter
+      -- start) opens: it would have been made visible and hidden in the same click
+      local had = player.gui.screen.toc_radio
       local f = lib.radio_frame(player)
-      f.visible = not f.visible
+      f.visible = not (had and had.valid and had.visible) or false
     end
   elseif el.name == "toc_radio_history" then
     lib.show_history(player)
@@ -422,7 +627,16 @@ script.on_event(defines.events.on_player_fast_transferred, function(event)
 end)
 script.on_event(defines.events.on_selected_entity_changed, function(event)
   local player = game.get_player(event.player_index)
-  if player and player.selected then act2.village.refresh_entity(player.selected) end
+  if player and player.selected then
+    act2.village.refresh_entity(player.selected)
+    epilogue.on_selected(player)
+  end
+  -- the Halt zone on the ground while pointing at a halt sign or a stop (act2/village.lua)
+  pcall(act2.village.update_zone_views)
+end)
+
+script.on_event(defines.events.on_player_cursor_stack_changed, function()
+  pcall(act2.village.update_zone_views)
 end)
 
 ---------------------------------------------------------------------------
@@ -448,6 +662,13 @@ local function goto_place(player, where)
     yard.goto_ruin(player, yard_id)
     return
   end
+  if where == "upcast" then -- Upcast Station: onto its hub (the character rides in it)
+    local plat = epilogue.upcast.platform()
+    local s = plat and plat.surface
+    if not s then player.print({"toc-msg.unknown-place"}) return end
+    pcall(player.teleport, {0, 4}, s)
+    return
+  end
   local target
   if where == "gorge" then -- the strait and its causeway
     target = {x = lib.layout.causeway.from.x - 40, y = lib.layout.causeway.from.y + 8}
@@ -455,6 +676,10 @@ local function goto_place(player, where)
     target = records.where(where:sub(7))
   elseif act2.goto_target(where) then
     target = act2.goto_target(where)
+  elseif act3.goto_target(where) then
+    target = act3.goto_target(where)
+  elseif act4.goto_target(where) then
+    target = act4.goto_target(where)
   else
     local r = lib.find_ruin(where or "washery")
     if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
@@ -476,6 +701,13 @@ commands.add_command("toc-goto", {"toc-cmd.toc-goto"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), cmd.parameter)
 end)
 
+-- The way up when Enter by the ready rocket does not take the player (v0.13.0; docs/epilogo-spike.md):
+-- in every scenario, since it only works by the woken pad with its rocket ready.
+commands.add_command("toc-board", {"toc-cmd.toc-board"}, function(cmd)
+  local player = game.get_player(cmd.player_index)
+  if player then epilogue.board(player) end
+end)
+
 commands.add_command("toc-goto-washery", {"toc-cmd.toc-goto-washery"}, function(cmd)
   goto_place(game.get_player(cmd.player_index), "washery")
 end)
@@ -485,6 +717,9 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   if not player then return end
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
   for _, line in pairs(act2.status()) do player.print(line) end
+  player.print(act3.status())
+  player.print(act4.status())
+  player.print(epilogue.status())
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
   player.print("keys: " .. keys.status())
   player.print(records.status())
@@ -493,6 +728,13 @@ end)
 if DEBUG then
   yard.add_commands()
   commands.add_command("toc-feed", {"toc-cmd.toc-feed"}, function(cmd)
+    -- /toc-feed act4: Number One's bunkers and gas tank full
+    if cmd.parameter == "act4" then
+      local player = cmd.player_index and game.get_player(cmd.player_index)
+      act4.furnace.feed()
+      if player then player.print(act4.status()) end
+      return
+    end
     act2.village.debug_feed(tonumber(cmd.parameter or "") or 200)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     if player then for _, l in pairs(act2.village.status_all()) do player.print(l) end end
@@ -513,13 +755,73 @@ if DEBUG then
     if what == "beat" then records.beat(id) else records.uncover(id) end
     if player then player.print(records.status()) end
   end)
-  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro}
+  -- /toc-decide finish|villages: the furnace lit (if it is not) and its decision taken, without the
+  -- control's window or Morwen's question 5
+  commands.add_command("toc-decide", {"toc-cmd.toc-decide"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local what = cmd.parameter or ""
+    if not act4.decision.ENDINGS[what] then
+      if player then player.print({"toc-msg.decide-usage"}) end
+      return
+    end
+    act4.decision.force(what)
+    if player then player.print(act4.status()) end
+  end)
+  -- /toc-tide <0-100> holds the staithe's tide there (testing); /toc-tide alone lets it run again
+  commands.add_command("toc-tide", {"toc-cmd.toc-tide"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local S = storage.ruins and storage.ruins.staithe
+    if not (S and S.built) then return end
+    local n = tonumber(cmd.parameter or "")
+    S.debug_tide = n and math.max(0, math.min(100, math.floor(n))) or nil
+    if player then player.print({"toc-msg.tide-now", S.debug_tide and tostring(S.debug_tide) or "-"}) end
+  end)
+  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro,
+    wells = act3.wells, quay = act3.quay, staithe = act3.staithe, furnace = act4.furnace,
+    launchpad = epilogue.pad, upcast = epilogue.upcast}
+  -- /toc-epilogue [finish|villages]: the decision taken (the furnace lit first) and the epilogue started
+  commands.add_command("toc-epilogue", {"toc-cmd.toc-epilogue"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local what = cmd.parameter
+    if what ~= "villages" then what = "finish" end
+    epilogue.force_start(what)
+    if player then player.print(epilogue.status()) end
+  end)
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""
     local list = {}
     if what == "all" then
       list = {washery, pumphouse, limekilns, incline}
+    elseif what == "halfway" or what == "halfway-loop" then
+      -- the coast's signal ruin: open act III first if the Maestro is still asleep
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      sig.force_wake("halfway-loop")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif what == "causeway" or what == "thornfell" then
+      -- the Thornfell causeway rebuilt without asking (act III must be open for anyone to live there)
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      act2.works.force("thornfell-causeway")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif what == "gate" then
+      -- Number One's gate opened by its ore staithe: act III opened and the staithe woken first
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      if not lib.is_awake("staithe") then pcall(act3.staithe.force_wake) end
+      act4.open_gate()
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif what == "nocauseway" or what == "number-one-causeway" then
+      act2.works.force("number-one-causeway")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif (what == "launchpad" or what == "upcast") and not epilogue.started() then
+      epilogue.force_start("finish")
+      list = {BY_NAME[what]}
     elseif BY_NAME[what] then
       list = {BY_NAME[what]}
     end
@@ -534,16 +836,21 @@ if DEBUG then
   end)
 end
 
--- "playthrough" (test-only mod): the real game (no kit, no debug commands) played through acts I
--- and II by scripts/playthrough_test.lua under factorio --test-scenario: tools/factorio/e2e_playthrough.py.
-if level.level_name == "playthrough" then
-  require("scripts.playthrough_test").start({surface = SURFACE, on_gui_click = on_gui_click})
+-- "playthrough" (test-only mod): the real game (no kit, no debug commands) played from act I to
+-- the victory by scripts/playthrough_test.lua under factorio --test-scenario:
+-- tools/factorio/e2e_playthrough.py. "playthrough" ends "Finish the work"; "playthrough-villages"
+-- the same game ending "Give it to the villages" (0.14.0).
+if level.level_name == "playthrough" or level.level_name == "playthrough-villages" then
+  require("scripts.playthrough_test").start({surface = SURFACE, on_gui_click = on_gui_click,
+    ending = level.level_name == "playthrough-villages" and "villages" or "finish"})
 end
 
 -- "blind-play" (test-only mod): the real game played one turn at a time by an agent that sees
 -- only what a player sees (tools/factorio/play.py; its driver is the test mod's control.lua, in
--- its own Lua state). Two doors, and nothing else: a click on one of our buttons goes to the
--- same handler a real click does, and the chat lines we print are handed over.
+-- its own Lua state). Three doors, and nothing else: a click on one of our buttons goes to the
+-- same handler a real click does, the chat lines we print are handed over, and opening an entity
+-- goes to the same handler the game's on_gui_opened does (a headless test player gets no entity
+-- windows, so the game never raises it: the furnace ledger, the archive boxes).
 if level.level_name == "blind-play" then
   local heard = {}
   lib.on_print = function(player, msg) heard[#heard + 1] = {tick = game.tick, player = player.index, msg = msg} end
@@ -551,6 +858,17 @@ if level.level_name == "blind-play" then
     click = function(player_index, element, button)
       on_gui_click({element = element, player_index = player_index, name = defines.events.on_gui_click, tick = game.tick,
         button = button or defines.mouse_button_type.left, alt = false, control = false, shift = false})
+    end,
+    opened = function(player_index, entity)
+      on_gui_opened({entity = entity, player_index = player_index, gui_type = defines.gui_type.entity,
+        name = defines.events.on_gui_opened, tick = game.tick})
+    end,
+    -- the victory screen as the game showed it (v0.14.4): its texts, and whether play goes on
+    ending = function()
+      local s = storage.epilogue
+      if not (s and s.screen) then return nil end
+      return {tick = s.screen, info = s.screen_info, ok = s.screen_ok, finished = game.finished,
+        continuing = game.finished_but_continuing}
     end,
     heard_since = function(player_index, tick)
       local out = {}

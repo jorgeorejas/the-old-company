@@ -261,6 +261,104 @@ Under your mouse at 0:22:40: Lime kiln (toc-lime-kiln) at [-474, -528] — Stirr
 
 Las caleras despertaron un minuto después, a la 0:23:47.
 
+## Ronda 8: un veterano de punta a punta (v0.10.0)
+
+Una sola partida. Acabó el acto I a la 1:12:56 (las cuatro placas del acto I batidas) y llegó a la meta 5 de 10 del acto II a las 3:34, con Grindle Row en la etapa 3, el pozo Maestro a medias y el puente de Emsbach rehecho. El tren cargaba carbón y ladrillos en Cwm Doran y llegó a Grindle Row a las 2:07:30.
+
+| Hallazgo | Qué cambió (v0.10.1) |
+| --- | --- |
+| La corriente de la base se murió dos veces sin aviso (calderas sin carbón). | Aviso de corriente en «Reminders»: calderas sin combustible o agua, máquinas de vapor sin vapor, máquinas cortas de corriente, con dónde. |
+| La pregunta 1 solo se veía abriendo la radio; la 2 se le pasó con la radio cerrada y se decidió sola sin decirlo. | La pregunta abre la radio delante y lo dice en el chat; el botón queda pulsado; con la radio cerrada se abre otra vez una vez; decidida por silencio, una nota. |
+| «Meanwhile: research Automated rail transportation» seguía con la investigación hecha y la línea andando. | Las líneas «mientras tanto» dicen solo lo que falta. |
+| La etapa 3 saltó de 30 a 90 de carbón y su línea no daba abasto; nada lo anunciaba. | Etapa 3 a 60 y 40; el almacén dice lo que gastará la etapa siguiente antes de llegar. |
+| 14.000 de Confianza a las 3:33; el puente de 1.500 le pareció regalado. | Media Confianza por unidad en la etapa 3; el puente cuesta 4.000. |
+| La patente de la conservera pedía otra investigación en su base, a 2.000 casillas. | Oficina de dibujo del pueblo (laboratorio sin corriente) y patentes a 50 × 15 s. |
+| Tallyman's, Hollow Cross y la costa sonaban en la radio sin marca en el mapa. | Marca en el mapa la primera vez que la radio los nombra. |
+| La cola de fabricación en orden le atascó cofres y una bomba tras 30 packs verdes (lo deshizo unas 5 veces). | Arnés: `craft` con `"front": true`. |
+| Encerrado entre calderas y postes: «can't find a way» dos veces, sin decir qué lo encerraba. | Arnés: dice qué lo encierra y qué picar. |
+| «Fuel slot is full» al meter madera en una perforadora con 5 de carbón. | Arnés: dice que tiene otro combustible y que admite uno cada vez. |
+| Probar el acto III exige jugar antes tres horas y media. | Arnés: `play new PARTIDA --chapter act3`. |
+
+## Ronda 9: un veterano en el acto III (v0.11.2)
+
+Una sola partida, la primera que empieza en un capítulo: `play new vet9 --chapter act3`, con los actos I y II hechos por guion. Un veterano de trenes y petróleo, desde el pozo Maestro a la 1:26. Llegó a 5 de 10 metas del acto III en unos 70 min de juego (diversión 6/10): Halfway Loop resuelta, la calzada de Thornfell comprada, el primer tren en Saint Orrin a la 1:55, Marrow Bank en la etapa 2. Se paró a las 2:37: el muelle pedía Advanced oil processing, es decir, la ciencia azul entera, y en la costa no hay hierro ni cobre.
+
+| Hallazgo | Qué cambió (v0.11.3) |
+| --- | --- |
+| El muelle de Saint Orrin pedía Advanced oil processing: plásticos, circuitos avanzados, azufre y ciencia azul antes de poder seguir. | La patente de los pozos de Ebbwater trae el craqueo de aceite ligero de la Compañía; el muelle despierta con Oil processing y la patente. La meta lo dice antes y la de los pozos enseña la cadena de investigación. |
+| Una señal fija de la Compañía en el viaducto lo dejaba de un solo sentido, sin aviso: el tren de vuelta no encontraba camino. | Al despertar Halfway Loop, cada señal fija de un sentido de sus extremos recibe otra para el contrario. |
+| Halfway Loop se resolvía quitando todas las señales, sin poner ninguna; «palancas en uso 1 de 4» con una cuarta que no encontró. | La prueba pide 3 cruces este-oeste en la vía doble; las palancas llevan su número en el suelo y la caseta dice dónde están; las señales fijas no cuentan. |
+| La meta opcional de Marrow Bank se quedó delante y tapó la de los pozos, que no llegó a leer. | Una opcional no ocupa la ventana mientras haya una obligatoria abierta; botón «Next goal >». |
+| Laboratorios sin packs durante 10 min sin que nada lo dijera. | Aviso en «Reminders»: laboratorios sin packs dos minutos, con dónde. |
+| Ebbwater pedía 300 de combustible sólido; la calzada de Thornfell (1.000) le pareció regalada. | Ebbwater a 20/min desde la etapa 3; la calzada de Thornfell a 6.000. |
+| Paradas de tren que no cabían en el lado que necesitaba, con giros raros en las pistas («eastnortheast»). | Arnés: paradas y señales con el giro pedido y el porqué de verdad. |
+| El planificador tendió desde el medio de una vía una paralela sin desvío y no dijo nada; un giro quedó a 2 casillas de la otra vía. | Arnés: desvío desde o hasta el medio de una vía, y aviso si no empalma. |
+| La ventana de la radio repetía todo el historial en cada pantalla. | Arnés: la radio solo con lo nuevo; `e2e_harness`. |
+
+## Ronda 10: un veterano en el acto IV y el epílogo (v0.14.0)
+
+Una sola partida, `vet10`, desde la puerta de Number One con el capítulo `act4`. Un veterano en modo pacífico, de construcciones grandes y cohetes. Llegó a 11 de 14 metas en unos 205 turnos, hasta las 4:32 de juego (diversión 6/10): la línea del horno andando un minuto a las 3:25, «Finish the work» en el mando, el combustible de cohete a las 4:11, la subida a las 4:18 y los propulsores en un turno. Se quedó a bordo de Upcast en «Finish the Company's drawing», con 26 de 170 baldosas: el plano pedía unos 3.200 de acero y lo supo arriba, y el arnés no tenía cómo bajar al Valle. Lo mejor para él: el tablero de estaciones, el contador de la línea, la decisión y que Morwen fuera el relé 7.
+
+| Hallazgo | Qué cambió (v0.14.1) |
+| --- | --- |
+| Bloqueo: el plano de «Finish the work» pedía 160 baldosas más (unos 3.200 de acero y otros tantos de cable) y solo se sabía tras el lanzamiento; arriba no había cómo bajar. | La meta del combustible y la de subir dicen antes qué pide el plano. La Compañía sube el cimiento sola desde la vieja plataforma, 50 baldosas cada 2 min, sin nadie abajo; los paneles y las torretas los sube el jugador. La meta de arriba dice cómo bajar («Drop to a planet», del juego) y la plataforma guarda cohetes para volver, con los dos finales. Arnés: `land`. |
+| Perdió todo lo que llevaba a las 3:01 sin aviso (seguramente lo arrolló su propio tren); el paseo «tardó 527 s». | Al morir, el chat dice qué lo mató y dónde, y una chincheta con calavera marca el cadáver. Arnés: la muerte para el turno y lo dice; la pantalla lista los cadáveres con lo que llevan. |
+| La investigación de combustible de cohete, unos 40 min con 2 laboratorios, y el aviso de laboratorios parados le llegó a 3.096 casillas. | Desde la meta de la línea del horno, las metas enseñan la cadena de Rocket fuel. El coste no cambia. El aviso de investigación parada dice dónde están los laboratorios. |
+| El hueco del combustible daba entradas y salida, pero no la máquina: probó una planta química. | El hueco dice qué salía, como el de la escoria («[item=rocket-fuel] rocket fuel»); la máquina sigue sin nombrarse. |
+| La Confianza se quedó en 5.999 de 6.000 cuatro minutos junto al precio de la calzada. | No era redondeo: Marrow Bank guardaba la suya en sus cuentas. El tablón cuenta lo que hay en las cuentas y las salda al pedir la obra. |
+| La parada «Number One» dejaba las dos tolvas junto al segundo vagón; tuvo que mover el tren a mano. | La meta y las tolvas dicen cómo aparcar: el segundo vagón tras la locomotora queda junto a las dos. Mover la parada no sirve (el primer vagón nunca llega a las dos). |
+| Halfway Loop parecía de un solo sentido y había tramos sin unir al empezar. | Comprobado en el capítulo: un tren de dos cabezas pasa en los dos sentidos. Los tramos sueltos son las uniones que el guion del capítulo no tiende; la primera pantalla del capítulo lo dice. |
+| `drive` hacia delante y atrás según la locomotora, no según adónde mira el jugador. | Arnés: lo dice al conducir y en la ayuda. |
+| Picar un cofre lleno con el inventario lleno colgó un turno entero. | Arnés: dice antes que no cabe lo que lleva; nada que no sale en 30 s para la acción. |
+| Tuberías entre árboles y paseos alrededor del agua de 500 s y más. | Arnés: cada paseo tiene un tope de cinco veces el camino recto más un minuto, y lo dice. |
+| «Water» bajo los pies sin serlo. | Arnés: montado, dice la casilla de debajo del vehículo («over»); el bajío de la calzada tiene nombre. |
+| Cada turno en la plataforma tardaba de 3 a 10 min de tiempo real. | Ver [herramientas.md](../herramientas.md): medido y recortado en v0.14.1. |
+| Ebbwater pedía combustible sólido y Thornfell estaba vacío: viajes en balde. | Sin cambio: el almacén de cada pueblo ya dice lo que pide, y Thornfell vacío es su historia hasta la calzada. |
+
+## Ronda 11: un veterano desde el mando del horno hasta Nauvis (v0.14.1)
+
+Una sola partida, `vet11`, con el capítulo `act4-control` (el horno encendido, la decisión por tomar). Un veterano de cohetes y construcciones grandes, nuevo en el mod. Ganó: 14 de 14 metas del acto IV en unos 90 turnos, Nauvis a las 3:08:45 de juego, con «Finish the work» (diversión 7/10; seguiría jugando). Usó deshacer una vez, para salir de un fallo del arnés. Lo mejor para él: la secuencia del final (elegir el horno, el hueco de la plataforma, subir, Morwen en el relé 7, el oxidante, el vuelo). Lo que le bajó la nota: la investigación de combustible de cohete.
+
+| Hallazgo | Qué cambió (v0.14.3) |
+| --- | --- |
+| Rocket fuel costaba 300 × (roja, verde y azul), 45 s; empezó con 100 azules, junto a la plataforma no hay mineral y el petróleo del muelle estaba seco. Tardó 43 min y tres viajes por el mapa; un jugador corriente se rendiría ahí. | La decisión abre la oficina de dibujo de la plataforma (sin corriente) con la patente «Company rocket fuel»: 50 × 15 s, roja y verde. Las metas dicen antes que la habrá y después dónde está y qué cuesta. Rocket fuel de vainilla sigue valiendo. |
+| Morwen preguntó a las 2:33:17 y tomó el silencio a las 2:33:18, en mitad de un paseo; el epílogo dijo luego «You never said much». | Era la pregunta 4: m37 se quedó media hora en la cola de la radio y llegó con el horno ya encendido, que era su «siguiente hito». Ahora ninguna pregunta se decide antes de un minuto abierta; m36 y m37 son urgentes. e9q cuenta solo las preguntas hechas. Arnés: una pregunta para el turno. `e2e_act4` lo comprueba. |
+| Arnés: andar con la cápsula de carga aún bajando lo llevó al vacío ([53, 0]); cinco deshacer. | Arnés: con el personaje en la cápsula, todo menos mirar, esperar, los botones y la investigación espera a que aterrice, y lo dice. |
+| Cohete de una sola ida sin lista de qué llevar: subió barriles, cuatro plantas químicas y de todo «por si acaso»; hacía falta una planta. | `ep-rocket` dice qué llevar sin nombrar la máquina (una de 3 × 3 que trabaja con fluidos; arriba hay agua, mineral y corriente) y que el viaje tiene vuelta. |
+| La corriente propia de la plataforma movía los laboratorios que quisiera (10). | Se acepta: con la patente en una oficina sin corriente ya no compensa. |
+| Arnés: `dir` no se aplicó a una máquina de ensamblaje 2 sin receta. | Arnés: `build` acepta `recipe` y luego la gira a su `dir`; sin receta dice que no gira. |
+| «First ship to Nauvis, at 3:26 of play» con el reloj en 3:08:45. | Un solo reloj, el del mapa. La diferencia venía de los ticks con el juego parado mientras el guion del capítulo lo montaba. |
+| Morwen dijo «Eleven hundred tiles» de un plano de 170. | «A hundred and seventy tiles to go». |
+| La línea «Number One Works…» de Morwen sonó en el muelle. | Era m36, que esperó media hora en la cola de la radio; ahora es urgente y se descarta si el horno ya despertó. |
+| «Company plates uncovered» repetido. | Eran placas distintas de la misma cadena (marca del año, mejor año, último pedido) con el mismo nombre; ahora la línea dice cuál es cada una. |
+| «Act III: 4 optional goals still open» desapareció tras la decisión. | Es lo decidido en la revisión de v0.12.2 (con «Finish the work» los pueblos no crecen); ahora la ventana lo dice con una línea. |
+| Arnés: las cajas del ratón y la lista «Around you» salían dos veces en la plataforma. | No se reprodujo: en el diario de la partida ningún turno tiene dos «Around you» ni dos cajas iguales. Lo que más se le parece: dos `hover` en un turno dan dos cajas (una por acción), y el hueco del oxidante sale en la lista junto a la planta química que el jugador puso encima, en la misma casilla. Sin cambiar. |
+
+### Revisión de v0.14.3 (19 dic, Claude)
+
+Dos partidas cortas a ciegas con el arnés ya arreglado, para comprobar lo que cambió, y partidas reales de 0.14.1 cargadas con la 0.14.3.
+
+- **`rv11pad`, capítulo `act4-pad`** (5 turnos): la meta «Go to the old launch pad» ya dice dónde está la patente; junto a la casa del combustible están la oficina de dibujo («The Company's · needs no power») y el letrero «Company rocket fuel: not researched yet». Con 60 packs rojos y 60 verdes en la oficina, la patente se investigó en unos 4 min (los laboratorios de la base ayudan); una máquina de ensamblaje 2 en el hueco con `recipe` rocket-fuel despertó la plataforma en 2 min, y la meta de subir enseñó «What to carry…» y que el viaje tiene vuelta. Rocket fuel de vainilla sigue en la lista de investigación, a su precio: quien la investigue además pierde packs, nada más.
+- **`rv11ep`, capítulo `epilogue`** (5 turnos): «ride» en el cohete y un `walk` justo después esperó 34 s a la cápsula, como debía, pero **luego la vista se fue 50 casillas al vacío** ([0, −50]): a bordo no hay personaje que ande y el buscador de caminos no encontraba ninguno. Arreglado en el arnés: a bordo, `walk` mueve la vista derecha al sitio y lo dice. La pregunta 6 (E5) paró el turno; pasar el ratón por un propulsor enseguida no la cerró, y el silencio se tomó justo al minuto. Con las piezas en el centro y el horario a Nauvis: «First ship to Nauvis, at 2:06 of play» con el reloj en 2:06:51 (un solo reloj).
+- **Partidas de 0.14.1** (d63d316, `act-1-debug` con todo despierto): antes de la decisión, en la plataforma ya removida y a bordo de Upcast. Las tres cargan sin errores y siguen 15 min hasta Upcast despierta. Antes de la decisión no hay oficina ni patente, y decidir después de cargar las abre. A bordo (plataforma despierta) no se pone oficina ni sale la lista de qué llevar. **En la plataforma removida, el letrero del hueco seguía diciendo «Rocket fuel: not researched yet»** (el de vainilla, dibujado por la 0.14.1) aunque la meta hablaba de la patente: ahora se vuelve a dibujar con la patente (`e2e_migrate` lo comprueba). Captura: `art/screens/polish11/migrated-0141-pad-patent.png`.
+- **Revisado en el código y arreglado:** si no hubiera sitio libre a 10 casillas de la casa del combustible, la oficina se ponía igual en su sitio, encima de lo que hubiera (`create_entity` no mira colisiones); ahora no se pone y vale cualquier laboratorio.
+- **Visto y no cambiado:** en el capítulo `epilogue` Upcast ya está despierta cuando suena E6 («The thrusters have fuel. What they haven't had in twelve years is something to burn it with»): es del capítulo (lo despierta el guion antes de subir), no de una partida jugada. La línea «Act III: 4 village goals closed» sigue en la ventana también en el juego libre tras la victoria.
+
+## Ronda 12: un jugador típico desde el mando del horno hasta Nauvis (v0.14.3)
+
+Una sola partida, `typical12`, con el capítulo `act4-control` (el horno encendido, la decisión por tomar). Un jugador típico, que conoce Factorio pero no es veterano de cohetes, nuevo en el mod. Ganó: 14 de 14 metas en 25 turnos, de las 2:02:43 a las 2:19:30 de juego (**unos 17 min**), con «Give it to the villages» porque acababa de contestar «Everything.» a la pregunta 5 (diversión **8/10**; seguiría jugando un poco). Ningún bloqueo. Lo mejor para él: que el relé 7 sea la estación, el hueco de la plataforma y lo que reciben los pueblos con su final. Es la primera ronda que elige los pueblos.
+
+| Hallazgo | Qué cambió (v0.14.4) |
+| --- | --- |
+| El hueco del combustible toma aceite ligero y combustible sólido: puso una planta química, que no lo hace; perdió una fabricación y un turno. Propuso nombrar la máquina o dejar que la planta química lo haga. | Se miró vainilla: en 2.1 con Space Age `rocket-fuel` se hace en la máquina de ensamblaje 2 y 3 o en la biocámara, nunca en la planta química, y la de la Compañía es esa receta. El hueco no cambia ni nombra la pieza; una máquina puesta en él que no puede hacer el producto se pone en rojo y dice dónde se hace su receta (lo mismo que el «Made in» del juego). Igual en el oxidante de Upcast. |
+| La ventana del horno no decía qué pasa con la estación de arriba con «Give it to the villages»; temió quedarse sin final. | Línea nueva en elegir y en confirmar: «Either way, the old launch pad's rocket and Upcast, the station upstairs, stay yours.» |
+| «You never said much» justo después de contestar las dos preguntas del acto IV. | El capítulo deja la 4 sin contestar y las tres de los actos II y III las hizo la radio del guion: cuatro silencios de verdad. Ahora, si contestó la 5 y la 6, Morwen dice e9r («You didn't say much on the way here. You said it when it counted, at the end…»). |
+| El primer paso del ratón por un propulsor (2:15:44) no marcó «Find out why the thrusters are dead»; el segundo sí. | El primero llegó entre E4 y E5, y el ratón solo contaba desde E5. Ahora cuenta desde la llegada y E6 sale en cuanto E5 ha sonado y la pregunta 6 tiene su respuesta o su minuto. `e2e_playthrough` pasa el ratón antes de E5. |
+| No hubo pantalla de victoria, solo el chat y «Free play». | La pantalla sí sale en los dos finales (`set_win_ending_info` y `set_game_state`, comprobado; `e2e_epilogue`). El que no la contaba era el arnés: ahora el mod guarda sus textos y el arnés la enseña entera el turno en que sale. Créditos no hay, como dice [epilogo.md](../epilogo.md). |
+| Más de 30 marcas de placas alrededor de Number One Works tapaban la marca de la meta. | Una marca y un rótulo por sitio («Company plates: 15 (0 beaten)»), que se quita cuando el jugador ha estado a 40 casillas; la marca de la meta se vuelve a poner encima. Las partidas viejas se pasan al cargar. |
+| Arnés: «9 × Wing frame from [-18,-6] to [18,6]» no decía dónde estaba cada uno; tuvo que adivinar coordenadas para quitarlos. | Arnés: un grupo de 16 o menos lista cada posición, de la más cercana a la más lejana. |
+| Arnés: en la plataforma, la caja del ratón salió dos veces. | Reproducido: eran dos `hover` del mismo propulsor en un turno, dos cajas casi iguales. Ahora la segunda dice «the same … again, and only this changed:» y solo las líneas que cambiaron. |
+
 ## Límites
 
 - **Una IA no es una persona.** El «novato» sabe Factorio: en la ronda 2 los dos adivinaron la ruta hasta Fluid handling de memoria de vainilla, así que la prueba no ve lo que le pasaría a alguien que nunca ha jugado. No se cansa ni se aburre como una persona (aunque lo apunte: «Boredom high»), no se distrae y lee todo el texto. Lo que mide es si la información está y se entiende, no si un humano la leería.

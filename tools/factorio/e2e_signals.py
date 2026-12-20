@@ -126,6 +126,29 @@ def main(argv):
                   and (rid != "tallymans-crossing" or "toc-sig.hover-admits" in keys))
             row(f"{rid}: signal box says what went wrong", ok, " ".join(k for k in keys if k.startswith("toc-sig")))
 
+        # -- 0.11.3: Halfway Loop with every lever signal taken away (round 9 did that, and the end
+        # signals ran the line one train at a time): the test must fail, "no two trains passed"
+        if "halfway-loop" in ids:
+            E = "local E = package.loaded['__the-old-company__/scripts/signals/engine.lua'] local R = storage.sig.ruins['halfway-loop'] "
+            got = f.lua(E + "storage.toc_e2e_kept = {} for _, e in ipairs(E.lever_signals(R)) do "
+                        "storage.toc_e2e_kept[#storage.toc_e2e_kept + 1] = {name = e.name, position = e.position, direction = e.direction} e.destroy{raise_destroy = true} end "
+                        "rcon.print(#storage.toc_e2e_kept .. ' ' .. R.fails)", mod=True).split()
+            taken, fails0 = int(got[0]), int(got[1])
+            used, r = 0, None
+            while used < FAIL_LIMIT:
+                f.run_ticks(STEP)
+                used += STEP
+                r = status(f)["halfway-loop"]
+                if r["fails"] > fails0 or r["state"] == "awake":
+                    break
+            row("halfway-loop: with no signals in the middle (one train at a time) the test fails: no two trains passed",
+                r is not None and r["state"] != "awake" and r["fails"] > fails0 and r.get("last_fail") == "alone",
+                f"took {taken} signals away; state={r and r['state']} fails={r and r['fails']} last={r and r.get('last_fail')} after {used // 60} s")
+            # put the Company's signals back, for the solution below
+            f.lua(E + "local s = game.surfaces[R.surface] for _, k in ipairs(storage.toc_e2e_kept or {}) do "
+                  "s.create_entity{name = k.name, position = k.position, direction = k.direction, force = 'player', raise_built = true} end "
+                  "storage.toc_e2e_kept = nil rcon.print('ok')", mod=True)
+
         # -- the solution: every ruin must wake ---------------------------
         solved = {}
         for rid in ids:

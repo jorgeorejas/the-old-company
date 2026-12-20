@@ -13,6 +13,7 @@ washery recipe on); and no Lua error.
     python -m tools.factorio.e2e_records            # starts and stops its own server
     python -m tools.factorio.e2e_records --keep     # leave the server running afterwards
 """
+import re
 import sys
 import time
 
@@ -161,6 +162,70 @@ rcon.print('coal-2=' .. R.plate('coal-2').state .. ' m23=' .. tostring(radio.que
 
         found = f.lua(REC + "local a, b = R.count() rcon.print('found=' .. a .. ' beaten=' .. b)", mod=True)
         row("Ledger count", "found=5" in found, found)
+
+        # v0.14.4 (blind round 12: thirty pins and labels round Number One hid the goal's pin): the
+        # fifteen plates of Number One Works make one pin and one map label for the site
+        f.lua(REC + "for _, r in ipairs(R.LIST) do if r.at == 'number-one' then R.uncover(r.id) end end rcon.print('ok')", mod=True)
+        f.run_ticks(6 * MINUTE)
+        pins = f.lua(REC + """
+local s = game.surfaces['toc-valley']
+local function inside(p) return p.x > 2380 and p.x < 2460 and p.y > 380 and p.y < 450 end
+local n1, all = 0, 0
+for _, t in pairs(game.forces.player.find_chart_tags(s)) do
+  if t.icon and (t.icon.type == nil or t.icon.type == 'item') then
+    all = all + 1
+    if inside(t.position) then n1 = n1 + 1 end
+  end
+end
+local texts = 0
+for _, o in pairs(rendering.get_all_objects('the-old-company')) do
+  if o.valid and o.type == 'text' and o.render_mode == 'chart' and type(o.text) == 'table'
+    and tostring(o.text[1]):find('^toc%-records%.') then
+    local tp = o.target and o.target.position
+    if tp and inside(tp) then texts = texts + 1 end
+  end
+end
+local shown = 0
+for _, r in ipairs(R.LIST) do if R.plate(r.id).shown then shown = shown + 1 end end
+local site = R.state().sites['number-one']
+rcon.print('n1_pins=' .. n1 .. ' n1_texts=' .. texts .. ' item_pins=' .. all .. ' shown=' .. shown
+  .. ' label=' .. serpent.line(site and site.text and site.text.valid and site.text.text) .. ' serial=' .. tostring(storage.pin_serial))""", mod=True)
+        # v0.14.5 (signs): the label is the site's name, no figures (the map carries names)
+        row("the 15 plates of Number One Works: one pin and one map label for the site (\"Company plates\", no figures), one pin per site in all",
+            "n1_pins=1 n1_texts=1" in pins and re.search(r'label=\{"toc-records\.map-site"\}', pins) is not None, pins)
+        # and the label stands clear of every site name the map shows (the signs on the map) and of
+        # every other site's label
+        clear = f.lua(REC + """
+local C = R.LABEL_CLEAR
+local names, labels, bad = {}, {}, {}
+for id, sg in pairs(storage.signs or {}) do
+  if sg.chart and sg.entity and sg.entity.valid then names[#names + 1] = {id = id, p = sg.entity.position} end
+end
+for at, site in pairs(R.state().sites or {}) do
+  if site.text and site.text.valid then labels[#labels + 1] = {id = at, p = site.text.target.position} end
+end
+local function near(a, b) return math.abs(a.x - b.x) < C.x and math.abs(a.y - b.y) < C.y end
+for i, l in ipairs(labels) do
+  for _, n in ipairs(names) do if near(l.p, n.p) then bad[#bad + 1] = l.id .. '~' .. n.id end end
+  for j = i + 1, #labels do if near(l.p, labels[j].p) then bad[#bad + 1] = l.id .. '~' .. labels[j].id end end
+end
+rcon.print('labels=' .. #labels .. ' names=' .. #names .. ' overlaps=' .. #bad .. ' ' .. table.concat(bad, ','))""", mod=True)
+        row("every site's map label clear of the site names on the map and of the other labels",
+            "overlaps=0" in clear and "labels=0" not in clear, clear)
+        # review of v0.14.4: a site's pin the player takes off the map stays off (it came back every 10 s)
+        gone = f.lua(REC + """local site = R.state().sites['number-one']
+local had = site.tag ~= nil and site.tag.valid
+if had then site.tag.destroy() end
+rcon.print('had=' .. tostring(had))""", mod=True)
+        f.run_ticks(30 * 60)
+        back = f.lua(REC + """local site = R.state().sites['number-one']
+local n = 0
+for _, t in pairs(game.forces.player.find_chart_tags(game.surfaces['toc-valley'], {{2380, 380}, {2460, 450}})) do
+  if t.icon and (t.icon.type == nil or t.icon.type == 'item') then n = n + 1 end
+end
+rcon.print('pins=' .. n .. ' seen=' .. tostring(site.seen ~= nil) .. ' label=' .. tostring(site.text and site.text.valid))""", mod=True)
+        row("Number One's pin taken off the map stays off, its label stays",
+            "had=true" in gone and "pins=0 seen=true label=true" in back, gone + " " + back)
 
         errs = "\n".join(l for l in f.errors().splitlines() if "[toc signals]" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")

@@ -34,6 +34,7 @@ M.is_water = is_water
 
 M.SHOAL = "toc-shoal"
 M.SEA = "toc-ermita-deep-water"
+M.COMPANY_WATER = "toc-company-water"   -- looks like water, takes no landfill (data.lua)
 M.CAUSEWAY_HW = layout.causeway.half_width
 
 -- Lay an old line on the generated ground: a stone-path trackbed; where it crosses water
@@ -88,9 +89,10 @@ local function clip(b, area)
   if i.left_top.x < i.right_bottom.x and i.left_top.y < i.right_bottom.y then return i end
 end
 
--- Clear a box of trees, rocks and cliffs; with `dry`, any water in it also becomes grass.
+-- Clear a box of trees, rocks and cliffs; with `dry`, any water in it also becomes grass
+-- (or the tile `dry` names: the Company's made ground under a staithe or a quay).
 -- Only ruin footprints are made dry (the seed tool already keeps them on land), so no
--- straight-edged cut ever shows in a coast.
+-- straight-edged cut ever shows in a coast, except where the Company built out into the sea.
 function M.clear_box(surface, area, b, circle, centre, dry)
   local i = clip(b, area)
   if not i then return end
@@ -103,7 +105,9 @@ function M.clear_box(surface, area, b, circle, centre, dry)
     for y = math.floor(i.left_top.y), math.ceil(i.right_bottom.y) - 1 do
       if not circle or lib.dist({x = x + 0.5, y = y + 0.5}, centre) <= circle then
         local t = surface.get_tile(x, y)
-        if is_water(t.name) then tiles[#tiles + 1] = {name = "grass-2", position = {x, y}} end
+        if is_water(t.name) then
+          tiles[#tiles + 1] = {name = type(dry) == "string" and dry or "grass-2", position = {x, y}}
+        end
       end
     end
   end
@@ -123,10 +127,56 @@ local RAIL_BB = bbox(layout.old_rail, M.CAUSEWAY_HW + 9)
 local CLEAR = M.clear_boxes(layout.ruins, 6)
 local DRY = M.clear_boxes(layout.ruins, 0)
 
+-- Memory of which chunks a part of the terrain has shaped (storage.shaped[part]), so ores are
+-- never placed twice (acts III and IV; act II keeps its own in storage.act2).
+function M.memo(part, area)
+  storage.shaped = storage.shaped or {}
+  storage.shaped[part] = storage.shaped[part] or {}
+  local key = math.floor(area.left_top.x / 32) .. "," .. math.floor(area.left_top.y / 32)
+  if storage.shaped[part][key] then return true end
+  storage.shaped[part][key] = true
+  return false
+end
+
+-- Has anything of the player force been built in this area? (characters do not count; on an
+-- older save that is the player's own work, so the terrain leaves the chunk alone)
+function M.player_built(surface, area)
+  for _, e in pairs(surface.find_entities_filtered{area = area, force = "player"}) do
+    if e.valid and e.type ~= "character" then return true end
+  end
+  return false
+end
+
+-- Outside the Valley's edges (terrain.lua, T.BOUNDS) the ground is the void, as it was when
+-- the map was 4000 x 2500: the game's map is centred on (0, 0) and now reaches further west
+-- and north than the Valley does. Returns true when the whole chunk is outside.
+function M.void_outside(surface, area)
+  local lt, rb = area.left_top, area.right_bottom
+  local B = TR.BOUNDS
+  if lt.x >= B.x1 and rb.x <= B.x2 and lt.y >= B.y1 and rb.y <= B.y2 then return false end
+  local tiles, all = {}, true
+  for x = lt.x, rb.x - 1 do
+    for y = lt.y, rb.y - 1 do
+      if TR.outside(x + 0.5, y + 0.5) then
+        tiles[#tiles + 1] = {name = "out-of-map", position = {x, y}}
+      else
+        all = false
+      end
+    end
+  end
+  if #tiles == 0 then return false end
+  for _, e in pairs(surface.find_entities_filtered{area = area}) do
+    if e.valid and e.type ~= "character" and TR.outside(e.position.x, e.position.y) then e.destroy() end
+  end
+  surface.set_tiles(tiles, true, true, true)
+  return all
+end
+
 function M.on_chunk_generated(event)
   local surface = event.surface
   if not (surface and surface.valid and surface.name == lib.SURFACE) then return end
   local area = event.area
+  if M.void_outside(surface, area) then return end
 
   for _, e in pairs(surface.find_entities_filtered{area = area, type = {"resource", "unit-spawner", "turret", "unit"}}) do
     if e.valid then e.destroy() end

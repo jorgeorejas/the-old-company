@@ -22,7 +22,7 @@ for _, ver in ipairs({"2.0.77", "2.1.27"}) do
     ["constant-combinator"] = {["constant-combinator"] = {type="constant-combinator", name="constant-combinator"}},
     lamp = {["small-lamp"] = {type="lamp", name="small-lamp", picture_off={}, picture_on={}}},
     ["infinity-pipe"] = {["infinity-pipe"] = {type="infinity-pipe", name="infinity-pipe", hidden=true}},
-    tile = {deepwater = {type="tile", name="deepwater", autoplace={}, collision_mask={layers={water_tile=true}}}, ["water-shallow"] = {type="tile", name="water-shallow", collision_mask={layers={water_tile=true, floor=true}}}, ["dirt-7"] = {type="tile", name="dirt-7"}},
+    tile = {deepwater = {type="tile", name="deepwater", autoplace={}, collision_mask={layers={water_tile=true}}}, ["water-shallow"] = {type="tile", name="water-shallow", collision_mask={layers={water_tile=true, floor=true}}}, ["dirt-7"] = {type="tile", name="dirt-7"}, water = {type="tile", name="water", autoplace={}, collision_mask={layers={water_tile=true, player=true}}}},
     planet = {nauvis = {type="planet", name="nauvis", map_gen_settings={}}},
     furnace = {["stone-furnace"] = {type="furnace", name="stone-furnace", next_upgrade="steel-furnace", energy_source={type="burner", fuel_categories={"chemical"}}}},
     ["storage-tank"] = {["storage-tank"] = {type="storage-tank", name="storage-tank", fluid_box={pipe_connections={}}}},
@@ -88,4 +88,6 @@ end
 
 print("rail mask:", data.raw["straight-rail"]["straight-rail"].collision_mask.layers.toc_slope, "concrete cond:", data.raw.item.concrete.place_as_tile.condition.layers.toc_slope,
   "kiln:", data.raw.furnace["toc-lime-kiln"].energy_source.type, "shaft conns:", #data.raw["storage-tank"]["toc-flooded-shaft"].fluid_box.pipe_connections,
-  "slope:", data.raw.tile["toc-valley-slope"].collision_mask.layers.toc_slope, "brickwork:", data.raw.technology["toc-company-brickwork"] ~= nil)
+  "slope:", data.raw.tile["toc-valley-slope"].collision_mask.layers.toc_slope, "brickwork:", data.raw.technology["toc-company-brickwork"] ~= nil,
+  "company water:", data.raw.tile["toc-company-water"] and data.raw.tile["toc-company-water"].collision_mask.layers.toc_slope == true
+    and data.raw.tile["toc-company-water"].autoplace == nil)

@@ -7,13 +7,16 @@
 local MESSAGES = require("scripts.radio-messages")
 
 local LINES = {
-  m19 = {n = 19},
+  m19 = {n = 19, reveal = {"hollowcross"}, pin = {"hollowcross"}},
   m20 = {n = 20, urgent = true},
   xS2 = {n = "new", urgent = true},
   xS3 = {n = "new", urgent = true},
   xS4 = {n = "new", urgent = true},
-  xT1 = {n = "new", reveal = {"tallymans-crossing"}},
-  xT2 = {n = "new", reveal = {"tallymans-crossing"}},
+  xT1 = {n = "new", reveal = {"tallymans-crossing"}, pin = {"tallymans-crossing"}},
+  xT2 = {n = "new", reveal = {"tallymans-crossing"}, pin = {"tallymans-crossing"}},
+  -- Halfway Loop's stuck hints (act III, apuesta, 18 Dec 2026, Claude, docs/acto3.md)
+  xH1 = {n = "new", reveal = {"halfway-loop"}},
+  xH2 = {n = "new"},
 }
 for id, m in pairs(LINES) do
   if MESSAGES[id] == nil then MESSAGES[id] = m end

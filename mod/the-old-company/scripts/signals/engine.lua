@@ -164,17 +164,20 @@ local function make_ctx(surface, R)
     end
     return e
   end
-  function ctx.label(text, x, y, scale, color)
+  -- A Company sign by the line (a name, a direction, or a story clue's plaque: scripts/signs.lua),
+  -- never words in the air.
+  function ctx.sign(text, x, y)
     local pos = abs(R, x, y)
-    R.renders[#R.renders + 1] = draw("draw_text", {text = text, surface = surface, target = pos,
-      color = color or {0.85, 0.8, 0.7, 0.9}, scale = scale or 1.5, alignment = "center", vertical_alignment = "middle"})
+    lib.sign(surface, text, pos)
     return pos
   end
   -- The ruin's track becomes the player's (a reward): its rails and fixed signals can be
   -- taken up like any other.
   function ctx.hand_over()
     for _, e in pairs(R.entities) do
-      if e.valid and (e.type == "straight-rail" or e.type == "rail-signal" or e.type == "rail-chain-signal"
+      -- every kind of rail (Halfway Loop's loop and spurs bend), the signals and the buffers
+      if e.valid and (e.type == "straight-rail" or e.type == "curved-rail-a" or e.type == "curved-rail-b"
+          or e.type == "half-diagonal-rail" or e.type == "rail-signal" or e.type == "rail-chain-signal"
           or e.type == "wall") then
         set(e, "minable_flag", true)
         set(e, "destructible", true)
@@ -187,19 +190,19 @@ local function make_ctx(surface, R)
       x_scale = scale or 1, y_scale = scale or 1, orientation = orientation or 0,
       tint = tint or {0.6, 0.5, 0.4, 0.8}, render_layer = "object"})
   end
-  -- Rolling stock that never moves (a clue): ghost prototypes, rust coloured.
+  -- Rolling stock that never moves (a clue): ghost prototypes, rust coloured and opaque, engine and
+  -- wagons alike (fourth pass, 19 dic 2026, Claude: the wagons kept the ghosts' see-through tint
+  -- and read as glass on the rail).
   function ctx.dead_train(x, y, dir, wagons)
     local stock = {}
     local loco = ctx.make(GHOST_LOCO, x, y, dir, {force = "neutral"})
-    if loco then
-      set(loco, "color", {0.45, 0.3, 0.2, 0.9})
-      stock[#stock + 1] = loco
-    end
+    if loco then stock[#stock + 1] = loco end
     local v = M.dir_vector(dir)
     for i = 1, wagons or 0 do
       local w = ctx.make(GHOST_WAGON, x - v.x * 7 * i, y - v.y * 7 * i, dir, {force = "neutral"})
       if w then stock[#stock + 1] = w end
     end
+    M.rust(stock)
     for _, e in pairs(stock) do
       set(e, "operable", false)
       if e.train then set(e.train, "manual_mode", true) end
@@ -208,6 +211,13 @@ local function make_ctx(surface, R)
     return stock
   end
   return ctx
+end
+
+M.RUST = {0.42, 0.27, 0.17, 1}
+function M.rust(stock)
+  for _, e in pairs(stock or {}) do
+    if e.valid then set(e, "color", M.RUST) end
+  end
 end
 
 function M.dir_vector(dir)
@@ -220,22 +230,27 @@ end
 -- signal box display
 ---------------------------------------------------------------------------
 -- Fixed Company signals (block signals on the approaches, locked) hold no lever.
-local function count_signals(R)
+-- The signals that hold a lever, in the order they stand along the line (west to east, then
+-- north to south): every signal inside the ruin but the fixed ones.
+local function lever_signals(R)
   local s = surface_of(R)
-  if not s then return 0 end
-  local n
-  if R.dry then
-    n = 0
-    for _, e in pairs(s.find_entities_filtered{area = R.area, type = SIGNAL_TYPES}) do
-      if in_ruin(R, e.position) then n = n + 1 end
-    end
-  else
-    n = s.count_entities_filtered{area = R.area, type = SIGNAL_TYPES}
+  if not s then return {} end
+  local fixed = {}
+  for _, e in pairs(R.fixed or {}) do if e.valid then fixed[e.unit_number or 0] = true end end
+  local out = {}
+  for _, e in pairs(s.find_entities_filtered{area = R.area, type = SIGNAL_TYPES}) do
+    if e.valid and not fixed[e.unit_number or -1] and (not R.dry or in_ruin(R, e.position)) then out[#out + 1] = e end
   end
-  for _, e in pairs(R.fixed or {}) do
-    if e.valid and in_ruin(R, e.position) then n = n - 1 end
-  end
-  return n
+  table.sort(out, function(a, b)
+    if a.position.x ~= b.position.x then return a.position.x < b.position.x end
+    return a.position.y < b.position.y
+  end)
+  return out
+end
+M.lever_signals = lever_signals
+
+local function count_signals(R)
+  return #lever_signals(R)
 end
 
 -- Words for the box's hover: a train as the ruin shows it ("Company train 3 (northbound
@@ -296,6 +311,8 @@ local function update_hover(R, used)
   local d = diode.yellow
   if R.state == "awake" then
     now, d = {"toc-sig.awake"}, diode.green
+  elseif R.held then
+    now = {"toc-sig.hover-held"}
   elseif R.run and not R.run.failed then
     now = {"toc-sig.hover-testing", R.run.done, R.run.total}
   elseif R.status and R.status[1] == "toc-sig.changed" then
@@ -313,6 +330,20 @@ local function update_hover(R, used)
     end
     parts[#parts + 1] = " "
     parts[#parts + 1] = {"toc-sig.hover-levers", math.min(used, R.levers), R.levers}
+    -- where each of them is (round 9 read "1 of 4" and could not find the one left): the signal
+    -- holding each lever carries its number on the ground, and the hover says where it stands
+    local where = {""}
+    for i, e in ipairs(R.lever_list or {}) do
+      if i > 6 then break end
+      if e.valid then
+        if #where > 1 then where[#where + 1] = "; " end
+        where[#where + 1] = {"toc-sig.lever-at", i, place_words(R, e.position)}
+      end
+    end
+    if #where > 1 then
+      parts[#parts + 1] = " "
+      parts[#parts + 1] = {"toc-sig.hover-lever-list", where}
+    end
     local admits, needs = admits_words(R)
     if admits then
       parts[#parts + 1] = " "
@@ -333,25 +364,57 @@ local function refresh_box(R)
   if not s then return end
   local spec = SPECS[R.id]
   local bx, by = spec.box.x, spec.box.y
-  local used = count_signals(R)
+  local list = lever_signals(R)
+  local used = #list
+  R.lever_list = list
   local add = function(o) if o then R.box_renders[#R.box_renders + 1] = o end end
-  add(draw("draw_text", {text = {"toc-place." .. R.id}, surface = s, target = abs(R, bx, by - 3.2),
-    color = {0.95, 0.85, 0.7}, scale = 1.6, alignment = "center", vertical_alignment = "middle"}))
   if R.state ~= "awake" then
-    -- one small block per lever: red when a signal holds it, grey when free
-    for i = 1, R.levers do
-      local x = bx - (R.levers - 1) * 0.35 + (i - 1) * 0.7
-      local held = i <= used
-      add(draw("draw_rectangle", {surface = s, filled = true,
-        left_top = abs(R, x - 0.22, by - 2.3), right_bottom = abs(R, x + 0.22, by - 1.5),
-        color = held and {0.85, 0.28, 0.17, 0.95} or {0.35, 0.35, 0.35, 0.8}}))
+    -- the lever's number by each signal that holds one, on a number plate on a stake beside the
+    -- signal (as real signals carry their lever's number), on the side away from the track
+    -- (fourth pass, 19 dic 2026, Claude: bare number badges on a boulder or on the rail read as
+    -- debug ids; before that the words "Lever 1" in the air). The hover says where each is.
+    local face = lib.PROPS.numberplate and lib.PROPS.numberplate.face or {0, -0.48}
+    for i, e in ipairs(list) do
+      if i > R.levers then break end
+      local icon = "virtual-signal/signal-" .. i
+      if not helpers.is_valid_sprite_path(icon) then icon = "virtual-signal/signal-info" end
+      local p = e.position
+      local at = {p.x + 0.9, p.y + 0.3}
+      for _, d in ipairs({{0, -1.1}, {0, 1.3}, {-1.1, 0.3}, {1.1, 0.3}}) do
+        local q = {p.x + d[1], p.y + d[2]}
+        local rails = s.count_entities_filtered{position = q, radius = 0.8,
+          type = {"straight-rail", "curved-rail-a", "curved-rail-b", "half-diagonal-rail", "rail-signal", "rail-chain-signal"}}
+        if rails == 0 then at = q break end
+      end
+      add(lib.prop(s, "numberplate", at))
+      add(draw("draw_sprite", {sprite = icon, surface = s, target = {at[1] + face[1], at[2] + face[2]},
+        x_scale = 0.3, y_scale = 0.3, render_layer = "higher-object-under"}))
     end
-    add(draw("draw_text", {text = {"toc-sig.levers", math.min(used, R.levers), R.levers}, surface = s,
-      target = abs(R, bx, by + 1.6), color = {0.9, 0.9, 0.9}, scale = 1.1, alignment = "center"}))
   end
-  local status = R.status or {"toc-sig.idle"}
-  add(draw("draw_text", {text = status, surface = s, target = abs(R, bx, by + 2.4),
-    color = R.status_color or {0.75, 0.75, 0.7}, scale = 1.1, alignment = "center"}))
+  -- the box's name board (a Company sign). What the box is doing is its instruments: the lever
+  -- frame (a lever pulled over for each signal holding one) and the box's signal lamp (dark idle,
+  -- amber while a test runs, red when the last one failed, green awake); the words are on its
+  -- hover (update_hover). Second pass, 19 dic 2026, Claude: "Levers in use: 4 of 4 · Waiting for
+  -- the Company timetable" was a readout lettered under the box. Fourth pass: the frame, its
+  -- levers and the lamp are rendered props (they were flat rectangles and dots, a GUI widget).
+  lib.sign(s, {"toc-place." .. R.id}, abs(R, bx, by - 3.2))
+  local fy = by - 1.45
+  do
+    local lamp
+    if R.state == "awake" then lamp = {0.35, 0.9, 0.35, 1}
+    elseif R.report then lamp = {0.95, 0.2, 0.12, 1}
+    elseif R.run and not R.run.failed then lamp = {1, 0.7, 0.15, 1} end
+    local lx = R.state ~= "awake" and bx + math.min(R.levers, 6) * 0.35 + 0.55 or bx + 1.6
+    for _, o in pairs(lib.lamp(s, abs(R, lx, fy), lamp)) do add(o) end
+  end
+  if R.state ~= "awake" then
+    local n = math.max(1, math.min(6, R.levers))
+    add(lib.prop(s, "leverframe-" .. n, abs(R, bx, fy)))
+    for i = 1, n do
+      local x = bx - (n - 1) * 0.35 + (i - 1) * 0.7
+      add(lib.prop(s, i <= used and "lever-pulled" or "lever-back", abs(R, x, fy), {layer = "higher-object-under"}))
+    end
+  end
   update_hover(R, used)
 end
 
@@ -382,6 +445,8 @@ function M.place(surface, spec, origin)
     levers = spec.levers, state = "dormant", entities = {}, company_signals = {}, renders = {},
     area = {{origin.x + spec.area[1][1], origin.y + spec.area[1][2]}, {origin.x + spec.area[2][1], origin.y + spec.area[2][2]}},
     next_run_tick = game.tick + 5 * 60, runs = 0, fails = 0,
+    -- held: built but asleep, no test runs and no stuck clock until its act opens (M.release)
+    held = spec.held or nil,
   }
   st.ruins[spec.id] = R
   st.order[#st.order + 1] = spec.id
@@ -491,10 +556,8 @@ local function spawn(R, route, index, name)
   local records = build_schedule(R, route)
   pcall(function() train.schedule = {current = 1, records = records} end)
   set(train, "manual_mode", false)
-  local tag = draw("draw_text", {text = {"toc-sig.ghost-tag", index, route_name(R, name)}, surface = s, target = {entity = loco, offset = {0, -2.5}},
-    color = {0.75, 0.85, 0.95, 0.8}, scale = 1, alignment = "center"})
   return {id = train.id, train = train, loco = loco, stock = stock, route = name, index = index,
-    born = game.tick, wait = 0, stall = 0, done = false, tag = tag,
+    born = game.tick, wait = 0, stall = 0, done = false,
     exit = abs(R, route.path[#route.path].x, route.path[#route.path].y)}
 end
 
@@ -566,6 +629,8 @@ local function report(R, reason, where, who, entering)
     text = {"toc-sig.report-enter", t1, limit or 0, place}
   elseif reason == "wait" then
     text = {"toc-sig.report-wait", t1, limit or 0, place}
+  elseif reason == "alone" then
+    text = {"toc-sig.report-alone"}
   else
     text = {"toc-sig.report-jam", t1, place}
   end
@@ -606,13 +671,15 @@ local function fail(R, reason, where, who, entering)
     end
   end
   if where then
-    run.fx[#run.fx + 1] = draw("draw_text", {text = "✕", surface = s, target = where, color = {1, 0.3, 0.2},
-      scale = 4, alignment = "center", vertical_alignment = "middle", time_to_live = PAUSE_AFTER_FAIL})
+    -- where it went wrong: the game's warning sign, blinking (it was a red "✕" drawn as a word)
+    run.fx[#run.fx + 1] = draw("draw_sprite", {sprite = "utility/warning_icon", surface = s, target = where,
+      x_scale = 1.2, y_scale = 1.2, blink_interval = 30, time_to_live = PAUSE_AFTER_FAIL})
   end
   local limit = SPECS[R.id].limit_s
   local key
   if reason == "wait" then key = {"toc-sig.fail-wait", run.fail_limit or limit}
   elseif reason == "jam" then key = {"toc-sig.fail-jam"}
+  elseif reason == "alone" then key = {"toc-sig.fail-alone"}
   else key = {"toc-sig.fail-collision"} end
   set_status(R, key, {1, 0.45, 0.35})
   R.next_run_tick = game.tick + PAUSE_AFTER_FAIL
@@ -735,7 +802,41 @@ local function step_run(R)
       end
     end
   end
+  -- a line that must have its trains pass (Halfway Loop, since 0.11.3): count each eastbound and
+  -- westbound pair that went by each other where the track is double (round 9 took every middle
+  -- signal away, and the line ran one train at a time with the end signals as the token)
+  local mp = spec.must_pass
+  if mp then
+    run.passes = run.passes or 0
+    run.side = run.side or {}
+    run.counted = run.counted or {}
+    for _, A in pairs(run.trains) do
+      if A.route == mp.a and A.loco.valid then
+        for _, B in pairs(run.trains) do
+          if B.route == mp.b and B.loco.valid then
+            local k = A.index .. "/" .. B.index
+            local ax, bx = A.loco.position.x - R.ox, B.loco.position.x - R.ox
+            local side = ax < bx
+            local prev = run.side[k]
+            if prev ~= nil and prev ~= side and not run.counted[k] then
+              local mid = (ax + bx) / 2
+              if mid >= mp.x1 and mid <= mp.x2 then
+                run.passes = run.passes + 1
+                run.counted[k] = true
+              end
+            end
+            run.side[k] = side
+          end
+        end
+      end
+    end
+  end
   if run.next > #spec.timetable and #run.queued == 0 and next(run.trains) == nil then
+    if mp and run.passes < mp.count then
+      dlog(("[toc signals] %s run %d: %d passes in the loop, %d needed"):format(R.id, run.run_no, run.passes, mp.count))
+      fail(R, "alone")
+      return
+    end
     finish(R)
   end
 end
@@ -748,7 +849,7 @@ function M.on_tick()
   if not st then return end
   for _, id in ipairs(st.order) do
     local R = st.ruins[id]
-    if R and R.state ~= "awake" and SPECS[id] then
+    if R and R.state ~= "awake" and SPECS[id] and not R.held then
       if R.run and not (st.always_run or players_near(R, FAR)) then
         -- everyone has walked away: the test stops quietly and starts again when someone is back
         clear_run(R)
@@ -771,7 +872,7 @@ function M.on_second()
   for _, id in ipairs(st.order) do
     local R = st.ruins[id]
     local spec = SPECS[id]
-    if R and spec and R.state ~= "awake" then
+    if R and spec and R.state ~= "awake" and not R.held then
       if not R.found and players_near(R, 60) then R.found = game.tick end
       if R.found and spec.msgs and spec.msgs.hint20 and game.tick - R.found >= 20 * 3600 then
         enqueue(spec.msgs.hint20)
@@ -905,7 +1006,27 @@ function M.force_wake(id)
 end
 
 function M.ruins() return S().ruins, S().order end
+
+-- A ruin built asleep (spec.held: Halfway Loop until act III opens) starts its tests and its
+-- stuck clock. Returns true if it was held.
+function M.release(id)
+  local R = S().ruins[id]
+  if not (R and R.held) then return false end
+  R.held = nil
+  R.next_run_tick = game.tick + 5 * 60
+  refresh_box(R)
+  return true
+end
 function M.count_signals(R) return count_signals(R) end
+
+-- Every box drawn again (older saves, 0.14.5: the name board becomes a sign, the lever tags icons).
+function M.refresh_all()
+  for _, R in pairs(S().ruins or {}) do
+    if type(R) == "table" and R.box then pcall(refresh_box, R) end
+    -- a dead train from before the fourth pass: rust, not the ghosts' see-through tint
+    if type(R) == "table" and R.dead_trains then M.rust(R.dead_trains) end
+  end
+end
 
 -- Testing: do what a player would do (spec.solution: signals to take away and
 -- to place, relative to the origin), then restart the test.

@@ -124,6 +124,12 @@ end
 
 local function chain_name(r) return {"toc-record-chain." .. r.chain} end
 local function site_name(r) return {"toc-record-site." .. r.at} end
+-- which of a chain's plates: the year's mark, the best year or the last order
+local function mark_word(r)
+  if r.mark == 1 then return {"toc-records.mark-1"} end
+  if r.mark == 2 then return {"toc-records.mark-2"} end
+  return {"toc-records.mark-x"}
+end
 
 local function item_name(name)
   return {"?", {"item-name." .. name}, {"entity-name." .. name}}
@@ -203,27 +209,193 @@ end
 R.status_of = status_of
 
 local GOLD = {1, 0.82, 0.35, 1}
-local GREY = {0.85, 0.8, 0.7, 0.9}
+
+-- Each plate is a bronze plaque with its chain's item on the face, the game's icon at the size
+-- of the game's own (second pass, 19 dic 2026, Claude: the chain and the Company's figure painted
+-- over a combinator read as debug text, and the figures overlapped). No words: the chain, the
+-- Company's figure and the player's own are on the plate's hover and in the Ledger. A check over
+-- it in Alt-mode once beaten.
+local function draw_marks(surface, r, p)
+  lib.destroy_render(p.icon); lib.destroy_render(p.check)
+  lib.destroy_render(p.name_letters); lib.destroy_render(p.figure_letters)
+  p.icon, p.check, p.name_letters, p.figure_letters, p.fig_shown = nil, nil, nil, nil, nil
+  if p.state == "covered" or p.state == "absent" or not p.at then return end
+  local target = p.entity and p.entity.valid and {entity = p.entity, offset = {0, -0.83}} or {p.at.x, p.at.y - 0.83}
+  local sprite = "item/" .. r.item
+  local okv, valid = pcall(function() return helpers.is_valid_sprite_path(sprite) end)
+  if okv and valid then
+    p.icon = lib.draw("draw_sprite", {sprite = sprite, surface = surface, target = target, x_scale = 0.5, y_scale = 0.5})
+  end
+  if p.state == "beaten" then
+    p.check = lib.draw("draw_sprite", {sprite = "virtual-signal/signal-check", surface = surface,
+      target = {p.at.x, p.at.y - 1.7}, x_scale = 0.4, y_scale = 0.4, only_in_alt_mode = true})
+  end
+end
+
+-- Saves from before this pass: the painted chain and figure go, each plate gets its face.
+function R.after_signs()
+  local surface = lib.surface()
+  if not surface then return end
+  for _, r in ipairs(LIST) do
+    local p = storage.records and storage.records.plates and storage.records.plates[r.id]
+    if p then draw_marks(surface, r, p) end
+  end
+end
+
+-- One pin and one map label per site, not per plate (v0.14.4, apuesta, 19 Dec 2026, Claude, after
+-- blind round 12: fifteen plates at Number One Works made thirty pins and labels on the map, and the
+-- goal's pin was lost among them). The pin goes once a player has stood by the site (the plates are
+-- found); the label stays: one plate's figure, or how many plates and how many beaten.
+R.SEEN = 40 -- tiles from a site's nearest plate: the site is seen, its pin goes
+
+local function sites()
+  local s = S()
+  s.sites = s.sites or {}
+  return s.sites
+end
+
+local function site_plates(at)
+  local out = {}
+  for _, r in ipairs(LIST) do
+    local p = P(r.id)
+    if r.at == at and p.shown and p.at then out[#out + 1] = {r = r, p = p} end
+  end
+  return out
+end
+
+-- The site's pin, once the ground under it is charted (charting takes a few ticks: until then the
+-- game refuses the tag, and the records' tick tries again).
+local function site_pin(surface, site)
+  -- a pin the player took off the map stays off (review of v0.14.4: it came back every 10 s)
+  if site.tag and not site.tag.valid and not site.seen then site.seen, site.tag = game.tick, nil end
+  if site.seen or (site.tag and site.tag.valid) or not (site.pos and site.item) then return end
+  local f = force()
+  if not site.charted then
+    site.charted = true
+    pcall(f.chart, surface, {{site.pos.x - 16, site.pos.y - 16}, {site.pos.x + 16, site.pos.y + 16}})
+  end
+  local ok, tag = pcall(f.add_chart_tag, surface, {position = site.pos, icon = {type = "item", name = site.item}})
+  if ok and tag then
+    site.tag = tag
+    storage.pin_serial = (storage.pin_serial or 0) + 1
+  end
+end
+
+-- Where the site's label goes on the map: under its pin, or above it, or further off, wherever no
+-- site sign shown on the map (lib.sign chart) has its name: one clean label, never over another
+-- (a name on the map is about 12 tiles wide and 4 high at the map's usual zoom).
+local MAP_GREY = {0.85, 0.8, 0.7, 0.9}
+R.LABEL_CLEAR = {x = 12, y = 4}
+local function label_at(site)
+  local named = {}
+  for _, sg in pairs(storage.signs or {}) do
+    if sg.chart then
+      local e = sg.entity
+      local q = (e and e.valid) and e.position or (sg.pos and {x = sg.pos[1], y = sg.pos[2]})
+      if q then named[#named + 1] = q end
+    end
+  end
+  local first
+  for _, dy in ipairs({3, -3, 6, -6, 9, -9}) do
+    local c = {x = site.pos.x, y = site.pos.y + dy}
+    first = first or c
+    local clear = true
+    for _, q in ipairs(named) do
+      if math.abs(q.x - c.x) < R.LABEL_CLEAR.x and math.abs(q.y - c.y) < R.LABEL_CLEAR.y then clear = false break end
+    end
+    if clear then return c end
+  end
+  return first
+end
+R.label_at = label_at
+
+local function site_mark(at)
+  local list = site_plates(at)
+  if #list == 0 then return end
+  local surface = lib.surface()
+  if not surface then return end
+  local st = sites()
+  local site = st[at] or {}
+  st[at] = site
+  if not site.pos then
+    -- the middle of every plate the site has in the world (covered ones too), not only those found
+    local x, y, n = 0, 0, 0
+    for _, r in ipairs(LIST) do
+      local p = P(r.id)
+      if r.at == at and p.at then x, y, n = x + p.at.x, y + p.at.y, n + 1 end
+    end
+    site.pos = {x = x / n, y = y / n}
+  end
+  site.item = list[1].r.item
+  site_pin(surface, site)
+  -- a name, as every site's name on the map is (v0.14.5, apuesta, 19 dic 2026, Claude: the map
+  -- carries names, no figures; each plate's figure is on its hover, how many are found and beaten in
+  -- the Ledger). One plate or several, the same words.
+  local spot = label_at(site)
+  if site.text and site.text.valid and site.label_at and lib.dist(site.label_at, spot) < 0.5 then return end
+  lib.destroy_render(site.text)
+  site.label_at = spot
+  site.text = lib.draw("draw_text", {text = {"toc-records.map-site"}, surface = surface, target = spot,
+    color = MAP_GREY, scale = 6, alignment = "center", vertical_alignment = "middle", render_mode = "chart"})
+end
+
+-- Every 10 s: a site's pin goes once a player has stood within R.SEEN tiles of one of its plates.
+local function near_site(at, pos)
+  for _, r in ipairs(LIST) do
+    local p = P(r.id)
+    if r.at == at and p.at and lib.dist(pos, p.at) <= R.SEEN then return true end
+  end
+  return false
+end
+
+local function sites_seen()
+  local surface = lib.surface()
+  if not surface then return end
+  for at, site in pairs(sites()) do
+    site_pin(surface, site)
+    if not site.seen and site.pos then
+      for _, player in pairs(game.connected_players) do
+        if player.surface == surface and near_site(at, player.position) then
+          site.seen = game.tick
+          if site.tag and site.tag.valid then site.tag.destroy() end
+          site.tag = nil
+          break
+        end
+      end
+    end
+  end
+end
+
+-- An older save (until 0.14.3): a pin and a label per plate; from here, one per site.
+local function sites_migrate()
+  local s = S()
+  if (s.sites_version or 0) >= 1 then return end
+  s.sites_version = 1
+  local touched = {}
+  for _, r in ipairs(LIST) do
+    local p = P(r.id)
+    -- p.tagged: a save of the signs branch before 0.14.5 (a pin per plate, no map text)
+    if p.tag ~= nil or p.chart_text ~= nil or p.tagged then
+      p.shown = true
+      touched[r.at] = true
+      pcall(function() if p.tag and p.tag.valid then p.tag.destroy() end end)
+      lib.destroy_render(p.chart_text)
+      p.tag, p.chart_text, p.tagged = nil, nil, nil
+    end
+  end
+  for at in pairs(touched) do site_mark(at) end
+end
+R.sites_migrate = sites_migrate
 
 local function refresh(r, p)
   if p.entity and p.entity.valid then
     lib.set(p.entity, "custom_status", status_of(r, p))
   end
-  if p.text2 and p.state ~= "covered" then
-    pcall(function()
-      if p.state == "beaten" then
-        p.text2.text = {"toc-records.plate-beaten", num(p.best)}
-        p.text2.color = GOLD
-      else
-        p.text2.text = {"toc-records.plate-you", num(p.last), num(p.best)}
-      end
-    end)
+  if p.state == "beaten" and not (p.check and p.check.valid) then
+    local surface = lib.surface()
+    if surface then draw_marks(surface, r, p) end
   end
-  if p.chart_text then
-    pcall(function()
-      p.chart_text.text = p.state == "beaten" and {"toc-records.map-beaten"} or {"toc-records.map-label", figure(r, p)}
-    end)
-  end
+  if p.shown then site_mark(r.at) end
 end
 
 ---------------------------------------------------------------------------
@@ -271,19 +443,6 @@ local function place_entity(surface, r, p, name)
   return e
 end
 
-local function draw_texts(surface, r, p)
-  lib.destroy_render(p.text0); lib.destroy_render(p.text1); lib.destroy_render(p.text2)
-  local at = p.at
-  -- three short lines, not one long one: the Ermita Halt plates stand 6 tiles apart
-  p.text0 = lib.draw("draw_text", {text = chain_name(r), surface = surface, target = {at.x, at.y - 2.2}, color = GREY,
-    scale = 1.1, alignment = "center", vertical_alignment = "middle"})
-  p.text1 = lib.draw("draw_text", {text = {"toc-records.plate-figure", figure(r, p), r.year},
-    surface = surface, target = {at.x, at.y - 1.65}, color = GREY, scale = 0.9,
-    alignment = "center", vertical_alignment = "middle"})
-  p.text2 = lib.draw("draw_text", {text = "", surface = surface, target = {at.x, at.y - 1.15}, color = GREY,
-    scale = 0.9, alignment = "center", vertical_alignment = "middle"})
-end
-
 -- a covered plate: there, under soot, not counting
 local function cover(r, p)
   local surface = lib.surface()
@@ -302,7 +461,7 @@ function R.uncover(id)
   p.state = "counting"
   p.uncovered_tick = game.tick
   p.last, p.best = 0, 0
-  draw_texts(surface, r, p)
+  draw_marks(surface, r, p)
   local s = S()
   s.announce[#s.announce + 1] = id
   s.announce_tick = s.announce_tick or game.tick
@@ -335,19 +494,12 @@ function R.build_wall(surface)
     local w = lib.make(surface, "stone-wall", {x, WALL.y}, nil, "neutral")
     if w then lib.lock(w) end
   end
-  lib.label(surface, {"toc-records.halt-wall"}, {WALL.label.x, WALL.label.y}, 1.2)
+  lib.sign(surface, {"toc-records.halt-wall"}, {WALL.label.x, WALL.label.y})
 end
 
 local function show_tag(r, p)
-  local surface = lib.surface()
-  if not (surface and p.at) or p.chart_text then return end
-  local f = force()
-  pcall(f.chart, surface, {{p.at.x - 16, p.at.y - 16}, {p.at.x + 16, p.at.y + 16}})
-  local ok, tag = pcall(f.add_chart_tag, surface, {position = p.at, icon = {type = "item", name = r.item}})
-  if ok and tag then p.tag = tag end
-  p.chart_text = lib.draw("draw_text", {text = {"toc-records.map-label", figure(r, p)}, surface = surface,
-    target = {p.at.x, p.at.y + 3}, color = GREY, scale = 6, alignment = "center",
-    vertical_alignment = "middle", render_mode = "chart"})
+  if not p.at or p.shown then return end
+  p.shown = true
   refresh(r, p)
 end
 
@@ -428,8 +580,9 @@ local function announce()
   for _, id in ipairs(s.announce) do
     local r = BY_ID[id]
     if r then
+      -- with the plate's mark (v0.14.3): two plates of one chain read as two different plates
       parts[#parts + 1] = {#parts == 1 and "toc-records.uncovered-one" or "toc-records.uncovered-next",
-        chain_name(r), site_name(r)}
+        chain_name(r), mark_word(r), site_name(r)}
       show_tag(r, P(id))
     end
   end
@@ -458,14 +611,12 @@ function R.tick()
       p.best = math.max(p.best or 0, v)
       if r.mark == "x" and p.best >= 0.5 * r.rate and not p.half_seen then
         p.half_seen = true
-        if p.text1 then pcall(function()
-          p.text1.text = {"toc-records.plate-figure", figure(r, p), r.year}
-        end) end
       end
       if v >= r.rate then R.beat(r.id) else refresh(r, p) end
     end
   end
   announce()
+  sites_seen()
   for _, player in pairs(game.connected_players) do
     local f = player.gui.screen.toc_ledger
     if f and f.valid then R.update(player) end
@@ -489,11 +640,22 @@ function R.setup()
     -- a plate that is gone from the world (removed in the editor, a broken older version): back
     if p.state ~= "absent" and not (p.entity and p.entity.valid) then
       place_entity(surface, r, p, p.state == "covered" and "toc-record-plate-covered" or "toc-record-plate")
-      if p.state ~= "covered" then draw_texts(surface, r, p) end
+      draw_marks(surface, r, p)
+      refresh(r, p)
+    end
+    -- 0.14.5: the plate's lines are painted in the house style (draw_marks); the old text objects
+    -- went with every other word in the air (lib.migrate_world_text). Its pin and map text, if any,
+    -- become the site's (sites_migrate, below)
+    p.text0, p.text1, p.text2 = nil, nil, nil
+    if p.entity and p.entity.valid and p.state ~= "covered" and not (p.name_letters and p.name_letters.valid) then
+      draw_marks(surface, r, p)
       refresh(r, p)
     end
   end
   s.version = math.max(s.version or 1, 1)
+  sites_migrate()
+  -- every site's label as this version draws it (an older save's went with the words in the air)
+  for at in pairs(sites()) do site_mark(at) end
   -- the wall's covered plates now, and in an older save every plate whose ruin already woke
   -- (quietly: one chat line for them all, once the start guide is over; no radio)
   R.tick()
@@ -536,12 +698,6 @@ local function add(parent, spec) return lib.add_el(parent, spec) end
 function R.close(player)
   local f = player.gui.screen.toc_ledger
   if f and f.valid then f.destroy() end
-end
-
-local function mark_word(r)
-  if r.mark == 1 then return {"toc-records.mark-1"} end
-  if r.mark == 2 then return {"toc-records.mark-2"} end
-  return {"toc-records.mark-x"}
 end
 
 local function row(tbl, r, p, focus)
@@ -643,6 +799,15 @@ function R.fill(player, focus)
     end
   end
   if not any then add(pane, {type = "label", name = "toc_ledger_empty", caption = {"toc-records.empty"}}) end
+  -- the first ship to Nauvis (the epilogue's victory, v0.13.1): the same line as its plate
+  local ep = storage.epilogue
+  if ep and ep.won then
+    local m = math.floor(ep.won / 3600)
+    local h = add(pane, {type = "label", name = "toc_ledger_first_ship", style = "caption_label",
+      caption = {"toc-ending.ledger-line", string.format("%d:%02d", math.floor(m / 60), m % 60),
+        {"toc-ending.ending-" .. (ep.ending == "finish" and "finish" or "villages")}}})
+    pcall(function() h.style.top_margin = 8 end)
+  end
   if focus_el then pcall(pane.scroll_to_element, focus_el) end
 end
 

@@ -1,6 +1,6 @@
 # Diario de creación de The Old Company
 
-Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (18 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (19 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
 
 Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
 
@@ -277,6 +277,110 @@ Lo único que cambió al juntarlas: `records` daba la placa de Emsbach y `rail-1
 
 Pruebas tras juntar: `locale_check` sin problemas, `control_test2`, `data_test` y `keys_test` bien, `e2e_records` 9/9, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_gui` 23/23, `e2e_playthrough` 123/123 (las metas cuentan «4 de 10»), `e2e_soak` 6/6.
 
+## 18 dic: la octava ronda y el inicio por capítulos (v0.10.1)
+
+Un veterano jugó v0.10.0 a ciegas de punta a punta: acto I en 1:13, meta 5 de 10 del acto II a las 3:34 ([pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-8-un-veterano-de-punta-a-punta-v0100)). Lo que salió, en la rama `polish8` (todas apuestas de Claude, en [decisiones.md](../decisiones.md)): aviso de corriente; las preguntas de Morwen abren la radio y lo dicen; las líneas «mientras tanto» al día; etapa 3 a 60 de carbón y 40 ladrillos, anunciada antes; media Confianza en la etapa 3 y puente a 4.000; oficina de dibujo en cada pueblo para las patentes; marcas en el mapa de lo que nombra la radio.
+
+Para la Confianza se miraron las cifras antes de decidir: dos pueblos surtidos llegan a la etapa 3 con unos 5.400 (las etapas 1 y 2 no cambian), así que bajar solo la etapa 3 no basta para que el puente cueste algo; por eso también sube a 4.000. Lo que sobre queda para las obras de los actos III y IV, que hay que repreciar. Para los viajes a investigar se descartó pagar packs con Confianza (Jorge decidió que no se cambia por objetos) y se eligió algo de la historia: la oficina donde la Compañía dibujaba sus patentes.
+
+El arnés aprendió a empezar en un capítulo: `play new PARTIDA --chapter act3` empieza en el acto III con los actos I y II hechos por un guion que actúa como un jugador (`tools/factorio/chapter.py`). Factorio no guarda durante una prueba, así que el capítulo se construye en un servidor sin ventana y se guarda; cada turno lo carga con `--test-save`. Dos cosas que hubo que averiguar: un servidor sin la carpeta `saves` se cae al guardar, y una partida guardada tras `run_ticks` queda en pausa (`tick_paused`), así que al cargarla con `--test-save` los ticks no corrían y el conductor nunca empezaba. Construir el capítulo tarda unos 2,5 min; cada turno desde él, unos 2 s.
+
+Pruebas: `locale_check` sin problemas (544 claves), `control_test2`, `data_test` y `keys_test` bien, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 23/23, `e2e_soak` 6/6, `e2e_playthrough` 123/123. Partida de v0.10.0 (Grindle Row y Low Kessick en la etapa 2, 1.500 de Confianza) cargada con v0.10.1: las dos oficinas aparecen, el puente pide 4.000, la patente 50 unidades, sin errores.
+
+![La oficina de dibujo junto al almacén de Grindle Row](../../art/screens/polish8/drawing-office.png) ![Morwen pregunta; la radio sale delante con sus dos respuestas](../../art/screens/polish8/morwen-asks.png)
+
+## 18 dic: el terreno de la costa (v0.10.2)
+
+Tramo 7 del orden de construcción, en la rama `act3`: el suelo de los actos III y IV y un solo horneado del mapa, antes de ninguna ruina. Las páginas de los actos III y IV se habían medido el 17 dic con la elevación de Nauvis; al leer las casillas que genera el juego salieron diferencias que la elevación no ve. La barra de Saltmouth es agua normal, no un bajío que se pise. La orilla oeste del promontorio está 50 casillas más al este de lo apuntado. El apeadero de Marrow Bank, dos pozos de crudo y parte del cargadero y del muelle caían en el agua. Y en un rincón del atraque del cargadero asomaba un banco de arena. Las tres primeras se arreglaron moviendo el sitio, la del cargadero y el muelle con terreno ganado al mar, y la del atraque dragándolo ([acto3.md](../acto3.md#terreno-en-el-juego-v0102)).
+
+El riesgo de la marisma se cumplió: en Factorio 2.1 ni el agua poco profunda ni el barro admiten una bomba de crudo. Se tomó la salida que ya preveía la página, tierra mojada con charcas.
+
+Para cerrar el estuario primero se probó a cambiar su agua por el agua profunda propia del mod. Funcionaba, pero en la captura se veía un borde recto donde terminaba la caja. Se cambió por una copia del agua normal que no admite relleno: no deja borde.
+
+El mapa de Factorio va siempre centrado en (0, 0), y el promontorio de Number One Works quedaba fuera de los 4000 × 2500 de antes. Se ensanchó a 5760 × 2700 y el mod convierte en vacío lo que sobra al oeste y al norte. Las partidas viejas reciben la costa al actualizar. El horneado pasó a 10.224 chunks y 8,6 MB, y hubo que generarlo por columnas porque de una vez se pasaba del tiempo de espera de RCON.
+
+El plano del Valle se redibujó hasta la costa, sin nombres nuevos, a partir de una vista del mapa guardado. Capturas: [`art/screens/act3-terrain/`](../../art/screens/act3-terrain/).
+
+| Viaducto roto y estuario | La costa: marisma, barra, islote y promontorio |
+| --- | --- |
+| ![Viaducto](../../art/screens/act3-terrain/viaduct.png) | ![Costa](../../art/screens/act3-terrain/coast.png) |
+
+Pruebas: `locale_check` sin problemas, `control_test2` y `data_test` bien, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_act3` 14/14 (nuevo, sección del terreno), `e2e_playthrough` 123/123, `e2e_soak` 6/6.
+
+## 18 dic: la entrada del acto III (v0.11.0)
+
+Tramo 8 del orden de construcción, en la rama `act3`. Al despertar el pozo Maestro se rehace el viaducto del estuario y la vía vieja llega hasta un tope antes de Halfway Loop. Halfway Loop, la ruina de señales que ya estaba en el patio, pasa a la costa acortada de 562 a 400 casillas, y se construye dormida hasta que se abre el acto. Para eso el motor de señales ganó un estado nuevo, «dormida», con su texto en la caseta.
+
+Las cifras acortadas de la página no caían en los centros impares de las vías y hubo que moverlas una casilla. Con eso falla como la dejó la Compañía y despierta con la solución de siempre, tanto en el patio como en la costa.
+
+Los dos pueblos de la entrada salen de `village.lua` con dos manías nuevas. La flota de Saint Orrin hace que el pueblo gaste el triple durante 10 min de cada 40. Marrow Bank lleva las cuentas: apunta la Confianza y la paga cada 20 min con un 10 % más. Todos los pueblos tienen ahora una etapa 4 de engranajes y motores.
+
+La radio llega a m30. El primer tren del jugador en Saint Orrin es el giro de Morwen («I'm not a recording»): la cabecera de la radio pasa a «LIVE».
+
+La ventana de metas tiene su primer capítulo aparte: el del acto III es una lista y no una fila de pasos. Sale al acabar el acto II, o antes si el jugador cruza el viaducto con metas del acto II abiertas.
+
+| El viaducto rehecho, con su tope | Saint Orrin, etapa 1 |
+| --- | --- |
+| ![Viaducto](../../art/screens/act3-entry/viaduct.png) | ![Saint Orrin](../../art/screens/act3-entry/saint-orrin.png) |
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_signals halfway-loop` 7/7; `e2e_act3` 27/27, con la sección nueva de la entrada (13 comprobaciones); `e2e_playthrough` 127/127, ampliado hasta Halfway Loop en la costa. Capturas: [`art/screens/act3-entry/`](../../art/screens/act3-entry/).
+
+Una revisión a fondo antes de guardar encontró cuatro cosas. Las vías del viaducto se podían desmontar aunque la página decía que no; ahora están bloqueadas, como la calzada del plano inclinado. La caseta de Halfway Loop quedaba dentro de un bosquecillo, sin verse ni poder llegar a ella; ahora tiene un claro y un paso hasta la vía. La meta «Cross to Saltmouth» decía que se podía cruzar en tren, y el tren no pasa del tope; ahora dice que se cruza a pie y por qué. Y `e2e_gui` esperaba dos ruinas en el patio de señales, cuando Halfway Loop ya está en la costa.
+
+También se añadieron pruebas: las variantes a y b de m28 y m30, que la radio sigue LIVE tras guardar y cargar, `/toc-goto halfway` en `e2e_gui` y la entrada del acto III en `e2e_soak`. Dos partidas de v0.10.2 cargaron con v0.11.0 sin errores. En una, con el Maestro despierto, el acto se abre al cargar; en la otra, del escenario real, todo queda dormido. Las capturas con interfaz (la ventana de metas y la radio LIVE) no se pudieron sacar: el cliente no escribía la imagen. Quedan dos capturas sin interfaz en [`art/screens/act3-0.11.0/`](../../art/screens/act3-0.11.0/).
+
+Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 29/29, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 127/127, `e2e_gui` 24/24 y `e2e_soak` 6/6, a unos 3.600 UPS con todo despierto.
+
+## 18 dic: el petróleo de la costa (v0.11.1)
+
+Tramo 9: los pozos de Ebbwater, el pueblo Ebbwater, el muelle de Saint Orrin y la llave Fluid wagon ([acto3.md](../acto3.md#el-petróleo-en-el-juego-v0111)).
+
+Lo primero que salió al probar en el servidor: el alambique y la refinería no arrancaban, con el estado «Recipe not researched». En 2.1 una máquina no hace una receta que su fuerza no ha investigado, y las ruinas son de la fuerza del jugador. Ahora hacen copias ocultas de las recetas, solo para ellas. La otra sorpresa fue buena: el alambique y su gasómetro se conectan pegados, sin tubo, y la planta química del muelle echa su gas directamente en la conducción del pueblo.
+
+Las posiciones de los tubos se midieron en el juego antes de escribir el sitio: dónde caen la entrada y las salidas de una refinería mirando al sur y al norte, y adónde da la salida de una bomba de crudo en cada dirección. Por eso el pozo vacío lleva un anillo de tubo: la bomba conecta mire hacia donde mire.
+
+xW2 decía «Put a fourth head back on the empty footing», que nombra la pieza. Ahora dice que la cuarta base está vacía y que lo que vaya encima necesita su propia corriente.
+
+La partida completa sigue ahora hasta los pozos: investiga Oil gathering, funde acero, fabrica la bomba, monta una central de vapor en una charca de la marisma a 30 casillas, tiende postes hasta el pozo vacío y pone la bomba. Los pozos despiertan y Oil processing se investiga sola con el primer crudo, como en cualquier partida.
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act3 --oil` 12/12; `e2e_act3 --entry` (la entrada, la recarga y el petróleo) 27/27; `e2e_act3` entero 39/40, con el primer tren de Saint Orrin sin descargar en 90 s una vez (pasó en las otras dos tandas: la prueba depende del horario del tren); `e2e_playthrough` 146/146; `e2e_act2` 33/33. Capturas sin interfaz en [`art/screens/act3-oil/`](../../art/screens/act3-oil/).
+
+Revisión del mismo día, antes del commit. Con una partida real de v0.11.0 (el acto III abierto y un cofre en el muelle) cargada con el mod nuevo salieron dos fallos. Ebbwater no se construía nunca: el código contaba lo del jugador en su patio justo después de construir los pozos, y las farolas de gas de los pozos están en ese patio. Ahora cuenta los tres sitios antes de construir nada. Y un muelle que no se construye dejaba la llave Fluid wagon cerrada para siempre: ahora una ruina que no se construyó cuenta como despierta al abrirse el acto y da lo suyo. Además, los pozos y el muelle ya no despiertan antes de abrirse el acto (la patente y xW llegaban antes que la historia), y la llave no se enseña por pasar por el muelle antes de tiempo. En xW, «la luz de su antorcha» pasa a «la luz de su llama».
+
+Las dos filas que fallaban a veces en `e2e_act3` eran de la prueba, no del juego: la placa del plástico se mira cada 10 s (`records.tick`) y la prueba la buscaba en el mismo segundo en que despertaban los pozos; ahora espera una vuelta. El tren de Saint Orrin tiene ahora 3 min, no 90 s. `e2e_soak` despierta también los pozos y el muelle.
+
+No jugué el petróleo a ciegas con `tools.factorio.play`: llegar al acto III turno a turno son horas de partida. Lo que dice el juego lo leí como jugador: ningún texto nombra la bomba de crudo ni la planta química; el hueco dice qué entra y qué sale, y la meta gris dice qué investigación falta. Queda para la próxima ronda a ciegas.
+
+Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 40/40, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 146/146, `e2e_gui` 24/24, `e2e_soak` 6/6 (8.928 UPS en el escenario real, 3.815 con todo despierto, también los pozos y el muelle). Tres capturas con cliente en [`art/screens/act3-0.11.1/`](../../art/screens/act3-0.11.1/): los pozos dormidos, el muelle con el petrolero y los pozos despiertos junto a Ebbwater.
+
+## 18 dic: el cierre del acto III (v0.11.2)
+
+Tramo 10: el cargadero de mineral de Saltmouth con su mareógrafo, la llave Production science pack, Thornfell y su calzada, m31–m35 y xTh, el final del acto III y, adelantada del tramo 11, la tapia de Number One Works con su puerta ([acto3.md](../acto3.md#el-cierre-en-el-juego-v0112)).
+
+El acertijo es el de la página: la volcadora lee el reloj de la Compañía, cuya ventana es más corta que lo que tarda en llenarse un barco, y el mareógrafo de al lado no tiene cable. Al montarlo salió un desfase de un segundo: lo que lee la volcadora es lo que se escribió en los cables el segundo anterior, y si el barco seguía la marea de este segundo, una volcadora bien cableada tiraba ocho de mineral al mar en cada marea y no despertaba nunca. Ahora el barco sigue el mismo valor que ven los cables. La otra decisión fue que el barco lleno no zarpe: espera a que baje la marea y la volcadora no tira nada mientras está atracado, para que tener reserva de sobra no castigue.
+
+El cable del reloj va por los postes del muelle. Si todos estuvieran bloqueados no habría forma clara de cortarlo, así que el último, junto a la volcadora, se puede quitar. Ningún texto dice qué cable cambiar; m34 dice que se mire a qué está cableado el mareógrafo.
+
+m35 dice «The gate's open». En vez de dejar la puerta cerrada y la radio diciendo lo contrario, la tapia, el postigo y la puerta se construyen ya y el cargadero la abre. Dentro no hay nada todavía, y la meta del acto IV lo dice al entrar.
+
+Thornfell se construye con sus cuatro filas a oscuras desde el principio y su calzada es una obra más del tablón, como el puente de Emsbach; para eso cada obra lleva ahora su propia función de terreno. Su manía cuenta segundos con algo de todo en el almacén y vuelve a cero, con aviso, al quedarse sin algo.
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act3 --close` 15/15 y `e2e_act3` entero 54/54; `e2e_playthrough` 152/152 (el cargadero despierta a los 15 min de cablear el mareógrafo, con el mineral llevado a mano).
+
+No lo jugué a ciegas: el cargadero llega tras horas de partida. La partida completa sí lo resuelve como un jugador: cablea, quita el poste y lleva el mineral a mano.
+
+Revisión (otro agente, mismo día). Lo que se arregló:
+
+- **Una partida vieja con algo del jugador en el cargadero no abría nunca la puerta de Number One:** el cargadero contaba como despierto y daba la llave, pero la puerta solo se abría al despertar de verdad, así que «Go into Number One Works» no se podía cumplir. Ahora el cargadero que no se construyó también abre la puerta. Probado con dos partidas guardadas con la versión anterior (`git archive` del commit de 0.11.1, la partida de `e2e_act3` con el acto III abierto, cargada en una copia): limpia, se construyen el cargadero (21 postes, 2 tolvas), la tapia (831 piezas, 8 de puerta) y la calzada rota, sin errores; con un cofre del jugador en el cargadero y otro en la línea de la tapia, ninguno de los dos se construye, el cargadero cuenta como despierto y da Production science pack, y no hay errores.
+- **Nadie había comprobado que un jugador pueda cablear las piezas bloqueadas de la Compañía:** `e2e_playthrough` unía el mareógrafo y la volcadora con `connect_to` desde el script. Ahora arrastra el cable verde con `drag_wire`, la acción del jugador (en dos ticks y con `update_selected_entity`; sin eso falla también entre combinadores del jugador), y el juego lo deja.
+- **La vía de la calzada de Thornfell acababa metida en el bosque del islote**, a 20 casillas del apeadero (se vio en la captura). Al rehacerla se talan los árboles entre su final y el recinto.
+- **La línea roja del cable cortado seguía dibujada** junto al mareógrafo después de cablearlo; ahora se quita en cuanto tiene un cable.
+- `e2e_playthrough` entra por la puerta abierta y comprueba que se cumple la meta del acto IV y que no hay muro, árbol ni agua en el paso; `e2e_soak` despierta también el cargadero y la calzada (3.219 UPS con todo despierto). `server.py` crea la carpeta `saves` (en una carpeta de pruebas nueva, guardar fallaba).
+
+Pruebas tras la revisión: `locale_check` sin problemas (696 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6 (9.121 UPS en el escenario real, 3.808 con todo despierto, también el cargadero y la calzada). Tres capturas con cliente en [`art/screens/act3-0.11.2/`](../../art/screens/act3-0.11.2/): la cabeza del muelle con la volcadora, el mareógrafo y el carbonero; la puerta de Number One abierta; la calzada de Thornfell rehecha hasta el islote despejado.
+
+No lo jugué a ciegas con `tools.factorio.play` por lo mismo que arriba. Leído como jugador: la meta manda pasar el ratón por la volcadora, el mareógrafo y el reloj; la volcadora dice que suma rojo y verde y que vuelca con T ≥ 60; el mareógrafo, que no tiene cable (como pedía el diseño, «Wire: cut»); el reloj, que su cable va por los postes; el último poste es el único que se puede quitar. Ningún texto nombra qué cable cambiar.
+
 ## 18 dic: docs con imágenes
 
 Las páginas de `docs/` llevan ahora imágenes de `art/` junto al texto que explican: cada ruina con sus capturas, la evolución de cada sprite en [arte.md](../arte.md), el plano del Valle en [mapa.md](../mapa.md) y en el [README](../README.md), la guía, las metas, la radio, el libro de cuentas y los apeaderos en [prototipo.md](../prototipo.md), y capturas de cada ronda en [pruebas-a-ciegas.md](pruebas-a-ciegas.md). Cada imagen lleva un pie que dice qué enseña y de qué versión es; las galerías van en tablas de miniaturas. El texto de diseño no cambia: solo se añaden bloques entre párrafos.
@@ -284,6 +388,8 @@ Las páginas de `docs/` llevan ahora imágenes de `art/` junto al texto que expl
 Las imágenes compuestas (plano del Valle rotulado, el Valle en tres pasos, maqueta y tomas de cada sprite, de la maqueta a la partida, la radio antes y después) salen de `python3 art/docs/make.py`, con Pillow y solo con lo que ya había en `art/`. No se movió ni renombró nada de `art/`, y no hay imágenes nuevas generadas por IA.
 
 Se arreglaron dos pies que engañaban: en [arte.md](arte.md) los pares `act1-ruins/*-before` y `*-after` no eran «sprites vainilla / sprites propios» sino la misma ruina dormida y despierta, y la captura del lavadero de este diario es del terreno de antes de Nauvis y no enseña aún el edificio. Se dejaron fuera las capturas con fallos de dibujo (el cuadrado negro sobre el pozo Maestro, salvo en el guion de la radio, donde se avisa) y la imagen de IA rechazada fuera de su sitio en [arte.md](arte.md).
+
+Al juntar `docs-visual` con los actos III y IV (rama `play-full`), [acto3.md](../acto3.md) recibe las capturas de `art/screens/act3-*` al final de cada tramo en el juego (terreno, entrada, petróleo y cierre), y [acto4.md](../acto4.md) las dos que ya enseñan Number One Works desde el acto III (la barra y la puerta abierta). Del acto IV y del epílogo aún no hay capturas.
 
 ## Lo que se tiró
 
@@ -308,4 +414,335 @@ Se arreglaron dos pies que engañaban: en [arte.md](arte.md) los pares `act1-rui
 - Del primer commit a v0.9.5: dos días (15 y 16 dic). Versiones del mod de la 0.3 a la 0.9.5 ([prototipo.md](../prototipo.md)). Hasta v0.9.10, cuatro días (15 al 18 dic).
 - 96 commits en `main` a 18 dic, y 106 en `integration`. 44 PR: 35 mergeados, 2 cerrados (16 y 24) y 7 abiertos (38 a 44).
 - Pruebas con el juego real en v0.9.5 (PR 37): partida completa 80/80, acto I 14/14, acto II 20/20, señales 18/18, interfaz 17/17, progreso 39/39. En v0.9.9 (PR 43): partida completa 117/117 y acto II 24/24.
-- Siete rondas de partidas a ciegas en dos días (17 y 18 dic), 13 partidas. Ver [pruebas-a-ciegas.md](pruebas-a-ciegas.md).
+- Ocho rondas de partidas a ciegas en dos días (17 y 18 dic), 14 partidas. Ver [pruebas-a-ciegas.md](pruebas-a-ciegas.md).
+
+## 18 dic: `polish8` en `act3` (v0.11.2)
+
+Se juntó la rama `polish8` (v0.10.1, la octava ronda) con `act3`, que queda en v0.11.2 con un solo apunte en los changelogs. Lo único que había que decidir: la etapa 4 de `act3` copiaba las cifras viejas de la etapa 3 (90 de carbón y 60 ladrillos, Confianza entera); ahora sigue las nuevas (60 y 40, media Confianza por carbón, ladrillo, pan y conservas; engranajes y motores pagan lo suyo). El inicio por capítulos sirve ya para el acto III de verdad: `play new PARTIDA --chapter act3` empieza con el viaducto rehecho y la meta «Cross to Saltmouth», y al cruzarlo a pie pasa a «Clear Halfway Loop».
+
+Pruebas: `locale_check` sin problemas (714 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6.
+
+## 19 dic: la novena ronda (v0.11.3)
+
+Un veterano jugó a ciegas desde el inicio del capítulo del acto III (v0.11.2): 5 de las 10 metas en unos 70 min. Lo que le paró, por orden de peso: el muelle de Saint Orrin pedía Advanced oil processing (ciencia azul) y la base del capítulo no daba ni para la verde; el viaducto quedaba de ida porque las señales fijas de los extremos de Halfway Loop eran de un solo sentido; Halfway Loop pasó la prueba cuando quitó las señales del medio, sin poner ninguna; una meta opcional (Marrow Bank) ocupaba la ventana de metas con «Wake the Ebbwater Wells» abierta; y el arnés le rechazaba paradas de tren bien puestas y le dejaba vías sin empalmar sin decírselo.
+
+Decidido (apuestas de Claude): la patente Marsh wells trae el craqueo de aceite ligero de la Compañía y el muelle ya no pide ciencia azul (descartadas una oficina de dibujo que abaratara la escalada y una receta barata sin historia: la patente ya existía y es la llave que cuenta la historia de los pozos); las señales de los extremos reciben pareja al despertar la ruina; Halfway Loop pide 3 cruces en la vía doble y numera sus palancas; las metas obligatorias antes que las opcionales, con «Next goal >»; Ebbwater con la regla del carbón desde la etapa 3; la calzada de Thornfell a 6.000 (con 8.100 de Confianza, la de 1.000 no costaba nada); un aviso de laboratorios sin packs. En el arnés, la base del capítulo pasa a tener ciencia roja y verde automática y mena, porque la ronda probó una base vacía y no el acto; las paradas y señales piden al juego el giro exacto; el planificador sale del medio de una vía con un desvío y avisa si no empalma; la radio abierta enseña solo lo nuevo. `e2e_harness` nuevo; `e2e_signals` prueba que Halfway Loop sin señales en el medio falla («alone»); `e2e_act3` sigue el muelle sin ciencia azul, las señales de pareja y la calzada a 6.000.
+
+Pendiente: otra ronda a ciegas desde el capítulo, ahora con una base que investiga sola, para ver si el acto III se juega en el tiempo que dice [acto3.md](../acto3.md#recorrido-y-horas).
+
+## 19 dic: el recinto y el horno del acto IV (v0.12.0)
+
+Tramo 11, en la rama `act4` desde `act3`: los apartaderos, las tolvas y el tanque, la línea del horno alto con sus cuatro estaciones y su tablero, el hueco de la escoria, las oficinas con el libro y la pregunta 4, la calzada de Number One como obra de Confianza, m36–m41 y xN1, y el capítulo de metas del acto IV hasta el horno despierto ([acto4.md](../acto4.md#el-recinto-y-el-horno-en-el-juego-v0120)). Un intento anterior había dejado trabajo a medias sin commit (los datos, el horno, la calzada, las metas); se revisó, se quedó lo que se sostenía y se terminó.
+
+Lo que cambió al verlo en el juego:
+
+- **La línea no arrancaba en el servidor:** el mando del horno, copia del combinador constante, perdía claves que el juego exige. Arreglado en los datos.
+- **Con un solo horno de coque, el horno alto se paraba cada pocos ciclos:** la receta del plan (10 → 8 en 8 s) daba 60 de coque por minuto en tres hornos. En una sola fila cabe uno, así que el coque pasa a 5 → 4 en 8 s: 30 por minuto, lo que come el horno.
+- **Las estaciones se apagaban por ir adelantadas:** el horno de coque con la salida llena no terminaba recetas y la cuenta del minuto volvía a cero. Ahora cuenta como trabajando una estación que espera con la salida llena después de haber trabajado. El horno alto, no, porque eso es justo el atasco.
+- **El reloj de atasco no arrancaba nunca:** la salida del horno se llena con 6 de escoria y el plan pedía 10. Arranca con 2. m40 y m41 a los 10 y 20 min, como las demás pistas.
+- **La calzada a 2.500 se juntaba sin notarlo** con seis pueblos: sube a 6.000: una obra de verdad, como el puente de Emsbach (4.000) en el acto II.
+- **En `e2e_playthrough` el jugador no consigue abrir ninguna entidad** (ni el libro ni una tolva de la Compañía), así que el evento de abrir nunca llega. El guion entrega ese evento al mismo manejador del mod, solo para el libro al que llega. El arnés de partidas a ciegas sí abre la ventana; si alguna vez no se abre, hace lo mismo por una puerta de solo prueba (`toc_blind_play.opened`). En una partida a ciegas desde el capítulo `act4`, abrir el libro da la patente y la meta avanza.
+- **La parada de los apartaderos:** el nombre de una parada no se traduce. Se llama «Number One», el nombre de la obra, igual en los dos idiomas.
+
+Pruebas: `locale_check` sin problemas (807 claves); `control_test2`, `data_test` y `keys_test` bien (`control_test` ya fallaba antes de este tramo, en la línea 16 de su propio arranque); `e2e_act4` 24/24 (unos 45 s); `e2e_act3` 53/54 con la fila del cierre esperando una sola meta del acto IV, corregida a cinco, y `e2e_act3 --close` 15/15 después; `e2e_playthrough` 167/167: tras entrar por la puerta abre el libro, funde acero y ladrillos, fabrica a mano el molino, saca carbón lavado de su propio lavadero, llena las tolvas a mano, ve encenderse las cuatro estaciones y ahogarse el horno, pone el molino en el hueco y el horno despierta al minuto. El gas del tanque es el segundo atajo declarado, contado: un tren cisterna está fuera del alcance del guion. El capítulo `act4` se construye en unos 3 min y una partida a ciegas desde él empieza fuera de la puerta con «Go into Number One Works».
+
+No lo jugué a ciegas entero: llevar mineral, carbón lavado y gas en tren hasta los apartaderos son horas de partida. Sin hacer en este tramo: la decisión (tramo 12), la plataforma, la activación de las placas tapadas, los sprites, las lámparas muertas y la penumbra, la prohibición de planos en la caja de la ruina, `test/act4_test.lua` y las ampliaciones de `e2e_progress` y `e2e_soak`.
+
+**Revisión del tramo (el mismo día, otra sesión de Claude).** Se leyó el cambio entero buscando fallos y se jugó. Una partida guardada de verdad con v0.11.2 (el acto III entero de `e2e_act3`, con la puerta abierta) carga con v0.12.0 sin errores: el recinto se construye, se remueve y pone los apartaderos con su parada. La misma partida con un cofre del jugador dentro de la tapia no se pisa (`skipped`, con su línea en el log) y el horno cuenta como despierto. En una partida a ciegas desde el capítulo `act4` se entra por la puerta, se abre el libro (patente y meta siguiente) y se pasa el ratón por cada pieza. Lo que salió:
+
+- **Las dos tolvas de los apartaderos eran iguales:** el filtro solo se ve en la ventana de la tolva, y al pasar el ratón decían «Takes one thing only, what it is filtered to.» sin decir cuál. Ahora llevan su objeto dibujado en la tapa y lo dicen al pasar el ratón («Takes [mineral] Iron ore only.»); la tolva del acero también.
+- **Un molino solo planeado (un fantasma) en el hueco contaba como algo puesto:** encendía el insertador del hueco y daba por hecha la meta del atasco. Ahora un fantasma, un cadáver o una cinta no cuentan.
+- La meta del suministro decía «Nothing grows inside the wall»; ahora «There is nothing to mine inside the wall», que es lo que quiere decir (el español ya lo decía así).
+- `e2e_act4` comprueba las dos cosas (26 filas) y `e2e_soak` tiene ahora el horno despierto con sus tolvas y su tanque llenos y la calzada de Number One en la media hora con todo despierto: 3.397 UPS.
+
+Pruebas tras la revisión: `locale_check` sin problemas (808 claves); `control_test2`, `data_test` y `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_act4` 26/26, `e2e_signals` 23/23, `e2e_records` 9/9, `e2e_progress` 39/39, `e2e_gui` 24/24, `e2e_playthrough` 167/167, `e2e_soak` 6/6 (8.007 UPS el escenario real, 3.397 con todo despierto). Capturas con cliente en `art/screens/act4-0.12.0/`: la línea entera, el horno con el tablero encendido y los apartaderos con las tolvas marcadas.
+
+## 19 dic: se juntan la novena ronda y el acto IV (v0.12.1)
+
+Se juntó la rama `polish9` (v0.11.3) con `act4` (v0.12.0). Conflictos: la ventana de metas del acto IV (se queda la de `act4`, con el botón «Next goal >» escondido), los changelogs (una sola entrada 0.12.1 con lo de la novena ronda), la versión, el estado y las filas de [prototipo.md](../prototipo.md) y este diario; lo demás se juntó solo. La regla de orden de la novena ronda vale también en el capítulo del acto IV: la meta obligatoria del acto IV va primero y las opcionales del acto III que queden salen en una línea debajo; sin «Next goal >», porque cada meta del acto IV pide la anterior. La meta de los apartaderos enseña la cadena de investigación que le falta, como la de los pozos (apuesta de Claude, [acto4.md](../acto4.md), [decisiones.md](../decisiones.md)). El capítulo `act4` del arnés parte ahora de la base de la Cápsula de `polish9`, que ya hace sola la ciencia roja y la verde y tiene mena, y solo le añade dos ensambladoras de ciencia azul. Se construye en unos 3 min (Halfway Loop despierta con su solución en 170 s, con los 3 cruces que pide ahora), y una partida a ciegas desde él empieza fuera de la puerta con «Go into Number One Works», la línea «Act III: 4 optional goals still open» debajo y sin el botón.
+
+Pruebas: `locale_check` sin problemas (819 claves); `control_test2`, `data_test` y `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 26/26, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 24/24, `e2e_harness` 15/15, `e2e_playthrough` 167/167, `e2e_soak` 6/6 (7.958 UPS el escenario real, 3.584 con todo despierto).
+
+## 19 dic: la decisión del acto IV (v0.12.2)
+
+Tramo 12 del orden de construcción ([prototipo.md](../prototipo.md)): el mando del horno, la pregunta 5, la ventana con los dos finales y sus efectos, la llave Quality module y las placas que esperaban a la decisión. Lo nuevo vive en `scripts/act4/decision.lua`; los pueblos aprenden a congelarse y a subir todos una etapa (`scripts/act2/village.lua`). Detalle en [acto4.md](../acto4.md#la-decisión-en-el-juego-v0122).
+
+- **Cómo se llega:** con el horno despierto, la meta nueva `a4-control` lleva al mando. A 8 casillas suena m42 y se abre la ventana, como la del tablón de obras. Los botones siguen en gris hasta m43, que llega al contestar o a los 90 s.
+- **La ventana dice más que el plan:** con «Finish the work», que los pueblos siguen pidiendo y pagando; con «Give it to the villages», los 500 de Confianza del pueblo que ya está en la última etapa y qué máquinas se quedan; en los dos, que la llave vuelve igual. Es una decisión sin vuelta atrás, y el jugador tiene que saber qué gana y qué pierde.
+- **E1 se queda para el tramo 13:** E1 dice «The launch pad's behind the furnace house», y la plataforma aún no existe. La partida guarda el final, y el tramo 13 tiene que arrancar el epílogo al cargarla.
+- **Solo suben los pueblos con gente:** un Thornfell vacío no tiene a quién darle una etapa.
+- **Lo que costó:** nada se rompió al probar. `e2e_act4` pasó entero a la primera; la única prueba que añadí después fue la de los 500 de Confianza, que el primer intento no tocaba.
+
+Pruebas: `locale_check` sin problemas (858 claves); `control_test2`, `data_test` y `keys_test` bien; `e2e_act4` 42/42 (la sección de la decisión en dos copias de la partida con el horno encendido, una por final, y sus recargas); `e2e_act3` 56/56 (el capítulo del acto IV tiene ahora seis metas); `e2e_act2` 33/33; `e2e_records` 9/9; `e2e_playthrough` 173/173: el jugador va al mando, contesta «Everything.» con el botón de la radio, ve abrirse los botones, pulsa «Finish the work.», ve la confirmación y confirma; llegan la llave, las ocho placas a contar y los pueblos congelados, y el horno sigue colando.
+
+No jugado a ciegas: el capítulo `act4` del arnés llega hasta la puerta, y del horno a la decisión hay horas de trenes. Sin hacer: E1, la plataforma y el epílogo (tramo 13), los sprites del mando y de los escombros, una captura de la ventana del mando y el final «Give it to the villages» en `e2e_playthrough` (está en `e2e_act4`: en la partida completa subiría las metas del acto II que cuenta el resumen).
+
+**Revisión de v0.12.2 (19 dic, Claude).** Revisada con otra mirada antes del commit: el código, una partida guardada con 0.12.1 (horno despierto) cargada con el mod nuevo, dos partidas a ciegas desde un capítulo nuevo del arnés (`act4-control`: el horno encendido con el despertar de depuración, el jugador a 85 casillas del mando) y capturas con cliente. Lo que salió:
+
+- **La cuenta atrás de la cuadrilla se quedaba en «0 s»** en la ventana del mando después de desmontar el horno. Ahora la ventana dice «The furnace and its stoves are down.».
+- **La línea de la meta mientras Morwen pregunta** decía «the choice opens once she has finished». Jugándolo a ciegas parecía que había que esperar a que acabara de hablar, cuando lo que espera es una respuesta. Ahora dice que hay que contestarle o callar.
+- **Con «Finish the work», «Act III: 4 optional goals still open (they tick off here too)»** prometía algo imposible: las metas de Marrow Bank, Ebbwater, Thornfell y las piezas piden que crezca un pueblo, y los pueblos ya no crecen. Esas metas dejan de contar; `e2e_act4` lo comprueba.
+- **Una partida vieja sin horno** (el jugador había construido dentro de la tapia) no puede decidir, así que la llave Quality module no volvía nunca. Ahora la recibe al abrirse la puerta, con las placas de la decisión.
+- La partida de 0.12.1 carga sin errores: el mando dice «Lit», la meta es `a4-control`, m42, m43c a los 90 s y «Give it to the villages» funcionan.
+
+Pruebas tras la revisión: `locale_check` sin problemas (859 claves); `control_test2`, `data_test` y `keys_test` bien; `e2e_act4` 43/43, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 24/24, `e2e_playthrough` 173/173 y `e2e_soak` 6/6 (3.375 UPS con todo despierto).
+
+## 19 dic: la plataforma de lanzamiento y el paso a Upcast (v0.13.0)
+
+Tramo 13 del orden de construcción ([prototipo.md](../prototipo.md)): la última ruina del acto IV y los cinco primeros pasos del epílogo. Lo nuevo vive en `scripts/act4/pad.lua` (la plataforma), `scripts/epilogue/` (el arranque, la radio, Upcast), `data-epilogue.lua` y `layout-epilogue.lua`. Detalle en [acto4.md](../acto4.md#la-última-ruina-en-el-juego-v0130) y [epilogo-impl.md](../epilogo-impl.md#en-el-juego-v0130).
+
+- **Lo que cambió del spike:** E3 en `on_rocket_launch_ordered`; `/toc-board` como salida si montar no sube; el silo con una copia oculta de la receta, porque una máquina no hace una receta sin investigar; `launch_rocket` con el personaje.
+- **Los tubos, leídos del juego:** las conexiones de la planta química, la ensambladora 2, el tanque y el propulsor se sacaron con una sonda antes de escribir el plano. El combustible de los propulsores pasa por uno y sigue al otro.
+- **A bordo no hay inventario:** el jugador está en el hub en vista remota y el personaje espera dentro; todo se pone como fantasma y el hub lo levanta con lo que tiene. La meta del oxidante lo dice, y `e2e_playthrough` mete la planta en el hub y la pone como fantasma.
+- **La plataforma no despertaba:** la regla pedía combustible en la tolva, y el silo se lo lleva en cuanto llega. Ahora cuenta también una pieza de cohete hecha en los últimos 30 s.
+- **La partida completa se quedaba esperando:** la investigación siguiente solo contaba los paquetes en la mano, y los laboratorios guardaban los suyos. Los paquetes que aparecen como hechos llevan un margen para eso.
+
+Pruebas: `locale_check` sin problemas (941 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_epilogue` 22/22; `e2e_act4` 43/43 (la meta tras la decisión es ahora `ep-pad` y el `setup` llega a la versión 3); `e2e_act3` 56/56 (el capítulo del acto IV tiene ahora 11 metas); `e2e_playthrough` 203/203, unas 6 h 10 min de juego en 262 s, con el límite subido a 900 min. No jugado a ciegas, y sin probar con un jugador de verdad el montar con Intro y la ventana del silo (la prueba sube con `/toc-board`).
+
+### Revisión de v0.13.0 (19 dic, Claude)
+
+Revisión adversaria del tramo 13 antes del commit, con una partida a medias a ciegas (`play new --chapter act4-pad`, capítulo nuevo) y dos partidas de verdad hechas con 0.12.2 cargadas con 0.13.0.
+
+- **Mirar Upcast desde el mapa contaba como llegar.** La vista remota cambia la superficie del jugador y dispara `on_player_changed_surface`: E4, las patentes y la llave de planetas sin subir. Ahora cuenta `physical_surface` (y `/toc-board` mira dónde está el personaje).
+- **Un cohete vacío dejaba al jugador abajo.** Con «Give it to the villages», pulsar Launch en la ventana del silo sin montar gastaba el cohete y las tolvas no se rellenaban: 50 piezas que hacer a mano para subir. Ahora un cohete que sube sin nadie antes de que nadie haya subido se rellena con los dos finales.
+- **El recolector de Upcast daba una alerta en el suelo** («collector path blocked») desde la decisión, antes de subir: su fila delantera estaba sobre baldosa. Movido una fila al borde, como pide Space Age (probado: así dice «working»).
+- **Sin Space Age**, las cinco metas del epílogo salían en la lista como hechas y el final decía «Upcast Station is awake». Ya no salen, y el final dice que lo de después necesita Space Age. Una partida vieja con cosas del jugador en la caja de la plataforma tampoco arranca el epílogo (E1 nombraba una plataforma que no estaba).
+- **La lista de metas** del capítulo del acto IV pasó de 11 a 21 parámetros en un texto localizado (el límite es 20): cada línea va ahora con su salto en una pieza.
+- **La meta de subir** avisa de que se sube con lo que se lleva encima: a ciegas nada decía que arriba solo se construye con lo que entra en el hub.
+- **Lo que vio la partida a ciegas** (la plataforma, desde el mando del horno): la flecha lleva a la plataforma, el hover del hueco dice qué entra y qué sale, «Rocket fuel: not researched yet» debajo y la cadena en la meta; con la investigación hecha, una máquina 2 en el hueco con Rocket fuel despierta la plataforma en un minuto, el cohete sale en unos 5, la meta nombra `/toc-board` junto al cohete listo, y subir (Intro y Launch, en el arnés `ride` sobre el silo) lleva a Upcast con E4, la pregunta 6 y E6 al pasar el ratón por un propulsor. Los laboratorios del capítulo se quedaron sin paquetes azules al 66 % de Rocket fuel: se pusieron dos laboratorios junto a la plataforma con los paquetes del bolsillo. Space platform se completa al despertar la plataforma (su disparador de Space Age), no a bordo. A bordo el arnés no sabe mover cosas al hub, así que la planta química la sigue jugando `e2e_playthrough`.
+- **Sin arreglar:** las tres lámparas de la plataforma despiertan sin corriente («no power»).
+- **Capturas** en `art/screens/act4-0.13.0/`: la plataforma removida (`launchpad.png`), Upcast dormida (`upcast.png`) y la radio «LIVE · Upcast Station» con E4 a bordo (`upcast-radio.png`; la guía de inicio de esa foto es la del escenario de depuración).
+
+Pruebas tras la revisión: `locale_check` sin problemas (944 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_epilogue` 22/22, `e2e_act4` 43/43, `e2e_act3` 56/56, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 24/24, `e2e_playthrough` 203/203, `e2e_harness` 15/15 (el arnés a ciegas, tocado para subir en el cohete) y `e2e_soak` 6/6 (2.608 UPS con todo despierto, ahora también la decisión, la plataforma y Upcast). Las dos partidas de 0.12.2 cargan sin errores: la de antes de decidir construye la plataforma dormida y, al decidir, arranca el epílogo; la decidida lo arranca al cargar, con e1v.
+
+## 19 dic: los finales en órbita, el vuelo y la victoria (v0.13.1)
+
+Tramo 14 del orden de construcción ([prototipo.md](../prototipo.md)), el último: los pasos 6 a 8 del epílogo y lo que pasa después del final. Lo nuevo vive en `scripts/epilogue/endings.lua` (la obra en órbita, el reparto y la salida), `scripts/epilogue/victory.lua` (la llegada y la pantalla) y `scripts/epilogue/postcards.lua`. Detalle en [epilogo-impl.md](../epilogo-impl.md#en-el-juego-v0131). Jorge dijo en el chat que no hace falta la grabación de la partida, y no se hizo.
+
+- **Los dos finales, probados en el juego antes de escribir las pruebas:** los fantasmas de entidad se ponen sobre fantasmas de baldosa en el vacío; el hub levanta primero las baldosas y luego los paneles y las torretas. `create_cargo_pod` funciona con la plataforma en pausa y la cápsula cae justo en el punto pedido; la caja que deja se quita al llegar.
+- **El horario se adelanta a la obra:** un horario puesto antes de acabar saca a Upcast aunque esté en pausa en cuanto se despausa. El script la pausa y la vuelve a poner en la órbita del Valle. Con la obra hecha, sale con el horario que ya tenía.
+- **El vuelo:** 6.000 km, unos 2 min y medio; las rompe-rocas gastan unos 120 de sus 400 cargadores y el hub llega entero. La partida con jugador encontró que las puntas de las alas quedaban fuera del alcance de las rompe-rocas: llegaban a Nauvis sin 31 baldosas, 4 paneles y una torreta del plano. Ahora la Compañía tiene las torretas del plano con cargadores hasta Nauvis, y las rocas medianas a mitad de camino bajan a un tercio (la mitad del pico de Nauvis–Vulcanus, como decía el comentario; el código ponía vez y media). Las dos pruebas piden que el plano llegue entero (en la revisión, que pierda como mucho un panel o una torreta: ver abajo).
+- **Las imágenes:** las postales y las dos pantallas de victoria salen de capturas del juego (Upcast con el plano hecho, el relé 7, una sala del ala en Grindle Row, y capturas viejas de Staithe, Cwm Doran y Thornfell), compuestas por `tools/factorio/postcards.py`. Las torretas salen como recuadros, porque el dibujo sin ventana no sabe pintarlas.
+- **Capturas** en `art/screens/epilogue-0.13.1/`.
+
+Pruebas: `locale_check` sin problemas (1.023 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_epilogue` 43/43 (antes 22), `e2e_act4` 43/43, `e2e_playthrough` 212/212 (antes 203). El capítulo `epilogue` se construye y arranca con E7 oída, el plano marcado, la meta `ep-finish` y el cohete listo. De paso, el capítulo `act4-control` (y los que van sobre él) daba el libro de las oficinas por no leído, porque su apertura pide un jugador; ahora lo da por leído.
+
+**Revisión de v0.13.1 (otro agente, mismo día).** Partida vieja de verdad: `git archive` de e75259f, capítulo `act4-pad` construido con 0.13.0 y dos partidas guardadas con ese mod (Upcast dormida y Upcast ya despierta), cargadas en copia con el mod nuevo: sin errores; `setup` del epílogo en versión 2, 4 rompe-rocas y 10 armazones; la despierta empieza su obra al segundo (E7, 160 fantasmas de baldosa y 16 de entidad, meta `ep-finish`, en pausa en la órbita del Valle), la dormida espera; Nauvis tranquilo. Partida a ciegas desde el capítulo `epilogue` (`play`): subir en el cohete, meter las piezas en el hub, poner horario a Nauvis y llegar, solo con lo que enseña el juego. Lo que salió y se arregló:
+
+- **El capítulo `epilogue` no tenía el acto III** (las metas enseñaban el acto III, con media costa dormida) y **Upcast no podía salir**: el despertar de depuración no ponía la planta del oxidante y los propulsores se quedaban secos («not enough thrust»). Ahora el capítulo juega los actos III y IV como `act4-pad` y deja la planta química con oxidante en el hueco.
+- **La partida a ciegas en una plataforma:** leía el inventario vacío (el personaje espera dentro del hub), contaba el vacío como agua y no sabía poner el horario de la plataforma. Arreglado en `blind_play.lua` y `play.py`.
+- **Tras la victoria, «You didn't answer Morwen…» sin Morwen:** una pregunta abierta (la 6, o la reacción pendiente de la 3) se decidía después de Nauvis, el aviso salía y su reacción no sonaba nunca. Ahora la llegada cierra las preguntas abiertas y una reacción tras la victoria se calla (apuesta en [decisiones.md](../decisiones.md)).
+- **La pantalla de victoria decía dos tiempos:** «Play time: 2:04» bajo el «Time played: 02:25:41» del propio juego. El tiempo de la placa, la nota, el Ledger y la pantalla sale ahora de `game.ticks_played`, como el del juego.
+- **La ventana «Drop to the villages» se rehacía cada segundo** (un clic podía perderse entre pulsar y soltar): ahora solo cuando cambia algo.
+- **`e2e_act3` esperaba 11 metas del acto IV** (ahora son 15).
+- **Las rocas:** en una de cuatro pruebas, una roca se llevó un panel del plano por el camino. A un cuarto del pico hubo vuelos sin una roca para las rompe-rocas, así que la ruta se queda a la mitad y las pruebas admiten perder un panel o una torreta.
+
+Capturas con cliente (sin sonido) en `art/screens/act4-0.13.1/`: Upcast con el plano hecho y la meta «Set a course for Nauvis», la pantalla de victoria y la primera postal en la radio (detrás de la ventana de victoria, que no se cierra por script). No se jugó a ciegas el final de los pueblos: el capítulo es de «Finish the work»; lo cubre `e2e_epilogue` sin jugador.
+
+Pruebas tras la revisión: `locale_check` sin problemas (1.023 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 43/43, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_epilogue` 43/43 (dos veces), `e2e_playthrough` 212/212, `e2e_gui` 24/24, `e2e_soak` 6/6 (2.633 UPS con todo despierto).
+
+## 19 dic: el arco entero, del acto I a la victoria (v0.14.0)
+
+Tramo 15 del orden de construcción ([prototipo.md](../prototipo.md)), el último: `e2e_playthrough` y `e2e_soak` del arco entero. Jorge dijo en el chat que al final no hace falta la repetición (la grabación con el sistema de repeticiones de Factorio), y no se hizo.
+
+- **Los dos finales en la partida con jugador.** `e2e_playthrough` ya jugaba del acto I a la victoria con «Finish the work». Ahora juega también «Give it to the villages»: un segundo escenario del mod de pruebas, `playthrough-villages`, con el mismo mapa (un enlace al `blueprint.zip` de `playthrough`), y las dos partidas corren a la vez, cada una en su carpeta. Hasta el mando del horno son la misma partida; los pasos de un solo final van marcados en `playthrough_test.lua`. Una prueba con `--test-scenario` no puede guardar y cargar, así que no se bifurca en la decisión: son dos partidas.
+- **Lo que comprueba el final de los pueblos:** cada pueblo con gente una etapa más (Grindle Row, ya en la última, recibe Confianza), los pueblos sin congelar, la cuadrilla que desmonta el horno y las estufas al minuto y deja escombros, e1v; en órbita e7v, ni un fantasma del plano, un plano propio que se queda, el planificador de deconstrucción sobre los diez armazones, las diez piezas en el hub, cinco cápsulas desde la ventana del reparto, sus salas y etapas, la cápsula de Morwen con el relé vacío y la radio en Saint Orrin, e8v, Nauvis con e9v y sin e9f, y la pantalla de victoria.
+- **Arreglado: la cuarta cápsula.** El hub de Space Age suelta tres cápsulas a la vez. Con cinco pueblos con gente, la cuarta y la quinta decían «There is nothing to drop now.» y no bajaban (`e2e_epilogue` solo bajaba dos). Ahora esperan escotilla con sus dos piezas apartadas, la fila dice «Waiting for a hatch» y bajan solas en cuanto llega otra (apuesta en [decisiones.md](../decisiones.md)).
+- **Arreglado: la calzada de Number One en partidas viejas.** `e2e_migrate`, nuevo, saca de git el mod de 0.10.0 (`origin/polish7`), 0.11.2 (`act3`) y 0.12.1, juega con él dos partidas por versión (el escenario real 20 min; la de depuración con todo lo que sabía despertar) y las carga en copia con el mod nuevo. En la de 0.10.0, rehacer la calzada de Number One paraba el juego: los chunks de allí no se habían hecho nunca y una baldosa de un chunk sin hacer no se puede leer. Ahora se hacen antes. Las seis partidas cargan sin errores, las ruinas guardan su estado y en las de depuración se juega hasta Upcast despierta.
+- **Un tropiezo de las pruebas:** en Lua 5.2 dos cierres iguales sin variables propias pueden ser el mismo objeto, y las marcas de «solo este final» se pisaban. Ahora son tablas. Y las dos partidas a la vez escribían el mismo `mod-settings.dat`: cada una tiene su carpeta de mods.
+- **`e2e_soak` pide 2.000 UPS** (antes 120): 3.144 con todo el arco despierto y 7.179 en el escenario real.
+- **Sin capturas:** lo nuevo es la fila «Waiting for a hatch» de una ventana anclada a la del hub, que el dibujo sin ventana no pinta.
+
+Pruebas: `locale_check` sin problemas (1.025 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 43/43, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 427/427 (212 con «Finish the work» y 215 con «Give it to the villages», 349 s), `e2e_gui` 24/24, `e2e_soak` 6/6 (3.144 UPS con todo despierto), `e2e_epilogue` 43/43, `e2e_harness` 15/15 y `e2e_migrate` 24/24 (las seis partidas viejas).
+
+## 19 dic: tras la décima ronda a ciegas (v0.14.1)
+
+Un veterano jugó el acto IV y el epílogo desde la puerta de Number One (capítulo `act4`, v0.14.0): 11 de 14 metas en unos 205 turnos, hasta las 4:32 de juego. Se quedó a bordo de Upcast con 26 de 170 baldosas del plano y sin forma de bajar. Los hallazgos y lo que cambió están en [pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-10-un-veterano-en-el-acto-iv-y-el-epílogo-v0140); las apuestas, en [decisiones.md](../decisiones.md). Rama `polish10`.
+
+- **El plano de «Finish the work».** Ahora el cimiento lo sube la Compañía en sus cohetes, 50 baldosas cada 2 min, y las metas dicen antes de subir qué pide el plano. El jugador sube los paneles y las torretas.
+- **Bajar y volver.** «Drop to a planet» funciona desde Upcast parada en la órbita del Valle. El juego dejaba la cápsula a unas 250 casillas de la plataforma, entre árboles, y no avisa de esa cápsula con ningún evento. Por eso se guía al cambiar de superficie y cada segundo, y ahora baja junto a la vieja plataforma. Para volver hay cohete con los dos finales: la plataforma rellena sus tolvas, su tanque y su depósito hasta 6 lanzamientos. Probado a ciegas en el capítulo `epilogue`: `ride`, `land` y aterrizaje en (2420, 342).
+- **La muerte.** Probado a ciegas en el mismo capítulo: una locomotora en automático que sale de una parada con 20 s de espera arrolla al jugador a unas 40 casillas. El turno para con «you died at …, hit by a train (a locomotive)», el chat da la causa y el sitio, la chincheta con calavera está en el mapa y «Your corpses» lista el cadáver. Con menos carrerilla (20 casillas) el tren no lo mató. El jugador reaparece en el punto de inicio del Valle, a unas 3.400 casillas del cadáver: así lo hace el juego, y la línea lo dice.
+- **La parada «Number One».** Se probó a moverla para que el primer vagón quedara junto a las dos tolvas, y no cabe. Las paradas van de 2 en 2 casillas y los vagones de 7 en 7, así que el primer vagón queda en x impar y una columna de insertadores se queda a 0,1 casillas de su caja. La parada se queda en 2437; las tolvas y la meta dicen que es el segundo vagón.
+- **5.999 de 6.000.** La Confianza es un entero. Lo que faltaba estaba en las cuentas de Marrow Bank, que pagan cada pocos minutos. Ahora el tablón las cuenta y las salda al pedir la obra (`e2e_act3` saldaba sin querer en su prueba de 5.999 y ahora salda antes).
+- **Halfway Loop**, probado en el capítulo con un tren de dos cabezas: pasa en los dos sentidos.
+- **Sin cambiar:** el coste de Rocket fuel (se anuncia antes), Ebbwater y Thornfell. Las líneas dobles de la salida no se reprodujeron. La lentitud en la plataforma no se reprodujo: 2 s por turno cerca del principio del capítulo.
+
+Capturas con cliente (sin sonido, en castellano) en `art/screens/polish10/`: la meta del combustible con lo que pide el plano (`pad-goal-drawing-cost.png`), la meta del plano con el camino de bajada (`upcast-goal-way-down.png`), el jugador recién bajado junto a la vieja plataforma (`drop-lands-by-pad.png`) y el aviso de muerte con la alerta del cadáver (`death-corpse-alert.png`; la línea del chat no sale en la captura y la causa quedó sin tren, porque la locomotora de la escena no cabía allí). No hay captura del ratón sobre las tolvas ni el tablón con las cuentas.
+
+Pruebas: `locale_check` sin problemas (1.039 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 24/24, `e2e_migrate` 24/24, `e2e_playthrough` 427/427, `e2e_soak` 6/6 (7.070 UPS en el escenario real, 3.076 con todo despierto). `e2e_act3` 56/56, `e2e_act4` 44/44 (antes 43), `e2e_epilogue` 44/44 (antes 43) y `e2e_harness` 15/15.
+
+### Revisión de v0.14.1
+
+Una segunda sesión leyó el cambio contra `20576d7`, jugó a ciegas desde el capítulo `epilogue` (subir, `land`, aterrizaje en (2420, 342) junto a la vieja plataforma) y desde `act4-pad` (la meta del combustible ya dice las 170 baldosas, los 12 paneles y las 4 torretas), y cargó con esta versión tres partidas de 0.14.0 hechas con `git archive` de `20576d7`: antes de la decisión (decidida después con los dos finales), después de la decisión, y con el plano a medias. Esta última no tiene al jugador a bordo de verdad: un servidor sin ventana no tiene jugador que suba en el cohete, así que se apuntó el viaje en el estado (`launches`, `ridden`, `arrived`). Todas cargaron sin errores y siguieron; con «Finish the work», los cohetes de suministro llegaron hasta completar el cimiento. Lo que se arregló:
+
+- **Abajo en el Valle,** la meta del plano decía «To fetch something from the Valley: Drop to a planet», justo cuando el jugador ya estaba allí. Ahora dice cómo volver (el cohete de la vieja plataforma) y la flecha señala el silo.
+- **La muerte:** una segunda muerte le quitaba la chincheta al primer cadáver, aunque aún guardara lo que se llevaba. Ahora cada cadáver tiene la suya, y se busca el cadáver de ese jugador y de ese tick. Ninguna prueba automática cubría la muerte; ahora `e2e_gui` mata al jugador con una locomotora al lado y comprueba la línea del chat, la causa («hit by a train»), el `[gps]` y la chincheta, que sigue ahí con el cadáver y se va con él.
+- **Una partida de 0.14.0** que ya estaba con el plano recibía cohetes de suministro sin que nadie le contara el plan. Ahora lo oye una vez, antes del primero.
+- **Las cuentas de Marrow Bank:** `e2e_act3` ya pide la calzada de Thornfell con 5.990 de Confianza y 15,4 apuntados (antes ninguna fila lo comprobaba). La página [pueblos.md](../pueblos.md) no lo contaba y ahora sí. En [prototipo.md](../prototipo.md), la muerte tiene su sección y la fila de 0.14.1 está después de la de 0.14.0.
+
+Sin capturas nuevas: mientras tanto otra sesión tenía un Factorio abierto en el Mac, y el cliente con ventana solo se abre cuando no hay otro. Los cambios son texto de la ventana de metas, que el dibujo sin ventana no pinta.
+
+Pruebas: `locale_check` sin problemas (1.040 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 44/44, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 27/27 (antes 24), `e2e_harness` 15/15, `e2e_epilogue` 44/44, `e2e_playthrough` 427/427 (los dos finales, 487 s), `e2e_migrate` 24/24 y `e2e_soak` 6/6 (4.209 UPS en el escenario real y 2.045 con todo despierto, con el Mac ocupado por otra sesión).
+
+## 19 dic: tras la undécima ronda a ciegas (v0.14.3)
+
+Un veterano jugó desde el mando del horno (capítulo `act4-control`, v0.14.1) hasta Nauvis con «Finish the work»: 14 de 14 metas, unos 90 turnos, 3:08:45 de juego, diversión 7/10. Los hallazgos y lo que cambió están en [pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141); las apuestas, en [decisiones.md](../decisiones.md). Rama `polish11` (la 0.14.2 eran los letreros del mapa, en otra rama; llegaron como 0.14.5).
+
+- **El muro de Rocket fuel.** 43 min y tres viajes por el mapa para 300 unidades con ciencia azul. Abaratar Rocket fuel de vainilla cambiaría el árbol de todo el que use el mod, así que la Compañía trae su propia patente: la decisión abre la oficina de dibujo de la vieja plataforma, un laboratorio sin corriente como los de los pueblos, con «Company rocket fuel» (50 × 15 s, roja y verde). Las metas lo dicen antes de la decisión y después dónde está.
+- **La pregunta que se cerró en un segundo.** No era la 6 sino la 4. m37 (el libro de cuentas) esperó media hora en la cola de la radio, detrás del hueco entre mensajes, y llegó con el horno ya encendido; su reacción espera «al siguiente hito», que ya había pasado, y tomó el silencio al segundo. Lo mismo explica «Number One Works…» oído en el muelle: era m36, también en cola. Ahora ninguna reacción llega antes de un minuto de pregunta abierta (`ask.ready`, las seis), m36 y m37 son urgentes y e9q cuenta solo las preguntas hechas. `e2e_act4` lo reproduce: m37 con el horno despierto, abierta a los 2 s y a los 52, m38c pasado el minuto.
+- **Los dos relojes.** La placa decía 3:26 y el chat 3:08:45. La victoria usaba `game.ticks_played`, que cuenta también los ticks con el juego parado mientras el guion del capítulo lo monta. Ahora todo usa `game.tick`.
+- **Qué llevar.** `ep-rocket` lo dice sin nombrar la máquina: una de 3 × 3 que trabaja con fluidos, y que el viaje tiene vuelta.
+- **La corriente de la plataforma** movía 10 laboratorios del jugador. Se queda: con la patente en una oficina sin corriente ya no compensa.
+- **El arnés:** espera a que aterrice la cápsula antes de andar, para el turno cuando Morwen pregunta, y `build` acepta `recipe` y luego gira la máquina. Las cajas dobles en la plataforma no se reprodujeron.
+
+Capturas con cliente (sin sonido, en castellano) en `art/screens/polish11/`: la meta del mando del horno que anuncia la patente de la oficina de dibujo (`control-goal-patent-ahead.png`), la oficina de dibujo junto a la casa del combustible con la meta que dice dónde está la patente y el letrero «not researched» del hueco (`pad-office-patent-goal.png`), y la meta de subir con qué llevar y la línea de las metas del acto III cerradas (`pad-goal-packing.png`).
+
+Pruebas: `locale_check` sin problemas (1.050 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56 (espera el minuto antes de m30), `e2e_act4` 48/48 (antes 44; la pregunta tardía), `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 27/27, `e2e_harness` 19/19 (la receta y el giro), `e2e_epilogue` 46/46 (la oficina y la patente), `e2e_migrate` 33/33 (con una partida de 0.14.1 decidida: recibe la oficina y la patente y sigue hasta Upcast), `e2e_playthrough` 417/417 con los dos finales (antes 427: la cadena de Rocket fuel eran 7 investigaciones y ahora es una patente), `e2e_soak` 6/6 (6.816 UPS en el escenario real, 3.105 con todo despierto).
+
+## 19 dic: revisión de v0.14.3
+
+Revisión del diff de la 0.14.3 contra la 0.14.1 (d63d316), con partidas reales de 0.14.1 cargadas (antes de la decisión, en la plataforma ya removida y a bordo de Upcast) y dos partidas cortas a ciegas desde `act4-pad` y `epilogue`. Detalle en [pruebas-a-ciegas.md](pruebas-a-ciegas.md#revisión-de-v0143-19-dic-claude).
+
+- **El letrero del hueco en partidas viejas.** Una plataforma removida con la 0.14.1 recibía la oficina y la patente, pero el letrero de debajo del hueco seguía diciendo «Rocket fuel: not researched yet», el de vainilla, mientras la meta hablaba de la patente. `pad.open_office` lo borra y `mark` lo vuelve a dibujar con la patente; `e2e_migrate` lo comprueba.
+- **La oficina nunca encima de nada.** Sin sitio libre cerca, se ponía igual en su sitio (`create_entity` no mira colisiones). Ahora no se pone, y cualquier laboratorio sirve.
+- **Andar a bordo.** La espera a la cápsula funciona, pero después `walk` seguía mandando la vista 50 casillas al vacío: a bordo no hay personaje que ande. El arnés ahora mueve la vista derecha al sitio y lo dice.
+- Funciona como se quería: la patente en la oficina (unos 4 min con la base), la máquina del hueco con `recipe`, «What to carry», la pregunta 6 que no se cierra al pasar el ratón por un propulsor y toma el silencio justo al minuto, y un solo reloj («at 2:06 of play» con el mapa en 2:06:51).
+
+Captura con cliente (sin sonido, en castellano): `art/screens/polish11/migrated-0141-pad-patent.png`, una partida de 0.14.1 ya decidida cargada con la 0.14.3: la oficina de dibujo y el letrero que nombra la patente.
+
+Pruebas: `locale_check` sin problemas (1.050 claves); `control_test2`, `data_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 27/27, `e2e_harness` 19/19, `e2e_epilogue` 46/46, `e2e_migrate` 33/33 (con el letrero de la partida de 0.14.1), `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 (5.232 UPS en el escenario real, 2.772 con todo despierto, con la máquina cargada por otra rama, carga media 7 a 9). Las partidas de 0.14.1 en tres momentos: 16/16.
+
+## 19 dic: tras la duodécima ronda a ciegas (v0.14.4)
+
+Un jugador típico jugó desde el mando del horno (capítulo `act4-control`, v0.14.3) hasta Nauvis con «Give it to the villages», el primero que elige los pueblos: 14 de 14 metas, 25 turnos, unos 17 min de juego, diversión 8/10, sin bloqueos. Los hallazgos y lo que cambió están en [pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-12-un-jugador-típico-desde-el-mando-del-horno-hasta-nauvis-v0143); las apuestas, en [decisiones.md](../decisiones.md). Rama `polish12`.
+
+- **La planta química en el hueco del combustible**, por tercera vez. Se miró el juego antes de decidir: en 2.1 con Space Age el combustible de cohete se hace en la máquina de ensamblaje 2 y 3 o en la biocámara, nunca en la planta química, y la receta de la Compañía es la de vainilla. Así que el hueco ya acepta lo que construiría quien sepa el juego. La regla de no nombrar la pieza se queda; lo que cambia es el después: la máquina equivocada puesta en el hueco se pone en rojo y dice dónde se hace la receta, como el «Made in» del juego (`lib.gap_wrong`). Lo mismo en el hueco del oxidante de Upcast.
+- **«You never said much» después de contestar.** No era un fallo del contador de la 0.14.3: en el capítulo la 4 se queda sin contestar y las tres de los actos II y III las hizo la radio del guion, así que eran cuatro silencios de verdad. Pero sonaba mal justo después de contestar las dos del final. Ahora Morwen tiene otra frase, e9r, para quien calló por el camino y contestó al final.
+- **El primer ratón por un propulsor se perdía**: llegó entre E4 y E5, y solo contaba desde E5. Ahora se recuerda desde la llegada; E6 sigue esperando a E5 y al minuto de la pregunta 6.
+- **La ventana del horno** dice que con las dos elecciones el cohete y Upcast siguen siendo tuyos.
+- **Treinta marcas en Number One.** Una marca y un rótulo por sitio de placas («Company plates: 7 (0 beaten)» en el capítulo), la marca fuera cuando el jugador ya ha estado allí, y la de la meta se vuelve a poner encima. Las partidas viejas se pasan al cargar; `e2e_migrate` lo comprueba con una de 0.14.3.
+- **La pantalla de victoria sí salía** en los dos finales; el arnés no la contaba. Ahora la enseña entera. El arnés también lista dónde está cada pieza de un grupo pequeño y no repite la caja del mismo edificio en un turno (era lo de «hover printed twice»).
+
+Capturas en `art/screens/polish12/`: la ventana del horno con la línea nueva, al elegir (`furnace-window-rocket-both.png`, con cliente, sin sonido, en castellano) y al confirmar los pueblos (`furnace-confirm-villages-rocket-both.png`); y el mapa de Number One dibujado sin ventana con una marca y un rótulo para las siete placas destapadas, junto a la marca de la meta (`map-number-one-plates-one-pin.png`), y después de pasar por allí, sin la marca de las placas (`map-number-one-plates-seen.png`).
+
+Pruebas: `locale_check` sin problemas (1.054 claves); `control_test2`, `data_test` y `gate_freeplay_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 10/10 (antes 9; las placas de Number One, una marca), `e2e_gui` 27/27, `e2e_harness` 21/21 (antes 19; los grupos y el ratón dos veces), `e2e_epilogue` 49/49 (antes 46; la máquina equivocada, e9r y la pantalla de victoria en los dos finales), `e2e_migrate` 52/52 (con una partida de 0.14.3, e23b956, y en todas una marca por sitio), `e2e_playthrough` 417/417 con los dos finales (el ratón por un propulsor antes de E5), `e2e_soak` 6/6 (7.436 UPS en el escenario real, 3.139 con todo despierto).
+
+### 19 dic: revisión de v0.14.4
+
+Se leyó el diff contra `e23b956` y se jugó a ciegas desde `act4-pad` y desde `epilogue`. En la plataforma, una planta química en el hueco del combustible se pone en rojo y dice «This machine can't make Rocket fuel. Its recipe is made in: Assembling machine 2, Assembling machine 3, Biochamber»; con una máquina de ensamblaje 2 y la patente, la plataforma despierta. A bordo, el ratón por un propulsor antes de E5 (2:20:05; E5 a las 2:20:09) bastó: E6 salió al contestar, sin otro paso del ratón. Una máquina de ensamblaje 2 en el hueco de Upcast dice que el oxidante se hace en la planta química (no estaba probado). La pantalla de victoria salió en el arnés con su título, sus cifras y «Continue», y e9q después de E9 (solo una pregunta contestada).
+
+Se hizo además una partida real de 0.14.3 (`git archive e23b956`) guardada con la plataforma despertando y otra a bordo de Upcast antes de E5, cargadas con 0.14.4: sin errores, la oficina y la patente siguen, las marcas de placas pasan a una por sitio, y un propulsor mirado antes de E5 hace que E6 salga sin otro paso del ratón.
+
+Arreglos: la marca de un sitio de placas que el jugador borra del mapa volvía cada 10 s; ahora no vuelve (`e2e_records` lo comprueba). En el arnés, el segundo `hover` del mismo edificio en un turno perdía los cambios de su primera línea (el estado, «— working»): ahora salen como «now: …» (`e2e_harness`).
+
+## 19 dic: letreros en vez de letras en el aire (v0.14.5)
+
+Jorge preguntó en el chat: «¿No hay algo tipo carteles?», con el enlace al mod [sign-post](https://mods.factorio.com/mod/sign-post) de Quezler. Hasta aquí los nombres del mundo eran letras sueltas en el aire (`rendering.draw_text`): unas 190 en una partida del acto IV, en seis tamaños y cinco colores, algunas repetidas en el mapa y muchas diciendo el estado de algo («3 of 4 levers», «Waiting for the line», «Lit»).
+
+- **Letreros de la Compañía.** Sin depender de sign-post: el panel de texto de Factorio 2.x (`display-panel`) hace lo mismo. `toc-sign` es una copia de la Compañía (no se mina, no se abre, sin cables ni receta) con una chapa esmaltada dibujada en código con los colores de los bocetos (`art/sprites/draw_sign.py`). Con Alt el nombre sale encima, al pasar el ratón también, y los principales salen en el mapa con su icono.
+- **Una regla para cada texto** ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)): nombres y avisos fijos en letreros; el estado al pasar el ratón, en las metas o en el Ledger; de lejos, solo iconos y luces (el visto o la cruz de la parada, el número de la palanca, el piloto del mando del horno, la barra del carbonero, el icono gris de Rocket fuel, el objeto de cada placa).
+- **El idioma:** el panel solo admite texto plano. El mod pide la traducción al primer jugador conectado y la escribe en todos los letreros.
+- **Partidas viejas:** al cargar, se quitan todas las letras del aire y se ponen los letreros donde estaban los nombres. En la partida del acto IV de 0.14.0, con el horno encendido: 191 textos fuera, 52 letreros, y el piloto del mando encendido. `e2e_migrate` lo prueba ahora también con partidas de 0.14.0.
+- **Las partidas a ciegas** siguen viendo lo mismo: `look` cuenta los letreros cercanos y lo que dicen, y `map` pone en sus etiquetas los que salen en el mapa.
+
+| Antes | Después |
+| --- | --- |
+| ![Caseta de Halfway Loop, antes](../../art/screens/maptext/a3-halfway-loop-lever-tags-before.jpg) | ![Caseta de Halfway Loop, después (cuarta pasada)](../../art/screens/maptext/a3-halfway-loop-lever-tags-after.jpg) |
+| ![Mando del horno, antes](../../art/screens/maptext/a4-furnace-board-control-before.jpg) | ![Mando del horno, después (cuarta pasada)](../../art/screens/maptext/a4-furnace-board-control-after.jpg) |
+
+*Las parejas eran de la misma partida de 0.14.0 y el mismo encuadre, en `art/screens/maptext-before/` y `art/screens/maptext-after/` (rehechas en la segunda revisión, abajo). En `main` quedan ocho escenas antes y después de la cuarta pasada, reducidas, en `art/screens/maptext/` ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)); las tandas enteras, en la historia de `maptext`.*
+
+Pruebas: `locale_check` sin problemas (1.032 claves); `control_test2`, `debug_test`, `data_test`, `keys_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes, igual); `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 43/43, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 24/24, `e2e_harness` 15/15, `e2e_epilogue` 43/43, `e2e_migrate` 40/40 (las ocho partidas viejas, también de 0.14.0, sin letras en el aire y con sus letreros), `e2e_playthrough` 427/427 y `e2e_soak` 6/6 (3.225 UPS con todo despierto, 7.683 en el escenario real).
+
+### Segunda revisión, el mismo día
+
+Un juez a ciegas miró las 23 parejas de capturas antes y después. Lo que vio, y lo que cambia ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145), [decisiones.md](../decisiones.md)):
+
+- **No se leía ningún letrero.** El rótulo propio del panel con Alt sale de unos 6 píxeles a zoom 1, con cualquier zoom. Ahora el nombre va **pintado encima del letrero** en el estilo de la casa (`lib.world_text`: la letra con contorno del juego, pergamino, solo con Alt, como el nombre de una parada de tren), más grande en los sitios principales; el rótulo del panel, apagado. Es una `LocalisedString`: cada jugador lo lee en su idioma.
+- **Faltaba lo que hay que ver de un vistazo.** El letrero lleva también el estado que pintaría la Compañía o la lectura de un instrumento: «Number One gate (shut)», «Thornfell Causeway (broken)», «The estuary viaduct (broken)», «Furnace control: Lit», «T = 9» en el mareógrafo y en el reloj, «Levers in use: 4 of 4 · Waiting for the Company timetable» bajo cada caja, «Rocket fuel: not researched yet». Vuelven como letreros los tanques del muelle, las estaciones del horno, la jaula y el torno del Maestro, arriba y abajo del plano inclinado, el almacén de cada pueblo, «Track restored» y «The line runs on from the viaduct». Las placas de récord pintan su cadena y la cifra de la Compañía.
+- **Lo que parecía depuración:** el carbonero era un rectángulo gris sobre el agua (ahora un barco, `lib.ship`, igual que el petrolero); el tablero del horno, cinco puntos verdes en el suelo (ahora un panel con su título); el piloto del mando, un punto naranja (ahora su letrero); las palancas, barras rojas sin nada (ahora una fila de palancas en un marco, con la lectura debajo); el visto de una parada flotaba sobre la locomotora (ahora en la parada, del tamaño de los iconos del juego).
+- **Letreros en el agua:** el de una calzada rota caía sobre el agua. Un letrero va siempre a la casilla seca más cercana, y el de una obra, junto a su tablón.
+- **Un fallo del primer corte:** al cargar una partida vieja, lo que se pintaba antes de quitar las letras del aire (el letrero del mando del horno, las placas) se habría borrado con ellas. Ahora se quitan antes que nada, y lo que ya está pintado sobre un letrero no se toca.
+- **Las capturas**, otra vez y con el mismo encuadre antes y después: las dos con la partida de 0.14.0 (antes, con el mod de 0.14.0; después, la misma partida cargada con este), en `art/screens/maptext-before/` y `art/screens/maptext-after/`. El cliente de capturas lleva el idioma del Steam de Jorge, así que lo pintado sale en español.
+
+Pruebas: `locale_check` sin problemas (1.034 claves); `control_test2`, `debug_test`, `data_test`, `keys_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes, igual); `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 43/43, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_harness` 15/15, `e2e_epilogue` 43/43, `e2e_gui` 24/24, `e2e_migrate` 40/40 (ocho partidas viejas: ninguna letra fuera del estilo de la casa, cada letrero pintado), `e2e_playthrough` 427/427 y `e2e_soak` 6/6 (3.084 UPS con todo despierto, 7.909 en el escenario real).
+
+### Medidas a escala real, el mismo día
+
+Las capturas de la segunda revisión eran de 960×600 y alejadas: así no se juzga si una letra se lee. Antes de cambiar nada más, medimos con lo que ve un jugador: 1920×1080, zoom 1 y 0,5, con Alt y sin Alt, en inglés, sin suavizado ([arte.md](../arte.md#medidas-a-escala-real-19-dic-2026-claude), [herramientas.md](../herramientas.md#capturas)). Sin cambios en el mod.
+
+- **Referencia del juego base** (`art/screens/maptext-ref/`): el rótulo del panel de texto con Alt tiene letras de 6 px y no crece con el zoom; un panel de 2×1 o 3×1 lo sigue mostrando, igual de pequeño. Factorio 2.1 no pinta el nombre de una parada de tren en el suelo con Alt: lo enseña en el mapa y al pasar el ratón.
+- **El estado actual** (`art/screens/maptext-v1/`, los 21 encuadres): lo pintado se lee, pero flota. Los nombres de sitio (a escala 2,2, letras de 25 px) son de 4 a 7 veces más anchos que su chapa de 40×14 px, y sin Alt la chapa es un rectángulo oscuro que no dice nada. Siguen en el aire lecturas y cifras: «Levers in use: 4 of 4 · Waiting for the Company timetable», «Furnace control: Lit», «T = 94», «Token instrument: OUT OF ORDER», «Rocket fuel: not researched yet», las cifras de la Compañía bajo cada placa, y la pista «The 6:40 coal…» sobre la hierba.
+- **La herramienta:** `screens` gana `--res`, `--no-alt`, `--locale`, `--full` y `--no-aa`; `lettering_ref.py` hace la referencia. El cliente de capturas espera 10 s tras entrar (si no, no hacía la captura) y se las pide al jugador conectado.
+
+### Tercera pasada, el mismo día
+
+Con las medidas delante, el líder (Claude) fijó cinco reglas ([decisiones.md](../decisiones.md), [arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)): el texto va sobre un letrero que se ve como objeto; un letrero lleva nombres y avisos fijos, nunca cifras ni estados; los letreros son dibujos de verdad (Blender, nada de IA); la letra, la del juego, en la cara del letrero; las pistas, placas.
+
+- **Los dibujos:** `art/blender/sign.py` hace tres maquetas (tablón esmaltado sobre dos postes, chapa más baja, placa de bronce en un poste) con la cámara de `studio.py`; `make_signs.py` las saca en todos los anchos (tablón de 3 a 10 casillas, chapa de 2 a 10) con su sombra. Vista previa: `art/sign/preview.png`.
+- **El ancho:** cada letrero es tan ancho como su nombre. `tools/signs/widths.py` mide los textos con la letra del juego, en los dos idiomas; en la partida se usa la traducción del primer jugador. Las letras van en la cara, a escala 1,2 (tablón) o 1 (chapa).
+- **Fuera de los letreros:** la lectura de la caja de señales pasa a una lámpara junto al marco de palancas; «T =» del mareógrafo y del reloj, a una esfera con aguja; «Furnace control: Lit», a una lámpara; «(shut)», «(broken)», al pasar el ratón; «Rocket fuel: not researched yet», a un icono tachado con Alt; las cifras de las placas de récord, al pasar el ratón y al Ledger. Fuera también los letreros de la jaula y el torno del Maestro y los de «Crude oil» y «Light oil» (el juego ya enseña el fluido de un tanque). El círculo del apeadero solo sale en el suelo al señalar o al llevar una parada.
+- **Dónde:** en tierra, sin vías, edificios ni otros letreros debajo, quitando los árboles que lo taparían.
+- **Partidas de `cfd8e87`:** cambian solas al cargar (`world_text` 2). `e2e_migrate` las prueba.
+- Capturas: `art/screens/maptext-v2/`, los 21 encuadres de `maptext-v1/` a 1920×1080, zoom 1 y 0,5, con y sin Alt (en la historia de `maptext`).
+
+### Cuarta pasada, el mismo día
+
+El juez a ciegas de las capturas de `31d203b` dio por buenos los letreros, pero vio aún capas de depuración en todo lo demás: el carbonero era un contorno verde con una barra, los huecos cajas blancas, el pozo un rectángulo negro, la caja de señales rayas y un círculo, el tablero del horno cinco puntos. Y dos tamaños de letra que no casaban, iconos perdidos sobre el esmalte, frases largas en letreros, el tren fantasma transparente, chapas de tanque que se echaban de menos.
+
+- **Atrezo en Blender** (`art/blender/props.py`, `make_props.py`): barcos, esfera en su pilar, lámpara, marco de palancas y palancas, tablero de estaciones, boca de pozo, zapatas, rollo de cable, chapa de número. Se dibujan como sprites (`lib.prop`); el carbonero llena sus bodegas de mineral.
+- **Letras:** un solo tamaño (1,25) y letreros un poco más anchos; disco crema para el icono; placas de pistas de dos postes y hasta 10 casillas.
+- **Avisos:** vuelven «Crude oil» y «Light oil»; el icono de Rocket fuel tachado se ve sin Alt; frases largas, al hover.
+- **Partidas de `31d203b`:** cambian solas al cargar (`world_text` 3, `lib.migrate_props`). `e2e_migrate` las prueba.
+- Capturas retomadas en `art/screens/maptext-v2/` (algunos encuadres movidos para que se vea lo que se juzga; en la historia de `maptext`).
+
+### Encima de v0.14.4: la rama `signs` (v0.14.5)
+
+`maptext` salió de `act4` (0.14.0) y mientras tanto llegaron `polish10`, `polish11` y `polish12` (0.14.1, 0.14.3, 0.14.4). Se juntó todo en un solo commit sobre `polish12` (`git merge --squash`), para que los 160 MB de capturas de la historia de `maptext` no entren: quedan ocho escenas antes y después, en JPG de menos de 300 KB, en `art/screens/maptext/` ([arte.md](../arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)), y `measurements.json` de la referencia. La vista previa de los letreros (`art/sign/preview.png`) pasa de 1,5 MB a 200 KB con 256 colores.
+
+Lo que chocaba:
+
+- **Las placas en el mapa.** `polish12` puso una marca y un rótulo por sitio («Company plates: 15 (0 beaten)»); `maptext` había quitado el texto del mapa y dejado una marca por placa. Queda lo de `polish12` con el rótulo como nombre, sin cifras («Company plates»), y apartado de los nombres de los letreros del mapa: en Number One, el letrero «Number One Works» está 3 casillas bajo las placas y el rótulo se va encima (`records.label_at`). `e2e_records` comprueba que ningún rótulo pisa otro nombre.
+- **Los textos nuevos de 0.14.3 y 0.14.4**, que eran letras en el aire: la oficina de dibujo de la plataforma tiene su chapa («Drawing office», con el icono del laboratorio); «Company rocket fuel: not researched yet» bajo el hueco pasa al ratón sobre el hueco, con el icono tachado de la cuarta pasada encima, y se quita con cualquiera de las dos investigaciones. La máquina equivocada en un hueco se queda como estaba (rojo al pasar el ratón y un texto que sube y se va).
+- **Las partidas viejas:** `e2e_migrate` carga también 0.14.3, 0.14.4 y la cuarta pasada de `maptext` (`515b97a`). Las de la rama de los letreros pasan de una marca por placa a una por sitio.
+- **Un fallo de `maptext` que salió al probar:** en la partida de `515b97a` el letrero de la puerta de Number One estaba sobre la vía de la calzada, que los pueblos tienden después de ponerlo (un letrero no choca con nada). Ahora se pide al norte de esa vía, y al acabar una obra o al actualizar el mod el letrero que tenga una vía debajo se vuelve a poner al lado (`lib.signs_off_rails`). `e2e_act4` lo comprueba tras la calzada.
+- **La prueba de las partidas viejas** contaba solo los letreros del Valle: en una partida decidida también está el de Upcast, en su plataforma.
+- Los demás choques eran de texto: las dos ramas añadían secciones al final de las mismas páginas, los changelogs, `info.json` (0.14.5) y una prueba de `e2e_act3`.
+
+| La oficina de dibujo y el hueco del combustible | Las placas de Number One |
+| --- | --- |
+| ![La vieja plataforma removida: el hueco con el combustible tachado y la chapa de la oficina de dibujo](../../art/screens/signs/signs-pad-office-gap.jpg) | ![Las quince placas de Number One con su letrero y el de Number One Works debajo](../../art/screens/signs/signs-number-one-plates.jpg) |
+
+*1920×1080 con Alt, en inglés, reducidas a 1280. El rótulo del mapa no sale en una captura: `take_screenshot` solo dibuja el mundo.*
+
+Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111 (nueve versiones), `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 (7.951 UPS el escenario real, 3.387 todo despierto).
+
+
+### Revisión de v0.14.5, el mismo día
+
+Una revisión escéptica del commit de la rama `signs`: el diff contra `a33e7c8`, un `grep` de todo `draw_text` y texto en el mapa del mod, partidas reales de 0.14.4 sacadas de `git archive a33e7c8` y cargadas con esta versión, y unos turnos a ciegas desde `--chapter act3` y `--chapter act4-pad`.
+
+- **Lo que estaba bien:** el único `draw_text` que queda es `lib.world_text` (el estilo de la casa: el título del tablero del horno y las letras de cada letrero) y el rótulo de las placas en el mapa; los textos que suben y se van son de lo que pasa en un momento (sin palanca libre, la máquina equivocada, el plano solo en Upcast, la descarga en el apeadero). Las tres partidas de 0.14.4 (el capítulo del acto III, el de la decisión en el mando del horno y el del epílogo, con Upcast despierta) cargan sin errores de Lua y siguen 10 min limpias: 68, 71 y 73 letreros, los mismos que una partida nueva en ese punto; ninguno en el agua ni sobre una vía; ninguna letra suelta salvo esas dos; unos 250 objetos dibujados en total. A ciegas, `look` y el ratón dan lo que hace falta: el nombre de cada apeadero en su chapa («Marrow Bank Halt»), las palancas en la caja de señales («Levers in use: 4 of 4», con dónde está cada una), la marea en el mareógrafo («The tide now: T = 7»), la meta de cada placa («Company: 20/min (year 21)») y, en la plataforma, el combustible tachado sobre el hueco y la patente al pasar el ratón.
+- **Lo que no:** al pasar el ratón, todo letrero se llamaba «Unknown key» (los prototipos generados, `toc-sign-board-6-i` y demás, no tenían nombre): ahora es «Company sign». Las ventanas de las casas de los pueblos seguían siendo un cuadrado naranja plano, la última forma plana del mundo tras la cuarta pasada: ahora brillan con el cristal de las lámparas, también en las partidas de antes (al actualizar). El arnés llamaba al atrezo por su sprite («A sign toc-prop-leverframe-4 drawn»), no decía de qué color estaba cada lámpara y contaba los círculos escondidos de un apeadero: ahora lo dice como lo ve un jugador ([herramientas.md](../herramientas.md)).
+- **Lo que no se pudo:** una partida de 0.14.4 con el jugador a bordo de Upcast. Un servidor sin ventana no tiene jugador y una prueba con jugador (`--test-scenario`) no puede guardar; lo de Upcast lo cubre el capítulo del epílogo (su letrero en la plataforma).
+
+| Antes | Después |
+| --- | --- |
+| ![Grindle Row con un cuadrado naranja en cada casa](../../art/screens/signs-review/village-windows-before.png) | ![Grindle Row con el brillo redondo de las lámparas en cada casa](../../art/screens/signs-review/village-windows-after.png) |
+
+*Cliente, 1920×1080 con Alt, reducidas a 960. Antes: el capítulo del acto III hecho con `c68a1c0`; después: el de 0.14.4 cargado con esta versión.*
+
+Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111 (la prueba de formas planas cuenta ahora también el cuadrado de una ventana; la primera vuelta falló las dos partidas de `515b97a`, que ya eran de la cuarta pasada, hasta que `lights_again` pasó a correr en cada actualización), `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 a solas (6.033 UPS el escenario real, 2.539 todo despierto).
+
+
+### Rendimiento encima de una base grande, el mismo día (v0.14.5)
+
+Jorge preguntó «a nivel rendimiento qué tal funcionará?». `e2e_soak` medía el mundo del mod solo; la pregunta de verdad es qué añade el mod a la base de un jugador que ya va justa. Así que una base grande hecha por script (un mod de pruebas aparte, `the-old-company-perf`): 24.000 máquinas en cintas exprés con 48.000 insertadores, 50 trenes, 500 robots, 80 laboratorios y 10 calderas, con cofres infinitos en cada punta para que nada se duerma, en la franja vacía al oeste del Valle; la misma en Nauvis para vanilla. Unos 170 UPS sin el mod en esta máquina. Y `factorio --benchmark` sobre el mismo mapa en seis configuraciones ([rendimiento.md](../rendimiento.md)).
+
+- **La respuesta:** los scripts del mod cuestan 0,02–0,03 ms por tick con la base grande, menos del 0,5 % del tick; el tick entero con todo despierto queda dentro del ruido de vanilla.
+- **Pero había un tirón:** el perfilador del juego alrededor de cada manejador del mod enseñó que los avisos buscaban en toda la superficie cinco veces en el mismo tick, una vez por minuto: 123 ms, siete fotogramas a 60 UPS. Una búsqueda en todo el Valle cuesta unos 20 ms busque lo que busque (15.000 chunks, 200.000 árboles). Ahora es una búsqueda, por franjas, una cada 10 s; el peor tick de scripts baja a 8,6 ms. La guía de inicio hacía otra cada segundo esperando la primera máquina de vapor (9 ms); ahora cada 5 s.
+- **Lo que salió de paso:** la primera base perdía la mitad en el Valle, porque el constructor pedía los chunks con un radio mal calculado y el mod convertía en vacío los que se generaban después (con todo lo que había encima); la prueba cuenta ahora la base tras el rodaje. Y sin Space Age, Hollow Cross no puede poner su viaducto (no hay vías elevadas sin el DLC): todas las pruebas corrían con Space Age. Queda en Pendiente.
+- **El ruido:** el mismo guardado da hasta un 20 % de diferencia de una vuelta a otra (el procesador sube y baja de frecuencia), así que el umbral fino es el tiempo de scripts, que el juego mide aparte; el del tick entero solo caza un error grueso.
+
+Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111, `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 a solas (8.501 UPS el escenario real, 5.858 todo despierto: el doble que antes, por la guía y los avisos), `e2e_perf` 27/27.
+

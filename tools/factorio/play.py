@@ -2,6 +2,11 @@
 what a player would see (an AI agent, usually).
 
     python3 -m tools.factorio.play new GAME            # a fresh game; prints the first observation
+    python3 -m tools.factorio.play new GAME --chapter act3   # starts at act III (acts I-II done by script)
+    python3 -m tools.factorio.play new GAME --chapter act4   # starts at act IV (acts I-III done by script)
+    python3 -m tools.factorio.play new GAME --chapter act4-control   # at the furnace offices, the furnace lit
+    python3 -m tools.factorio.play new GAME --chapter act4-pad   # by the furnace control, decided: the old launch pad next
+    python3 -m tools.factorio.play new GAME --chapter epilogue   # by the ready rocket, Upcast awake: the endings in orbit next
     python3 -m tools.factorio.play act GAME 'ACTIONS'  # ACTIONS: a JSON list (see `help`)
     python3 -m tools.factorio.play look GAME           # the last observation again
     python3 -m tools.factorio.play undo GAME           # forget the last turn
@@ -21,6 +26,7 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -57,7 +63,8 @@ stops after 10 minutes of game time.
        and cliffs, heading part of the way first when it must; takes real time). If the spot is
        water you walk to the nearest land. Caught in a pocket (between trees or buildings), you go
        back the way you came to a spot with room and find another way. If you can't get there you
-       are told where you got to.
+       are told where you got to. Aboard a space platform your character waits in the hub: walk
+       moves your view straight there instead.
   {"do": "mine", "at": [x, y], "seconds": 20}  walk up and mine by hand what is there: ore, stone,
                                                coal, a tree, a rock, or one of your own buildings.
        or "count": 10 instead of seconds (stop after that many items). Ore with neither: 10 s.
@@ -70,8 +77,10 @@ stops after 10 minutes of game time.
   {"do": "craft", "recipe": "stone-furnace", "count": 2}      queue a hand craft (it takes time;
        crafting goes on while you do other things). Add "wait": true to wait until these are done
        (the queue is crafted in order, so whatever you queued before them comes first). "count"
-       is crafts: a craft of transport belts makes 2. Every screen shows the queue: what, how
-       many, and how long until each is done.
+       is crafts: a craft of transport belts makes 2. Add "front": true to craft these first: like
+       a player, you cancel what is queued, queue these, and queue the rest again in order (what was
+       half made starts over). Every screen shows the queue: what, how many, and how long until each
+       is done.
   {"do": "cancel-craft", "recipe": "iron-gear-wheel", "count": 10}   take crafts out of your
        queue, the last ones first (no recipe: everything; no count: all of that recipe); the
        ingredients come back to you.
@@ -87,7 +96,11 @@ stops after 10 minutes of game time.
        An electric pole's build says which poles its wire joined (or the nearest one, if none)
        and its network; its info box lists its wires, and anything electric says which network
        it is on and whether power flows in it. A pump's dir is the way it pumps: it lets fluid
-       out on that side.
+       out on that side. An assembling machine or chemical plant takes "recipe": NAME too (chosen
+       in its window right after building, then turned to dir): one without a recipe doesn't turn.
+       While you still ride a cargo pod, every action but looking, waiting, the mod's buttons
+       and research holds until it lands, and says so. A question of Morwen's asked during a
+       turn stops the turn, so you can answer it.
        Rails: "item": "rail" lays a straight rail (dir north = a north-south rail, east = east-west,
        northeast / southeast = diagonal); add "piece": "curved-rail-a" | "curved-rail-b" |
        "half-diagonal-rail" (and a dir) to lay a bend piece by piece (3, 3 and 2 rail). A
@@ -95,7 +108,9 @@ stops after 10 minutes of game time.
        or train stop stands beside a rail, on the right-hand side of the way the trains it is for
        travel: its "dir" is that way of travel (dir north beside a north-south rail = on its east
        side); leave dir out and the game turns it to the side you put it on, and the build says
-       which way of travel it is for. If it doesn't fit you are told where it does.
+       which way of travel it is for. If it doesn't fit you are told why (what is in the way, or
+       the side it belongs on) and where it fits for that way of travel. A train stop's centre
+       stands 2 tiles from the rail's centre line, a signal's 1.5.
   {"do": "rail", "from": [x, y], "to": [x, y]}  drag the rail planner from one spot to another,
        as in the game: it plans the track (straight where it can, round bends with curved and
        half-diagonal pieces where it must, round water, cliffs and buildings), then you walk
@@ -103,7 +118,10 @@ stops after 10 minutes of game time.
        in real time. It takes the rail from your inventory (bends cost more: 3 a curve, 2 a
        half-diagonal), and is refused with the reason if you have too few, or if there is no way
        through. "from" by the free end of a track carries that track on ("from" left out: where
-       you stand); "to" by the free end of another joins them. Where "to" itself can't be reached
+       you stand); "to" by the free end of another joins them. "from" or "to" on the middle of a
+       track (within 3 tiles of it) branches off it or joins it there with a switch. If the track
+       laid does not join a track by "from" or "to", you are told so, with where it ends and
+       where the nearest rail of that track is. Where "to" itself can't be reached
        (water), the track goes as near as it can and says so. A long line: lay it in legs of a
        few hundred tiles (a turn is at most 10 minutes).
   {"do": "rotate", "at": [x, y]}               turn a building (add "reverse": true for the other way)
@@ -172,12 +190,20 @@ stops after 10 minutes of game time.
        locomotive's window (in reach). Wait types: time and inactivity ("seconds"), full, empty,
        item_count / fluid_count / circuit (with "signal", "op", "value"), passenger_present,
        passenger_not_present; "and": true joins a condition to the one before it.
+       "at" a space platform's hub: the platform's schedule, as its hub window sets it; the stops
+       are planets (e.g. {"station": "nauvis"}).
   {"do": "auto", "at": [x, y]} / {"do": "manual", "at": [x, y]}   set the train going on its
        schedule (it needs fuel in a locomotive: "insert" coal), or stop it taking orders.
-  {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger);
+  {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger; a rocket silo
+       with its rocket ready: you get in and press Launch in its window, to your space platform);
   {"do": "drive", "seconds": 5, "dir": "forward" | "reverse" | "brake", "turn": "left" | "right"}
-       drive the train you are driving in manual mode; {"do": "leave"} get off. While you ride you
-       can't walk; a train on its schedule takes you with it ("wait").
+       drive the train you are driving in manual mode ("forward" is the way the locomotive you sit
+       in faces, as W in the game; "reverse" backwards from it); {"do": "leave"} get off. While you
+       ride you can't walk; a train on its schedule takes you with it ("wait").
+  {"do": "land"}   aboard a space platform in orbit: Drop to a planet (the game's button in the
+       remote view's surfaces list); a pod takes you down to the planet below (the Valley: beside the
+       old launch pad). Back up is a rocket:
+       "ride" by a silo with its rocket ready.
        The screen lists the trains in view: what each is doing, its schedule, cargo and fuel.
 
   {"do": "map"}                                look at the map (M): named places, ore fields,
@@ -271,6 +297,8 @@ def _rich(text):
     text = re.sub(r"\[(item|entity|technology|recipe|fluid|tile)=([^\],]+)[^\]]*\]",
                   lambda m: _name_of(m.group(1), m.group(2)), text)
     text = re.sub(r"\[/?(color|font)[^\]]*\]", "", text)
+    # a map link (a gps tag, clicked in the chat): its place, as the game's tooltip shows it (v0.14.1)
+    text = re.sub(r"\[gps=(-?[\d.]+),(-?[\d.]+)(?:,[^\]]*)?\]", lambda m: f"[{m.group(1)}, {m.group(2)}]", text)
     text = re.sub(r"\[(img|virtual-signal|special-item|gps)=[^\]]*\]", "", text)
     return text
 
@@ -390,9 +418,15 @@ def render(o, prev=None, full_research=False):
     pl = o.get("player") or {}
     if pl:
         w("")
-        w(f"You are at {_p(pl['pos'])}" + (f", standing on {nm('tile', o['view']['tile'])}" if (o.get("view") or {}).get("tile") else "")
-          + (f", riding the {nm('entity', pl['riding'])}" if pl.get("riding") else "")
-          + f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g}).")
+        tile = (o.get("view") or {}).get("tile")
+        # riding, the tile is the one under the vehicle (a train on the viaduct is over water): v0.14.1
+        if pl.get("riding"):
+            where = f", riding the {nm('entity', pl['riding'])}" + (f" (over {nm('tile', tile)})" if tile else "")
+        else:
+            where = f", standing on {nm('tile', tile)}" if tile else ""
+        # aboard a platform (no character, the hub's view) the game's reach is unbounded: v0.14.1
+        reach = "" if pl['reach'] > 1e6 else f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g})"
+        w(f"You are at {_p(pl['pos'])}" + where + reach + ".")
     said = set()  # what the chat said this turn: the radio window shows the same words again
 
     def chat():
@@ -411,6 +445,29 @@ def render(o, prev=None, full_research=False):
                 w(f"  [{_clock(h['tick'])}] " + text.replace("\n", "\n      "))
 
     part("the chat", chat)
+
+    def victory():
+        # the victory screen (v0.14.4): the game's own window over everything, the turn it comes
+        v = o.get("ending")
+        if v:
+            info = v.get("info") or {}
+            w("")
+            w(f"THE VICTORY SCREEN, over everything, at {_clock(v['tick'])}:")
+            if info.get("title") is not None:
+                w(f"  {resolve(info['title'])}")
+            if info.get("message") is not None:
+                w("  " + resolve(info["message"]).replace("\n", "\n  "))
+            for b in info.get("bullet_points") or []:
+                w(f"    - {resolve(b)}")
+            if info.get("final_message") is not None:
+                w("  " + resolve(info["final_message"]))
+            w("  Buttons: \"Continue\" (you play on, in free play)." if v.get("ok") is not False
+              else "  (the game could not show it: see the log)")
+        elif o.get("won"):
+            w("")
+            w(f"(You won at {_clock(o['won']['tick'])}: the victory screen came then; you are playing on.)")
+
+    part("the victory screen", victory)
 
     def screen():
         # screen GUI
@@ -435,12 +492,32 @@ def render(o, prev=None, full_research=False):
         shown = []
         if o.get("opened"):
             shown.append(_hover_key(o["opened"]))
+        last = {}  # the lines last shown for each building hovered this turn
         for h in hv:
             k = _hover_key(h)
             if shown and shown[-1] == k:
                 continue  # the same info box again (hovered twice, or the open window itself): shown once
             shown.append(k)
-            _opened(h, w, nm, f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse")
+            title = f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse"
+            lines = []
+            _opened(h, lines.append, nm, title)
+            who = (h.get("name"), json.dumps(h.get("pos")))
+            before = last.get(who)
+            last[who] = lines
+            if before is None:
+                out.extend(lines)
+                continue
+            # the same building hovered again this turn (v0.14.4, round 12: on Upcast the thrusters'
+            # info box came out twice): only what changed since, under one line
+            changed = [l for l in lines[2:] if l not in before[2:]]
+            # the first line holds the facing and the status ("— working"): a change there is shown too
+            head = lines[1].split(": ", 1)[-1] if len(lines) > 1 else ""
+            if head != (before[1].split(": ", 1)[-1] if len(before) > 1 else ""):
+                changed.insert(0, f"  now: {head}")
+            w("")
+            w(f"{title}: the same {nm('entity', h['name'])} at {_p(h['pos'])} again"
+              + (", and only this changed:" if changed else ", unchanged."))
+            out.extend(changed)
 
     part("the windows on the screen", screen)
 
@@ -515,6 +592,13 @@ def render(o, prev=None, full_research=False):
                 icon = f" icon {t['icon']}" if t.get("icon") else ""
                 text = f" \"{t['text']}\"" if t.get("text") else ""
                 w(f"  at {_p(t['pos'])}{text}{icon}: {t['distance']} tiles {t['compass']} of you")
+        if o.get("corpses"):
+            w("")
+            w("Your corpses (what you carried when you died; open one to take it back):")
+            for c in o["corpses"]:
+                where = (f"{c['distance']} tiles {c['compass']} of you" if c.get("distance") is not None
+                         else f"on {c['surface']}")
+                w(f"  at {_p(c['pos'])}: {c['items']} items, {where}")
         if o.get("alerts"):
             w("")
             w("Alerts:")
@@ -554,7 +638,7 @@ def _crafting(cq, w, nm):
 
 
 # Windows whose lines are never folded into "unchanged": what the player is told to do next.
-NEVER_FOLD = ("(toc_goals,", "(toc_guide,")
+NEVER_FOLD = ("(toc_goals,", "(toc_guide,", "(toc_ledger,")
 
 
 def _windows(lines):
@@ -606,6 +690,19 @@ def _unchanged(out, prev, keep_research=False):
             res.append(l)
             i += 1
             continue
+        if (section == "On the screen:" and window and window.strip().startswith("(toc_radio,") and window in old_win
+                and l != window and l.startswith("    ") and "(button:" not in l):
+            # the radio window: only its new messages (round 9 read all twenty-odd on every
+            # screen with the window open); the ones from the last screen become one line
+            seen = set(old_win[window])
+            j = i
+            while j < len(lines) and lines[j].startswith("    ") and "(button:" not in lines[j] and lines[j] in seen:
+                j += 1
+            if j - i >= 2:
+                res.append(lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+                           + f"(… {j - i} lines of earlier messages, as on your last screen)")
+                i = j
+                continue
         if section == "On the screen:" and window and window in old_win and l != window:
             # the same line in the same place of the same window, line by line
             j = i
@@ -628,6 +725,35 @@ def _unchanged(out, prev, keep_research=False):
 def _bare(text):
     """A chat line without the speaker's name and colours: to know the radio window's words again."""
     return re.sub(r"\s+", " ", text.split(": ", 1)[-1]).strip()
+
+
+_PROPS = {
+    "lamp": "A Company signal lamp", "shaft": "A mine shaft's mouth", "stationboard": "A station board",
+    "lever-pulled": "A lever, pulled over", "lever-back": "A lever, back in the frame",
+    "numberplate": "A lever number plate on a stake", "footing-3x3": "A concrete footing (3 x 3), its bolts bare",
+    "footing-2x1": "A concrete footing (2 x 1), its bolts bare", "coil": "A coil of cable",
+    "ship-collier": "A collier (a ship) alongside", "ship-tanker": "A tanker (a ship) alongside",
+    "ore-hold": "An ore hold", "dial": "A dial",
+}
+
+
+def _colour(c):
+    if not c:
+        return "(a colour)"
+    r, g, b = c[0], c[1], c[2]
+    if g > 0.6 and r < 0.5:
+        return "green"
+    if r > 0.8 and g < 0.35:
+        return "red"
+    if r > 0.8 and g >= 0.35:
+        return "amber"
+    return "a dim colour"
+
+
+def _prop_words(prop):
+    if prop.startswith("leverframe-"):
+        return f"A lever frame with {prop.split('-')[1]} levers"
+    return _PROPS.get(prop, f"A drawn {prop.replace('-', ' ')}") + " drawn"
 
 
 def _hover_key(d):
@@ -674,9 +800,54 @@ def _machine_recipes(lst, w, nm):
           + ", ".join(nm("entity", m) for m in r["machines"]))
 
 
+def _flat_caps(el):
+    """Every caption under a GUI element, in order (labels, progress bars), as one line."""
+    out = []
+    if el.get("type") == "progressbar":
+        out.append(f"{int((el.get('value') or 0) * 100)}%")
+    elif el.get("caption") is not None and el.get("type") not in ("button", "sprite-button"):
+        c = resolve(el["caption"])
+        if c:
+            out.append(c)
+    for c in el.get("children") or []:
+        out.extend(_flat_caps(c))
+    return out
+
+
+def _ledger_table(el, depth, w):
+    """The Company Ledger's table, one line per plate: its name, the Company's figure, yours, and
+    its button (round 8 asked for the plates and figures in the text view)."""
+    pad = "  " * depth
+    rows, order = {}, []
+    for c in el.get("children") or []:
+        m = re.match(r"toc_ledger_(icon|name|fig|you|show)_(.+)$", c.get("name") or "")
+        if not m:
+            continue
+        part, rid = m.group(1), m.group(2)
+        if rid not in rows:
+            rows[rid] = {}
+            order.append(rid)
+        rows[rid][part] = c
+    for rid in order:
+        r = rows[rid]
+        bits = []
+        if r.get("name"):
+            bits.append(" ".join(_flat_caps(r["name"])))
+        if r.get("fig"):
+            bits.append(" ".join(_flat_caps(r["fig"])))
+        if r.get("you"):
+            bits.append("you: " + " · ".join(_flat_caps(r["you"])))
+        line = pad + "- " + " | ".join(b for b in bits if b)
+        if r.get("show"):
+            line += f" [{resolve(r['show'].get('caption')) or 'Show'}] (button: {r['show'].get('name')})"
+        w(line)
+
+
 def _gui(el, depth, w, said=()):
     pad = "  " * depth
     t = el["type"]
+    if t == "table" and (el.get("name") or "").startswith("toc_ledger_table_"):
+        return _ledger_table(el, depth, w)
     bits = []
     cap = resolve(el.get("caption")) if el.get("caption") is not None else ""
     if t in ("frame",) and cap:
@@ -922,6 +1093,8 @@ def _view(V, w, nm):
         w(f"  Trees: {t['n']}; nearest at " + ", ".join(_p(p) for p in t["nearest"]))
     if V.get("rocks"):
         w("  Rocks and the like: " + ", ".join(f"{nm('entity', r['name'])} {_p(r['pos'])}" for r in V["rocks"]))
+    if V.get("space"):
+        w(f"  Empty space around the platform's foundation: {V['space']} tiles (nothing stands there until foundation is laid)")
     if V.get("water"):
         x = V["water"]
         w(f"  Water: {x['tiles']} tiles, from {_p(x['from'])} to {_p(x['to'])}; nearest {_p(x['nearest'])}")
@@ -946,10 +1119,30 @@ def _view(V, w, nm):
         elif m["type"] == "line":
             w(f"  A line drawn on the ground from {_p(m['from'])} to {_p(m['to'])}")
         elif m.get("pos"):
-            what = f"circle (radius {m['radius']:g})" if m["type"] == "circle" else (f"sign {m['sprite']}" if m.get("sprite") else m["type"])
-            w(f"  A {what} drawn at {_p(m['pos'])}")
+            if m["type"] == "circle":
+                what = f"A circle (radius {m['radius']:g}) drawn"
+            elif (m.get("sprite") or "").startswith("toc-prop-"):
+                # the Company's fittings (v0.14.5) are drawn objects: what a player sees, not the
+                # sprite's name (a lamp's lit glass is said with the lamp)
+                prop = m["sprite"][len("toc-prop-"):]
+                if prop == "glow":
+                    w(f"  The lamp's glass at {_p(m['pos'])} is lit {_colour(m.get('tint'))}")
+                    continue
+                what = _prop_words(prop)
+            elif m.get("sprite"):
+                what = f"A sign {m['sprite']} drawn"
+            else:
+                what = f"A {m['type']} drawn"
+            w(f"  {what} at {_p(m['pos'])}")
+    for g in V.get("signs") or []:
+        what = {"board": "A Company name board", "plaque": "A bronze plaque"}.get(g.get("kind"), "A Company sign")
+        w(f"  {what} at {_p(g['pos'])}: \"{resolve(g['text'])}\"")
     for t in V.get("texts") or []:
-        w(f"  Written on the ground at {_p(t['pos'])}: \"{resolve(t['text'])}\"")
+        if t.get("alt"):
+            # the house style's lettering (v0.14.5): on a drawn board, shown in Alt mode
+            w(f"  Lettered on it at {_p(t['pos'])} (Alt mode): \"{resolve(t['text'])}\"")
+        else:
+            w(f"  Written on the ground at {_p(t['pos'])}: \"{resolve(t['text'])}\"")
     things = V.get("things") or []
     groups = V.get("groups") or []
     if things or groups:
@@ -980,6 +1173,8 @@ def _view(V, w, nm):
                     parts.append(f"{v} {label}")
             w(f"    {g['n']} × {nm('entity', g['name'])} from {_p(g['from'])} to {_p(g['to'])}"
               + (f" ({', '.join(parts)})" if parts else ""))
+            if g.get("at"):
+                w("      at " + ", ".join(_p(a) for a in g["at"]))
             op = g.get("open") or []
             if op:
                 loose = [o for o in op if o.get("joined") is not None]
@@ -992,7 +1187,7 @@ def _view(V, w, nm):
         w("  Trains:")
         for t in V["trains"]:
             _train(t, w, nm, "    ")
-    if not (things or groups or V.get("resources") or V.get("trees") or V.get("trains")):
+    if not (things or groups or V.get("resources") or V.get("trees") or V.get("trains") or V.get("signs")):
         w("  nothing but ground")
 
 
@@ -1053,10 +1248,20 @@ def _run(g, turns):
         out.unlink()
     env = dict(os.environ, SteamAppId="427520", SteamGameId="427520")
     ticks = (len(turns) + 1) * CAP_SECONDS * 60 + 36000
+    # a game started at a chapter loads the chapter's save (tools/factorio/chapter.py) and replays
+    # its turns from there, not from tick 0
+    chapter = g / "chapter.zip"
+    if chapter.exists():
+        start = ["--test-save", str(chapter)]
+        meta = g / "chapter.json"
+        if meta.exists():
+            ticks += int(json.loads(meta.read_text()).get("tick") or 0)
+    else:
+        start = ["--test-scenario", SCENARIO]
     t0 = time.time()
     with open(g / "run.out", "w") as log:
         r = subprocess.run([str(binary()), "--config", str(g / "config.ini"), "--mod-directory", str(g / "mods"),
-                            "--disable-audio", "--test-scenario", SCENARIO, "--test-arg", arg,
+                            "--disable-audio"] + start + ["--test-arg", arg,
                             "--test-ticks", str(ticks)],
                            stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, timeout=3600)
     secs = time.time() - t0
@@ -1109,7 +1314,7 @@ def _lock(g):
     return lock
 
 
-def play_turn(name, actions, fresh=False, kit=None):
+def play_turn(name, actions, fresh=False, kit=None, chapter=None):
     g = game_dir(name)
     if fresh:
         if g.exists() and _turn_files(g):
@@ -1117,6 +1322,14 @@ def play_turn(name, actions, fresh=False, kit=None):
         if kit:
             g.mkdir(parents=True, exist_ok=True)
             (g / "kit").write_text(kit)
+        if chapter:
+            # the chapter's save (built once and cached: tools/factorio/chapter.py), copied in so
+            # a later rebuild never changes a game being played
+            from .chapter import cached
+            save, facts = cached(chapter)
+            g.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(save, g / "chapter.zip")
+            (g / "chapter.json").write_text(json.dumps(facts))
     elif not (g.exists() and _turn_files(g)):
         raise SystemExit(f"no game called {name}: start it with  python3 -m tools.factorio.play new {name}")
     _prepare_game(g)
@@ -1141,6 +1354,15 @@ def play_turn(name, actions, fresh=False, kit=None):
             foot.append("Game errors:\n  " + "\n  ".join(o["_errors"]))
         text += "\n\n" + "\n".join(foot)
         n = len(turns) - 1
+        if n == 0 and (g / "chapter.json").exists():
+            ch = json.loads((g / "chapter.json").read_text()).get("chapter")
+            text = (f"(This game starts at chapter \"{ch}\": the acts before it were played by a script, as"
+                    " a player would play them. Your character stands where that player left off, with what"
+                    " they carried; the radio's history (right-click its button) says what was heard."
+                    + (" The script did not lay act III's own rail joins: the coast's lines (Marrow Bank Halt,"
+                       " the coal line's \"To the coast\", the Emsbach line) stand apart as the Company left them,"
+                       " and joining them with the rail planner is yours; Halfway Loop runs both ways."
+                       if ch and (ch.startswith("act4") or ch == "epilogue") else "") + ")\n\n" + text)
         turns[-1]["text"] = text
         turns[-1]["full"] = full
         turns[-1]["wall_seconds"] = o["_wall_seconds"]
@@ -1159,6 +1381,9 @@ def main(argv):
     cmd = argv[0]
     if cmd == "new" and len(argv) == 2:
         print(play_turn(argv[1], FIRST_TURN, fresh=True))
+    elif cmd == "new" and len(argv) == 4 and argv[2] == "--chapter":
+        # start where an act begins, the earlier acts done honestly by script (tools/factorio/chapter.py)
+        print(play_turn(argv[1], FIRST_TURN, fresh=True, chapter=argv[3]))
     elif cmd == "new" and len(argv) == 4 and argv[2] == "--kit":
         # only to check the harness itself: the game starts with a kit (blind_play.lua, KITS)
         print(play_turn(argv[1], FIRST_TURN, fresh=True, kit=argv[3]))

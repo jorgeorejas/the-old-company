@@ -42,9 +42,9 @@ function I.build(surface)
   R.rope = lib.draw("draw_line", {surface = surface, color = {0.55, 0.5, 0.4, 0.9}, width = 3,
     from = {TOP.x + 1, TOP.y}, to = {FOOT.x - 1, FOOT.y}, draw_on_ground = true})
   R.overlay = lib.dim(surface, box)
-  lib.label(surface, {"toc-place." .. IR.id}, {IR.x, IR.y - IR.h / 2 - 1.5}, 2.5)
-  lib.label(surface, {"toc-place.incline-top"}, {TOP.x, TOP.y - 1.6}, 1.2)
-  lib.label(surface, {"toc-place.incline-foot"}, {FOOT.x, FOOT.y - 1.6}, 1.2)
+  lib.sign(surface, {"toc-place." .. IR.id}, {IR.x, IR.y - IR.h / 2 - 1.5})
+  lib.sign(surface, {"toc-place.incline-top"}, {TOP.x, TOP.y - 1.6})
+  lib.sign(surface, {"toc-place.incline-foot"}, {FOOT.x, FOOT.y - 1.6})
 end
 
 local function inv(e) return e.get_inventory(defines.inventory.chest) end
@@ -102,7 +102,7 @@ function I.wake()
   local surface = lib.surface()
   local line = mapgen.restore_causeway(surface)
   lib.draw("draw_line", {surface = surface, color = {0.85, 0.6, 0.2, 0.6}, width = 4, from = line[1], to = line[#line], render_mode = "chart"})
-  lib.label(surface, {"toc-place.ledge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y + 40}, 2)
+  lib.sign(surface, {"toc-place.causeway"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y + 40})
   lib.open_landfill()
   lib.enqueue("m15")
   lib.note({"toc-msg.act1-end"})

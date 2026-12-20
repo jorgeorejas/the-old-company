@@ -17,9 +17,9 @@ return {
   {id = "railway", vanilla = {"railway"}, ruin = "incline", shown = true},
   {id = "elevated-rail", vanilla = {"elevated-rail"}, ruin = "hollow-cross"},
   {id = "circuit-network", vanilla = {"circuit-network"}, ruin = "maestro"},
-  {id = "fluid-wagon", vanilla = {"fluid-wagon"}},                         -- Saint Orrin harbour (act III)
-  {id = "production-science-pack", vanilla = {"production-science-pack"}}, -- ore loader (act III end)
-  {id = "quality-module", vanilla = {"quality-module"}},                   -- blast furnace (act IV)
-  {id = "rocket-silo", vanilla = {"rocket-silo"}},                         -- old launch pad (act IV end)
-  {id = "planets", vanilla = {"planet-discovery-vulcanus", "planet-discovery-fulgora", "planet-discovery-gleba"}}, -- arrival at Nauvis
+  {id = "fluid-wagon", vanilla = {"fluid-wagon"}, ruin = "orrin-quay"},   -- Saint Orrin quay (act III, v0.11.1)
+  {id = "production-science-pack", vanilla = {"production-science-pack"}, ruin = "staithe"}, -- the ore staithe (act III close, v0.11.2)
+  {id = "quality-module", vanilla = {"quality-module"}, ruin = "furnace"}, -- blast furnace (act IV, shown since v0.12.0)
+  {id = "rocket-silo", vanilla = {"rocket-silo"}, ruin = "launchpad"},     -- old launch pad (act IV end, v0.13.0)
+  {id = "planets", vanilla = {"planet-discovery-vulcanus", "planet-discovery-fulgora", "planet-discovery-gleba"}, ruin = "upcast"}, -- shown aboard Upcast (v0.13.0), given at Nauvis (slice 14)
 }

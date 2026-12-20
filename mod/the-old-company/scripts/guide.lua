@@ -40,8 +40,19 @@ local function researched(name)
 end
 
 -- A steam engine of the player's that is making power right now (not one just placed:
--- a playtest saw the step move on while the boiler had no water yet).
+-- a playtest saw the step move on while the boiler had no water yet). Looked for every
+-- ENGINE_EVERY ticks, not every second (v0.14.5, docs/rendimiento.md: a search of the whole
+-- Valley is about 9 ms, 20 with a big base, and the step can stand for many minutes).
+local ENGINE_EVERY = 300
 local function engine_running()
+  -- in storage, so every peer in a multiplayer game sees the same answer
+  storage.guide_engine = storage.guide_engine or {}
+  local engine_look = storage.guide_engine
+  if engine_look.tick and game.tick - engine_look.tick < ENGINE_EVERY and game.tick >= engine_look.tick then
+    return engine_look.found == true
+  end
+  engine_look.tick = game.tick
+  engine_look.found = false
   local surface = game.surfaces[lib.SURFACE]
   local ok, found = pcall(surface.find_entities_filtered, {name = "steam-engine", force = "player"})
   if not ok then return false end
@@ -53,7 +64,10 @@ local function engine_running()
   end
   for _, e in pairs(found) do
     local ok2, w = pcall(function() return not ruin_part[e.unit_number] and e.energy_generated_last_tick end)
-    if ok2 and w and w > 0 then return true end
+    if ok2 and w and w > 0 then
+      engine_look.found = true
+      return true
+    end
   end
   return false
 end
@@ -279,7 +293,24 @@ end
 
 local function point(player, P, step, target)
   local surface = game.surfaces[lib.SURFACE]
+  -- a goal on another surface (Upcast, the epilogue): its pin and arrow on that surface
+  if target and target.surface then
+    surface = target.surface.valid and target.surface or nil
+    if not surface then clear_marks(P) return end
+  end
   if not (player.character and player.surface == surface) then
+    -- aboard a platform the character rides in the hub: no arrow, but the pin still goes on the map
+    if surface and target and target.surface and player.surface == surface then
+      if P.arrow then lib.destroy_render(P.arrow) P.arrow = nil end
+      if P.tag_step ~= step.id or not (P.tag and P.tag.valid) then
+        if P.tag and P.tag.valid then P.tag.destroy() end
+        P.tag = add_pin(player, surface, target)
+        P.tag_step = step.id
+      end
+      local p = player.position
+      local d = math.sqrt((target.x - p.x) ^ 2 + (target.y - p.y) ^ 2)
+      return d, d < (target.r or HERE_MIN)
+    end
     clear_marks(P)
     return
   end
@@ -290,11 +321,13 @@ local function point(player, P, step, target)
     P.tag, P.tag_step = nil, nil
     return
   end
-  -- the map pin
-  if P.tag_step ~= step.id or not (P.tag and P.tag.valid) then
+  -- the map pin; made again when another pin came after it (storage.pin_serial: the plates' site
+  -- pins, v0.14.4), so the goal's pin is drawn over the others
+  if P.tag_step ~= step.id or not (P.tag and P.tag.valid) or P.tag_serial ~= (storage.pin_serial or 0) then
     if P.tag and P.tag.valid then P.tag.destroy() end
     P.tag = add_pin(player, surface, target)
     P.tag_step = step.id
+    P.tag_serial = storage.pin_serial or 0
   elseif P.tag.position.x ~= target.x or P.tag.position.y ~= target.y then
     pcall(function() P.tag.position = {target.x, target.y} end)
   end

@@ -28,11 +28,18 @@ Shots:
 - named shots from that set ("washery-before", "radio", ...);
 - targets: NAME=X,Y[@ZOOM], with an optional Lua snippet (setup) run first.
 
+Judging text in the world (the client only): `--res 1920x1080` for the size of a
+real screen, `--no-alt` for Alt mode off (game.take_screenshot's show_entity_info;
+on by default), `--locale en` for the client's language (else the client takes
+Steam's), `--full` to keep the repo copy at full size (a 960 px copy halves every
+letter), `--no-aa` to skip the 2x supersampling, which the game on screen does not do.
+
 Full-size PNGs go to <data>/screens/; 960 px copies go to art/screens/<branch>/
 to commit and embed in a PR; the act1 set also writes a contact sheet to
 art/screens/act1-<date>.png.
 """
 import datetime
+import json
 import os
 import re
 import signal
@@ -87,7 +94,7 @@ class Client:
         self.f = f
         self.dir = data_dir() / "client"
 
-    def start(self, timeout=120):
+    def start(self, timeout=120, locale=None):
         if _client_pids():
             self.stop()
         others = [l for l in other_factorio() if "--start-server" not in l]
@@ -97,10 +104,16 @@ class Client:
         port = self.f.state.get("port") or self._server_port()
         (self.dir / "data").mkdir(parents=True, exist_ok=True)
         (self.dir / "config.ini").write_text(
-            f"[path]\nwrite-data={self.dir / 'data'}\n[graphics]\nfullscreen=false\n" + MUTED)
+            f"[path]\nwrite-data={self.dir / 'data'}\n[graphics]\nfullscreen=false\n"
+            + (f"[general]\nlocale={locale}\n" if locale else "") + MUTED)
         pd = self.dir / "data" / "player-data.json"
-        if not pd.exists():
-            pd.write_text('{"service-username": "toc-screens"}')
+        # A fresh name each launch, so a client left over from another run never gets
+        # "User with your name is already in the game"; and the version this binary is,
+        # so the "Updated to version" changelog screen doesn't open (Jorge saw both, 19 Dec 2026).
+        pd.write_text(json.dumps({
+            "service-username": f"toc-screens-{os.getpid()}",
+            "last-played-version": {"game_version": "2.1.25", "build_version": 88022,
+                                    "build_mode": "expansion", "platform": "mac-arm64"}}))
         log = self.dir / "data" / "factorio-current.log"
         if log.exists():
             log.unlink()
@@ -109,15 +122,23 @@ class Client:
         env = dict(os.environ, SteamAppId=STEAM_APP_ID, SteamGameId=STEAM_APP_ID)
         with open(self.dir / "client.out", "w") as out:
             subprocess.Popen([str(binary()), "--config", str(self.dir / "config.ini"),
-                              "--mod-directory", str(data_dir() / "mods"), "--mp-connect", f"127.0.0.1:{port}"],
+                              "--disable-audio", "--mod-directory", str(data_dir() / "mods"), "--mp-connect", f"127.0.0.1:{port}"],
                              stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, env=env)
         deadline = time.time() + timeout
         while time.time() < deadline:
             if self.f.lua("rcon.print(#game.connected_players)") not in ("", "0"):
+                self.settle()
                 return self
             time.sleep(1)
         self.stop()
         raise FactorioError("the client did not join the server in time; see " + str(log))
+
+    def settle(self, seconds=10):
+        """Let the game run live a moment after the join: a client still catching up
+        never takes the picture the server asks for (seen 19 Dec 2026). Leaves it paused."""
+        self.f.resume()
+        time.sleep(seconds)
+        self.f.lua("game.tick_paused = true")
 
     def _server_port(self):
         m = re.search(r'"--port" "(\d+)"', self.f.tail(400, grep="Program arguments"))
@@ -149,8 +170,9 @@ def _wait_file(path, timeout=60):
 
 
 class Shooter:
-    def __init__(self, f, client, out_branch=None):
+    def __init__(self, f, client, out_branch=None, res=None, alt=True, full_copy=False, anti_alias=True):
         self.f, self.client = f, client
+        self.res, self.alt, self.full_copy, self.anti_alias = res or FULL, alt, full_copy, anti_alias
         self.full = data_dir() / "screens"
         self.small = REPO / "art" / "screens" / (out_branch or branch())
         self.full.mkdir(parents=True, exist_ok=True)
@@ -164,16 +186,20 @@ class Shooter:
                 ' for _, r in pairs(L.ruins) do o[r.id] = {x = r.x, y = r.y, w = r.w, h = r.h} end'
                 ' o.capsule = {x = L.capsule.x, y = L.capsule.y, w = 40, h = 30}'
                 ' rcon.print(helpers.table_to_json(o))')
-        return json.loads(self.f.lua(code, mod=True))
+        try:
+            return json.loads(self.f.lua(code, mod=True))
+        except FactorioError:  # a scenario without the Valley (the lettering reference)
+            return {}
 
     def zoom_for(self, w, h):
         return round(min(FULL[0] / (32 * (w + 24)), FULL[1] / (32 * (h + 20)), 2.0), 3)
 
-    def shot(self, name, x, y, zoom, gui=False, setup=None, setup_mod=True):
+    def shot(self, name, x, y, zoom, gui=False, setup=None, setup_mod=True, alt=None):
         if setup:
             self.f.lua(setup, mod=setup_mod)
-        r = 1200 / (32 * zoom) + 16
-        self.f.lua(f"local p = game.players[1]; p.force.chart(p.surface, {{{{{x - r}, {y - r}}}, {{{x + r}, {y + r}}}}})")
+        alt = self.alt if alt is None else alt
+        r = max(self.res) / (32 * zoom) + 16
+        self.f.lua(f"local p = game.connected_players[1]; p.force.chart(p.surface, {{{{{x - r}, {y - r}}}, {{{x + r}, {y + r}}}}})")
         self.f.run_ticks(120)
         rel = f"toc-screens/{name}.png"
         target = self.client.output() / rel
@@ -181,14 +207,15 @@ class Shooter:
             target.unlink()
         # The GUI is drawn at the client's UI scale, so a smaller picture keeps it readable at 960 px.
         # The GUI is laid out for the client's window, so a GUI shot takes the window's size.
-        res = FULL
+        res = self.res
         if gui:
-            w, h = self.f.lua('local r = game.players[1].display_resolution; rcon.print(r.width .. " " .. r.height)').split()
+            w, h = self.f.lua('local r = game.connected_players[1].display_resolution; rcon.print(r.width .. " " .. r.height)').split()
             res = (int(w), int(h))
         pos = "p.position" if gui else f"{{{x}, {y}}}"
-        self.f.lua(f"local p = game.players[1]; game.take_screenshot{{player = p, by_player = p, surface = p.surface,"
+        self.f.lua(f"local p = game.connected_players[1]; game.take_screenshot{{player = p, by_player = p, surface = p.surface,"
                    f" position = {pos}, zoom = {zoom}, resolution = {{{res[0]}, {res[1]}}},"
-                   f" show_gui = {'true' if gui else 'false'}, show_entity_info = true, anti_alias = true,"
+                   f" show_gui = {'true' if gui else 'false'}, show_entity_info = {'true' if alt else 'false'},"
+                   f" anti_alias = {'true' if self.anti_alias else 'false'},"
                    f" daytime = 0, path = \"{rel}\"}}")
         self.f.run_ticks(5)
         _wait_file(target)
@@ -196,7 +223,8 @@ class Shooter:
         full = self.full / f"{name}.png"
         full.write_bytes(target.read_bytes())
         im = Image.open(full).convert("RGB")
-        im = im.resize((SMALL_W, round(im.height * SMALL_W / im.width)), Image.LANCZOS)
+        if not self.full_copy:
+            im = im.resize((SMALL_W, round(im.height * SMALL_W / im.width)), Image.LANCZOS)
         small = self.small / f"{name}.png"
         # 256 colours keep a 960 px shot near 300 kB instead of 1.2 MB
         im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(small, optimize=True)
@@ -208,12 +236,12 @@ class Shooter:
         return self.shot(pid + suffix, p["x"], p["y"], self.zoom_for(p["w"], p["h"]))
 
     def radio(self):
-        self.f.lua('local p = game.players[1]; local c = package.loaded["__the-old-company__/layout.lua"].capsule;'
+        self.f.lua('local p = game.connected_players[1]; local c = package.loaded["__the-old-company__/layout.lua"].capsule;'
                    ' p.teleport(p.surface.find_non_colliding_position("character", {c.x, c.y + 6}, 20, 1))', mod=True)
-        self.f.lua('package.loaded["__the-old-company__/scripts/lib.lua"].show_history(game.players[1], true)', mod=True)
+        self.f.lua('package.loaded["__the-old-company__/scripts/lib.lua"].show_history(game.connected_players[1], true)', mod=True)
         small = self.shot("radio", 0, 0, 1.0, gui=True)
         # and the radio panel itself at full size, readable
-        loc = self.f.lua('local p = game.players[1]; local l = p.gui.screen.toc_radio.location;'
+        loc = self.f.lua('local p = game.connected_players[1]; local l = p.gui.screen.toc_radio.location;'
                          ' rcon.print(l.x .. " " .. l.y .. " " .. p.display_scale)', mod=True).split()
         x, y, scale = int(float(loc[0])), int(float(loc[1])), float(loc[2])
         from PIL import Image
@@ -303,12 +331,20 @@ def parse_target(spec):
     return m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4) or 1)
 
 
+def parse_res(spec):
+    m = re.fullmatch(r"(\d+)x(\d+)", spec or "")
+    if not m:
+        raise FactorioError(f"bad resolution {spec!r}; use WxH, e.g. 1920x1080")
+    return int(m.group(1)), int(m.group(2))
+
+
 def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_branch=None, gui=False, keep=False,
-        client=False, style="sprites"):
+        client=False, style="sprites", res=None, alt=True, locale=None, full=False, aa=True):
     """Take shots and return the list of small PNG paths (and the contact sheet for the act1 set).
     Drawn headless unless client=True; the GUI (gui=True, the "radio" shot) always needs the client."""
     names = list(names or ())
-    client = client or gui or "radio" in names
+    judged = res is not None or not alt or locale or full or not aa
+    client = client or gui or "radio" in names or judged
     f = Factorio.running()
     started = False
     if f is None:
@@ -317,8 +353,9 @@ def run(names=None, targets=(), setup=None, save=None, scenario="debug", out_bra
     cl = Client(f) if client else None
     try:
         if cl:
-            cl.start()
-            s = Shooter(f, cl, out_branch)
+            cl.start(locale=locale)
+            s = Shooter(f, cl, out_branch, res=parse_res(res) if res else None, alt=alt, full_copy=full,
+                        anti_alias=aa)
         else:
             s = Drawn(f, out_branch, style)
         if setup:

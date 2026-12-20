@@ -1,8 +1,9 @@
 """Save the Valley's ground as the map of the mod's scenarios (blueprint.zip), as Story Missions does.
 
 The terrain is still made by the game (terrain.lua: plain Nauvis, fixed seed and water) and shaped by
-the mod (scripts/mapgen.lua, scripts/act2/terrain.lua: ores, the old line, the causeway shoal, dry
-ground under the ruins). This bakes the area of acts I and II once, so every game starts from the
+the mod (scripts/mapgen.lua, scripts/act2/terrain.lua, scripts/act3/terrain.lua, scripts/act4/terrain.lua:
+ores, the old lines, the shoals, the marsh, dry ground under the ruins). This bakes the area of acts
+I to IV once, so every game starts from the
 same tiles whatever Factorio version makes the noise, and it loads faster:
 
   1. a test server loads the "valley-bake" scenario (test-only mod): the mod makes the Valley's
@@ -66,18 +67,33 @@ if L2.south then
   for _, r in pairs(L2.south.resources) do add(r.x, r.y, r.radius * 2) end
   for _, p in pairs(L2.south.rail) do add(p[1], p[2]) end
 end
+-- the coast of acts III and IV (one bake for both, 0.10.2)
+for _, name in pairs({'layout-act3', 'layout-act4'}) do
+  local L = package.loaded['__the-old-company__/' .. name .. '.lua']
+  assert(L, name .. ' not loaded')
+  add(L.box.left_top.x, L.box.left_top.y); add(L.box.right_bottom.x, L.box.right_bottom.y)
+end
 local M = %d
 x1, y1 = math.floor((x1 - M) / 32), math.floor((y1 - M) / 32)
 x2, y2 = math.ceil((x2 + M) / 32), math.ceil((y2 + M) / 32)
+-- never past the Valley's edges (terrain.lua): out there is only the void
+local B = T.BOUNDS
+x1, y1 = math.max(x1, math.floor(B.x1 / 32)), math.max(y1, math.floor(B.y1 / 32))
+x2, y2 = math.min(x2, math.ceil(B.x2 / 32)), math.min(y2, math.ceil(B.y2 / 32))
 rcon.print(x1 .. ' ' .. y1 .. ' ' .. x2 .. ' ' .. y2)
+"""
+
+# one column of 8 chunks a call: the whole coast at once takes longer than RCON waits
+GENERATE_COLUMN = """
+local s = game.surfaces['toc-valley']
+local cx = %d
+for cy = %d, %d, 8 do s.request_to_generate_chunks({cx * 32 + 128, cy * 32 + 128}, 4) end
+s.force_generate_chunk_requests()
+rcon.print('ok')
 """
 
 GENERATE = """
 local s = game.surfaces['toc-valley']
-for cx = %d, %d, 8 do
-  for cy = %d, %d, 8 do s.request_to_generate_chunks({cx * 32 + 128, cy * 32 + 128}, 4) end
-end
-s.force_generate_chunk_requests()
 local n = 0
 for c in s.get_chunks() do if s.is_chunk_generated(c) then n = n + 1 end end
 local gone = 0
@@ -108,7 +124,9 @@ def bake(dry_run=False):
         if f.lua("rcon.print(tostring(game.surfaces['toc-valley'] ~= nil))") != "true":
             raise FactorioError("the bake scenario made no Valley surface")
         x1, y1, x2, y2 = map(int, f.lua(AREA % MARGIN, mod=True).split())
-        made, gone = map(int, f.lua(GENERATE % (x1, x2, y1, y2)).split())
+        for cx in range(x1, x2 + 1, 8):
+            f.lua(GENERATE_COLUMN % (cx, y1, y2))
+        made, gone = map(int, f.lua(GENERATE).split())
         f.run_ticks(60)
         built = f.lua("local s = game.surfaces['toc-valley'] rcon.print(s.count_entities_filtered{force = 'player'} "
                       ".. ' ' .. tostring(storage.world_built))", mod=True)

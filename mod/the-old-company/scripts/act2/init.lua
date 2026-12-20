@@ -106,6 +106,7 @@ function M.tick()
   village.tick()
   works.tick()
   maestro.tick()
+  ask.tick()
   local v = village.state()
   local R = storage.radio
   -- The reaction to a question comes at the next milestone after it was asked,
@@ -118,7 +119,7 @@ function M.tick()
     s.base1 = s.base1 or (v.used.coal or 0)
     s.asked1 = s.asked1 or game.tick
     local waited = game.tick - s.asked1 >= M.ASK_OPEN_MIN * 3600
-    if (ask.answer(1) or waited) and (v.used.coal or 0) > s.base1 then
+    if (ask.answer(1) or waited) and (v.used.coal or 0) > s.base1 and ask.ready(1) then
       s.reacted1 = true
       ask.reaction(1, "m10")
     end
@@ -126,12 +127,12 @@ function M.tick()
   -- Question 2: once the new street is lived in (300 more bricks used, 15 minutes).
   if R.sent.m21 and not s.reacted2 then
     s.base2 = s.base2 or (v.used["stone-brick"] or 0)
-    if (v.used["stone-brick"] or 0) - s.base2 >= 300 then
+    if (v.used["stone-brick"] or 0) - s.base2 >= 300 and ask.ready(2) then
       s.reacted2 = true
       ask.reaction(2, "m22")
       local a = ask.answer(2) or "c"
       local street = {a = "toc-place.street-a", b = "toc-place.street-b", c = "toc-place.street-c"}
-      lib.label(lib.surface(), {street[a]}, {L.village.street2_label.x, L.village.street2_label.y}, 1.4)
+      lib.sign(lib.surface(), {street[a]}, {L.village.street2_label.x, L.village.street2_label.y})
     end
   end
   M.beats(v)

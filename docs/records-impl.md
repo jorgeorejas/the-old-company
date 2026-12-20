@@ -114,7 +114,7 @@ Estados: `absent` (aún no está en el mundo), `covered` (está, tapada, no cuen
 
 - Cada placa se pone fuera de la caja de su ruina (`lib.ruin_box(r, 1)`), a 3 casillas del borde, en el lado por el que se llega. Nunca dentro: una placa dentro de una ruina dormida se podría confundir con la pieza que falta.
 - La posición real es `surface.find_non_colliding_position("toc-record-plate", pos, 6, 1)` sobre tierra (se descarta si la casilla es agua). La prueba e2e comprueba que cada placa queda a menos de 6 casillas de su `pos`.
-- Al aparecer: `draw_text` encima, etiqueta en el mapa y aviso en el chat (sección 5).
+- Al aparecer: su cadena y la cifra de la Compañía pintadas encima (con Alt, en el estilo de la casa), etiqueta en el mapa y aviso en el chat (sección 5).
 
 ### Acto I (Ermita Head)
 
@@ -224,12 +224,15 @@ Se cuentan 24 placas de cadena (12 × 2) y 6 ocultas: las 30 de [records.md](rec
   - Contando: diodo amarillo, «Iron plate · Company: 60/min (year 12) · You: 47/min».
   - Si la receta base aún no está desbloqueada: añade «Needs research: Steel processing» (la tecnología que la desbloquea se busca una vez en `prototypes.technology` y se guarda).
   - Batida: diodo verde, «Beaten: 64/min at 3:12:40 · +10 % productivity: iron plate».
-- **Texto encima** (`draw_text`, escala 1,2, dos líneas): «ERMITA IRON WORKS · IRON PLATE · 60 A MINUTE · YEAR 12» y «You: 47/min». Al batirla, la segunda línea pasa a dorado («Beaten») y se enciende una luz pequeña (`draw_light`).
+- **La placa (tercera pasada de v0.14.5, apuesta, 19 dic 2026, Claude):** una placa de bronce en un poste (el dibujo de `toc-sign-plaque`, de Blender), con el icono del objeto de su cadena en la cara; al batirla, un visto verde encima con Alt y una luz pequeña. La cadena y las cifras, al pasar el ratón y en el Ledger; la placa escondida, oscurecida. Sin diodos ni cables.
+- **Histórico (segunda revisión de v0.14.5, sustituida el mismo día): encima, con Alt** (apuesta, 19 dic 2026, Claude, v0.14.5; ver [arte.md](arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)): dos líneas pintadas en el estilo de la casa (`lib.world_text`): la cadena («Iron plate») y la cifra de la Compañía («Company: 60/min · year 12», «???» en una placa escondida hasta llegar a la mitad); al batirla, un visto verde encima y una luz pequeña (`draw_light`). Lo del jugador («You: 47/min») está al pasar el ratón y en el Ledger (el primer corte de v0.14.5 solo ponía el icono del objeto). En el muro de placas de Ermita Halt, un letrero de la Compañía con su nombre.
+- **Histórico (sustituido en v0.14.5):** texto encima (`draw_text`, escala 1,2, dos líneas): «ERMITA IRON WORKS · IRON PLATE · 60 A MINUTE · YEAR 12» y «You: 47/min»; al batirla, la segunda línea pasaba a dorado («Beaten»).
 - **Clic en la placa:** abre el libro en su fila (`on_gui_opened`: se cierra la ventana del combinador con `player.opened = nil` y se abre el libro). Así se evita que la placa parezca un combinador.
 
 ### Al destaparse
 
-- Etiqueta en el mapa (`force.add_chart_tag`) con el icono del ítem y «Company plate: 60/min»; al batirla, «Company plate: beaten». Se cartografía el sitio (`lib.reveal` con un lugar nuevo por placa).
+- **Una marca en el mapa por sitio, no por placa** (v0.14.4; apuesta, 19 dic 2026, Claude, tras la duodécima ronda de partidas a ciegas: las quince placas de Number One Works hacían treinta marcas y rótulos alrededor del horno y tapaban la marca de la meta). La marca (`force.add_chart_tag`, con el icono de la primera placa encontrada) va en el centro de las placas del sitio, y un rótulo del mapa con el nombre, **«Company plates»** («Placas de la Compañía»), sin cifras (v0.14.5: el mapa lleva nombres, como los letreros; la cifra de cada placa va al pasar el ratón, y cuántas hay y cuántas batidas, en el Ledger). El rótulo va debajo de la marca, o encima, o más lejos (3, 6 o 9 casillas), donde no haya el nombre de un letrero del mapa a menos de 12 casillas de ancho y 4 de alto (`records.label_at`): un rótulo limpio por sitio, sin pisar otro (`e2e_records` lo comprueba). *(De v0.14.4 a v0.14.5, con cifras: «Company plate: 60/min», «Company plate: beaten», «Company plates: 7 (0 beaten)».)* **La marca se quita** cuando un jugador pasa a 40 casillas o menos de una placa del sitio (ya las ha encontrado), y también si el jugador la borra del mapa: no vuelve (revisión de v0.14.4: volvía cada 10 s); el rótulo se queda. La marca de la meta se vuelve a poner cada vez que sale una marca de placas, para quedar encima (`storage.pin_serial`, `guide.point`). Las partidas viejas pasan de una marca y un rótulo por placa a uno por sitio al cargar (`records.sites_migrate`; también las de la rama de los letreros, con una marca por placa y sin rótulo). Se cartografía el sitio.
+- **Histórico (rama `maptext`, numerada allí 0.14.2, sustituido al llevarla encima de v0.14.4):** una etiqueta por placa con el icono del ítem, sin texto, que pasaba a un visto al batirla.
 - Aviso en el chat: «Company plates uncovered: iron plate, copper plate (Ermita Halt), coal (washery). The Ledger in the radio window lists them.»
 - **El aviso espera a la guía:** las placas del lavadero se destapan justo cuando la guía de inicio pasa a montar el vapor. Para no meter más de tres cosas nuevas a la vez (Hodent, en la investigación del 17 dic), el aviso y las etiquetas esperan a que la guía termine; si la guía está apagada, 5 min. Las placas sí aparecen en el mundo en el momento.
 
@@ -411,6 +414,10 @@ Flujo de [arte.md](arte.md): Blender a 64 px por casilla en vista 3/4, sombra ap
 - **Placas que distraen.** Que una placa aparezca junto a una ruina recién despierta, en plena guía de inicio, puede despistar al novato. Por eso se retrasa el aviso; aun así, conviene mirarlo en la próxima partida de prueba.
 - **`act-1-debug` viejo** con Tallyman's en el patio: allí no aparece en el Valle. Solo afecta a partidas de depuración.
 - **Placas de los actos III y IV:** alineadas con [acto3.md](acto3.md) y [acto4.md](acto4.md) el 17 dic; si cambian esas páginas, cambia la tabla de la sección 2.
+
+## Histórico
+
+- **Una etiqueta en el mapa y un rótulo por placa** (hasta v0.14.3): sustituido en v0.14.4 por una marca y un rótulo por sitio, y la marca fuera cuando el jugador ha estado allí ([Al destaparse](#al-destaparse)).
 
 ## Cambios a páginas cerradas
 

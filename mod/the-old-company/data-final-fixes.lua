@@ -209,7 +209,28 @@ do
       p.flags = {"placeable-neutral", "player-creation", "not-blueprintable", "not-deconstructable",
         "not-upgradable", "no-copy-paste", "not-rotatable"}
       p.hidden_in_factoriopedia = true
+      -- a bronze plaque on a post (the clue plaque's blockout, art/blender/sign.py), not a
+      -- combinator: the chain's item is drawn on its face (records.lua), soot-dark while covered
+      -- (apuesta, 19 dic 2026, Claude: a combinator with words over it read as debug)
+      local tint = name == "toc-record-plate-covered" and {r = 0.35, g = 0.33, b = 0.31, a = 1} or nil
+      local function plaque()
+        return {layers = {
+          {filename = "__the-old-company__/graphics/entity/signs/plaque-1.png", width = 282, height = 175,
+            scale = 0.5, shift = {0, -0.375}, tint = tint},
+          {filename = "__the-old-company__/graphics/entity/signs/plaque-1-shadow.png", width = 282, height = 175,
+            scale = 0.5, shift = {0, -0.375}, draw_as_shadow = true},
+        }}
+      end
+      p.sprites = {north = plaque(), east = plaque(), south = plaque(), west = plaque()}
+      local none = {filename = "__core__/graphics/empty.png", width = 1, height = 1}
+      p.activity_led_sprites = {north = none, east = none, south = none, west = none}
+      p.activity_led_light = nil
+      p.circuit_wire_max_distance = 0
+      p.draw_circuit_wires = false
+      p.circuit_connector = nil
+      p.selection_box = {{-0.65, -1.35}, {0.65, 0.3}}
       data:extend({p})
     end
   end
 end
+require("data-epilogue")

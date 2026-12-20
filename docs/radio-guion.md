@@ -117,6 +117,8 @@ Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle 
 
 _La pregunta 1 en el juego, con sus dos respuestas como botones y «Or say nothing» debajo, v0.9.7 (ya con el arreglo)._
 
+**Apuesta (18 dic 2026, Claude, v0.10.1, tras la octava ronda de partidas a ciegas):** el veterano no vio la pregunta 2 (tenía la radio cerrada) y se decidió por silencio sin que nada lo dijera. Ahora, al preguntar, la ventana de la radio sale delante y una línea en el chat dice que la respuesta son los dos botones bajo sus palabras y que callar también es responder; el botón de la radio queda pulsado mientras la pregunta sigue abierta. Si la radio pasa un minuto cerrada con la pregunta abierta, se abre otra vez (una vez por pregunta) con otra línea. Si la pregunta se decide por silencio, una nota lo dice. Código: `scripts/act2/ask.lua`; textos: `locale/*/act2.cfg` (`ask-where`, `ask-waiting`, `ask-decided-silence`).
+
 ## Acto III: la costa de Saltmouth
 
 Aquí llega el primer giro: el canal pasa de RECORDING a LIVE. Cierra con el cargadero de mineral.
@@ -157,9 +159,67 @@ Aquí llega el primer giro: el canal pasa de RECORDING a LIVE. Cierra con el car
 | 34 | Pista: 40 min en el cargadero de mineral | Nothing loads at the staithe until the water says so. Watch what the tide gauge is wired to. The Company tried to fight the sea with a clock and lost every time. |
 | 35 | Se despierta el cargadero de mineral | Ore going out over the water again. You can see Number One Works from the end of the staithe. The gate's open. I'd go carefully; the Company kept its best secrets behind that wall. |
 
+En el juego desde v0.11.2 (m31, m33–m35; m32 desde v0.11.1). **Apuesta (18 dic 2026, Claude, v0.11.2):** m33 y m34 salen a los 10 y 20 min, como las demás pistas, no a los 20 y 40. Español en `locale/es-ES/act3-close.cfg`:
+
+| # | Español |
+| --- | --- |
+| 31 | Thornfell, allá arriba en la loma. Vacío desde el invierno en que la Compañía cortó los trenes de carbón para dar ejemplo. Si alguna vez te apetece demostrar que la Compañía se equivocaba, yo empezaría por ahí. |
+| 33 | El cargadero de mineral volcaba directamente en las bodegas de los barcos. El horario lo ponía la marea, no la Compañía, y eso los volvía locos. |
+| 34 | En el cargadero no se carga nada hasta que lo dice el agua. Fíjate en qué tiene cableado el mareógrafo. La Compañía intentó pelearse con el mar a golpe de reloj y perdió todas las veces. |
+| 35 | Mineral saliendo otra vez por encima del agua. Desde el final del cargadero se ve Number One Works. La puerta está abierta. Yo iría con cuidado; la Compañía guardaba sus mejores secretos detrás de esa tapia. |
+
+Fuera del guion: xTh, con la primera familia de vuelta en Thornfell ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)): «Smoke from a Thornfell chimney. I've had a glass on that hill for twelve years, and that's the first. Keep it lit. They're counting the days.» / «Humo en una chimenea de Thornfell. Llevo doce años con un catalejo apuntando a esa loma, y es el primero. Que no se apague. Están contando los días.»
+
+### Pistas de Halfway Loop (apuesta, 18 dic 2026, Claude, v0.11.0)
+
+Fuera del guion aprobado ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)). Salen a los 10 y 20 min junto a Halfway Loop dormida, solo con Automated rail transportation investigada; ninguna tras despertar.
+
+| Id | Inglés | Español |
+| --- | --- | --- |
+| xH1 | The coast line was single track, with a loop halfway for two trains to pass. The drivers carried a brass token, and whoever held it owned the line. The question was always where you waited for it. | La línea de la costa era de vía única, con un apartadero a medio camino para que se cruzaran dos trenes. Los maquinistas llevaban un bastón de latón, y quien lo tenía era el dueño de la línea. La cuestión era siempre dónde esperabas a que te lo dieran. |
+| xH2 | Nobody waited in the middle of the single line at Halfway. You waited at the ends of the loop, where there was room. The Company put its signals where the line was cheapest. | En Halfway nadie esperaba en mitad de la vía única. Se esperaba en los extremos del apartadero, donde había sitio. La Compañía puso sus señales donde la línea salía más barata. |
+
+m27–m30 y la respuesta a la pregunta 3 están en el juego desde v0.11.0, con su español en `locale/es-ES/act3.cfg`.
+
+### Pistas y avisos del petróleo (apuesta, 18 dic 2026, Claude, v0.11.1)
+
+Fuera del guion aprobado ([acto3.md](acto3.md#el-petróleo-en-el-juego-v0111)). xW1/xW2 a los 10 y 20 min junto a los pozos de Ebbwater dormidos, solo con Oil gathering investigada; xQ1/xQ2 igual en el muelle, con Advanced oil processing; ninguna tras despertar. xW y xQ al despertar. m32 sale con la placa del plástico (desde v0.11.1 la placa se destapa al despertar los pozos).
+
+xW2 cambia respecto a [acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion): decía «Put a fourth head back on the empty footing», que nombra la pieza que falta (la regla de las partidas a ciegas: nunca nombrar la pieza). Ahora dice que la cuarta base está vacía y que lo que vaya encima necesita su corriente.
+
+| Id | Inglés | Español |
+| --- | --- | --- |
+| xW1 | My grandfather kept the Ebbwater wells. Four heads on the marsh, he said, and the still drank from all four or it sulked. The fourth went into the reeds the year of the fire, and nobody dug it out. | Mi abuelo llevaba los pozos de Ebbwater. Cuatro cabezas en la marisma, decía, y el alambique bebía de las cuatro o se enfurruñaba. La cuarta se la tragaron los juncos el año del incendio, y nadie la sacó. |
+| xW2 | The still never ran on three wells. The fourth footing in the reeds is still empty, and whatever stands on it needs its own power; the Company's poles out there have been dead for years. | El alambique nunca anduvo con tres pozos. La cuarta base entre los juncos sigue vacía, y lo que se ponga encima necesita su propia corriente; los postes de la Compañía por allí llevan años muertos. |
+| xW | That's the still breathing again. Ebbwater used to say you could read by its flare at midnight. Don't let them read by it. Just let them cook. | Eso es el alambique respirando otra vez. En Ebbwater decían que a medianoche se podía leer a la luz de su llama. Que no lean con ella. Que cocinen, y ya está. |
+| xQ1 | Saint Orrin's refinery made three things out of every barrel and sold one of them. The harbourmaster said the other two were the Company's problem, until the day they weren't. | La refinería de Saint Orrin sacaba tres cosas de cada barril y vendía una. El capitán del puerto decía que las otras dos eran problema de la Compañía, hasta el día en que dejaron de serlo. |
+| xQ2 | The light oil tank on the quay has been full since the Company left, and the refinery won't turn while one of its tanks has nowhere to go. The empty footing beside it is where the Company meant to use it up. | El tanque de aceite ligero del muelle está lleno desde que se fue la Compañía, y la refinería no gira mientras uno de sus tanques no tenga adónde ir. La base vacía de al lado es donde la Compañía pensaba gastarlo. |
+| xQ | Tankers at Saint Orrin again, or near enough. The quay men called the tank wagons "the black train". You've just given it back to them. | Petroleros en Saint Orrin otra vez, o casi. Los del muelle llamaban a los vagones cisterna «el tren negro». Se lo acabas de devolver. |
+| 32 | The oil plate. They hit that number the month before the marsh caught fire. Nobody put up a plate for that. | La placa del petróleo. Llegaron a esa cifra el mes antes de que ardiera la marisma. Para eso nadie puso placa. |
+
 ## Acto IV: Number One Works
 
 Cierra con la decisión del horno alto. Morwen nunca dice qué elegir.
+
+En el juego desde v0.12.0 (m36–m41 y xN1). **Apuesta (19 dic 2026, Claude, v0.12.0):** m40 y m41 salen a los 10 y 20 min de atasco, como las demás pistas, no a los 20 y 40 de la tabla. m39 se oye al batir la placa `iron-2`. Español en `locale/es-ES/act4.cfg`:
+
+| # | Español |
+| --- | --- |
+| m36 | Number One Works. En los libros de la Compañía todo lo de aquí dentro es «la obra», como si nunca hubiera habido otra. Casi nada de lo que hay en estas naves se hizo pensando en el Valle. |
+| m37 | El libro de cuentas del horno dice que su acero era para «la obra de arriba». Sé lo que quiere decir. ¿Quieres que te lo cuente, o prefieres descubrirlo tú? |
+| m38a | Una estación. En órbita, encima del Valle. La Compañía estaba construyendo una salida para la gente que le importaba, y la pagaba con carbón. Para eso era todo esto. |
+| m38b | Entonces mira hacia arriba por las noches. No se esconde; es que nunca le hizo falta que la vieran desde aquí abajo. |
+| m38c | Lo tomaré como un «todavía no». Ha esperado treinta años. Puede esperarte a ti. |
+| m39 | Esa era la cifra del horno. Novecientas placas por minuto, año treinta y uno. La última placa que llegaron a poner. Le has ganado a la Compañía en su propio juego; aún estoy decidiendo qué me parece. |
+| m40 | Mi padre decía que el horno se lo comía todo menos su propia escoria, y que era lo único con lo que se atragantaba. Busca adónde va la escoria. |
+| m41 | El horno no aguanta el calor mientras sus desechos no tengan adónde ir. La Compañía los tiraba al río. Tendrás que hacerlo mejor, o por lo menos en otro sitio. |
+| xN1 | Los pueblos han pagado esa calzada con pan y ladrillos, y quieren que lo sepas. Grindle Row mandó a un hombre a contar las piedras. Dice que están todas. |
+| m42 | Estás en el horno. No voy a decirte qué hacer; este Valle no es más mío que tuyo. Pero dime una cosa. ¿Qué le debía la Compañía a esta gente? |
+| m43a | Entonces ya sabes lo que pienso. La mano en la palanca es la tuya, no la mía. |
+| m43b | Puede ser. Un trabajo también es una promesa, si lo miras de reojo. La mano en la palanca es la tuya, no la mía. |
+| m43c | Sin decir nada hasta el final. La mano en la palanca es la tuya, no la mía. |
+
+m42 y m43 están en el juego desde v0.12.2 (**apuesta, 19 dic 2026, Claude, tramo 12**): m42 al llegar al mando con el horno encendido, m43 al contestar o a los 90 s; las dos urgentes. Respuestas de la pregunta 5 en español: «Todo.» y «Nada. Era un trabajo.». El español de m42 y m43 es nuevo y Jorge no lo ha revisado.
 
 | # | Momento | Mensaje |
 | --- | --- | --- |
@@ -211,6 +271,8 @@ Nueve mensajes, de la hora 32 a la 36. Donde hay dos textos, el primero es para 
 | E4 | 33:00, entras en Upcast. Morwen aparece en el hub | I told you I wasn't a recording. I never told you where I was. Relay seven is this station. Welcome upstairs. | (igual) |
 | E5 | 33:10, en el hub (pregunta 6 de 6) | Twelve years up here on my own. Do you want to know why I stayed? | (igual) |
 
+**En el juego desde v0.13.0 (apuesta, 19 dic 2026, Claude):** E2 llega a los **10** min de atasco en la plataforma (no a los 20), con la pista nueva **xE2** a los 20 ([epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130)). Una partida vieja sin horno, que no tiene decisión, oye **e1s** en lugar de E1: «Number One's done with, one way or another. The launch pad's behind the furnace house.» Las pistas xU1 y xU2 llegan a los 10 y 20 min de E6. La versión española de E1–E6 está en `locale/es-ES/epilogue.cfg`.
+
 **Respuestas a la pregunta 6:**
 
 - *A. "Tell me."*
@@ -226,11 +288,15 @@ Nueve mensajes, de la hora 32 a la 36. Donde hay dos textos, el primero es para 
 
 | # | Momento | Finish the work | Give it to the villages |
 | --- | --- | --- | --- |
-| E7 | 34:30, empiezas la obra o el reparto | Eleven hundred tiles, every one on the Company's drawing. Build it the way they meant it. Someone should keep the books, and I suppose that's me. | Strip the wings and drop them to the villages. Saint Orrin first; they'll know what to do with steel. I'm going down in the last pod. Tell Saint Orrin to put the kettle on. |
+| E7 | 34:30, empiezas la obra o el reparto | A hundred and seventy tiles to go, and every one on the Company's drawing. Build it the way they meant it. Someone should keep the books, and I suppose that's me. | Strip the wings and drop them to the villages. Saint Orrin first; they'll know what to do with steel. I'm going down in the last pod. Tell Saint Orrin to put the kettle on. |
 | E8 | 35:30, programas la salida hacia Nauvis | Set it like a timetable. The rock-breakers will keep the path clear. I'll be on the bridge, pretending I'm not nervous. | (Desde Saint Orrin, por radio.) Set it like a timetable. I can see your thrusters from the harbour wall. Half the town's out watching. |
 | E9 | 36:00, órbita de Nauvis | Nauvis. Smaller than I thought. We've got a whole station and a ledger full of Company debts. Let's see what they're worth out here. | Nauvis. Saint Orrin says you're the brightest thing in the sky tonight. The kettle's on, if you ever come back down. |
 
-**Coletilla de E9 si callaste en 4 o más preguntas:** You never said much. That's all right. Neither did the Valley, and it turned out fine.
+**Cambio (19 dic 2026, Claude, v0.14.3, apuesta):** E7 con «Finish the work» empezaba «Eleven hundred tiles, every one on the Company's drawing», el tamaño de toda la estación; en la undécima ronda se leyó como el del plano, que son 170. Ahora: «A hundred and seventy tiles to go, and every one on the Company's drawing.»
+
+**Coletilla de E9 si callaste en 4 o más preguntas** (desde v0.14.3, de las que la radio llegó a hacer): You never said much. That's all right. Neither did the Valley, and it turned out fine.
+
+**Variante si callaste en 4 o más pero contestaste la 5 y la 6** (e9r, apuesta, 19 dic 2026, Claude, v0.14.4; fuera del guion aprobado): You didn't say much on the way here. You said it when it counted, at the end. That's how the Valley talks too.
 
 ## Postales después del final
 

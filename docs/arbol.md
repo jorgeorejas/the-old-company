@@ -17,7 +17,7 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 - **Excepción, Railway (apuesta, 17 dic 2026, Claude, v0.9.9):** la llave de Railway se ve desde el principio, bloqueada con «Wake the Ermita Incline». Un veterano de la quinta ronda de partidas a ciegas buscó trenes al minuto 55, la encontró cerrada y nada decía qué ruina la devolvía. Revisa, solo para esta llave, el descarte «llaves visibles desde el principio» (abajo): es la llave que el jugador busca antes, y su texto lleva a la ruina. Las demás siguen ocultas hasta encontrar su ruina. Código: `shown = true` en `key-list.lua`.
 - **Calidad:** los módulos de calidad llegan con el horno alto (acto IV). Durante el arco, la calidad solo viene de los récords («Company grade», [records.md](records.md)).
 - **Ruinas menores:** ocho mejoras del ingeniero: +10 huecos de inventario, +15 % al andar, +25 % fabricación a mano, +4 casillas de alcance, +5 % productividad minera, +1 objeto por brazo, +10 % frenada de trenes y el plano de la zona siguiente.
-- **Pueblos:** Grindle Row en la etapa 2 abre «Company bakery» (rojo + verde, 100 unidades); Low Kessick abre «Company cannery».
+- **Pueblos:** Grindle Row en la etapa 2 abre «Company bakery» (rojo + verde, 100 unidades de 30 s; **apuesta, 18 dic 2026, Claude, v0.10.1:** 50 unidades de 15 s, investigables en la oficina de dibujo del pueblo, un laboratorio sin corriente junto al almacén, ver [pueblos.md](pueblos.md)); Low Kessick abre «Company cannery» (mismo coste).
 - **Coste:** ×1, a revisar con el diario de sesión.
 - **Rama militar:** intacta (el epílogo necesita torretas contra asteroides).
 - **Uranio:** no hay en el Valle; la nuclear llega en Nauvis.

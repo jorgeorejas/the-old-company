@@ -70,9 +70,9 @@ function M.build(surface)
     lib.set(S.winder, "custom_status", {diode = defines.entity_status_diode.red, label = {"entity-status.toc-dormant"}})
   end
 
-  -- The shaft: a dark square, the rope and a cut wire from the cage towards the winder.
-  lib.draw("draw_rectangle", {surface = surface, filled = true, color = {0.04, 0.04, 0.05, 1},
-    left_top = {SHAFT.x - 2, SHAFT.y - 2}, right_bottom = {SHAFT.x + 2, SHAFT.y + 2}, draw_on_ground = true})
+  -- The shaft: its mouth in a timber collar (a rendered prop, fourth pass: a black square read as a
+  -- missing texture), the rope and a cut wire from the cage towards the winder.
+  S.shaft_mouth = M.draw_shaft(surface)
   lib.draw("draw_line", {surface = surface, color = {0.5, 0.45, 0.38, 0.9}, width = 2,
     from = {SHAFT.x, SHAFT.y}, to = {WINDER.x - 4, WINDER.y - 3}})
   lib.draw("draw_line", {surface = surface, color = {0.75, 0.2, 0.15, 0.9}, width = 1.5, dash_length = 0.3, gap_length = 0.2,
@@ -80,9 +80,9 @@ function M.build(surface)
   lib.draw("draw_line", {surface = surface, color = {0.75, 0.2, 0.15, 0.9}, width = 1.5, dash_length = 0.3, gap_length = 0.2,
     from = {WINDER.x - 5.5, WINDER.y + 0.3}, to = {WINDER.x - 0.6, WINDER.y}})
 
-  lib.label(surface, {"toc-place.maestro"}, {R0.x, R0.y - R0.h / 2 - 1.5}, 2.5)
-  lib.label(surface, {"toc-place.maestro-cage"}, {CAGE.x, CAGE.y - 1.8}, 1)
-  lib.label(surface, {"toc-place.maestro-winder"}, {WINDER.x, WINDER.y + 1.4}, 1)
+  -- the pit's name on its Company board; the cage and the winder name themselves on hover, as
+  -- any machine does (second pass, 19 dic 2026, Claude: "cage" and "winder" read as debug tags)
+  lib.sign(surface, {"toc-place.maestro"}, {R0.x, R0.y - R0.h / 2 - 1.5})
   S.entities, S.state, S.shift = all, "dormant", 1
   M.show_board()
 end
@@ -107,17 +107,30 @@ function M.show_board()
   end
   for _, o in pairs(S.board_marks or {}) do lib.destroy_render(o) end
   S.board_marks = {}
-  if S.state == "awake" then return end
-  local surface = lib.surface()
-  local x = BOARD.x - 1.2
-  S.board_marks[#S.board_marks + 1] = lib.draw("draw_text", {text = {shift.label}, surface = surface,
-    target = {BOARD.x, BOARD.y - 2.2}, color = {0.95, 0.85, 0.6, 1}, scale = 1, alignment = "center"})
+  if S.state == "awake" then
+    lib.unsign("maestro-shift")
+    if S.board and S.board.valid then lib.set(S.board, "custom_status", nil) end
+    return
+  end
+  if not (S.board and S.board.valid) then return end
+  -- the shift order: on the board's hover, "Day shift: 50 [coal]", and over the board in Alt-mode
+  -- the icon of each thing it wants, as the game marks what a machine makes (second pass, 19 dic
+  -- 2026, Claude: the order with its figure was lettered on a sign)
+  lib.unsign("maestro-shift")
+  local want = ""
   for name, n in pairs(shift.want) do
-    S.board_marks[#S.board_marks + 1] = lib.draw("draw_sprite", {sprite = "item/" .. name, surface = surface,
-      target = {x, BOARD.y - 1.1}, x_scale = 0.7, y_scale = 0.7})
-    S.board_marks[#S.board_marks + 1] = lib.draw("draw_text", {text = tostring(n), surface = surface,
-      target = {x + 0.5, BOARD.y - 1.5}, color = {1, 1, 1, 1}, scale = 1})
-    x = x + 1.6
+    want = want == "" and {"toc-maestro.shift-want", n, name} or {"toc-maestro.shift-and", want, {"toc-maestro.shift-want", n, name}}
+  end
+  lib.set(S.board, "custom_status", {diode = defines.entity_status_diode.yellow,
+    label = {"toc-maestro.shift-order", {shift.label}, want}})
+  local names = {}
+  for name in pairs(shift.want) do names[#names + 1] = name end
+  table.sort(names)
+  for i, name in ipairs(names) do
+    local o = lib.draw("draw_sprite", {sprite = "item/" .. name, surface = S.board.surface,
+      target = {entity = S.board, offset = {(i - (#names + 1) / 2) * 0.55, -0.15}}, x_scale = 0.45, y_scale = 0.45,
+      only_in_alt_mode = true})
+    if o then S.board_marks[#S.board_marks + 1] = o end
   end
 end
 
@@ -231,6 +244,18 @@ function M.check(S, want)
     return false, wired, {"entity-status.toc-winder-other", signal_text(o), want_text(want)}
   end
   return true, wired
+end
+
+function M.draw_shaft(surface)
+  return lib.prop(surface, "shaft", {SHAFT.x, SHAFT.y}, {layer = "floor"})
+end
+
+-- Saves from before this pass's props (world_text 3): the black square is gone (lib.migrate_props);
+-- the mouth is drawn in its place.
+function M.after_props()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not (S and S.entities) or (S.shaft_mouth and S.shaft_mouth.valid) then return end
+  S.shaft_mouth = M.draw_shaft(lib.surface())
 end
 
 ---------------------------------------------------------------------------
