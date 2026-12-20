@@ -944,3 +944,24 @@ Con la v0.15.4 ya en el portal, Jorge eligió la opción A: un repo público nue
 - **El repo:** https://github.com/jorgeorejas/the-old-company. La ficha del portal enlaza el código.
 
 Sin capturas: no cambia nada del juego.
+
+## 20 dic: material para anunciar el mod
+
+Con el mod en el portal y el repo abierto, Jorge pidió preparar el anuncio sin publicar nada: los borradores y las imágenes los sube él, si quiere y cuando quiera. Todo está en [`marketing/launch/`](../../marketing/launch/README.md) y es **apuesta** de Claude (20 dic 2026) hasta que Jorge lo lea.
+
+- **Cuatro textos, en inglés.** El hilo para el foro oficial (Mods, f=190), en BBCode; el post de r/factorio con tres títulos, el primer comentario y respuestas para las preguntas que vendrán (la IA, el multijugador, con o sin Space Age); un mensaje corto para sugerir el mod a quien hace vídeos, con la lista de canales y cómo llegar a ellos, todo sin comprobar; y el plan: qué va primero, a qué hora y qué mirar después.
+- **La IA, arriba y sin rodeos.** La investigación ([el hilo del foro sobre IA y divulgación](https://forums.factorio.com/131622)) dice que contarlo de entrada sale mejor que el que te pillen, y que el arte levanta más quejas que el código. El foro y Reddit lo dicen en una línea antes de la lista de lo que trae el mod (Claude Code para el código y la historia; Gemini para siete sprites del acto I) y luego repiten palabra por palabra el «How this was made» del portal.
+- **Las imágenes, sacadas del juego.** Cliente de verdad, sin sonido, sin interfaz y sin nombre de jugador. Ninguna enseña los siete sprites repintados del acto I, la misma regla que la galería del portal. El vídeo y el GIF son los dos trenes fantasma de la Compañía chocando de frente en la vía única de Halfway Loop, junto a Ebbwater Halt. Faltan capturas de ventanas (radio, tablón de Confianza, Ledger, decisión del horno): había otro Factorio abierto y no se tocó.
+- **La revisión.** Una segunda pasada comparó cada frase con el repo y con las páginas en vivo (todos los enlaces dan 200 menos lemmy.world, que contesta 403 a los scripts). Salió que el carbonero carga mineral de hierro y no carbón; que el arte propio no es solo el del acto I (barcos, letreros y casetas de señales son de Blender); que «llevo tiempo con esto» no era verdad (el primer commit es del 15 dic); que había que avisar de que las notas de diseño están en castellano; y que de cuatro canales de YouTube se decía de memoria que juegan con mods. Todo corregido.
+
+| Imagen principal: el petrolero en el pantalán de Saint Orrin | Halfway Loop: los dos trenes fantasma, atascados |
+| --- | --- |
+| ![El petrolero en el pantalán de Saint Orrin con el rótulo THE OLD COMPANY](../../marketing/launch/hero.jpg) | ![Dos trenes fantasma de frente en Halfway Loop, junto a Ebbwater Halt](../../marketing/launch/shot-halfway-loop-ghost-trains.jpg) |
+| **El carbonero cargado en el cargadero, con el mareógrafo** | **Un tren parado en Grindle Row Halt** |
+| ![El carbonero con las bodegas llenas de mineral de hierro y el mareógrafo en el muelle](../../marketing/launch/shot-staithe-collier.jpg) | ![Un tren en Grindle Row Halt](../../marketing/launch/shot-grindle-row-halt.jpg) |
+
+![GIF de 5 s: los trenes fantasma se encuentran de frente en la vía única](../../marketing/launch/launch.gif)
+
+_El GIF (880 × 495, 5 s, 5,3 MB); el mismo plano en MP4 de 1280 × 720 para Reddit está al lado, en `launch.mp4` (2,5 MB)._
+
+Sin cambios en el juego.

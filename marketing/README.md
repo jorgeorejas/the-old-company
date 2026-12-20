@@ -17,6 +17,7 @@ Lo que no se ha confirmado va como **apuesta**, igual que en [docs/](../docs/REA
 | Changelog en el formato de Factorio | [mod/the-old-company/changelog.txt](../mod/the-old-company/changelog.txt) (el que enseña el juego) | [es/changelog.txt](es/changelog.txt) |
 | Posts para r/factorio, Bluesky/X y uno en español (borradores con la voz de Jorge) | [social.md](social.md) | [social.md](social.md) |
 | Guion gráfico de un tráiler de 60 s con planos que sacan nuestras herramientas | [trailer.md](trailer.md) | [trailer.md](trailer.md) |
+| Anuncio de la v0.15.4: hilo del foro, post de r/factorio, mensaje para canales de vídeo, plan de publicación, imagen principal, GIF y capturas (borradores, nada publicado) | [launch/](launch/README.md) | — |
 
 | Imagen | Tamaño | Para qué |
 | --- | --- | --- |
