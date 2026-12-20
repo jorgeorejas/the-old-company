@@ -18,12 +18,17 @@ ruin, so the test turns on the yard's test-only override
     python -m tools.factorio.e2e_signals            # starts and stops its own server
     python -m tools.factorio.e2e_signals --keep     # leave the server running afterwards
     python -m tools.factorio.e2e_signals hollow-cross halfway-loop   # only those ruins
+    python -m tools.factorio.e2e_signals --vanilla  # without Space Age (no elevated rails):
+                                                    # Hollow Cross builds its ground layout
+
+With Space Age (the default) Hollow Cross must build its bridge ("elevated" layout); without it,
+its ground layout. Either way no "could not place" in the log.
 """
 import json
 import sys
 import time
 
-from .server import SCENARIOS, Factorio, FactorioError
+from .server import MOD_NAME, SCENARIOS, TEST_MOD_NAME, Factorio, FactorioError
 
 SCENARIO = SCENARIOS["signals"]
 MINUTE = 3600
@@ -45,12 +50,13 @@ def describe_fail(r):
 
 def main(argv):
     keep = "--keep" in argv
+    vanilla = "--vanilla" in argv
     only = [a for a in argv if not a.startswith("--")]
     f = Factorio.running()
     if f:
         f.stop()
     t0 = time.time()
-    f = Factorio.start(SCENARIO)
+    f = Factorio.start(SCENARIO, mods_on=["base", MOD_NAME, TEST_MOD_NAME] if vanilla else None)
     rows = []
 
     def row(name, ok, detail):
@@ -61,6 +67,10 @@ def main(argv):
         st = status(f)
         ids = [i for i in st if not only or i in only]
         row("ruins placed", len(st) == 4, ", ".join(st))
+        if "hollow-cross" in st:
+            want = "ground" if vanilla else "elevated"
+            row(f"hollow-cross: {want} layout", st["hollow-cross"].get("layout") == want,
+                f"layout {st['hollow-cross'].get('layout')}, {'without' if vanilla else 'with'} Space Age")
         for rid in ids:
             r = st[rid]
             row(f"{rid}: built", r["build_errors"] == 0 and r["signals"] <= r["levers"],
@@ -187,6 +197,8 @@ def main(argv):
         # could not be placed) are reported above, not Lua errors
         errs = "\n".join(l for l in f.errors().splitlines() if "[toc signals]" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:400] or "none in the logs")
+        unplaced = f.tail(100000, grep="could not place")
+        row("no piece the ruins could not place", not unplaced.strip(), unplaced.strip()[:400] or "none in the log")
     except FactorioError as e:
         row("run", False, str(e)[:400])
     finally:

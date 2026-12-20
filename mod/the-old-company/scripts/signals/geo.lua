@@ -171,10 +171,32 @@ function geo.hollow_cross_spec(o)
   local ok, L = pcall(require, "scripts.signals.hollow_cross_layout")
   if not ok or type(L) ~= "table" then return nil end
   local spec = {
-    id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
-    area = L.area, box = L.box, routes = L.routes, timetable = L.timetable, solution = L.solution,
-    places = L.places,
+    id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s,
+    area = L.area, box = L.box, timetable = L.timetable,
   }
+  -- What differs by layout: "elevated" (the bridge, with elevated rails) or "ground" (without
+  -- them: no Space Age). A new ruin takes the layout this game can build (L.layout); a ruin keeps
+  -- the one it was built with (R.layout): engine.adopt calls spec.use on loading.
+  local variants = {[L.layout] = L}
+  local function variant(layout)
+    if layout ~= "elevated" and layout ~= "ground" then return nil end
+    variants[layout] = variants[layout] or L.make(layout == "elevated")
+    return variants[layout]
+  end
+  function spec.use(layout)
+    local V = variant(layout)
+    if not V then return end
+    spec.layout, spec.routes, spec.solution, spec.places, spec.route_keys =
+      V.layout, V.routes, V.solution, V.places, V.route_keys
+    local msgs = o.msgs
+    if msgs and V.hint20 then
+      msgs = {}
+      for k, v in pairs(o.msgs) do msgs[k] = v end
+      msgs.hint20 = V.hint20
+    end
+    spec.msgs = msgs
+  end
+  spec.use(L.layout)
   -- the whole build (track runs far beyond the lever area), to clear the ground
   local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge
   local rails = {}
@@ -186,11 +208,60 @@ function geo.hollow_cross_spec(o)
   end
   spec.footprint = {{math.min(x1 - 4, L.box.x - 3), y1 - 4}, {x2 + 4, y2 + 4}}
   spec.build = function(ctx)
-    for _, r in ipairs(L.rails) do ctx.rail(r[1], r[2], r[3], r[4]) end
-    for _, s in ipairs(L.company_signals) do
+    local V = variant(spec.layout)
+    for _, r in ipairs(V.rails) do ctx.rail(r[1], r[2], r[3], r[4]) end
+    for _, s in ipairs(V.company_signals) do
       local e = ctx.signal(s[1], s[2], s[3], s[4], s[5] == "elevated")
       if e and not geo.attached(e) then ctx.R.build_errors = (ctx.R.build_errors or 0) + 1 end
     end
+  end
+  -- Loading a save. A ruin built before v0.14.9 has no R.layout: with elevated rails it was built
+  -- whole; without them its ramp, bridge and Company signals could not be placed (a stub of branch
+  -- to y=-31, a run of track east on y=1 that nothing reached, and a ghost train for the branch
+  -- with nowhere to go: the ruin could never wake). The same if a game built with elevated rails
+  -- is loaded without them (the game takes up the bridge). A ruin still asleep then gets the
+  -- ground layout's branch and signals, and loses the run east; one already awake keeps what it
+  -- has. A ground ruin loaded with elevated rails keeps its ground track (engine.adopt).
+  spec.migrate = function(ctx)
+    local R = ctx.R
+    if L.elevated or R.layout == "ground" then
+      R.layout = R.layout or L.layout
+      return
+    end
+    if R.state == "awake" then R.layout = "ground" return end
+    local G = variant("ground")
+    local s = ctx.surface
+    local keep = {}
+    for _, e in pairs(R.entities) do
+      if e.valid and e.type == "straight-rail" and math.abs(e.position.y - (R.oy + 1)) < 0.5
+          and e.position.x > R.ox + 31 then
+        e.destroy()
+      elseif e.valid then
+        keep[#keep + 1] = e
+      end
+    end
+    R.entities = keep
+    local function here(p, filter)
+      filter.area = {{p.x - 0.1, p.y - 0.1}, {p.x + 0.1, p.y + 0.1}}
+      return s.count_entities_filtered(filter) > 0
+    end
+    for _, r in ipairs(G.rails) do
+      if not here(ctx.at(r[2], r[3]), {name = r[1]}) then ctx.rail(r[1], r[2], r[3], r[4]) end
+    end
+    -- the Company's signals: none that stands on no track (the bridge's, if the game left them)
+    local kept = {}
+    for _, e in pairs(R.company_signals or {}) do
+      if e.valid and geo.attached(e) then kept[#kept + 1] = e elseif e.valid then e.destroy() end
+    end
+    R.company_signals = kept
+    for _, c in ipairs(G.company_signals) do
+      if not here(ctx.at(c[2], c[3]), {type = {"rail-signal", "rail-chain-signal"}}) then
+        local e = ctx.signal(c[1], c[2], c[3], c[4])
+        if e and not geo.attached(e) then R.build_errors = (R.build_errors or 0) + 1 end
+      end
+    end
+    R.layout = "ground"
+    R.migrated = game.tick
   end
   spec.clue = function(ctx)
     local c = L.clue

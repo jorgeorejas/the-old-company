@@ -69,8 +69,15 @@ function K.grant(name)
   local k = name and BY_VANILLA[name]
   if not k then return false end
   local S = state()
-  K.show(k.id)
   local key = tech("toc-key-" .. k.id)
+  -- a key whose research is not in this game (elevated rail or quality without Space Age):
+  -- nothing to give back and nothing to say
+  if not key then
+    local any = false
+    for _, v in ipairs(k.vanilla) do if tech(v) then any = true end end
+    if not any then S.granted[k.id] = true return true end
+  end
+  K.show(k.id)
   if key and not key.researched then
     local ok = pcall(function() force().script_trigger_research(key) end)
     if not ok or not key.researched then set(key, "researched", true) end

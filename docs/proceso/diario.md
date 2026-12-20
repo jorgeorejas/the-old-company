@@ -1,6 +1,6 @@
 # Diario de creación de The Old Company
 
-Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (19 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (20 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
 
 Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
 
@@ -782,6 +782,39 @@ Jorge vio los barcos de v0.14.5 y dijo: «los barcos hay que mejorarlos o usar e
 Capturas en `art/screens/ships/`; antes y después en [arte.md](arte.md#barcos-v0147-quinta-pasada).
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `data_test` (con y sin Cargo Ships), `control_test2`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act3` 57/57 (con la fila nueva del carbonero), `e2e_migrate c68a1c0` 15/15.
+
+## 20 dic: un solo mapa del Valle en git (v0.14.8)
+
+El mapa guardado del Valle (`blueprint.zip`, 8,6 MB) estaba en git cinco veces, más un enlace: en el mod, `the-old-company` y `act-1-debug`; en el mod de pruebas, `player-test`, `playthrough` y `blind-play` (y `playthrough-villages`, enlazado a `playthrough`). Ahora solo va el de `the-old-company`.
+
+- **Por qué una copia en `act-1-debug` y no un enlace.** Factorio solo lee el mapa de la carpeta del propio escenario, y el zip del mod para el portal necesita un fichero de verdad. Así que `act-1-debug` sigue teniendo su copia en disco, pero fuera de git: la pone `place_maps` (`tools/factorio/server.py`), que corre en cada preparación de las pruebas y al final de `bake.py`. Los cuatro escenarios del mod de pruebas reciben un enlace simbólico, como ya hacía `playthrough-villages`.
+- **`python3 -m tools.factorio maps`** reparte el mapa sin arrancar nada, para un checkout donde aún no ha corrido ninguna prueba.
+- **Lo que se ahorra.** Git ya guardaba las cinco copias como un solo objeto (son idénticas), así que el historial no adelgaza. Lo que baja es lo que lleva cada checkout en git: de 42,8 MB de mapas a 8,6 MB (34,3 MB menos), y en disco, de 42,8 a 17,1 MB por worktree (la de `the-old-company` y la copia de `act-1-debug`; los enlaces no ocupan). Y un nuevo horneado ya no puede dejar copias distintas: escribe en un solo sitio.
+
+Pruebas, con las copias y los enlaces borrados antes de cada una y una carpeta de datos nueva (`TOC_FACTORIO_DATA`): `locale_check` sin problemas; `data_test`, `control_test2`, `debug_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_harness` 22/22, `e2e_playthrough` 417/417 (los dos finales) y la partida a ciegas (`play new` y un `look`); cada una dejó las cinco puestas. `act-1-debug` arranca con los 10.224 chunks del mapa guardado.
+
+## 20 dic: Hollow Cross sin Space Age (v0.14.9)
+
+`e2e_perf` lo había encontrado el 19 dic al medir el juego base sin Space Age: sin el DLC no hay vías elevadas (son del mod `elevated-rails`, que trae Space Age), y Hollow Cross no podía poner su rampa ni su puente. Quedó en «Sin confirmar»: ¿el mod pide Space Age o la ruina tiene otro trazado? Con las decisiones delegadas, Claude eligió que el mod siga funcionando sin Space Age (**apuesta**, [decisiones.md](../decisiones.md#20-dic-2026-apuestas-delegadas-v0149-sin-space-age)).
+
+- **Trazado a nivel.** Sin `rail-ramp`, el ramal de ida no sube al puente: sigue al sur por su propia vía, junto a la principal hacia el sur, y las dos señales oxidadas de la Compañía están en él. El acertijo es el mismo: el ramal no se cruza con nada y el peligro sigue en el empalme a nivel de la vuelta con la principal hacia el norte. Mismas palancas, trenes, horario, solución, meta y placa del Ledger. Se miraron dos más: un cruce a nivel sobre la principal hacia el norte (otro acertijo, con más palancas) y el ramal al oeste (pisa la vía vieja del sur y sale de la caja de la ruina).
+- **Las palabras de la caseta y la pista** cambian donde nombraban el puente: «el ramal», «las vías principales», y la pista de los 20 min es m19g, m19 sin puente.
+- **Las llaves que no existen** (Elevated rail, Quality module sin Space Age) se dan por devueltas sin decir nada; antes salía en el chat una llave desconocida.
+- **Pruebas:** `e2e_signals` comprueba el trazado (elevado con Space Age; con `--vanilla`, a nivel) y que no hay piezas sin poner; `e2e_vanilla`, nueva, construye el Valle sin Space Age, hace fallar y despertar Hollow Cross, despierta las ruinas de los actos I a IV y busca «could not place» en el registro. `e2e_perf` ya no lo deja pasar como fallo conocido.
+
+![Hollow Cross a nivel, sin Space Age](../../art/screens/hollowcross/hollowcross-ground.png)
+
+*Hollow Cross a nivel, sin Space Age, en una prueba con las señales de la Compañía: el ramal a la izquierda con sus dos señales, las principales y los trenes fantasma chocando en el empalme (cliente sin sonido, 1920 × 1080, Alt; v0.14.9).*
+
+Pruebas: `locale_check` sin problemas; `keys_test`, `control_test2`, `data_test`, `debug_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes); `e2e_signals` 26/26 con Space Age y 26/26 con `--vanilla`; `e2e_vanilla` 10/10; `e2e_act2` 33/33; `e2e_perf --only vanilla,toc-act1,toc-awake` (2.000 máquinas) 10/10.
+
+**Revisión de la rama (Claude, el mismo día).** Tres fallos:
+
+- **Las partidas viejas sin Space Age seguían rotas.** Hollow Cross se construye al montar el acto II, así que una partida sin Space Age de antes ya tenía la ruina a medias (sin puente, el tren del ramal sin camino): no podía despertar, y el trazado nuevo solo servía para partidas nuevas. Ahora, al cargarla, la ruina dormida recibe el ramal a nivel y sus señales.
+- **Una partida empezada sin Space Age y cargada con él** cogía el código del trazado elevado sobre la vía a nivel, y el tren del ramal buscaba un puente que no existe. Ahora cada ruina conserva su trazado (`R.layout`, `engine.adopt` al cargar).
+- **La caseta decía «en el ramal»** de un tren en la principal hacia el norte al norte del empalme, y de la señal de salida de la solución: los puntos del ramal estaban más cerca que el del empalme. Ahora cada vía tiene sus puntos.
+
+`e2e_vanilla` tiene un paso más que carga esas dos partidas: 16/16. `e2e_signals` 26/26 con y sin Space Age, `e2e_act2` 33/33, `e2e_migrate 0.14.5` 15/15; los `*_test.lua` que cargan `control.lua` saben ya de `script.on_load`.
 
 ## 20 dic: el pantalán del petrolero (v0.14.10)
 

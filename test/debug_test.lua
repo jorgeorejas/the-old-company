@@ -15,6 +15,7 @@ defines = {
 local handlers, nth = {}, {}
 script = {level = {level_name = "act-1-debug", mod_name = "the-old-company"},
   on_init = function(f) handlers.init = f end,
+  on_load = function(f) handlers.load = f end,
   on_configuration_changed = function(f) handlers.cc = f end,
   on_event = function(ev, f) if ev ~= nil then handlers[ev] = f end end,
   on_nth_tick = function(n, f) nth[n] = f end,

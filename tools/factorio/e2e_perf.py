@@ -207,17 +207,6 @@ def bench(save, ticks, log):
     return rows
 
 
-# Without Space Age there are no elevated rails, and Hollow Cross cannot place its viaduct: a
-# known fault of the mod without the DLC (docs/rendimiento.md, «Pendiente»), not of this test.
-KNOWN_NO_SA = re.compile(r"hollow-cross: could not place (rail-ramp|elevated-)")
-
-
-def known(errs, cfg):
-    if "space-age" in cfg["mods"]:
-        return errs
-    return "\n".join(l for l in errs.splitlines() if l.strip() and not KNOWN_NO_SA.search(l)).strip()
-
-
 def p99(xs):
     xs = sorted(xs)
     return xs[min(len(xs) - 1, int(len(xs) * 0.99))]
@@ -328,7 +317,6 @@ def main(argv):
         script = [r.get("scriptUpdate", 0) for r in t]
         res[name] = {"avg": statistics.mean(whole), "p99": p99(whole), "script": statistics.mean(script),
                      "script_p99": p99(script), "script_max": max(script), "built": built, "check": check}
-        errs = known(errs, cfg)
         if built is None:
             row(f"{name}: the mod's world alone", not errs, errs[:300] or "no Lua errors")
             continue
@@ -364,7 +352,6 @@ def main(argv):
             for n, calls, ms in prof[:25]:
                 print(f"  {n:44} {ms / a.profile_ticks:9.5f}  {calls:7}  {ms / calls:8.3f}")
             print()
-            errs = known(errs, CONFIGS[a.profile])
             row("profile ran", bool(prof) and not errs, errs[:300] or f"{len(prof)} handlers called")
         except FactorioError as e:
             row("profile", False, str(e)[:400])

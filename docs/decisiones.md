@@ -112,6 +112,23 @@ El juez a ciegas de las capturas de v0.14.7: el petrolero de Saint Orrin flota a
 | **Apuesta (20 dic 2026, Claude):** el petróleo pesado va del tanque al pantalán por un **tubo de verdad**: un tubo en la salida sur del tanque y una tubería subterránea de la Compañía de 41 casillas (`toc-jetty-pipe`, alcance 45) bajo la refinería y el muelle, con una fila de losas encima (dibujo en el suelo, debajo de lo que se construya). Bajo tierra para no partir el suelo del muelle. El petrolero sigue llevándose el pesado por script: el acertijo no cambia | Rama `tanker` | [acto3.md](acto3.md#el-pantalán-del-petrolero-v01410) |
 | **Apuesta (20 dic 2026, Claude):** más detalle en la cubierta del petrolero: ramales con volante a cada tapa, tapas de limpieza, troncos de expansión, colector contra incendios rojo con hidrantes, chigres de amarre | Rama `tanker` | [arte.md](arte.md#pantalán-del-petrolero-v01410-20-dic-2026-claude) |
 
+## 20 dic 2026 (apuestas delegadas, v0.14.9: sin Space Age)
+
+Claude, con las decisiones de diseño delegadas por Jorge. Lo encontró `e2e_perf` el 19 dic: sin Space Age, Hollow Cross no podía montar su viaducto. Rama `hollowcross`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el mod sigue funcionando sin Space Age (no pasa a pedirlo). Sin vías elevadas (sin el prototipo `rail-ramp`, que trae el mod `elevated-rails` de Space Age), Hollow Cross se construye con un **trazado a nivel**: el ramal de ida no sube al puente, sigue al sur por su propia vía, 4 casillas al oeste de la principal hacia el sur, y las dos señales oxidadas de la Compañía están en ese ramal. Mismo acertijo (el ramal no se cruza con nada; el peligro es el empalme a nivel de la vuelta con la principal hacia el norte), mismas 3 palancas, los mismos 12 trenes fantasma con el mismo horario, las mismas 3 señales de la solución, la misma meta y la misma placa del Ledger. Se elige al construir la ruina; con Space Age el trazado no cambia. Descartado: un cruce a nivel del ramal sobre la principal hacia el norte (otro peligro, otra solución, más palancas) y llevar el ramal al oeste (pisa la vía vieja del sur y sale de la caja de la ruina) | Rama `hollowcross` | [ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149) |
+| **Apuesta (20 dic 2026, Claude):** con el trazado a nivel, la pista de Morwen de los 20 min es **m19g** (fuera del guion: «el ramal, donde no se cruzaba nadie» en vez de «el puente»), y la caseta nombra «el ramal» y «las vías principales» en vez del puente y la rampa | Rama `hollowcross` | [radio-guion.md](radio-guion.md), [ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149) |
+| **Apuesta (20 dic 2026, Claude):** una llave cuya investigación no está en la partida (Elevated rail o Quality module sin Space Age) se da por devuelta sin decir nada en el chat (antes salía «llave desconocida») | Rama `hollowcross` | [arbol.md](arbol.md) |
+| **Apuesta (20 dic 2026, Claude, revisión de la rama):** Hollow Cross conserva el trazado con el que se construyó. Una partida sin Space Age de una versión anterior (ruina a medias, que no podía despertar) recibe al cargarla el trazado a nivel si la ruina duerme; una partida a nivel cargada después con Space Age sigue a nivel | Rama `hollowcross` | [ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149) |
+
+## 20 dic 2026 (un solo mapa guardado, v0.14.8)
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el mapa guardado del Valle (`blueprint.zip`, 8,6 MB) va en git una sola vez, en el escenario `the-old-company`. Las herramientas lo reparten antes de cada prueba (`place_maps` en `server.py`): una copia de verdad a `act-1-debug` (el zip del mod para el portal necesita el fichero, no un enlace; Factorio solo lee el mapa de la carpeta del propio escenario) y un enlace simbólico a los cuatro escenarios del mod de pruebas que se juegan en el Valle, todo fuera de git. Si un día se empaqueta el mod, el empaquetador reparte antes | Rama `dedup` | [herramientas.md](herramientas.md#mapa-guardado-en-los-escenarios) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.14.7)
 
 Jorge, al ver los barcos de v0.14.5: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». Claude, con las decisiones de diseño delegadas.
@@ -435,8 +452,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 ## Sin confirmar que conviene llevar a Jorge
 
 - Publicar el kit de marketing en el portal de mods y en redes, y si los posts cuentan cómo está hecho (con Claude Code): es de Jorge ([marketing/README.md](../marketing/README.md)). Los textos de `marketing/es/` están al día (v0.14.6) y no se ha publicado nada.
-- Sin Space Age, Hollow Cross no puede montar su viaducto (no hay vías elevadas sin el DLC): ¿el mod pide Space Age, o Hollow Cross tiene otro trazado? Lo encontró `e2e_perf`, 19 dic ([rendimiento.md](rendimiento.md#pendiente)).
 - El pantalán del petrolero en Saint Orrin y su tubo enterrado (20 dic, v0.14.10, Claude) ([acto3.md](acto3.md#el-pantalán-del-petrolero-v01410)).
 - Los barcos de la quinta pasada (19 dic, v0.14.7, Claude): mejorar los nuestros en vez de usar Cargo Ships, el carbonero de 10 casillas de manga y `water_transport` apagada hasta el acto III con Cargo Ships instalado ([arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude)).
 
-El resto de lo que había aquí (las ruinas de señales 3 y 4, los detalles del acto II, los mensajes de radio fuera del guion, la guía de inicio, lo de las rondas de partidas a ciegas, el petróleo, el cierre del acto III y la decisión del acto IV) lo decidió Claude el 19 dic 2026, porque Jorge lo delegó: ver [19 dic 2026 (castellano y decisiones abiertas)](#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
+El resto de lo que había aquí (las ruinas de señales 3 y 4, los detalles del acto II, los mensajes de radio fuera del guion, la guía de inicio, lo de las rondas de partidas a ciegas, el petróleo, el cierre del acto III y la decisión del acto IV) lo decidió Claude el 19 dic 2026, porque Jorge lo delegó: ver [19 dic 2026 (castellano y decisiones abiertas)](#19-dic-2026-castellano-y-decisiones-abiertas-v0146). Hollow Cross sin Space Age (si el mod pedía Space Age o la ruina tenía otro trazado) lo decidió Claude el 20 dic 2026: ver [20 dic 2026 (sin Space Age)](#20-dic-2026-apuestas-delegadas-v0149-sin-space-age).

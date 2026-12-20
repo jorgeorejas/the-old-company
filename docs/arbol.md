@@ -74,6 +74,7 @@ Precedente oficial: en Fulgora, Recycling se abre al minar una vault ruin.
 ## Estado
 
 - Patentes Coal washing y Company brickwork: en el mod. Desde v0.9.9 (apuesta, 17 dic 2026, Claude) no se ven en el árbol hasta que su ruina las da: en gris confundieron en las rondas 1, 2 y 5 de partidas a ciegas («Coal washing» bloqueada parecía «aún no puedo hacer el lavadero», aunque la receta se sabe desde el principio). Las llaves vainilla no cambian.
+- **Sin Space Age (apuesta, 20 dic 2026, Claude, v0.14.9):** las llaves de investigaciones que no están en la partida (Elevated rail, del mod `elevated-rails`; Quality module, de `quality`; los planetas, de `space-age`) no existen: `data-final-fixes.lua` solo crea `toc-key-<id>` si está la investigación vainilla. Al despertar su ruina, `keys.grant` la da por devuelta sin decir nada en el chat (antes salía el aviso con una llave desconocida). Hollow Cross se construye a nivel ([ruinas-senales.md](ruinas-senales.md#sin-space-age-trazado-a-nivel-v0149)). Prueba: `keys_test` y `e2e_vanilla`.
 - Llaves (v0.9.1): Railway vuelve con el plano inclinado, Elevated rail con Hollow Cross y Circuit network al encontrar el pozo Maestro. Fluid wagon, Production science pack, Quality module, Rocket silo y los tres planetas están cerradas hasta que existan sus ruinas.
 - Patente Drained seams, mejoras de las ruinas menores e investigaciones de los pueblos: sin hacer.
 
