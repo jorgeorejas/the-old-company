@@ -1089,7 +1089,7 @@ lib.add_el = add_el
 -- The player's screen in GUI units (style sizes are in those; display_resolution and a frame's
 -- location are in pixels, display_scale is the UI scale). During on_player_created the game
 -- reports 1920x1080 at 100% for every screen, so whatever is sized from this then must be
--- sized again later (valley_map.first waits for the real screen; since 0.15.3).
+-- sized again later (valley_map.first waits for the real screen; since 0.15.2).
 function lib.screen_size(player)
   local res, scale = player.display_resolution, player.display_scale
   if not (scale and scale > 0) then scale = 1 end
@@ -1213,7 +1213,7 @@ function lib.radio_frame(player)
   end)
   -- a question still open gets its buttons back in the new window (lib.on_radio_built: ask.restore)
   if lib.on_radio_built then pcall(lib.on_radio_built, player) end
-  -- the Valley map, open on arrival when the first message comes in, stays over the radio (0.15.3)
+  -- the Valley map, open on arrival when the first message comes in, stays over the radio (0.15.2)
   local map = screen.toc_valley_map
   if map and map.valid then pcall(function() map.bring_to_front() end) end
   if was_visible ~= nil then

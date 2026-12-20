@@ -102,7 +102,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
-## 20 dic 2026 (apuestas delegadas, v0.15.3: el plano cabe en la pantalla)
+## 20 dic 2026 (apuestas delegadas, v0.15.2: el plano cabe en la pantalla)
 
 Jorge, al empezar una partida en su Mac (Retina, interfaz en español): «el mapa aparece demasiado grande al empezar una partida como si fueses a jugar normal». El plano del Valle se salía por la derecha y por abajo, y el texto de debajo iba en una sola línea. Claude, con las decisiones de diseño delegadas. Rama `mapfit`.
 

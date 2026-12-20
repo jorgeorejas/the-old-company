@@ -203,7 +203,7 @@ steps = {
       storage.map_shown[p.index] = nil -- as a player who has just arrived
       api.valley_map.first(p)
       data.map_at = game.tick
-      -- not at once: the game knows the player's real screen only after on_player_created (0.15.3)
+      -- not at once: the game knows the player's real screen only after on_player_created (0.15.2)
       data.map_now = p.gui.screen.toc_valley_map and p.gui.screen.toc_valley_map.valid
       return
     end

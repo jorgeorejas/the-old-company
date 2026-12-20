@@ -1,5 +1,5 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.15.3
+Version: 0.15.2
 Date: 2026-12-20
   Bugfixes:
     - El plano del Valle ya no se abre demasiado grande para la pantalla al empezar una partida (se cortaba en un Mac

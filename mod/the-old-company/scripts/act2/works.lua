@@ -113,7 +113,7 @@ local function open(player, w)
     pcall(function() f.style.maximal_width = 420 end)
     local res = player.display_resolution
     local sc = player.display_scale
-    -- right of the centre, but kept on a small or high-scale screen (lib.on_screen, 0.15.3)
+    -- right of the centre, but kept on a small or high-scale screen (lib.on_screen, 0.15.2)
     pcall(function() f.location = lib.on_screen(player, res.width / 2 + 220 * sc, res.height / 2 - 120 * sc, 420, 240) end)
     local t = f.add{type = "label", name = "toc_works_text", caption = {w.text}}
     pcall(function() t.style.single_line = false end)
