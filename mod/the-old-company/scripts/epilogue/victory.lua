@@ -2,8 +2,9 @@
 -- del final»). Slice 14 of docs/prototipo.md (v0.13.1; apuesta, 19 Dec 2026, Claude).
 --
 -- When Upcast stops in Nauvis's orbit after its work (endings.lua), in this order:
---   1. E9 (e9f or e9v, urgent), and e9q after it if the player kept quiet in 4 or more of the six
---      questions (no answer, or the silent one); from here the radio takes only E9 and the postcards;
+--   1. E9 (e9f or e9v, urgent), and after it, if the player kept quiet in 4 or more of the six
+--      questions (no answer, or the silent one), e9q, or e9r when the last two were answered
+--      (W.last_word); from here the radio takes only E9 and the postcards;
 --   2. the Planets key: Vulcanus, Fulgora and Gleba discovered;
 --   3. the plate "First ship to Nauvis" by the hub, with the play time and the ending; the same line
 --      in The Company Ledger;
@@ -51,6 +52,18 @@ function W.silences()
     if asked and (a == nil or a == "c") then n = n + 1 end
   end
   return n
+end
+
+-- Morwen's last word after E9 (v0.14.4, blind round 12: "You never said much" played for a player
+-- who had just answered the last two questions, 5 at the furnace and 6 aboard Upcast, because the
+-- four before them had met silence). Four or more silences: e9q, unless both last questions were
+-- answered, then e9r ("You said it when it counted"); fewer: nothing more.
+function W.last_word()
+  if W.silences() < 4 then return nil end
+  local A = storage.answers or {}
+  local function said(q) return A[q] == "a" or A[q] == "b" end
+  if said(5) and said(6) then return "e9r" end
+  return "e9q"
 end
 
 local function ruins_awake()
@@ -125,15 +138,21 @@ function W.screen()
   s.screen = game.tick
   local e = endings.ending()
   local short = e == "finish" and "f" or "v"
-  pcall(game.set_win_ending_info, {
+  local info = {
     title = {"toc-ending.title"},
     message = {"toc-ending.message-" .. short},
     bullet_points = W.bullets(),
     final_message = {"toc-ending.final"},
     image_path = "__the-old-company__/graphics/gui/ending-" .. e .. ".png",
-  })
-  pcall(game.set_game_state, {game_finished = true, player_won = true, can_continue = true,
+  }
+  local ok1, err1 = pcall(game.set_win_ending_info, info)
+  local ok2, err2 = pcall(game.set_game_state, {game_finished = true, player_won = true, can_continue = true,
     victorious_force = game.forces["player"]})
+  -- kept (v0.14.4): the game has no way to read the screen back, and the blind-play harness shows
+  -- what it said (round 12's typical player saw only the chat and "Free play"); a failure is logged
+  s.screen_info = info
+  s.screen_ok = ok1 and ok2
+  if not (ok1 and ok2) then log("[toc] victory screen: " .. tostring(err1 or "") .. " " .. tostring(err2 or "")) end
 end
 
 -- Upcast stopped at Nauvis after its work: the victory.
@@ -157,7 +176,8 @@ function W.arrive(plat)
   -- a question still open closes without its reaction (it would never play)
   for q in pairs(storage.asks_open or {}) do ask.close(q) end
   lib.enqueue(endings.tag("e9"))
-  if W.silences() >= 4 then lib.enqueue("e9q") end
+  local last = W.last_word()
+  if last then lib.enqueue(last) end
   lib.grant_tech(W.PLANETS)
   local surface = upcast.surface()
   if surface then place_plate(surface) end
@@ -214,7 +234,8 @@ end
 
 function W.status()
   local s = E()
-  return {"toc-epilogue.status-victory", tostring(s.won ~= nil), tostring(s.screen ~= nil), W.silences()}
+  return {"toc-epilogue.status-victory", tostring(s.won ~= nil), tostring(s.screen ~= nil and s.screen_ok ~= false),
+    W.silences()}
 end
 
 return W

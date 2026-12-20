@@ -198,6 +198,7 @@ end
 function U.on_built(e)
   local S = R()
   if not S.built or S.state == "awake" or not in_gap(e) then return end
+  lib.gap_wrong(e, "thruster-oxidizer", "fluid", "thruster-oxidizer")
   S.machine, S.state, S.seconds, S.hist = e, "stirring", 0, {}
   S.built_tick = S.built_tick or game.tick
   for _, f in pairs(S.feed or {}) do if f.valid then lib.stir(f) end end

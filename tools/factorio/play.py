@@ -446,6 +446,29 @@ def render(o, prev=None, full_research=False):
 
     part("the chat", chat)
 
+    def victory():
+        # the victory screen (v0.14.4): the game's own window over everything, the turn it comes
+        v = o.get("ending")
+        if v:
+            info = v.get("info") or {}
+            w("")
+            w(f"THE VICTORY SCREEN, over everything, at {_clock(v['tick'])}:")
+            if info.get("title") is not None:
+                w(f"  {resolve(info['title'])}")
+            if info.get("message") is not None:
+                w("  " + resolve(info["message"]).replace("\n", "\n  "))
+            for b in info.get("bullet_points") or []:
+                w(f"    - {resolve(b)}")
+            if info.get("final_message") is not None:
+                w("  " + resolve(info["final_message"]))
+            w("  Buttons: \"Continue\" (you play on, in free play)." if v.get("ok") is not False
+              else "  (the game could not show it: see the log)")
+        elif o.get("won"):
+            w("")
+            w(f"(You won at {_clock(o['won']['tick'])}: the victory screen came then; you are playing on.)")
+
+    part("the victory screen", victory)
+
     def screen():
         # screen GUI
         w("")
@@ -469,12 +492,32 @@ def render(o, prev=None, full_research=False):
         shown = []
         if o.get("opened"):
             shown.append(_hover_key(o["opened"]))
+        last = {}  # the lines last shown for each building hovered this turn
         for h in hv:
             k = _hover_key(h)
             if shown and shown[-1] == k:
                 continue  # the same info box again (hovered twice, or the open window itself): shown once
             shown.append(k)
-            _opened(h, w, nm, f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse")
+            title = f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse"
+            lines = []
+            _opened(h, lines.append, nm, title)
+            who = (h.get("name"), json.dumps(h.get("pos")))
+            before = last.get(who)
+            last[who] = lines
+            if before is None:
+                out.extend(lines)
+                continue
+            # the same building hovered again this turn (v0.14.4, round 12: on Upcast the thrusters'
+            # info box came out twice): only what changed since, under one line
+            changed = [l for l in lines[2:] if l not in before[2:]]
+            # the first line holds the facing and the status ("— working"): a change there is shown too
+            head = lines[1].split(": ", 1)[-1] if len(lines) > 1 else ""
+            if head != (before[1].split(": ", 1)[-1] if len(before) > 1 else ""):
+                changed.insert(0, f"  now: {head}")
+            w("")
+            w(f"{title}: the same {nm('entity', h['name'])} at {_p(h['pos'])} again"
+              + (", and only this changed:" if changed else ", unchanged."))
+            out.extend(changed)
 
     part("the windows on the screen", screen)
 
@@ -1081,6 +1124,8 @@ def _view(V, w, nm):
                     parts.append(f"{v} {label}")
             w(f"    {g['n']} × {nm('entity', g['name'])} from {_p(g['from'])} to {_p(g['to'])}"
               + (f" ({', '.join(parts)})" if parts else ""))
+            if g.get("at"):
+                w("      at " + ", ".join(_p(a) for a in g["at"]))
             op = g.get("open") or []
             if op:
                 loose = [o for o in op if o.get("joined") is not None]

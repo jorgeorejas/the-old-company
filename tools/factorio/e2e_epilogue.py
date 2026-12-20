@@ -251,10 +251,12 @@ local s = storage.epilogue
 local t = f.technologies
 local plat = UP.platform()
 rcon.print('won=' .. tostring(s.won ~= nil) .. ' at=' .. tostring(plat.space_location and plat.space_location.name)
-  .. ' e9f=' .. tostring(heard('e9f')) .. ' e9v=' .. tostring(heard('e9v')) .. ' e9q=' .. tostring(heard('e9q'))
+  .. ' e9f=' .. tostring(heard('e9f')) .. ' e9v=' .. tostring(heard('e9v')) .. ' e9q=' .. tostring(heard('e9q')) .. ' e9r=' .. tostring(heard('e9r'))
   .. ' planets=' .. tostring(t['planet-discovery-vulcanus'].researched and t['planet-discovery-fulgora'].researched and t['planet-discovery-gleba'].researched)
   .. ' plate=' .. tostring(s.plate ~= nil and s.plate.valid and s.plate.surface == UP.surface())
   .. ' hub_destructible=' .. tostring(plat.hub.destructible) .. ' screen=' .. tostring(s.screen ~= nil)
+  .. ' screen_ok=' .. tostring(s.screen_ok) .. ' finished=' .. tostring(game.finished)
+  .. ' title=' .. tostring(s.screen_info and s.screen_info.title and s.screen_info.title[1])
   .. ' continuing=' .. tostring(game.finished_but_continuing) .. ' goal=' .. goal())
 """
 
@@ -529,7 +531,30 @@ rcon.print('e2=' .. tostring(sent('e2') or R.queued.e2 == true) .. ' target=' ..
     row("xE2 at 20 minutes", "xE2=true" in out, out)
 
 
+# v0.14.4 (blind rounds 10 and 12): a chemical plant in the pad's fuel gap says it can't make rocket
+# fuel and which machines do, as the game's recipe tooltip says; the assembling machine 2 does not
+WRONG_MACHINE = MOD + """
+local e = s.create_entity{name = 'chemical-plant', position = {PL.gap.x, PL.gap.y}, force = 'player', raise_built = true}
+local cs = e.custom_status
+local l = cs and cs.label
+local list = l and serpent.line(l[3]) or ''
+local o = 'wrong=' .. tostring(l and l[1]) .. ' diode=' .. tostring(cs and cs.diode == defines.entity_status_diode.red)
+  .. ' am2=' .. tostring(list:find('assembling-machine-2', 1, true) ~= nil) .. ' chem=' .. tostring(list:find('chemical-plant', 1, true) ~= nil)
+  .. ' product=' .. tostring(l and serpent.line(l[2]):find('rocket-fuel', 1, true) ~= nil)
+e.destroy()
+local a = s.create_entity{name = 'assembling-machine-2', position = {PL.gap.x, PL.gap.y}, force = 'player', raise_built = true}
+local acs = a.custom_status
+o = o .. ' right=' .. tostring(acs and acs.label and acs.label[1] or 'none')
+a.destroy()
+rcon.print(o)
+"""
+
+
 def wake_section(f, row):
+    out = f.lua(WRONG_MACHINE, mod=True)
+    row("a chemical plant in the pad's fuel gap: red, can't make rocket fuel, made in the assembling machine 2 (not the chemical plant); an assembling machine 2 is not told so",
+        "wrong=toc-hover.gap-wrong diode=true am2=true chem=false product=true right=none" in out, out)
+    f.run_ticks(60)
     out = f.lua(GAP_MACHINE, mod=True)
     f.run_ticks(50 * 60)
     out = f.lua(PAD_STATE, mod=True)
@@ -614,13 +639,20 @@ rcon.print('pad=' .. tostring(PR.state) .. ' upcast=' .. tostring(UR.state) .. '
         f.run_ticks(120)
         out = f.lua(FLIGHT, mod=True)
         row("a save and a load in mid-flight: still on its way to Nauvis", "state=2" in out and "goal=ep-flight" in out, out)
-        # four of the six questions asked and left unanswered: e9q follows E9 (since 0.14.3 only the
-        # questions the radio asked count, so a test game that never heard them says they were asked)
-        f.lua(MOD + "for _, id in pairs({'m9', 'm21', 'm29', 'm37'}) do R.sent[id] = true end rcon.print('ok')", mod=True)
+        # four of the six questions asked and left unanswered, the last two (5 and 6) answered: e9r,
+        # not e9q, follows E9 (v0.14.4, blind round 12; since 0.14.3 only the questions the radio asked
+        # count, so a test game that never heard them says they were asked)
+        f.lua(MOD + """for _, id in pairs({'m9', 'm21', 'm29', 'm37', 'm42', 'e5'}) do R.sent[id] = true end
+storage.answers = storage.answers or {}
+storage.answers[1], storage.answers[2], storage.answers[3], storage.answers[4] = nil, nil, 'c', nil
+storage.answers[5], storage.answers[6] = 'a', 'a'
+rcon.print('ok')""", mod=True)
         out = flight_to_victory(f, row, "Finish")
-        row("at Nauvis: E9 (e9f) and e9q, the Planets key, the plate by the hub, the hub breakable, the victory screen, the game goes on",
-            "won=true at=nauvis e9f=true" in out and "e9q=true" in out and "planets=true plate=true hub_destructible=true screen=true continuing=true" in out
-            and "goal=none" in out, out)
+        row("at Nauvis: E9 (e9f), the Planets key, the plate by the hub, the hub breakable, the victory screen set (title, game state), the game goes on",
+            "won=true at=nauvis e9f=true" in out and "planets=true plate=true hub_destructible=true screen=true" in out
+            and "screen_ok=true" in out and "title=toc-ending.title" in out and "goal=none" in out, out)
+        row("Finish, four silences but questions 5 and 6 answered: Morwen's last word is e9r, not \"You never said much\" (e9q)",
+            "e9q=false e9r=true" in out, out)
         after_victory(f, row)
         migrate_extras(f, row)
         errs += "\n" + f.errors()
@@ -665,10 +697,19 @@ rcon.print('ok')""", mod=True)
         f.lua(PLANT_IN, mod=True)
         wait_for(f, UP_STATE, "state=awake", 4 * MINUTE, step=10 * 60)
         orbit_villages(f, row)
+        # five silences, question 6 among them: e9q (v0.14.4)
+        f.lua(MOD + """for _, id in pairs({'m9', 'm21', 'm29', 'm37', 'm42', 'e5'}) do R.sent[id] = true end
+storage.answers = storage.answers or {}
+for q = 1, 6 do storage.answers[q] = nil end
+storage.answers[5] = 'b'
+rcon.print('ok')""", mod=True)
         f.lua(SCHEDULE, mod=True)
         out = flight_to_victory(f, row, "Give it to the villages")
-        row("Give it to the villages at Nauvis: E9 (e9v), the Planets key, the victory",
-            "won=true at=nauvis" in out and "e9v=true" in out and "e9f=false" in out and "planets=true" in out and "screen=true" in out, out)
+        row("Give it to the villages at Nauvis: E9 (e9v), the Planets key, the victory screen set",
+            "won=true at=nauvis" in out and "e9v=true" in out and "e9f=false" in out and "planets=true" in out
+            and "screen=true screen_ok=true" in out and "title=toc-ending.title" in out, out)
+        row("Give it to the villages, five silences with question 6 unanswered: e9q, not e9r",
+            "e9q=true e9r=false" in out, out)
         errs += "\n" + f.errors()
         errs = "\n".join(l for l in errs.splitlines() if "[toc signals]" not in l and "not built" not in l)
         row("no Lua errors", not errs.strip(), errs.strip()[:300] or "none in the logs")

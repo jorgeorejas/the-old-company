@@ -211,6 +211,128 @@ R.status_of = status_of
 local GOLD = {1, 0.82, 0.35, 1}
 local GREY = {0.85, 0.8, 0.7, 0.9}
 
+-- One pin and one map label per site, not per plate (v0.14.4, apuesta, 19 Dec 2026, Claude, after
+-- blind round 12: fifteen plates at Number One Works made thirty pins and labels on the map, and the
+-- goal's pin was lost among them). The pin goes once a player has stood by the site (the plates are
+-- found); the label stays: one plate's figure, or how many plates and how many beaten.
+R.SEEN = 40 -- tiles from a site's nearest plate: the site is seen, its pin goes
+
+local function sites()
+  local s = S()
+  s.sites = s.sites or {}
+  return s.sites
+end
+
+local function site_plates(at)
+  local out = {}
+  for _, r in ipairs(LIST) do
+    local p = P(r.id)
+    if r.at == at and p.shown and p.at then out[#out + 1] = {r = r, p = p} end
+  end
+  return out
+end
+
+-- The site's pin, once the ground under it is charted (charting takes a few ticks: until then the
+-- game refuses the tag, and the records' tick tries again).
+local function site_pin(surface, site)
+  -- a pin the player took off the map stays off (review of v0.14.4: it came back every 10 s)
+  if site.tag and not site.tag.valid and not site.seen then site.seen, site.tag = game.tick, nil end
+  if site.seen or (site.tag and site.tag.valid) or not (site.pos and site.item) then return end
+  local f = force()
+  if not site.charted then
+    site.charted = true
+    pcall(f.chart, surface, {{site.pos.x - 16, site.pos.y - 16}, {site.pos.x + 16, site.pos.y + 16}})
+  end
+  local ok, tag = pcall(f.add_chart_tag, surface, {position = site.pos, icon = {type = "item", name = site.item}})
+  if ok and tag then
+    site.tag = tag
+    storage.pin_serial = (storage.pin_serial or 0) + 1
+  end
+end
+
+local function site_mark(at)
+  local list = site_plates(at)
+  if #list == 0 then return end
+  local surface = lib.surface()
+  if not surface then return end
+  local st = sites()
+  local site = st[at] or {}
+  st[at] = site
+  if not site.pos then
+    -- the middle of every plate the site has in the world (covered ones too), not only those found
+    local x, y, n = 0, 0, 0
+    for _, r in ipairs(LIST) do
+      local p = P(r.id)
+      if r.at == at and p.at then x, y, n = x + p.at.x, y + p.at.y, n + 1 end
+    end
+    site.pos = {x = x / n, y = y / n}
+  end
+  site.item = list[1].r.item
+  site_pin(surface, site)
+  local beaten = 0
+  for _, q in ipairs(list) do if q.p.state == "beaten" then beaten = beaten + 1 end end
+  local text
+  if #list == 1 then
+    local r, p = list[1].r, list[1].p
+    text = p.state == "beaten" and {"toc-records.map-beaten"} or {"toc-records.map-label", figure(r, p)}
+  else
+    text = {"toc-records.map-site", #list, beaten}
+  end
+  if site.text and site.text.valid then
+    pcall(function() site.text.text = text end)
+  else
+    site.text = lib.draw("draw_text", {text = text, surface = surface, target = {site.pos.x, site.pos.y + 3},
+      color = GREY, scale = 6, alignment = "center", vertical_alignment = "middle", render_mode = "chart"})
+  end
+end
+
+-- Every 10 s: a site's pin goes once a player has stood within R.SEEN tiles of one of its plates.
+local function near_site(at, pos)
+  for _, r in ipairs(LIST) do
+    local p = P(r.id)
+    if r.at == at and p.at and lib.dist(pos, p.at) <= R.SEEN then return true end
+  end
+  return false
+end
+
+local function sites_seen()
+  local surface = lib.surface()
+  if not surface then return end
+  for at, site in pairs(sites()) do
+    site_pin(surface, site)
+    if not site.seen and site.pos then
+      for _, player in pairs(game.connected_players) do
+        if player.surface == surface and near_site(at, player.position) then
+          site.seen = game.tick
+          if site.tag and site.tag.valid then site.tag.destroy() end
+          site.tag = nil
+          break
+        end
+      end
+    end
+  end
+end
+
+-- An older save (until 0.14.3): a pin and a label per plate; from here, one per site.
+local function sites_migrate()
+  local s = S()
+  if (s.sites_version or 0) >= 1 then return end
+  s.sites_version = 1
+  local touched = {}
+  for _, r in ipairs(LIST) do
+    local p = P(r.id)
+    if p.tag ~= nil or p.chart_text ~= nil then
+      p.shown = true
+      touched[r.at] = true
+      pcall(function() if p.tag and p.tag.valid then p.tag.destroy() end end)
+      lib.destroy_render(p.chart_text)
+      p.tag, p.chart_text = nil, nil
+    end
+  end
+  for at in pairs(touched) do site_mark(at) end
+end
+R.sites_migrate = sites_migrate
+
 local function refresh(r, p)
   if p.entity and p.entity.valid then
     lib.set(p.entity, "custom_status", status_of(r, p))
@@ -225,11 +347,7 @@ local function refresh(r, p)
       end
     end)
   end
-  if p.chart_text then
-    pcall(function()
-      p.chart_text.text = p.state == "beaten" and {"toc-records.map-beaten"} or {"toc-records.map-label", figure(r, p)}
-    end)
-  end
+  if p.shown then site_mark(r.at) end
 end
 
 ---------------------------------------------------------------------------
@@ -345,15 +463,8 @@ function R.build_wall(surface)
 end
 
 local function show_tag(r, p)
-  local surface = lib.surface()
-  if not (surface and p.at) or p.chart_text then return end
-  local f = force()
-  pcall(f.chart, surface, {{p.at.x - 16, p.at.y - 16}, {p.at.x + 16, p.at.y + 16}})
-  local ok, tag = pcall(f.add_chart_tag, surface, {position = p.at, icon = {type = "item", name = r.item}})
-  if ok and tag then p.tag = tag end
-  p.chart_text = lib.draw("draw_text", {text = {"toc-records.map-label", figure(r, p)}, surface = surface,
-    target = {p.at.x, p.at.y + 3}, color = GREY, scale = 6, alignment = "center",
-    vertical_alignment = "middle", render_mode = "chart"})
+  if not p.at or p.shown then return end
+  p.shown = true
   refresh(r, p)
 end
 
@@ -473,6 +584,7 @@ function R.tick()
     end
   end
   announce()
+  sites_seen()
   for _, player in pairs(game.connected_players) do
     local f = player.gui.screen.toc_ledger
     if f and f.valid then R.update(player) end
@@ -501,6 +613,7 @@ function R.setup()
     end
   end
   s.version = math.max(s.version or 1, 1)
+  sites_migrate()
   -- the wall's covered plates now, and in an older save every plate whose ruin already woke
   -- (quietly: one chat line for them all, once the start guide is over; no radio)
   R.tick()

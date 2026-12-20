@@ -116,6 +116,24 @@ def main(argv):
           m(2).startswith("FAIL") and "can't make" in m(2), m(2))
     check("a chemical plant built with a recipe and dir south faces south",
           m(3).startswith("ok") and "facing south" in m(3) and "it makes solid-fuel-from-petroleum-gas" in m(3), m(3))
+    # v0.14.4 (round 12): a small group lists where each one is; the same building hovered twice
+    # in a turn shows its box once, then only what changed
+    chests = [{"do": "build", "item": "iron-chest", "at": [-924.5 + k, -301.5], "stop_on_fail": False} for k in range(7)]
+    text = play.play_turn(name2, chests + [{"do": "hover", "at": [-918.5, -305.5]}, {"do": "hover", "at": [-918.5, -305.5]}])
+    grp = re.search(r"7 × Iron chest[^\n]*\n\s+at (\[[^\n]*)", text)
+    check("a group of 7 iron chests lists every position",
+          grp is not None and grp.group(1).count("[") == 7, (grp.group(0) if grp else text[-1500:]))
+    boxes = text.count("Under your mouse")
+    check("the same machine hovered twice, nothing changed: its box once",
+          boxes == 1 or (boxes == 2 and "again, unchanged." in text), f"{boxes} boxes")
+    # review of v0.14.4: the second box of the same building also says when its first line changed
+    # (the status, "— working"), not only the lines under it; checked on a made-up observation
+    h1 = {"kind": "entity", "name": "thruster", "pos": [3, 11.5], "tick": 60, "status": "no_fuel",
+          "fluid_boxes": [{"index": 1, "fluid": "thruster-fuel", "amount": 10, "capacity": 1000}]}
+    fake = play.render({"turn": 2, "tick": 600, "hovered": [h1, dict(h1, tick=120, status="working")]})
+    again = fake.split("again", 1)[-1]
+    check("the same building hovered twice, its status changed: the second box says the new status",
+          "only this changed" in again and "now: " in again and "working" in again and "fluid box" not in again, fake[-400:])
     bad = [w for w, ok in checks if not ok]
     print(f"\n{len(checks) - len(bad)} of {len(checks)} checks passed (game {name})")
     return 1 if bad else 0

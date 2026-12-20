@@ -3578,6 +3578,8 @@ local function shore(s, area, pos)
   return {runs = runs, total = total}
 end
 
+local GROUP_LIST = 16 -- a group of this many or fewer lists every position
+
 local function view(p)
   local s, pos = p.surface, p.position
   local area = {{pos.x - VIEW_W, pos.y - VIEW_H}, {pos.x + VIEW_W, pos.y + VIEW_H}}
@@ -3652,8 +3654,16 @@ local function view(p)
           g.open[#g.open + 1] = {at = b.pos, to = b.open_fluid, joined = b.pipe_joined}
         end
       end
+      -- a few of them (v0.14.4, round 12: "9 × Wing frame from [-18,-6] to [18,6]" hid where each
+      -- frame was): every position too, nearest first
+      local at
+      if #list <= GROUP_LIST then
+        at = {}
+        table.sort(list, function(x, y) return dist(pos, x.position) < dist(pos, y.position) end)
+        for _, e in ipairs(list) do at[#at + 1] = rpos(e.position) end
+      end
       V.groups[#V.groups + 1] = {name = name, n = g.n, from = rpos({x = g.x1, y = g.y1}), to = rpos({x = g.x2, y = g.y2}),
-        status = g.status, custom_status = g.custom_status, open = g.open}
+        status = g.status, custom_status = g.custom_status, open = g.open, at = at}
     else
       for _, e in pairs(list) do
         local b = entity_brief(e, p)
@@ -4059,6 +4069,13 @@ local function observe()
       end
     end
   end)
+  -- the victory screen (v0.14.4, round 12: the typical player saw only the chat and "Free play"):
+  -- what the game showed, as it showed it, until the turn after it came
+  section("the victory screen", function()
+    local okv, v = pcall(remote.call, "toc_blind_play", "ending")
+    if okv and v and v.tick >= turn_start - 60 then O.ending = v end
+    if okv and v then O.won = {tick = v.tick, continuing = v.continuing, finished = v.finished} end
+  end)
   section("what is around you", function() O.view = view(p) end)
   if want_map then section("the map", function() O.map = map_view(p, want_map) end) end
   O.names = names
@@ -4296,7 +4313,7 @@ KITS["rail-geometry"] = {
 }
 -- machines built with a recipe and a turn (tools/factorio/e2e_harness.py, v0.14.3)
 KITS["machines"] = {
-  items = {["assembling-machine-2"] = 2, ["chemical-plant"] = 1},
+  items = {["assembling-machine-2"] = 2, ["chemical-plant"] = 1, ["iron-chest"] = 7},
   research = {"automation-2", "oil-processing"},
 }
 local kit_tags -- a kit's map pins, put on the map once the ground there is charted

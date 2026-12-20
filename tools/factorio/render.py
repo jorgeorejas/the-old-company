@@ -152,8 +152,28 @@ for _, e in pairs(s.find_entities_filtered{area = area}) do
     end
   end
 end
+-- the map's pins (chart tags) and the words drawn on the map (render_mode "chart"): v0.14.4
+local tags = {}
+for _, t in pairs(game.forces.player.find_chart_tags(s, area)) do
+  local o = {x = t.position.x, y = t.position.y, text = t.text}
+  if t.icon then o.icon = {type = t.icon.type or "item", name = t.icon.name} end
+  tags[#tags + 1] = o
+end
+local words = {}
+for _, mod in pairs({"the-old-company"}) do
+  local ok, objs = pcall(rendering.get_all_objects, mod)
+  for _, ro in pairs(ok and objs or {}) do
+    if ro.valid and ro.type == "text" and ro.render_mode == "chart" and ro.surface == s then
+      local tp = ro.target and ro.target.position
+      if tp and tp.x >= X1 and tp.x <= X2 and tp.y >= Y1 and tp.y <= Y2 then
+        local c = ro.color
+        words[#words + 1] = {x = tp.x, y = tp.y, text = ro.text, scale = ro.scale, color = c and {c.r, c.g, c.b}}
+      end
+    end
+  end
+end
 local working = defines.entity_status.working
-local out = {working = working, area = {X1, Y1, X2, Y2}, step = STEP, surface = s.name, tile_names = names, tiles = rows,
+local out = {working = working, tags = tags, words = words, area = {X1, Y1, X2, Y2}, step = STEP, surface = s.name, tile_names = names, tiles = rows,
              tile_colors = tcol, entities = ents, entity_colors = ecol, tick = game.tick,
              daytime = s.daytime}
 helpers.write_file(PATH, helpers.table_to_json(out), false, 0)
@@ -564,6 +584,47 @@ class Renderer:
                     return v[name]
         return None
 
+    def map_marks(self, img, draw, ex, px, ppt):
+        """The map's pins and its words, as the map view (M) shows them (v0.14.4): every pin a dark
+        marker with its icon, drawn in the order the game made them (the last one on top); the
+        words in the map's scale. Localised words are resolved from the mod's locale."""
+        from PIL import ImageFont
+        try:
+            from .play import resolve
+        except ImportError:  # pragma: no cover
+            resolve = str
+        for wd in ex.get("words") or []:
+            text = wd["text"] if isinstance(wd["text"], str) else resolve(wd["text"])
+            size = 20
+            try:
+                font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", size)
+            except OSError:
+                font = ImageFont.load_default()
+            X, Y = px(wd["x"], wd["y"])
+            col = tuple(int(c * 255) for c in (wd.get("color") or [0.85, 0.8, 0.7]))
+            draw.text((X, Y), text, fill=col + (255,), font=font, anchor="mm", stroke_width=2, stroke_fill=(0, 0, 0, 255))
+        for t in ex.get("tags") or []:
+            X, Y = px(t["x"], t["y"])
+            r = 15
+            draw.ellipse([X - r, Y - r - 10, X + r, Y + r - 10], fill=(40, 40, 40, 255), outline=(230, 230, 230, 255), width=2)
+            draw.polygon([(X - 8, Y - 2), (X + 8, Y - 2), (X, Y + 10)], fill=(230, 230, 230, 255))
+            icon = t.get("icon") or {}
+            drawn = False
+            if icon.get("type", "item") == "item":
+                for l in self.icon_layers(icon.get("name")):
+                    im = self.image(l.file)
+                    if im is not None:
+                        sz = int(l.box[3] if l.box else im.height)
+                        pc = im.crop((0, 0, sz, sz)).convert("RGBA").resize((22, 22))
+                        _paste_clipped(img, pc, int(X - 11), int(Y - 21))
+                        drawn = True
+            if not drawn:
+                # a virtual signal (the goal's check mark, the info sign): its shape in its colour
+                name = icon.get("name") or ""
+                col = (90, 220, 90, 255) if "check" in name else (120, 170, 255, 255)
+                draw.line([(X - 7, Y - 10), (X - 2, Y - 4), (X + 8, Y - 17)], fill=col, width=4) if "check" in name \
+                    else draw.text((X, Y - 10), "i", fill=col, anchor="mm")
+
     def icon_layers(self, item):
         """An item lying on the ground: its icon, half a tile wide."""
         for typ, protos in self.raw.items():
@@ -717,6 +778,7 @@ class Renderer:
         if style == "map":
             for e in sorted(ents, key=lambda e: (e["t"] != "resource", e["y"])):
                 box(e, outline=False)
+            self.map_marks(img, draw, ex, px, ppt)
             return img.convert("RGB")
 
         self.boxed = set()

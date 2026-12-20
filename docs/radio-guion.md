@@ -280,6 +280,8 @@ Nueve mensajes, de la hora 32 a la 36. Donde hay dos textos, el primero es para 
 
 **Coletilla de E9 si callaste en 4 o más preguntas** (desde v0.14.3, de las que la radio llegó a hacer): You never said much. That's all right. Neither did the Valley, and it turned out fine.
 
+**Variante si callaste en 4 o más pero contestaste la 5 y la 6** (e9r, apuesta, 19 dic 2026, Claude, v0.14.4; fuera del guion aprobado): You didn't say much on the way here. You said it when it counted, at the end. That's how the Valley talks too.
+
 ## Postales después del final
 
 Tres mensajes cortos cuando ya juegas Space Age normal, separados por varias horas de juego. Son lo único que dice la radio después de la victoria.
