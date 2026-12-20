@@ -23,7 +23,7 @@ The body below is BBCode, ready to paste into the phpBB editor.
 
 [quote]...relay seven, recording. If you can hear this, your pod's beacon found our old relay, and the relay found you. Welcome to the Valley. Don't trust the maps on the walls; the Company drew them for shareholders.[/quote]
 
-The whole arc plays now, from the landing to the end, so here it is.
+It plays from the landing to the end now, so here it is.
 
 Up front: it's made with AI tools. Claude Code wrote the code and the story with me directing and playtesting, and seven Act I sprites are Blender models repainted by Gemini. The details are further down, under «How this was made».
 
