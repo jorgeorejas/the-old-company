@@ -746,3 +746,7 @@ Jorge preguntó «a nivel rendimiento qué tal funcionará?». `e2e_soak` medía
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111, `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 a solas (8.501 UPS el escenario real, 5.858 todo despierto: el doble que antes, por la guía y los avisos), `e2e_perf` 27/27.
 
+
+### Las docs con imágenes, al día, el mismo día
+
+La rama de las docs con imágenes ([18 dic](#18-dic-docs-con-imágenes)) pasa a ir encima de `signs`, con las mismas resoluciones que ya tenía `play-full` y sus tablas de los actos III y IV y del epílogo. Se añaden las capturas de después del acto IV, con el mismo estilo de tabla y un pie con la versión: las de `polish10`, `polish11` y `polish12` en [acto4.md](../acto4.md), [epilogo.md](../epilogo.md) y cada ronda de [pruebas-a-ciegas.md](pruebas-a-ciegas.md); los antes y después de los letreros (`art/screens/maptext/`) en [acto3.md](../acto3.md), [acto4.md](../acto4.md) y [pueblos.md](../pueblos.md); y las de la rama `signs` y las ventanas de los pueblos en [arte.md](../arte.md). No cambia el texto de diseño, el mod ni las herramientas; todas las imágenes enlazadas existen.

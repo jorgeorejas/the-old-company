@@ -248,6 +248,15 @@ Código: `data-act3.lua` (la receta y la patente), `scripts/goals.lua` (`a3_curr
 
 **Apuesta (19 dic 2026, Claude).** Los nombres del acto III van en letreros de la Compañía, no en letras en el aire ([arte.md](arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)): el viaducto («The estuary viaduct (broken)» hasta que se rehace; luego, al despertar Halfway Loop, «The line runs on from the viaduct» junto al hueco), Saltmouth, los pozos de Ebbwater, el muelle, el aviso del tanque de pesado («Heavy oil (the tanker takes it)»; el crudo y el ligero ya llevan con Alt el icono de su fluido), el gas del muelle, el cargadero, los cobertizos, el telégrafo, Thornfell y Marrow Bank; la calzada de Thornfell, «(broken)» hasta que se rehace, junto a su tablón (segunda revisión: el primer corte la dejaba en el agua). El mareógrafo y el reloj del telégrafo llevan cada uno una esfera con aguja (0–100, marca roja en T 60), con la cifra al pasar el ratón (tercera pasada, 19 dic 2026; antes un letrero «T = 9»). El viaducto y la calzada dicen solo su nombre; «broken» o «rebuilt», al pasar el ratón. El carbonero y el petrolero se dibujan como barcos; el carbonero lleva una barra de carga en la cubierta en vez de «Collier 0/1000».
 
+| Escena | Antes (0.14.0) | Después (v0.14.5) |
+| --- | --- | --- |
+| Caseta de Halfway Loop: marco de palancas, lámpara y chapas con número | <img src="../art/screens/maptext/a3-halfway-loop-lever-tags-before.jpg" width="300" alt="Halfway Loop, antes"> | <img src="../art/screens/maptext/a3-halfway-loop-lever-tags-after.jpg" width="300" alt="Halfway Loop, después"> |
+| Tanques del muelle de Saint Orrin | <img src="../art/screens/maptext/a3-orrin-quay-tanks-before.jpg" width="300" alt="Muelle de Saint Orrin, antes"> | <img src="../art/screens/maptext/a3-orrin-quay-tanks-after.jpg" width="300" alt="Muelle de Saint Orrin, después"> |
+| El carbonero en el cargadero | <img src="../art/screens/maptext/a3-staithe-collier-before.jpg" width="300" alt="El carbonero, antes"> | <img src="../art/screens/maptext/a3-staithe-collier-after.jpg" width="300" alt="El carbonero, después"> |
+| La calzada rota de Thornfell | <img src="../art/screens/maptext/a3-thornfell-broken-causeway-before.jpg" width="300" alt="Calzada de Thornfell, antes"> | <img src="../art/screens/maptext/a3-thornfell-broken-causeway-after.jpg" width="300" alt="Calzada de Thornfell, después"> |
+
+_Antes: la partida de 0.14.0 a 960×600, letras en el aire. Después: la cuarta pasada a 1920×1080, zoom 1, con Alt (v0.14.5)._
+
 ## Recorrido y horas
 
 **Apuesta (17 dic 2026, Claude, acto3.md):** orden recomendado; la guía lo sigue, pero los pozos se pueden hacer antes que Halfway Loop. **Cambio de integración (17 dic 2026, Claude):** Halfway Loop pasa delante, porque es la única entrada en tren a Saltmouth (el viaducto acaba en su tope) y el primer tren a Saint Orrin (m28) va por ella. Así la curva sube: señales (ya conocidas del acto II) → petróleo → refino avanzado → circuitos y reserva.

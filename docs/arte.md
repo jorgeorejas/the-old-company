@@ -115,6 +115,12 @@ Ocho escenas, antes y después, en [`art/screens/maptext/`](../art/screens/mapte
 
 Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt: `maptext-before`, `maptext-after`, `maptext-v1`, `maptext-v2`, unos 160 MB) se quedaron en la historia de la rama `maptext` (`515b97a`) y no entran en `main`: se rehacen con `screens --res 1920x1080 --full` ([herramientas.md](herramientas.md#capturas)). Tras llevarla encima de v0.14.4, la oficina de dibujo y el hueco de la plataforma y las placas de Number One, en [`art/screens/signs/`](../art/screens/signs/).
 
+En la partida de v0.14.5, ya encima de v0.14.4 (1920×1080 con Alt, en inglés, reducidas a 1280):
+
+| <img src="../art/screens/signs/signs-pad.jpg" width="300" alt="La vieja plataforma con sus letreros"> | <img src="../art/screens/signs/signs-pad-office-gap.jpg" width="300" alt="El hueco tachado y la chapa de la oficina de dibujo"> | <img src="../art/screens/signs/signs-number-one-plates.jpg" width="300" alt="Las placas de Number One y su letrero"> |
+|---|---|---|
+| _La vieja plataforma removida, a zoom 0,5: tablones «Old launch pad» y «Drawing office» (v0.14.5)_ | _El icono de Rocket fuel tachado sobre el hueco y la chapa de la oficina de dibujo, con el icono del laboratorio (v0.14.5)_ | _Las quince placas de bronce de Number One, su letrero y, 3 casillas más abajo, el de «Number One Works» (v0.14.5)_ |
+
 ### Atrezo de la Compañía (cuarta pasada, 19 dic 2026, Claude)
 
 **Apuesta.** El juez a ciegas de las capturas de `31d203b` vio aún dibujos de depuración donde la tercera pasada había quitado el texto: contornos y barras de colores para los barcos, una barra de carga, cajas blancas en los huecos, un rectángulo negro por pozo, cinco puntos por tablero, círculos por lámparas. Cada uno es ahora un **objeto renderizado en Blender** con la misma luz y vista que los letreros (`art/blender/props.py`, `art/blender/make_props.py`; vista previa [`art/props/preview.png`](../art/props/preview.png)). `make_props.py` escribe los PNG en `graphics/entity/props/` y `prototypes/props_list.lua` (tamaño, desplazamiento y puntos de anclaje: el cristal de la lámpara, las bocas de carga); `data.lua` hace con cada uno un sprite `toc-prop-<nombre>` que el script dibuja con `lib.prop`.
@@ -135,6 +141,10 @@ Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt
 - **Frases largas al hover**: «Line open to the viaduct» y el aviso del telégrafo pasan a un título corto («To the viaduct», «Company telegraph») y la frase entera al pasar el ratón.
 - **Iconos**: los letreros con icono tienen un disco crema para él; la puerta lleva el icono de la puerta, el telégrafo un poste.
 - **Al pasar el ratón** (revisión de v0.14.5): todo letrero, del ancho y la clase que sea, se llama «Company sign» («Letrero de la Compañía») en el título de la caja; los prototipos generados (`toc-sign-board-6-i`…) no tenían nombre y la caja decía «Unknown key».
+
+| <img src="../art/screens/signs-review/village-windows-before.png" width="440" alt="Ventanas como cuadrados naranjas"> | <img src="../art/screens/signs-review/village-windows-after.png" width="440" alt="Ventanas con el brillo de las lámparas"> |
+|---|---|
+| _Grindle Row antes de la revisión: un cuadrado naranja plano en cada ventana (`c68a1c0`)_ | _El brillo redondo del cristal (`glow`), en una partida de 0.14.4 cargada con la revisión de v0.14.5_ |
 
 **Histórico (tercera pasada, `31d203b`, 19 dic 2026, sustituida el mismo día):** dos tamaños de letra (1 en chapa, 1,2 en tablón), letreros con 0,9 casillas de margen; los barcos, lámparas, barras de carga y huecos dibujados con primitivas (`draw_rectangle`, `draw_polygon`, `draw_circle`); el icono de Rocket fuel solo con Alt; las chapas de los tanques quitadas.
 

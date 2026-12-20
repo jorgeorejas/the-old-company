@@ -315,6 +315,11 @@ Una sola partida, `vet10`, desde la puerta de Number One con el capítulo `act4`
 | Cada turno en la plataforma tardaba de 3 a 10 min de tiempo real. | Ver [herramientas.md](../herramientas.md): medido y recortado en v0.14.1. |
 | Ebbwater pedía combustible sólido y Thornfell estaba vacío: viajes en balde. | Sin cambio: el almacén de cada pueblo ya dice lo que pide, y Thornfell vacío es su historia hasta la calzada. |
 
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish10/death-corpse-alert.png" width="400" alt="El aviso de muerte y la alerta del cadáver"> | <img src="../../art/screens/polish10/drop-lands-by-pad.png" width="400" alt="Recién bajado junto a la vieja plataforma"> |
+| _Al morir: el aviso del juego y, arriba a la derecha, la alerta del cadáver; el chat con la causa no sale en la captura (v0.14.1)._ | _Bajar de Upcast con «Descender a un planeta»: la cápsula llega junto a la vieja plataforma (v0.14.1)._ |
+
 ## Ronda 11: un veterano desde el mando del horno hasta Nauvis (v0.14.1)
 
 Una sola partida, `vet11`, con el capítulo `act4-control` (el horno encendido, la decisión por tomar). Un veterano de cohetes y construcciones grandes, nuevo en el mod. Ganó: 14 de 14 metas del acto IV en unos 90 turnos, Nauvis a las 3:08:45 de juego, con «Finish the work» (diversión 7/10; seguiría jugando). Usó deshacer una vez, para salir de un fallo del arnés. Lo mejor para él: la secuencia del final (elegir el horno, el hueco de la plataforma, subir, Morwen en el relé 7, el oxidante, el vuelo). Lo que le bajó la nota: la investigación de combustible de cohete.
@@ -334,6 +339,11 @@ Una sola partida, `vet11`, con el capítulo `act4-control` (el horno encendido, 
 | «Act III: 4 optional goals still open» desapareció tras la decisión. | Es lo decidido en la revisión de v0.12.2 (con «Finish the work» los pueblos no crecen); ahora la ventana lo dice con una línea. |
 | Arnés: las cajas del ratón y la lista «Around you» salían dos veces en la plataforma. | No se reprodujo: en el diario de la partida ningún turno tiene dos «Around you» ni dos cajas iguales. Lo que más se le parece: dos `hover` en un turno dan dos cajas (una por acción), y el hueco del oxidante sale en la lista junto a la planta química que el jugador puso encima, en la misma casilla. Sin cambiar. |
 
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish11/pad-office-patent-goal.png" width="400" alt="La oficina de dibujo y la meta de la patente"> | <img src="../../art/screens/polish11/pad-goal-packing.png" width="400" alt="La meta de subir con qué llevar"> |
+| _El muro de Rocket fuel: la oficina de dibujo de la plataforma con la patente de la Compañía, y la meta que dice dónde está (v0.14.3)._ | _El cohete de una sola ida: la meta dice qué llevar sin nombrar la máquina (v0.14.3)._ |
+
 ### Revisión de v0.14.3 (19 dic, Claude)
 
 Dos partidas cortas a ciegas con el arnés ya arreglado, para comprobar lo que cambió, y partidas reales de 0.14.1 cargadas con la 0.14.3.
@@ -343,6 +353,10 @@ Dos partidas cortas a ciegas con el arnés ya arreglado, para comprobar lo que c
 - **Partidas de 0.14.1** (d63d316, `act-1-debug` con todo despierto): antes de la decisión, en la plataforma ya removida y a bordo de Upcast. Las tres cargan sin errores y siguen 15 min hasta Upcast despierta. Antes de la decisión no hay oficina ni patente, y decidir después de cargar las abre. A bordo (plataforma despierta) no se pone oficina ni sale la lista de qué llevar. **En la plataforma removida, el letrero del hueco seguía diciendo «Rocket fuel: not researched yet»** (el de vainilla, dibujado por la 0.14.1) aunque la meta hablaba de la patente: ahora se vuelve a dibujar con la patente (`e2e_migrate` lo comprueba). Captura: `art/screens/polish11/migrated-0141-pad-patent.png`.
 - **Revisado en el código y arreglado:** si no hubiera sitio libre a 10 casillas de la casa del combustible, la oficina se ponía igual en su sitio, encima de lo que hubiera (`create_entity` no mira colisiones); ahora no se pone y vale cualquier laboratorio.
 - **Visto y no cambiado:** en el capítulo `epilogue` Upcast ya está despierta cuando suena E6 («The thrusters have fuel. What they haven't had in twelve years is something to burn it with»): es del capítulo (lo despierta el guion antes de subir), no de una partida jugada. La línea «Act III: 4 village goals closed» sigue en la ventana también en el juego libre tras la victoria.
+
+<img src="../../art/screens/polish11/migrated-0141-pad-patent.png" width="460" alt="Una partida de 0.14.1 cargada con la 0.14.3">
+
+_Una partida de 0.14.1 ya decidida, cargada con la 0.14.3: la oficina de dibujo y el letrero del hueco que nombra la patente (v0.14.3)._
 
 ## Ronda 12: un jugador típico desde el mando del horno hasta Nauvis (v0.14.3)
 
@@ -358,6 +372,11 @@ Una sola partida, `typical12`, con el capítulo `act4-control` (el horno encendi
 | Más de 30 marcas de placas alrededor de Number One Works tapaban la marca de la meta. | Una marca y un rótulo por sitio («Company plates: 15 (0 beaten)»), que se quita cuando el jugador ha estado a 40 casillas; la marca de la meta se vuelve a poner encima. Las partidas viejas se pasan al cargar. |
 | Arnés: «9 × Wing frame from [-18,-6] to [18,6]» no decía dónde estaba cada uno; tuvo que adivinar coordenadas para quitarlos. | Arnés: un grupo de 16 o menos lista cada posición, de la más cercana a la más lejana. |
 | Arnés: en la plataforma, la caja del ratón salió dos veces. | Reproducido: eran dos `hover` del mismo propulsor en un turno, dos cajas casi iguales. Ahora la segunda dice «the same … again, and only this changed:» y solo las líneas que cambiaron. |
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish12/furnace-window-rocket-both.png" width="400" alt="La ventana del horno con la línea nueva"> | <img src="../../art/screens/polish12/map-number-one-plates-one-pin.png" width="400" alt="Una marca para las placas de Number One"> |
+| _La ventana del horno dice que con las dos elecciones el cohete y Upcast siguen siendo tuyos (v0.14.4)._ | _Una marca y un rótulo por sitio de placas en Number One, en vez de treinta (v0.14.4)._ |
 
 ## Límites
 

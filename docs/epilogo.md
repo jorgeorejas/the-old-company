@@ -57,6 +57,10 @@ Capturas de la partida de prueba con «Finish the work» (arnés de [herramienta
 |---|---|
 | _Paso 7, en órbita de Nauvis: «First ship to Nauvis» con las cifras de la partida (2:25, 14 de 14 ruinas, 1 de 30 récords) y «Continue» para seguir jugando (v0.13.1)_ | _Después: una postal de Morwen en la radio, con su dibujo de la estación: «Another planet. I've written it in the ledger under "assets".» (v0.13.1)_ |
 
+| <img src="../art/screens/polish10/upcast-goal-way-down.png" width="400" alt="La meta del plano con el camino de bajada"> | <img src="../art/screens/polish10/drop-lands-by-pad.png" width="400" alt="Recién bajado junto a la vieja plataforma"> |
+|---|---|
+| _Bajar y volver con «Finish the work»: la meta del plano dice que se baja con «Descender a un planeta» y que la vieja plataforma guarda un cohete para volver a subir (v0.14.1)_ | _La cápsula del jugador baja junto a la vieja plataforma, no entre árboles a 250 casillas (v0.14.1)_ |
+
 ## Descartado
 
 - Un mismo epílogo para los dos finales; que solo un final llegue a la órbita.

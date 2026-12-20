@@ -192,6 +192,10 @@ _La vieja plataforma de lanzamiento dormida: el silo de la Compañía con sus do
 - **La plataforma guarda cohetes:** tras cada lanzamiento rellena sus tolvas, y desde ahora su tanque de aceite ligero y su depósito de combustible sólido, hasta 6 cohetes y con los dos finales. Quien baja de Upcast al Valle siempre tiene un cohete para volver, si la máquina del hueco sigue en su sitio.
 - **Halfway Loop** se comprobó en el capítulo del acto IV con un tren de dos cabezas: pasa en los dos sentidos. Los tramos sueltos que vio el veterano son uniones que en una partida de verdad tiende el jugador en el acto III y el guion del capítulo no; el capítulo lo dice al empezar.
 
+<img src="../art/screens/polish10/pad-goal-drawing-cost.png" width="460" alt="La meta del combustible con lo que pide el plano">
+
+_En la vieja plataforma, antes de subir: la meta del combustible ya dice lo que pide el plano de «Finish the work» (170 baldosas, 12 paneles, 4 torretas) y que el cimiento lo sube la Compañía (v0.14.1)._
+
 ### Tras la undécima ronda (v0.14.3)
 
 **Apuesta (19 dic 2026, Claude, acto4.md),** tras la undécima ronda de partidas a ciegas ([pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-11-un-veterano-desde-el-mando-del-horno-hasta-nauvis-v0141)):
@@ -205,6 +209,10 @@ _La vieja plataforma de lanzamiento dormida: el silo de la Compañía con sus do
 - **Las placas destapadas** dicen cuál de la cadena es («Advanced circuit, year's mark (Furnace offices)»): al destapar el muro de Number One salían dos «Advanced circuit (Number One Works)» seguidas y parecían repetidas.
 - **Las metas opcionales del acto III que esperan a que crezca un pueblo** ya no desaparecen sin más con «Finish the work»: la ventana dice «Act III: 4 village goals closed: with "Finish the work" the villages stay at their stage, so they can no longer be done.» (`a4-act3-frozen`) (Que dejen de contar sigue siendo lo decidido en la revisión de v0.12.2.)
 
+| <img src="../art/screens/polish11/control-goal-patent-ahead.png" width="300" alt="La meta del mando anuncia la patente"> | <img src="../art/screens/polish11/pad-office-patent-goal.png" width="300" alt="La oficina de dibujo de la plataforma"> | <img src="../art/screens/polish11/pad-goal-packing.png" width="300" alt="Qué llevar arriba"> |
+|---|---|---|
+| _Antes de decidir, en el mando del horno: «Más adelante: la vieja plataforma… pedirá combustible de cohete», y que su oficina de dibujo tiene la patente de la Compañía (v0.14.3)_ | _Decidido: la oficina de dibujo junto a la casa del combustible y la meta que dice dónde está la patente, 50 × roja y verde, sin corriente (v0.14.3)_ | _Antes de subir: «Qué llevar» (una máquina de la Compañía de 3 × 3 que trabaja con fluidos) y la línea de las 4 metas de pueblo cerradas (v0.14.3)_ |
+
 ### Tras la duodécima ronda (v0.14.4)
 
 **Apuesta (19 dic 2026, Claude, acto4.md),** tras la duodécima ronda de partidas a ciegas ([pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-12-un-jugador-típico-desde-el-mando-del-horno-hasta-nauvis-v0143)), un jugador típico desde el mando del horno hasta Nauvis:
@@ -212,6 +220,14 @@ _La vieja plataforma de lanzamiento dormida: el silo de la Compañía con sus do
 - **El hueco del combustible: qué máquina, y quién lo dice.** Es la tercera vez (rondas 10 y 12; la 11 acertó) que alguien pone una planta química porque «aceite ligero y combustible sólido» le suena a química. Se miró el juego: en Factorio 2.1 con Space Age la receta `rocket-fuel` es `crafting-with-fluid` (máquina de ensamblaje 2 y 3) y, con Space Age, `organic` (biocámara); la planta química no la hace. La de la Compañía es esa misma receta (la patente solo la desbloquea), así que el hueco ya admite lo que construiría quien sepa vainilla y no se cambia la receta. **La regla de no nombrar la pieza se mantiene antes de probar:** el hueco dice qué entra y qué sale, nada más. **Después de un intento equivocado**, la máquina puesta en el hueco se pone en rojo y dice lo que diría la receta del juego: «This machine can't make [item=rocket-fuel] rocket fuel. Its recipe is made in: assembling machine 2, assembling machine 3, biochamber.» (con un texto flotante al ponerla). No es una pista nueva: es la línea «Made in» de la receta, que en el juego está a dos clics y que el jugador que piensa en química no va a mirar. Igual en el hueco del oxidante de Upcast, donde la buena es la planta química. Descartado: que la planta química también haga el combustible de la Compañía (se aparta de vainilla y enseña algo falso del juego) y nombrar la máquina en el hueco desde el principio (rompe la regla de las ruinas).
 - **La ventana del horno** añade, con Space Age, en las dos vistas: «Either way, the old launch pad's rocket and Upcast, the station upstairs, stay yours.» Con solo «Finish the work… finishes the station upstairs», el jugador típico temió que dar el horno a los pueblos le cortara el final.
 - **Las marcas de las placas en el mapa, una por sitio** ([records-impl.md](records-impl.md#al-destaparse)): las quince placas de Number One hacían treinta marcas y rótulos y tapaban la marca de la meta.
+
+| <img src="../art/screens/polish12/furnace-window-rocket-both.png" width="440" alt="La ventana del horno con la línea nueva"> | <img src="../art/screens/polish12/furnace-confirm-villages-rocket-both.png" width="440" alt="Confirmar «Give it to the villages»"> |
+|---|---|
+| _La ventana del horno al elegir: «Elijas lo que elijas, el cohete de la vieja plataforma de lanzamiento y Upcast, la estación de arriba, siguen siendo tuyos» (v0.14.4)_ | _La misma línea al confirmar «Give it to the villages» (v0.14.4)_ |
+
+| <img src="../art/screens/polish12/map-number-one-plates-one-pin.png" width="440" alt="Una marca para las placas de Number One"> | <img src="../art/screens/polish12/map-number-one-plates-seen.png" width="440" alt="Number One sin la marca de las placas"> |
+|---|---|
+| _Mapa de Number One sin ventana: una marca y un rótulo para las siete placas destapadas, junto a la marca de la meta (v0.14.4)_ | _Después de pasar por allí: la marca de las placas se quita (v0.14.4). En v0.14.5 el rótulo queda sin cifras, «Company plates»_ |
 
 ### Letreros (v0.14.5)
 
@@ -222,6 +238,17 @@ _La vieja plataforma de lanzamiento dormida: el silo de la Compañía con sus do
 - El **hueco de la casa del combustible**, mientras no se conozca la receta del combustible de cohete (ni la patente de la Compañía ni el Rocket fuel de vainilla, `pad.fuel_known`), lleva encima el icono de Rocket fuel tachado, con Alt y sin él, como el aviso de sin corriente del juego (cuarta pasada; en la tercera, solo con Alt; antes un letrero «Rocket fuel: not researched yet») y lo dice al pasar el ratón: «Company rocket fuel: not researched yet» en cuanto la plataforma se remueve (su oficina está abierta), «Rocket fuel: …» antes. El icono se quita al conocer la receta. Hasta v0.14.4 era una frase en el aire bajo el hueco.
 - La **oficina de dibujo** de la plataforma tiene su nombre en una chapa de la Compañía a su lado («Drawing office», con el icono del laboratorio); la patente, al pasar el ratón por el laboratorio. Hasta v0.14.4 era una frase en el aire encima.
 - Una máquina equivocada en el hueco (v0.14.4) sigue diciéndolo en rojo al pasar el ratón, y con un texto que sube y se va al ponerla: es algo que pasa en un momento, como los demás textos flotantes ([arte.md](arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)).
+
+| Escena | Antes (0.14.0) | Después (v0.14.5) |
+| --- | --- | --- |
+| Mando del horno y tablero de estaciones | <img src="../art/screens/maptext/a4-furnace-board-control-before.jpg" width="300" alt="Mando del horno y tablero, antes"> | <img src="../art/screens/maptext/a4-furnace-board-control-after.jpg" width="300" alt="Mando del horno y tablero, después"> |
+| La vieja plataforma, Rocket fuel sin investigar | <img src="../art/screens/maptext/a4-launchpad-not-researched-before.jpg" width="300" alt="La vieja plataforma, antes"> | <img src="../art/screens/maptext/a4-launchpad-not-researched-after.jpg" width="300" alt="La vieja plataforma, después"> |
+
+| <img src="../art/screens/signs/signs-pad.jpg" width="300" alt="La vieja plataforma con sus letreros"> | <img src="../art/screens/signs/signs-pad-office-gap.jpg" width="300" alt="El hueco tachado y la chapa de la oficina de dibujo"> | <img src="../art/screens/signs/signs-number-one-plates.jpg" width="300" alt="Las placas de Number One y su letrero"> |
+|---|---|---|
+| _La vieja plataforma removida, a zoom 0,5 con Alt: los tablones «Old launch pad» y «Drawing office» (v0.14.5)_ | _De cerca: el icono de Rocket fuel tachado sobre el hueco de la casa del combustible y la chapa de la oficina de dibujo (v0.14.5)_ | _Las quince placas de Number One con su letrero, y el de «Number One Works» debajo (v0.14.5)_ |
+
+_Antes y después: la partida de 0.14.0 a 960×600, letras en el aire; después, la cuarta pasada a 1920×1080, zoom 1, con Alt. Las tres de abajo, 1920×1080 con Alt, en inglés, reducidas a 1280. Más en [arte.md](arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)._
 
 ## El recorrido
 

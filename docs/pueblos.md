@@ -139,6 +139,12 @@ Código: `scripts/act2/village.lua` (`STAGES[3].trust` y `STAGES[4].trust` con `
 - El tablón de obras (puentes y calzadas) dice al pasar el ratón qué obra es y cuánta Confianza pide; junto a él, una chapa con el nombre de la obra. Que está rota lo dice al pasar el ratón («Thornfell Causeway: broken», luego «rebuilt») y se ve en el hueco (tercera pasada: antes «(broken)» en el letrero).
 - El turno que pide el pozo Maestro lo dice su pizarra al pasar el ratón («Day shift: 50 coal …»), y con Alt lleva encima los iconos de lo que pide, como el juego marca lo que hace una máquina; al despertar se quitan. La jaula y el torno ya no tienen letrero: se nombran al pasar el ratón (tercera pasada; antes, un letrero junto a la pizarra con el turno, y otro en la jaula y el torno).
 
+| <img src="../art/screens/maptext/a3-grindle-village-before.jpg" width="440" alt="Grindle Row con letras en el aire"> | <img src="../art/screens/maptext/a3-grindle-village-after.jpg" width="440" alt="Grindle Row con sus letreros"> |
+|---|---|
+| _Grindle Row en 0.14.0: el nombre, la etapa y lo que pide, en letras en el aire (960×600)_ | _El mismo pueblo con sus letreros de la Compañía, cuarta pasada (1920×1080, zoom 1, con Alt, v0.14.5)_ |
+| <img src="../art/screens/signs-review/village-windows-before.png" width="440" alt="Ventanas como cuadrados naranjas"> | <img src="../art/screens/signs-review/village-windows-after.png" width="440" alt="Ventanas con el brillo de las lámparas"> |
+| _Las ventanas de las casas, un cuadrado naranja plano (`c68a1c0`)_ | _El brillo redondo del cristal de las lámparas, también en partidas viejas al actualizar (revisión de v0.14.5)_ |
+
 ### La decisión del horno (apuesta, 19 dic 2026, Claude, v0.12.2)
 
 Lo que hace a los pueblos la decisión del acto IV ([acto4.md](acto4.md#la-decisión-en-el-juego-v0122), [epilogo.md](epilogo.md)):
