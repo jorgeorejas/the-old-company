@@ -29,6 +29,7 @@ Referencia: Story Missions (GreenFlag) usa el generador de Nauvis más retoques 
 
 - **Barrera** (`scripts/lib.lua`, `lock_landfill`): la tecnología de relleno de agua está apagada (pero a la vista) hasta que despierta el plano inclinado (`scripts/incline.lua`), que también reconstruye la calzada. Antes de eso, el estrecho solo se cruza a pie por el bajío. El agua profunda (`toc-ermita-deep-water`) no admite pilares de vía elevada.
 - **Plano del Valle** (`scripts/valley_map.lua`): se abre una vez al llegar y luego desde el botón «Mapa» de la radio o con `/toc-map`; se cierra con Esc. Hay una imagen por idioma, porque los nombres van escritos en ella: `graphics/gui/valley-map-{en,es}.png`. La dibuja `art/map/valley_map.py` a partir de la vista del mapa, las coordenadas de `layout*.lua` y los nombres de los archivos de idioma. Si cambia el mapa, el plano o un nombre, hay que volver a ejecutarlo.
+  - Desde v0.10.2 la vista sale del mapa guardado (`python3 -m tools.factorio.valley_preview` → `art/screens/nauvis/valley-8960000-coast.png`, con la marisma, los terrenos ganados al mar y los bajíos) y el plano llega hasta la costa de los actos III y IV: 1720 × 848 píxeles, x −1500 a 2800, y −820 a 1300. **Apuesta (18 dic 2026, Claude, tramo 7 de [prototipo.md](prototipo.md)):** la costa sale dibujada pero sin nombres; los nombres de Saltmouth, sus pueblos y Number One Works se escriben en el plano con su acto. Después hay que rehacer `tools/factorio/valley-map-caption.txt` (`python3 -m tools.factorio.valley_map_caption`), que ya describe la costa sin nombres.
 - **Revelar sitios** (campo `reveal` en `scripts/radio-messages.lua`, `lib.reveal`): al empezar solo se ve el entorno de la Cápsula (±256 casillas). Cuando llega un mensaje, se cartografía el sitio que nombra:
 
 | Mensaje | Sitio |
@@ -48,26 +49,35 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
 **Decidido (16 dic 2026, Jorge en tarjeta del chat del proyecto):** guardar el mapa en el escenario, como Story Missions.
 
 - Cada escenario que se juega en el Valle lleva su mapa en `blueprint.zip`: `the-old-company`, `act-1-debug` y, en el mod de pruebas, `player-test`.
-- Lo que se guarda es la zona de los actos I y II (con Samar y Emsbach) más 256 casillas de margen: 7797 chunks, 3520 × 2272 casillas.
-  - Ocupa 6,5 MB por escenario. Story Missions ocupa entre 4 y 14 MB por nivel.
+- Lo que se guarda es la zona de los actos I a IV (con Samar, Emsbach, Saltmouth y Number One Works) más 256 casillas de margen, sin pasar de los bordes del Valle: 10.224 chunks, 4512 × 2304 casillas (desde v0.10.2; antes, solo los actos I y II: 7797 chunks y 6,5 MB).
+  - Ocupa 8,6 MB por escenario. Story Missions ocupa entre 4 y 14 MB por nivel.
   - Una partida nueva arranca en 1 s.
-- Solo va el terreno: el suelo de Nauvis y lo que le añade el mod (menas, vía vieja, bajío de la calzada, suelo seco bajo las ruinas).
+- Solo va el terreno: el suelo de Nauvis y lo que le añade el mod (menas, vía vieja, bajío de la calzada, suelo seco bajo las ruinas; desde v0.10.2 también la costa de los actos III y IV, ver abajo).
   - Las ruinas, el pueblo y las ruinas de señales los construye `on_init` encima, como antes.
   - `act2.terrain.mark_shaped` evita que se pongan dos veces las menas de Doran, Samar y Emsbach.
 - Fuera de esa zona el juego sigue generando con la misma semilla, así que no se ven costuras.
 - Ventaja: el mapa ya no cambia si Factorio cambia su ruido en otra versión.
 - Se rehace con `python3 -m tools.factorio.bake` (ver [herramientas.md](herramientas.md)).
-  - Hay que rehacerlo tras cualquier cambio en `terrain.lua`, `layout*.lua` o el moldeado del terreno (`scripts/mapgen.lua`, `scripts/act2/terrain.lua`), y pasar después los e2e.
+  - Hay que rehacerlo tras cualquier cambio en `terrain.lua`, `layout*.lua` o el moldeado del terreno (`scripts/mapgen.lua`, `scripts/act2/terrain.lua`, `scripts/act3/terrain.lua`, `scripts/act4/terrain.lua`), y pasar después los e2e.
+  - Desde v0.10.2 genera los chunks por columnas: todo de una vez tardaba más de lo que espera RCON.
   - Al rehacerlo cambian unos 20 MB en git (tres copias), así que conviene agrupar los cambios.
 
 ### Estanque junto a la Cápsula (v0.9.4)
 
 **Apuesta (16 dic 2026, Claude, hilo «hasta que sea jugable»):** en este terreno el agua más cercana queda a 421 casillas de la Cápsula y a 256 de la mena de hierro; las ruinas tienen su propia agua, pero el jugador no, y sin agua no hay bomba de agua, ni máquina de vapor, ni laboratorios. La partida completa automática no podía investigar nada. El mod cava un estanque pequeño (19 × 11, agua y agua poco profunda) en (−840, −300), a 70 casillas de la Cápsula, al construir el mundo (`layout.pond`, `mapgen.make_pond`). En partidas viejas se cava al actualizar solo si el jugador no ha construido nada ahí.
 
+### La costa de los actos III y IV (v0.10.2)
+
+**Apuesta (18 dic 2026, Claude, tramo 7 de [prototipo.md](prototipo.md)):** el terreno de Saltmouth y de Number One Works, con un solo horneado del mapa para los dos, sin ruinas todavía: solo suelo y sitios reservados (`layout-act3.lua`, `layout-act4.lua`). Lo detallan [acto3.md](acto3.md#terreno-en-el-juego-v0102) y [acto4.md](acto4.md#terreno-en-el-juego-v0102).
+
+- **Bordes del Valle** (`terrain.lua`, `T.BOUNDS`): x −2000 a 2880, y −1250 a 1350. El mapa de Factorio siempre va centrado en (0, 0), así que mide 5760 × 2700 casillas y el mod convierte en vacío (`out-of-map`) lo que queda fuera de esos bordes (`mapgen.void_outside`): los bordes oeste y norte siguen donde estaban con el mapa de 4000 × 2500, y el Valle crece solo hacia el este (hasta el promontorio del noreste, x 2760) y el sur (Thornfell, y 1240).
+- **Moldeado:** `scripts/act3/terrain.lua` y `scripts/act4/terrain.lua`, con la misma forma que el del acto II (`on_chunk_generated`, `mark_shaped` para el mapa guardado, memoria de chunks en `storage.shaped`).
+- **Partidas viejas** (`scripts/coast.lua`, al actualizar el mod): se ensancha el mapa; los chunks que se hicieron como vacío dentro de los nuevos bordes se borran para que se hagan otra vez, y los chunks de la costa que ya existían se moldean, siempre que el jugador no haya construido nada en ellos.
+- Comprobado en `python3 -m tools.factorio.e2e_act3` (sección del terreno).
+
 ### Pendiente del terreno
 
 - Retocar a mano el mapa guardado: en el editor, o con `set_tiles` en la herramienta antes de guardarlo.
-- Bordes entre actos II y III cuando lleguen Samar y Emsbach.
 - Comprobar si la vía elevada pasa sobre acantilados. Dato: los pilares de vía elevada van sobre el agua de Nauvis sin investigar nada; `support_range` 9.
 
 ## Zonas por acto (vigente)
@@ -92,7 +102,7 @@ En las partidas viejas, al actualizar el mod se revela lo que la radio ya había
 
 ### Pendiente de zonas
 
-- **Apuesta (17 dic 2026, Claude, integración):** sitios de los actos III y IV medidos en el terreno de la semilla 8960000: Saltmouth, caja x 1520–2300, y 620–1260 ([acto3.md](acto3.md#geografía)); Number One Works en el promontorio del noreste, caja x 2140–2760, y 130–620, con tapia, puerta, postigo y calzada ([acto4.md](acto4.md#dónde-está)). Un solo horneado del mapa para los dos. La tapia deja pasar a pie por un postigo, para no romper «a pie a todas partes».
+- **Apuesta (17 dic 2026, Claude, integración):** sitios de los actos III y IV medidos en el terreno de la semilla 8960000: Saltmouth, caja x 1520–2300, y 620–1260 ([acto3.md](acto3.md#geografía)); Number One Works en el promontorio del noreste, caja x 2140–2760, y 130–620, con tapia, puerta, postigo y calzada ([acto4.md](acto4.md#dónde-está)). Un solo horneado del mapa para los dos. La tapia deja pasar a pie por un postigo, para no romper «a pie a todas partes». **Hecho en v0.10.2** (terreno y sitios reservados; ver arriba).
 
 - Nombres definitivos de zonas.
 - Ruinas de Samar y Emsbach (ladrillera, cargadero de hierro, Tallyman's Crossing) y todo lo de la costa. Samar y Emsbach ya tienen sitio (apuesta, 16 dic): Samar al sur de la isla de Doran, Emsbach al este del canal de Kessick; ver [prototipo.md](prototipo.md).

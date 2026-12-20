@@ -206,6 +206,33 @@ M.halfway_loop = geo.halfway_loop_spec{
   msgs = {wake = "xS4"},
 }
 
+-- On the coast (act III, slice 8; apuesta, 18 Dec 2026, Claude, docs/acto3.md): origin
+-- (1894, 852), main line y 853 from the viaduct (x 1695) to the staithe (x 2093). Only the
+-- corridor under the track is dried and cleared (`dry`), so Ebbwater's shed (y 815-842) and the
+-- shore stay. The signal box stands south of the line, on Saltmouth's ground. Built asleep
+-- (`held`) with the world: no ghost trains and no stuck clock until act III opens (the Maestro
+-- Pit wakes). Stuck hints xH1 and xH2 at 10 and 20 min after it is found, with signals
+-- researched. The reward: its track becomes the player's line, and the missing piece between
+-- the viaduct's buffer and the loop's west end is laid (scripts/act3/init.lua, M.reward_hook).
+M.halfway_loop_valley = geo.halfway_loop_spec{
+  id = "halfway-loop",
+  levers = 4,
+  limit_s = 90,
+  jam_s = 60,
+  msgs = {wake = "xS4"},
+  box = {x = 0, y = 16},
+  dry = {{{-205, -9}, {205, 7}}},
+  held = true,
+  hints = {{id = "xH1", min = 10}, {id = "xH2", min = 20}},
+  hints_tech = "automated-rail-transportation",
+  admits = {{name = "rail-signal", tech = "automated-rail-transportation"},
+    {name = "rail-chain-signal", tech = "automated-rail-transportation"}},
+  reward = function(ctx)
+    ctx.hand_over()
+    if M.reward_hook then pcall(M.reward_hook, ctx) end
+  end,
+}
+
 M.list = {}
 for _, k in ipairs({"hollow_cross", "tallymans_valley", "longwall_crossing", "halfway_loop"}) do
   if M[k] then M.list[#M.list + 1] = M[k] end

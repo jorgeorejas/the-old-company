@@ -55,7 +55,7 @@ return {
     -- The broken bridge across the Kessick channel: a shoal you can wade, until the villages
     -- rebuild it with their Trust (scripts/act2/works.lua).
     bridge = {id = "emsbach-bridge", from = {x = 1296, y = 840}, to = {x = 1424, y = 840},
-      band = 14, cost = 1500, board = {x = 1282, y = 834}, label = {x = 1360, y = 832}},
+      band = 14, cost = 4000, board = {x = 1282, y = 834}, label = {x = 1360, y = 832}},
     resources = {
       {name = "copper-ore", x = 1170, y = 930, radius = 58, amount = 1400000}, -- Samar copper
       {name = "coal", x = 960, y = 880, radius = 24, amount = 200000},

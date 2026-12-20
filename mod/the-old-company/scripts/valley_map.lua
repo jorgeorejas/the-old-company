@@ -6,7 +6,7 @@
 local lib = require("scripts.lib")
 
 local M = {}
-local W, H = 1168, 632
+local W, H = 1720, 848  -- graphics/gui/valley-map-*.png (data.lua)
 
 function M.sprite(player)
   local loc = player.locale or "en"

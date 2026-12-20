@@ -64,7 +64,7 @@ Medida en el juego el 17 dic 2026 con `calculate_tile_properties` (elevación) s
 | --- | --- | --- | --- | --- |
 | Viaducto del estuario | `viaduct` | (1670, 856) | x 1646–1694, banda de 12 | Roto: bajío que se vadea. Lo rehace el pozo Maestro (acto II) |
 | Prolongación de la vía vieja (Emsbach → viaducto) | — | — | (1621, 901) → (1634, 878) → (1646, 856) | Vía vieja en ruinas (solo suelo), como la del acto I. **Cambio de integración (17 dic 2026, Claude):** sale del extremo este de la línea de la báscula de Tallyman's Crossing (y = 901, ver [records-impl.md](records-impl.md#tallymans-crossing-en-emsbach)) y no de (1500, 880): cualquier vía este–oeste en Emsbach cruzaría la línea de paso de Tallyman's (x = 1521), que es de la Compañía hasta que despierta |
-| Marrow Bank | `marrow` | (1585, 832) | yard x 1540–1622, y 815–850 | Pueblo; apeadero en (1630, 872), sobre la prolongación. Cae dentro del recuadro de Tallyman's pero fuera de sus pasillos `dry`, que son lo único que el motor despeja (ver abajo) |
+| Marrow Bank | `marrow` | (1585, 832) | yard x 1540–1622, y 815–850 | Pueblo; apeadero en (1638, 866) desde v0.10.2 (antes (1630, 872), en el agua), sobre la prolongación. Cae dentro del recuadro de Tallyman's pero fuera de sus pasillos `dry`, que son lo único que el motor despeja (ver abajo) |
 | Marisma y pozos de Ebbwater (ruina 1) | `ebbwater-wells` | (1752, 740) | x 1712–1800, y 680–815 | Incluye el alambique y el gasómetro |
 | Ebbwater | `ebbwater` | (1830, 830) | yard x 1785–1880, y 815–842 | Pueblo; apeadero (1830, 858) tras despertar Halfway Loop |
 | Halfway Loop (ruina 3, señales 4) | `halfway-loop` | origen (1894, 852) | vía x 1694–2094, y 845–856 | Origen par. Hay que acortar la especificación (abajo) |
@@ -72,7 +72,7 @@ Medida en el juego el 17 dic 2026 con `calculate_tile_properties` (elevación) s
 | Saint Orrin | `orrin` | (2050, 1075) | yard x 1990–2095, y 1040–1100 | Pueblo principal; apeadero en (2040, 1036) |
 | Muelle de Saint Orrin (ruina 2) | `orrin-quay` | (2135, 1040) | tierra x 2100–2168, y 1008–1072; atraque x 2174–2194, y 1000–1064 | Refinería de la costa y petrolero fantasma |
 | Calzada de Thornfell (obra del tablón) | `thornfell-causeway` | (2155, 1132) | x 2104–2206, banda de 12 | Tablón en (2096, 1126) |
-| Thornfell | `thornfell` | (2240, 1175) | yard x 2212–2272, y 1145–1215 | Pueblo vacío, en la loma del islote |
+| Thornfell | `thornfell` | (2240, 1175) | yard x 2204–2256, y 1150–1212 (v0.10.2; antes x 2212–2272, y 1145–1215, que se salía del islote) | Pueblo vacío, en la loma del islote |
 | Puerta hacia el acto IV | `works-gate` | (2100, 645) | extremo de la barra | Lo de más allá es del acto IV ([acto4.md](acto4.md#dónde-está)) |
 
 **Puntos de caída de las cápsulas del epílogo** (final «Give it to the villages», [epilogo-impl.md](epilogo-impl.md#paso-6b-give-it-to-the-villages)), campo `drop` de cada pueblo en `layout-act3.lua`. Posición nominal; la real es la libre más cercana en tierra (`find_non_colliding_position`, radio 12), y el e2e del epílogo la comprueba:
@@ -92,13 +92,33 @@ Ramal viejo a Saint Orrin (en ruinas, lo construye el jugador): (1960, 856) → 
 | --- | --- | --- | --- | --- |
 | Crudo (4 pozos de la ruina) | (1735, 705), (1765, 715), (1740, 745), (1772, 752) | 1 pozo | 165.000 cada uno (55 %: 5,5/s por bomba) | La ruina 1; el cuarto es el del hueco |
 | Crudo (del jugador) | (1730, 665), (1758, 660), (1786, 672), (1798, 705), (1808, 732) | 1 pozo | 600.000 cada uno (200 %) | Dentro de la marisma |
-| Crudo (del jugador) | (1962, 818), (1996, 822) | 1 pozo | 600.000 (200 %) | Franja baja al norte de la línea de costa |
+| Crudo (del jugador) | (1962, 836), (1996, 834) | 1 pozo | 600.000 (200 %) | Franja baja junto a la orilla norte. **Cambio (18 dic 2026, Claude, v0.10.2):** antes (1962, 818) y (1996, 822), que en las casillas reales caen en el agua; bajan a tierra |
 
 No hay hierro, cobre ni carbón en Saltmouth: el carbón viene de Emsbach (1,2M, al otro lado del viaducto) y el hierro de Cwm Doran. **Apuesta (17 dic 2026, Claude, acto3.md):** así el acto obliga a mover mercancía por tren a lo largo del Valle, que es lo que el cargadero pone a prueba.
 
 ### Mapa guardado
 
-El mapa guardado en el escenario cubre los actos I y II con 256 casillas de margen ([mapa.md](mapa.md)); Saltmouth queda en su mayor parte fuera. Al añadir `layout-act3.lua` a `bake.py` hay que rehornear (unos 20 MB en git por las tres copias) y pasar todos los e2e. **Apuesta (17 dic 2026, Claude, integración):** se hornea una sola vez para los actos III y IV juntos (caja hasta x ≈ 2.800, y 100–1.300), en el mismo PR que los dos `layout-act*.lua`, aunque el acto IV se construya después. El viaducto y la calzada de Thornfell se rompen como el estrecho de Ermita: agua profunda propia que no admite pilares de vía elevada (`toc-ermita-deep-water` o una copia), con un bajío vadeable en el viaducto.
+**Hecho en v0.10.2:** el mapa guardado cubre ya los actos I a IV ([mapa.md](mapa.md#mapa-guardado-en-el-escenario)); ver [Terreno en el juego](#terreno-en-el-juego-v0102). Lo que sigue es el plan de entonces: el mapa guardado en el escenario cubría los actos I y II con 256 casillas de margen; Saltmouth quedaba en su mayor parte fuera. Al añadir `layout-act3.lua` a `bake.py` hay que rehornear (unos 20 MB en git por las tres copias) y pasar todos los e2e. **Apuesta (17 dic 2026, Claude, integración):** se hornea una sola vez para los actos III y IV juntos (caja hasta x ≈ 2.800, y 100–1.300), en el mismo PR que los dos `layout-act*.lua`, aunque el acto IV se construya después. El viaducto y la calzada de Thornfell se rompen como el estrecho de Ermita: agua profunda propia que no admite pilares de vía elevada (`toc-ermita-deep-water` o una copia), con un bajío vadeable en el viaducto.
+
+### Terreno en el juego (v0.10.2)
+
+**Apuesta (18 dic 2026, Claude, tramo 7 de [prototipo.md](prototipo.md)).** Tendido en `layout-act3.lua` y `scripts/act3/terrain.lua`, sin ruinas ni pueblos: solo el suelo y los sitios reservados. Todo se midió sobre las casillas generadas (servidor sin ventana), no solo sobre la elevación, y eso movió varias cosas de las tablas de arriba:
+
+- **Marisma de Ebbwater:** en Factorio 2.1 el agua poco profunda y el barro (`water-shallow`, `water-mud`) llevan la capa `water_tile`, así que no admiten bombas de crudo ni el propio crudo. Se aplica la salida que preveía esta página: la marisma es **tierra mojada con charcas**. Una elipse de borde irregular centrada en (1758, 720), 64 × 84 casillas de radio, donde el agua pasa a hierba y tierra oscuras (`grass-4`, `dirt-6`), con charcas de barro y agua poco profunda lejos del crudo (5 casillas) y fuera de la caja de los pozos, y un borde de agua poco profunda. Los 11 pozos de crudo están puestos (4 de la ruina, 165.000; 7 del jugador, 600.000) y en cada uno cabe una bomba de crudo.
+- **Estuario:** toda el agua de la caja x 1626–1722, y 770–980 se cambia por una copia que se ve igual pero no admite relleno ni pilares de vía elevada (`toc-company-water`, `toc-ermita-deep-water` y el bajío). Sin la copia, la franja de agua normal de y ≈ 885 dejaba cruzar con relleno, y cambiarla por agua profunda dibujaba un borde recto en el agua. Los trenes solo cruzan por el viaducto.
+- **Viaducto:** bajío vadeable de 12 casillas de ancho de (1646, 856) a (1694, 856), más 12 por cada lado. La vía vieja llega en terraplén desde la báscula de Tallyman's ((1621, 901) → (1634, 878) → (1646, 856)) y sigue hasta x 1694, donde empezará Halfway Loop.
+- **Apeadero de Marrow Bank:** pasa a (1638, 866), junto a la vía vieja y sobre su terraplén. En (1630, 872) había agua y quedaba a 6 casillas de la vía.
+- **Terreno ganado al mar** (`made`): el cargadero (x 2000–2104, y 815–846), el muelle de Saint Orrin (x 2100–2168, y 1008–1072) y el extremo este de Halfway Loop (x 2077–2094) caen en parte sobre el agua de la orilla: se rellenan con tierra (`dirt-4`), como un muelle que la Compañía construyó mar adentro. Su borde recto es el del muelle.
+- **Atraque del cargadero** (x 2114–2134, y 650–700): en él asoma un banco de arena (34 casillas) que se draga (`dredge`) para que los barcos tengan agua.
+- **La barra:** en las casillas reales es agua normal, no un bajío que se pise. La vieja línea de la barra, de la orilla del cargadero (2084, 842) a `works-gate` (2100, 645) por x ≈ 2104, es un bajío vadeable de 12 casillas de ancho; el muelle del cargadero irá encima. La calzada del acto IV sigue desde ahí.
+- **Calzada de Thornfell:** hundida, bajío vadeable de 12 casillas de ancho de (2104, 1132) a (2206, 1132), para que se llegue a pie («a pie a todas partes», [mapa.md](mapa.md)); la obra del tablón la rehará con vía.
+- **Thornfell:** el islote mide x ≈ 2200–2272 en y 1150 y se estrecha al sur; el recinto reservado queda en x 2204–2256, y 1150–1212 (antes x 2212–2272, y 1145–1215).
+- **Ramal a Saint Orrin:** explanación en ruinas (camino de piedra) de (1960, 858) a (2040, 1036).
+- **Sitios reservados** (campo `sites`): cada caja en tierra seca y sin árboles, rocas ni acantilados; los dos atraques en agua; los apeaderos y los tablones en tierra; `works-gate` vadeable. Las placas de récord del acto III también quedan en tierra.
+- Nada de esto pisa los sitios de los actos I y II: ruinas, pueblos, apeaderos, el puente de Emsbach, los pasillos de Tallyman's Crossing (la vía vieja sale del extremo de su báscula, a propósito) y las placas. Marrow Bank está dentro del recuadro de Tallyman's, fuera de sus pasillos, como estaba previsto.
+- Se llega andando de Emsbach a Marrow Bank, a los pozos, a Saint Orrin, a Thornfell, al cargadero y al recinto de Number One Works.
+
+Lo comprueba `python3 -m tools.factorio.e2e_act3` (comprobación 1 de [Pruebas](#pruebas), más las de arriba).
 
 ## Cómo se abre el acto
 
@@ -107,6 +127,78 @@ El mapa guardado en el escenario cubre los actos I y II con 256 casillas de marg
 **Apuesta (17 dic 2026, Claude, integración):** todo el acto III se construye dormido al crear el mundo (y en partidas viejas al actualizar, si la zona está libre), como el acto IV, para que Saltmouth se pueda visitar a pie antes. Orden dentro de `act3.setup`: primero Halfway Loop (`engine.place` despeja su pasillo), después lo demás. Antes de eso Saltmouth se puede visitar vadeando el bajío del viaducto, pero los pueblos tienen el tablón apagado («Waiting for the line») y las ruinas no cuentan atasco. Si el acto II decide otra cosa, lo único que esta página necesita es un evento `act3.open()`.
 
 Las etapas 4 (piezas) de Grindle Row y Low Kessick también se abren con `act3.open()`; ver [Pueblos](#pueblos).
+
+### La entrada en el juego (v0.11.0)
+
+Tramo 8 del orden de construcción ([prototipo.md](prototipo.md#pendiente)). Código: `scripts/act3/init.lua` (`setup` en su versión 1, `open`, `tick`, el giro LIVE), `layout-act3.lua` (campos `entry_x`, `viaduct_rail`, `halfway`, `villages`), `scripts/act2/village.lua` (los pueblos del acto III, la etapa 4 y las manías), `scripts/goals.lua` (capítulo del acto III). Textos en `locale/*/act3.cfg`. Lo que se hizo distinto de lo de arriba, todo **apuesta (18 dic 2026, Claude, acto3.md «La entrada en el juego»)**:
+
+- **Se abre desde `act3.tick`** cuando el pozo Maestro está despierto, no desde el propio Maestro: así también se abre en las partidas viejas que ya lo tenían despierto.
+- **El viaducto:** al abrirse, el bajío del viaducto pasa a terraplén (tierra con lecho de piedra) y se tiende vía recta en y = 853 (la línea principal de Halfway Loop) de x 1641 a 1687, con un tope de muro de piedra en x 1689. Las vías del viaducto no se pueden desmontar (son de la Compañía), igual que la calzada del plano inclinado. Despertar Halfway Loop quita el tope y pone las tres vías que faltan (x 1689–1693): queda una línea de Emsbach al extremo este de la vía única.
+- **Halfway Loop se construye dormida** (campo nuevo `held` del motor de señales: sin trenes fantasma, la caseta dice «Asleep: no Company train runs here until the old viaduct across the estuary is rebuilt», sin reloj de atasco) y `act3.open()` la suelta (`engine.release`). Si el jugador ya tenía algo en su pasillo en una partida vieja, no se pone y `/toc-status` lo dice. La caseta queda en un claro: al ponerla se quitan los árboles y las rocas de su alrededor y entre ella y la vía (en el bosque de Saltmouth no se veía ni se llegaba a ella).
+- **Cifras de Halfway Loop acortada:** las de arriba movidas una casilla donde hacía falta para que las vías caigan en centros impares: `W_JOIN = −161`, `E_SWITCH = 141`, señales de la Compañía en −89, trenes fantasma desde ±181. La caseta de señales está al sur de la vía, en (1894, 868). Vale también para el patio de señales.
+- **Pistas xH1 y xH2 a los 10 y 20 min** (la regla de ahora para todas las pistas), no a los 20 y 40, y solo con Automated rail transportation investigada.
+- **Etapa 4:** un pueblo en la etapa 3 crece tras usar 600 panes, solo con la costa abierta; antes, el almacén dice que es su última etapa hasta que llegue la línea, y las piezas no salen en «más adelante». Los pueblos del acto II no tienen cuarta fila de casas.
+- **Manías:** la flota de Saint Orrin entra por primera vez 30 min después de abrirse el acto (luego cada 40, 10 min en puerto); su aviso solo sale tras la primera entrega. Marrow Bank paga sus cuentas cada 20 min desde que se abre el acto. Las dos tienen su señal en el tablón (`F`, `B`) y su línea en el almacén.
+- **Metas del acto III** (en la ventana de metas, `scripts/goals.lua`, claves `a3-*` de `goals.cfg`, no de `guide.cfg`): cruzar a Saltmouth, despejar Halfway Loop, un tren a Saint Orrin (bloqueada hasta que despierte Halfway Loop; hecha con m28), y dos opcionales: Marrow Bank (etapa 2) y piezas para los pueblos (bloqueada hasta que un pueblo llegue a la etapa 3). El capítulo sustituye al del acto II cuando este acaba, o mientras el jugador está en el viaducto o al otro lado (las metas del acto II que queden se cuentan en una línea). Hechas con marca verde, bloqueadas en gris con su motivo. Marcas en el mapa: la vía vieja hasta el viaducto, la explanación del ramal de Saint Orrin y el carbón de Emsbach. El empujón a los 8 min junto a la caseta dormida dice que se pase el ratón por la caseta, que cuenta cómo falló la prueba; nunca qué señal falta. Las metas de las ruinas 1, 2 y 4 y de Thornfell llegan con sus tramos.
+- **m27** al cruzar x 1695 dentro de la caja del acto III; **m28** por el primer tren del jugador parado a menos de 30 casillas del cartel de Saint Orrin (o, de respaldo, al llegar Saint Orrin a la etapa 2); **m29** en la etapa 2 tras m28; **m30** tras 300 ladrillos más. La cabecera LIVE es «RELAY 7 · ● LIVE» con el punto en rojo, y el botón de la radio usa `graphics/icons/relay-radio-live.png` (un punto rojo sobre el icono de siempre; boceto para arte).
+- **Placas de récord:** ninguna en este tramo; las del acto III llegan con los tramos 9 y 10.
+- **Depuración:** `/toc-goto saltmouth|viaduct|halfway|marrow|orrin`; `/toc-wake halfway` despierta el Maestro si hace falta, abre el acto y despierta Halfway Loop.
+
+### El petróleo en el juego (v0.11.1)
+
+Tramo 9 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): los pozos de Ebbwater, Ebbwater, el muelle de Saint Orrin y la llave Fluid wagon. Código: `scripts/act3/wells.lua` y `scripts/act3/quay.lua` (nuevos), `scripts/act3/init.lua` (`setup` en su versión 2), `data-act3.lua` (nuevo), `layout-act3.lua` (campos `wells`, `quay` y el pueblo `ebbwater`), `scripts/act2/village.lua` (el combustible propio de un pueblo), `scripts/goals.lua`, `scripts/lib.lua` (`lib.watch` con `needs` y `held`, `lib.pipe_line`). Textos en `locale/*/act3.cfg` y `the-old-company.cfg`. Lo que se hizo distinto de lo de arriba, todo **apuesta (18 dic 2026, Claude, acto3.md «El petróleo en el juego»)**:
+
+- **Recetas propias de la Compañía.** En 2.1 una máquina no hace una receta que su fuerza no ha investigado («Recipe not researched»), y el alambique y la refinería son del jugador. Llevan copias ocultas de `basic-oil-processing` y `advanced-oil-processing` (`toc-company-basic-oil`, `toc-company-advanced-oil`), siempre conocidas y en una categoría (`toc-company-refining`) que solo tienen esas dos máquinas. Al despertar admiten también cualquier receta de petróleo que el jugador conozca. La patente Marsh wells da su +10 % a las recetas de siempre, no a las copias.
+- **Los pozos.** Las tres bombas de la Compañía son decorado con el dibujo de la bomba de crudo (`toc-company-pumpjack`, sin hover propio más allá de su descripción); el script mete 16,5/s de crudo en el alambique. El hueco es su propia marca, `toc-gap-well`, con la descripción del hueco (qué sale, adónde va, que necesita corriente propia) en vez de `toc-gap-3x3`. Un anillo de tubo de la Compañía rodea el pozo vacío (x 1770,5–1774,5, y 750,5–754,5): la bomba del jugador se conecta mire hacia donde mire. Del anillo baja un tubo hasta la entrada de crudo del alambique, que mira al sur en (1752,5, 802,5); el gasómetro va pegado a su salida de gas, en (1751,5, 806,5), no en (1772, 804).
+- **El alambique trabaja dormido** (no `lib.sleep`): bloqueado, con su estado al pasar el ratón: «Running at 83 %: it takes 16.7 crude oil a second. It never ran on three wells». Ebbwater quema 10 de gas por segundo del gasómetro, dormido o despierto, para que el alambique nunca se pare por gasómetro lleno (el diseño decía 60/min de decorado, que lo llenaría en 2 h).
+- **Despierta** con la ventana móvil de 60 s (≥ 11,4 ciclos/min). Como la bomba empieza a medio minuto de una ventana al 82 %, en la prueba despierta a los 50 s, no a los 60–75.
+- **Las farolas de gas** de la calle de Ebbwater (y 824,5) son `toc-gas-lamp`, lámparas sin energía que se encienden al anochecer; dormidas son `toc-dead-lamp`. Al despertar, el alambique, el gasómetro y los tubos pasan a ser operables (siguen sin poder minarse, como las demás ruinas).
+- **Pistas xW1/xW2** con `lib.watch(..., {needs = "oil-gathering", held = acto cerrado})`: el reloj cuenta desde que la ruina está encontrada **y** la investigación hecha y el acto abierto, lo último que pase. xW2 ya no nombra la pieza ([radio-guion.md](radio-guion.md#pistas-y-avisos-del-petróleo-apuesta-18-dic-2026-claude-v0111)).
+- **El muelle**, en otras posiciones (las de arriba no cabían en la tierra ganada al mar, x 2100–2168, y 1008–1072): refinería mirando al norte en (2130,5, 1046,5); tanque de crudo (20.000) en su entrada de crudo (2132,5, 1050,5); agua de la Compañía (tubería de agua infinita, como en el acto I) en su entrada de agua; aceite pesado por tubo al tanque de (2124,5, 1042,5); aceite ligero al tanque lleno de (2129,5, 1041,5); gas por tubo hasta la conducción del pueblo, a lo largo del muelle, en (2101,5, 1034,5), que quema 20/s. El hueco (`toc-gap-quay`) está en (2129,5, 1037,5), con el tubo del tanque ligero a un lado, otra tubería de agua al otro y la conducción de gas justo encima: una planta química mirando al sur con craqueo de ligero toma ligero y agua y echa su gas en la conducción.
+- **El petrolero** es un rectángulo oscuro con su nombre sobre el atraque (x 2177–2186) durante 1 min cada 4: se lleva hasta 2.000 de aceite pesado, dormido o despierto. Sin brazo de carga ni sprite propio.
+- **La refinería dice** «Stopped: Output full. The light oil tank has had nowhere to go since the Company left…» en rojo; los tanques llevan su nombre escrito en el suelo («Light oil», «Heavy oil (the tanker takes it)»…) en vez de hover propio.
+- **La llave Fluid wagon** se muestra cuando el muelle cuenta como encontrado (45 casillas, `lib.watch`) y se da al despertar. Su texto de disparo pasa a «Wake Saint Orrin quay».
+- **Ebbwater** (pueblo, x 1785–1880, y 815–842; apeadero en (1830, 858)): campo nuevo `fuel` en su definición. Pide combustible sólido donde los demás piden carbón, en todas las etapas: 10/min en las etapas 1 y 2 y 30/min desde la 3, 3 de Confianza cada uno; crece a la etapa 2 tras 300. El carbón que se le deje se queda en el almacén y lo dice una vez («won't burn Company coal, not since the marsh fire»). Su línea del almacén dice qué quema y, hasta tener Oil processing, que eso es lo que lo da. Tres filas de cinco casas y una cuarta de dos.
+- **Partidas viejas:** `setup` versión 2 construye los pozos, el muelle y Ebbwater en las partidas de v0.11.0, salvo donde el jugador ya tenga algo suyo en el sitio (se cuentan los tres sitios antes de construir nada, porque las farolas de los pozos están en el patio de Ebbwater); `/toc-status` dice «not placed» y su meta cuenta como hecha. Revisión (18 dic 2026, Claude): una ruina que no se construyó cuenta como despierta en cuanto se abre el acto y da lo suyo (la patente Marsh wells, o la llave Fluid wagon, que si no se quedaba cerrada para siempre), y así se destapan las placas que esperan por ella. Probado con una partida real de v0.11.0 con un cofre en el muelle.
+- **Antes de abrir el acto** (revisión, 18 dic 2026, Claude): los pozos y el muelle no despiertan aunque el alambique o la refinería vayan a pleno, y la llave Fluid wagon no se enseña aunque se haya pasado por el muelle; cuentan en cuanto se abre, para que la historia llegue en orden.
+- **Metas del acto III:** «Wake the Ebbwater Wells» (gris con «Needs research: [Oil gathering]» hasta tenerla; marca en el hueco), «Wake Saint Orrin quay» (gris hasta Advanced oil processing) y la opcional «Ebbwater» (gris hasta Oil processing; hecha en la etapa 2). El empujón de los 8 min en las dos ruinas dice «The marked spot is what's missing. Hover it.»; el reloj del empujón vuelve a cero al cambiar de meta. El texto del final ya no dice que las ruinas de Saltmouth faltan: faltan el cargadero y Thornfell.
+- **Placas:** la del plástico (`plastic-1`) se destapa sola al despertar los pozos (ya estaba en `record-list.lua`), y m32 queda en la tabla de radio; las del hormigón y el raíl, al despertar el muelle.
+- **Depuración:** `/toc-goto wells|quay|ebbwater`, `/toc-wake wells|quay`.
+
+| Lo que no se hizo | Por qué |
+| --- | --- |
+| Hover propio de cada bomba y tanque («Company well · Crude oil out: 5.5/s») | La descripción de la entidad y el texto en el suelo dicen lo mismo sin un estado por entidad |
+| Brazo de carga y sprite del petrolero | Arte; el rectángulo con nombre basta para el prototipo |
+| Prueba 5 (bomba sin corriente o en otro pozo) y 8 (combustible sólido en el muelle) | La condición mide la máquina de la Compañía, no lo que haya en el hueco; quedan para la partida a ciegas |
+
+### El cierre en el juego (v0.11.2)
+
+Tramo 10 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): el cargadero de mineral, la llave Production science pack, m31–m35, Thornfell y su calzada, xTh, el final del acto III y el acto IV visto de lejos. Código: `scripts/act3/staithe.lua` y `scripts/act4/wall.lua` (nuevos), `scripts/act3/init.lua` (`setup` en su versión 3, m31, xTh), `scripts/act2/works.lua` (obras con su propia función de terreno y la calzada), `scripts/act3/terrain.lua` (`restore_causeway`), `scripts/act2/village.lua` (Thornfell), `scripts/goals.lua`, `scripts/lib.lua` (`place_area` de `thornfell-causeway`, `works-gate`, `nocauseway` y `gate`), `data-act3.lua`, `layout-act3.lua` (campo `staithe` y el pueblo `thornfell`), `key-list.lua`. Textos en `locale/*/act3-close.cfg`. Lo que se hizo distinto de lo de arriba, todo **apuesta (18 dic 2026, Claude, acto3.md «El cierre en el juego»)**:
+
+- **Sin cinta ni cargadores.** El script pasa el mineral de las tolvas al carbonero (o al mar) una vez por segundo, 8 cada vez. La reserva es lo que cabe en las dos tolvas (2 × 1.000, solo mineral de hierro, con filtro en cada hueco). Un barco tarda 125 s en llenarse; la ventana de la marea dura 131 s.
+- **La volcadora lee lo que había en los cables el segundo anterior** (el valor que el script escribió en el mareógrafo y el reloj), y el carbonero sigue ese mismo valor: atraca justo cuando una volcadora cableada solo al mareógrafo vuelca.
+- **El carbonero no zarpa al llenarse:** se queda atracado hasta que baja la marea, y la volcadora no le echa más de 1.000 ni tira nada mientras está atracado. Sin barco, lo que vuelca va al mar (salpicadura y contador). Cuenta como bueno el barco que zarpa con 1.000 y sin nada tirado desde que zarpó el anterior; tres seguidos lo despiertan, solo con el acto abierto. En la prueba despierta a los 19 min de cablear el mareógrafo.
+- **El cable del reloj:** el reloj está en (2101,5, 843,5), en la raíz del muelle; su cable rojo va por 21 postes de la Compañía (x 2104,5, cada 8 casillas) hasta la volcadora. Todos están bloqueados menos el último, junto a la volcadora: se arregla quitando ese poste (con él se va el cable) y llevando un cable del mareógrafo a la volcadora. Los postes no llevan corriente. Con los dos cables, T se suma y tira mineral.
+- **El tablero del muelle** es `stone-path` (x 2103–2110, y 672–846), no una baldosa propia. El carbonero es un rectángulo con su bodega escrita encima, en el atraque (x 2116–2132, y 656–696), como el petrolero. El mareógrafo y el reloj llevan su T escrita encima y el mareógrafo una barra que sube y baja; el cable cortado del mareógrafo es una línea roja dibujada.
+- **Lo que dicen:** la volcadora, al pasar el ratón, lo que leen sus cables, si hay carbonero y cuánto lleva, lo tirado desde el último barco y cuántos van seguidos («2 of 3»); el mareógrafo y el reloj, su T. Sus descripciones dicen qué hace cada uno. Ningún texto dice qué cable hay que cambiar: m34 dice que se mire a qué está cableado el mareógrafo.
+- **Pistas m33 y m34** a los 10 y 20 min, como xW y xQ (no a los 20 y 40), con `lib.watch(..., after = {"orrin-quay"}, {needs = "circuit-network", held = acto cerrado o Halfway Loop dormida})`. La primera cartografía el cargadero.
+- **Despierto:** la llave Production science pack, las placas `engine-1` y `copper-2` (ya en `record-list.lua`), m35, las tolvas siguen abiertas y la volcadora sigue cargando carboneros (sumidero de mineral). La vía de la Compañía por la barra se tiende recta en x = 2091, de y 647 a 845 (100 tramos), sobre terraplén; el jugador la une a Halfway Loop con su propia curva.
+- **La puerta de Number One se abre** (`act4.open_gate()` en `scripts/act4/wall.lua`): la tapia del acto IV (x 2330–2490, y 290–550, 831 piezas de muro de piedra bloqueadas), su postigo abierto en (2330, 510) y la puerta se construyen ya en este tramo, para que se vea desde el final del cargadero. La puerta son 8 piezas de 1 × 1 (`toc-works-gate`), no 4 de 1 × 2. Al abrirse se quitan; la vía que entra por y = 528 llega con el acto IV.
+- **Thornfell** (centro (2232, 1160), recinto x 2204–2256, y 1150–1212): las cuatro filas de casas se construyen desde el principio, oscuras. Hasta que se rehace la calzada su tablón dice «Empty» y su almacén que no vive nadie desde que la Compañía cortó los trenes. Con la calzada, quiere carbón a 20/min en las etapas 1 y 2 y lo demás como los otros pueblos. Cada etapa enciende una fila desde la primera entrega. Crece solo tras 30 min seguidos con algo de todo lo que pide su etapa todavía en el almacén; al quedarse sin algo, el reloj vuelve a cero y lo dice una vez. Señal `K` del tablón: minutos seguidos. xTh con la primera entrega.
+- **La calzada** es una obra más de `works.lua` (1.000 de Confianza, tablón en (2096, 1126), un minuto de obra): el bajío pasa a terraplén con lecho de piedra y vía recta en y = 1131, y se talan los árboles del islote entre el final de la calzada y el recinto de Thornfell, para que la curva hasta su apeadero no sea un trabajo de leñador (**apuesta, 18 dic 2026, Claude, revisión**: en la captura la vía acababa metida en el bosque). El tablón no deja pedirla hasta que se abre la costa («Waiting for the line»). Las obras llevan ahora su propia función de terreno y un mensaje de radio opcional.
+- **m31** salta con el jugador en Saltmouth a menos de 200 casillas de Thornfell y cartografía el islote y la calzada; la meta opcional de Thornfell está gris hasta oírla.
+- **Metas:** «Load three colliers at the ore staithe» (gris hasta que el muelle de Saint Orrin y Halfway Loop están despiertos; flecha a la volcadora, marcas en las tolvas y en las menas de hierro; línea con barcos seguidos, mineral en las tolvas y lo tirado; el empujón dice que se pase el ratón por la volcadora) y la opcional «Thornfell (optional)» (al tablón de la calzada, luego al almacén; hecha en la etapa 4).
+- **El final del acto III:** cuando están hechas todas las metas no opcionales, una nota («Act III is done») y el texto del final, que señala Number One Works al otro lado del estrecho. Un minuto después la ventana pasa al acto IV, con una meta, «Go into Number One Works» (`a4-cross` de [acto4.md](acto4.md#la-guía-capítulo-del-acto-iv)), con flecha a la puerta y marcas en el final de la barra y el postigo. Se cumple al entrar en el recinto con la puerta abierta; entonces la ventana dice que hasta ahí llega esta versión. Las metas opcionales del acto III que queden se cuentan debajo.
+- **m35 dice «The gate's open»** y la puerta se abre de verdad, aunque dentro no haya nada todavía.
+- **Partidas viejas:** `setup` versión 3 construye el cargadero, Thornfell y la tapia salvo donde el jugador tenga algo suyo en el sitio (contado antes de construir); un cargadero que no se construyó cuenta como despierto al abrirse el acto, da la llave y abre la puerta de Number One (si no, la meta del acto IV no se podría cumplir nunca).
+- **Depuración:** `/toc-goto staithe|tipple|thornfell|causeway|number-one`, `/toc-wake staithe|causeway`, `/toc-tide <0-100>` (fija la marea; sin número vuelve a correr). `/toc-status` dice el estado del cargadero, de la calzada y de la tapia.
+
+| Lo que no se hizo | Por qué |
+| --- | --- |
+| Cinta del muelle, cargadores y vía muerta de la Compañía | El script mueve el mineral; la reserva son las tolvas |
+| Sprite del carbonero y del mareógrafo | Arte; el rectángulo y la barra bastan para el prototipo |
+| Pruebas 12 (los dos cables) y 14 (tolvas vacías) | La 11 y la 13 cubren las dos ramas del script; quedan para la partida a ciegas |
+| La vía de la Compañía por la puerta y el recinto por dentro | Son del acto IV |
 
 ## Recorrido y horas
 
@@ -182,7 +274,7 @@ m27 cartografía la marisma; la guía (meta «Wake the Ebbwater wells») pone fl
 - **Hover y pista visual:** la caseta de señales y las palancas como en Hollow Cross; la etiqueta del bastón (`clue-token`) junto a las señales del medio.
 - **Recompensa:** sus vías pasan a la fuerza del jugador y quedan como línea real desde el viaducto hasta el cargadero, con el apartadero (hay que comprobar que el motor de señales puede hacerlo; si no, `reward` tiende vía nueva encima). Se pone el trozo de vía que falta entre el viaducto y la línea (x 1688–1694). Radio xS4.
 - **Cuándo aparece:** se construye dormida al crear el mundo, la primera del acto III (ver [Cómo se abre el acto](#cómo-se-abre-el-acto)); los trenes fantasma solo corren tras `act3.open()` y con el jugador a menos de 110 casillas, como Hollow Cross. Cuenta como encontrada a 45 casillas.
-- **Pistas:** xH1 (20 min) y xH2 (40 min), nuevas.
+- **Pistas:** xH1 (20 min) y xH2 (40 min), nuevas. En el juego, a los 10 y 20 min (ver [La entrada en el juego](#la-entrada-en-el-juego-v0110)).
 
 ## Ruina 2: el muelle de Saint Orrin (Saint Orrin Quay)
 
@@ -307,7 +399,7 @@ Zarpan tres barcos seguidos con la bodega llena (1.000) y sin una sola unidad ti
 | Ebbwater | (1830, 830) | **Combustible sólido 10/min** (3 de Confianza) | **No quema carbón de la Compañía** desde el incendio de la marisma: no acepta carbón. Hasta tener petróleo el tablón dice «Waits for solid fuel · Needs [technology=oil-processing]» | — |
 | Thornfell | (2240, 1175) | Carbón 20/min | Ver arriba | `K` = minutos seguidos con reserva |
 
-- **Etapa 4 (piezas), para todos:** engranajes 20/min (1 de Confianza) y motores 2/min (10). Se abre en Grindle Row y Low Kessick con `act3.open()`, y en los demás al llegar.
+- **Etapa 4 (piezas), para todos:** engranajes 20/min (1 de Confianza) y motores 2/min (10). Se abre en Grindle Row y Low Kessick con `act3.open()`, y en los demás al llegar. En el juego desde v0.11.0: crece tras 600 panes, con el carbón, el ladrillo, el pan y las conservas de la etapa 3 además de las piezas.
 - **Saint Orrin, etapa 2:** dispara m29 (pregunta 3).
 - **Confianza de entrega:** carbón 1, ladrillo 2, pan 4, conservas 6 (Low Kessick, doble), combustible sólido 3, engranaje 1, motor 10.
 - **Obras de Confianza del acto:** solo la calzada de Thornfell. La Confianza que sobre queda para el acto IV.
@@ -470,29 +562,29 @@ Todo con el flujo de [arte.md](arte.md) (Blender con base en piezas de Factorio,
 
 | # | Comprobación |
 | --- | --- |
-| 1 | Todo lo de `layout-act3.lua` queda en tierra o en baldosa propia (`nauvis_seeds` ampliado y `create_entity` sin fallos en silencio) |
-| 2 | Antes de `act3.open()`: tableros apagados, sin reloj de atasco. Después de despertar el Maestro: viaducto con vía continua de Emsbach a Saltmouth |
-| 3 | Pozos: con 3 bombas el alambique se queda en el 82 % y no despierta en 5 min |
-| 4 | Pozos: bomba del jugador con electricidad en el hueco → despierta en 60–75 s; Oil processing investigada por disparador; patente; xW; farolas encendidas |
+| 1 | Todo lo de `layout-act3.lua` queda en tierra o en baldosa propia (`create_entity` sin fallos en silencio). **Hecho en v0.10.2** para el terreno y los sitios reservados: sección del terreno de `e2e_act3` (en el juego, sobre el mapa guardado, en vez de ampliar `nauvis_seeds`) |
+| 2 | Antes de `act3.open()`: tableros apagados, sin reloj de atasco. Después de despertar el Maestro: viaducto con vía continua de Emsbach a Saltmouth. **Hecho en v0.11.0** (sección de la entrada de `e2e_act3`) |
+| 3 | Pozos: con 3 bombas el alambique se queda en el 82 % y no despierta en 5 min. **Hecho en v0.11.1** (sección del petróleo de `e2e_act3`, `--oil`: 90 s dormido al 83 %) |
+| 4 | Pozos: bomba del jugador con electricidad en el hueco → despierta en 60–75 s; Oil processing investigada por disparador; patente; xW; farolas encendidas. **Hecho en v0.11.1** (despierta a los 50 s, ver [El petróleo en el juego](#el-petróleo-en-el-juego-v0111); también en `e2e_playthrough`, con la central de vapor del jugador en una charca de la marisma) |
 | 5 | Pozos: bomba sin electricidad o en otro pozo → no despierta |
-| 6 | Muelle: refinería parada con «output full» al empezar |
-| 7 | Muelle: craqueo de ligero en el hueco → despierta |
+| 6 | Muelle: refinería parada con «output full» al empezar. **Hecho en v0.11.1** |
+| 7 | Muelle: craqueo de ligero en el hueco → despierta. **Hecho en v0.11.1** (a los 60 s) |
 | 8 | Muelle: combustible sólido de ligero con insertador de salida → despierta |
-| 9 | Muelle: `toc-key-fluid-wagon` y `fluid-wagon` investigadas; la llave visible al encontrar el muelle y no antes |
-| 10 | Halfway Loop acortada: falla con las señales de la Compañía; la solución cabe en 4 palancas y despierta (`e2e_signals`); las vías quedan del jugador |
-| 11 | Cargadero: con el reloj cableado, tres mareas sin despertar y mineral tirado > 0 |
+| 9 | Muelle: `toc-key-fluid-wagon` y `fluid-wagon` investigadas; la llave visible al encontrar el muelle y no antes. **Hecho en v0.11.1** |
+| 10 | Halfway Loop acortada: falla con las señales de la Compañía; la solución cabe en 4 palancas y despierta (`e2e_signals`); las vías quedan del jugador. **Hecho en v0.11.0** (`e2e_signals` en el patio y `e2e_act3` en la costa) |
+| 11 | Cargadero: con el reloj cableado, tres mareas sin despertar y mineral tirado > 0. **Hecho en v0.11.2** (sección del cierre de `e2e_act3`, `--close`: 8 min con las tolvas llenas, dos barcos a medias, más de 900 tirados) |
 | 12 | Cargadero: con reloj y mareógrafo a la vez, mineral tirado > 0 |
-| 13 | Cargadero: solo el mareógrafo y tolvas llenas → tres barcos llenos y despierta; llave Production science pack; m35; `works-gate` cartografiada |
+| 13 | Cargadero: solo el mareógrafo y tolvas llenas → tres barcos llenos y despierta; llave Production science pack; m35; `works-gate` cartografiada. **Hecho en v0.11.2** (a los 19 min; también la vía de la barra, las placas y la puerta abierta; y en `e2e_playthrough`, con el mineral llevado a mano) |
 | 14 | Cargadero: solo el mareógrafo y tolvas vacías → barcos que zarpan a medias, sin despertar |
-| 15 | m27 al entrar; m28 con la variante de la pregunta 1 (a, b y silencio) al parar un tren en Saint Orrin; cabecera LIVE; sigue LIVE tras guardar y cargar |
-| 16 | Saint Orrin etapa 2 → m29 con botones; m30 con su variante tras 300 ladrillos |
-| 17 | Flota: el triple de consumo en la ventana; señal `F` del tablón |
-| 18 | Ebbwater no consume carbón y sí combustible sólido; Marrow Bank paga cada 20 min con el 10 % |
-| 19 | Thornfell: m31 al verlo; la calzada cuesta 1.000; el reloj de 30 min vuelve a cero si la reserva se vacía |
-| 20 | Pistas: m33 a los 20 min y m34 a los 40; xW1/xW2, xQ1/xQ2 y xH1/xH2 igual; ninguna tras despertar; sin Oil gathering investigada, el reloj de los pozos no corre |
-| 20b | Oil processing no se investiga sola al abrir el acto (las bombas de la Compañía no minan); sí con el primer crudo de la bomba del jugador |
-| 20c | Halfway Loop: tras `engine.place` siguen existiendo el almacén de Ebbwater, las tolvas y la vía muerta del cargadero; el viaducto acaba en su tope hasta que despierta |
-| 21 | Guía, capítulo III: meta actual con flecha, bloqueos con su investigación, empujón a los 8 min |
+| 15 | m27 al entrar; m28 con la variante de la pregunta 1 (a, b y silencio) al parar un tren en Saint Orrin; cabecera LIVE; sigue LIVE tras guardar y cargar. **Hecho en v0.11.0:** el silencio jugado entero y las variantes a y b de m28 y m30 elegidas sobre una copia del estado de la radio; sigue LIVE tras guardar y cargar una copia de la partida; m27 en `e2e_playthrough` |
+| 16 | Saint Orrin etapa 2 → m29 con botones; m30 con su variante tras 300 ladrillos. **Hecho en v0.11.0** |
+| 17 | Flota: el triple de consumo en la ventana; señal `F` del tablón. **Hecho en v0.11.0** |
+| 18 | Ebbwater no consume carbón y sí combustible sólido; Marrow Bank paga cada 20 min con el 10 %. **Marrow Bank hecho en v0.11.0**; Ebbwater **hecho en v0.11.1** (y que crece tras 300) |
+| 19 | Thornfell: m31 al verlo; la calzada cuesta 1.000; el reloj de 30 min vuelve a cero si la reserva se vacía. **Hecho en v0.11.2** (también xTh, la señal `K` y que crece a los 30 min) |
+| 20 | Pistas: m33 a los 20 min y m34 a los 40 (**v0.11.2:** a los 10 y 20, hechas); xW1/xW2, xQ1/xQ2 y xH1/xH2 igual; ninguna tras despertar; sin Oil gathering investigada, el reloj de los pozos no corre. **xW1/xW2 y xQ1/xQ2 hechos en v0.11.1**, a los 10 y 20 min |
+| 20b | Oil processing no se investiga sola al abrir el acto (las bombas de la Compañía no minan); sí con el primer crudo de la bomba del jugador. **Hecho en v0.11.1** |
+| 20c | Halfway Loop: tras `engine.place` siguen existiendo el almacén de Ebbwater, las tolvas y la vía muerta del cargadero; el viaducto acaba en su tope hasta que despierta. **Hecho en v0.11.0** (nada de la ruina en esos sitios; los edificios llegan con sus tramos) |
+| 21 | Guía, capítulo III: meta actual con flecha, bloqueos con su investigación, empujón a los 8 min. **En parte en v0.11.0:** `e2e_playthrough` ve el capítulo al cruzar, con Halfway Loop como meta actual, y el del acto II al volver. **v0.11.1:** las metas de los pozos, el muelle y Ebbwater, grises con su investigación y hechas al despertar (`e2e_act3`) |
 | 22 | `e2e_progress`: cada meta del acto III se puede fabricar con lo desbloqueado en ese momento, y se llega andando a cada sitio desde Emsbach |
 | 23 | `e2e_soak` con los actos I a III despiertos: 120 UPS o más (marea, barcos y gas por script) |
 | 24 | `node test/run.js test/keys_test.lua` con las dos llaves nuevas; `python3 test/locale_check.py` |
@@ -502,8 +594,8 @@ Después, `e2e_playthrough` ampliado al acto III cuando el acto esté entero.
 ## Riesgos abiertos
 
 - **Terreno medido por elevación, no por casillas.** Antes de construir hay que comprobar con `nauvis_seeds` y en el juego que cada sitio cae en tierra. El script cambia suelo (marisma, muelle, viaducto, calzada): hay que vigilar que no se borren menas (lección del acto I con `on_chunk_generated`).
-- **Edificar en `water-shallow` y `water-mud`** (bombas de crudo en la marisma): hay que confirmarlo en 2.1. Si no se puede, la marisma pasa a ser hierba con charcas.
-- **Rehornear el mapa.** Saltmouth está fuera del mapa guardado; se rehace el blueprint (más MB, tres copias en git) y se pasan todos los e2e.
+- **Edificar en `water-shallow` y `water-mud`** (bombas de crudo en la marisma): **resuelto (v0.10.2):** en 2.1 no se puede (llevan `water_tile`), y la marisma es tierra mojada con charcas ([Terreno en el juego](#terreno-en-el-juego-v0102)).
+- **Rehornear el mapa.** **Hecho en v0.10.2** (8,6 MB por escenario, cinco copias contando las del mod de pruebas).
 - **Contrato con el acto II.** El viaducto lo restaura el pozo Maestro; si el acto II no lo hace, falta el `act3.open()`. Marrow Bank cae dentro del recuadro de Tallyman's Crossing (origen (1520, 900), [records-impl.md](records-impl.md)), fuera de sus pasillos: depende de que el motor de señales solo despeje y cuente señales dentro de `dry`. Longwall ya no va a Emsbach.
 - **Tallyman's dormida corta Emsbach en dos.** Su línea de paso (x = 1521) y la de la báscula (y = 901) atraviesan la isla. Si el jugador tiende su propia vía cruzando una de ellas antes de despertarla, los trenes fantasma pueden chocar con los suyos. Hay que decidir al construir si el cruce se impide (el hover de la caseta lo dice) o se tolera; la ruta de la vía vieja hacia el viaducto evita cruzarlas.
 - **Acto IV ya escrito** ([acto4.md](acto4.md)): Number One Works en el promontorio del noreste, calzada desde el final de la barra. Si se mueve, cambian el final de la barra y m35.
@@ -514,6 +606,6 @@ Después, `e2e_playthrough` ampliado al acto III cuando el acto esté entero.
 - **Llave Production science pack sin sus requisitos vainilla** (módulos de productividad, procesado de materiales 2): la llave la da igual; el árbol puede verse raro.
 - **Coste por script:** marea, volcadora cada 10 ticks, gas del pueblo y de las farolas, petrolero. Hay que medirlo con `e2e_soak`, con un presupuesto de 0,3 ms por tick.
 - **m28 depende de la pregunta 1:** si el jugador nunca la oyó (Grindle Row sin visitar), sale la variante de silencio. Si Saint Orrin se abastece sin tren, sale con el respaldo de la etapa 2.
-- **Récords sin hacer:** m32 y las tres placas esperan al sistema de récords.
+- **Récords:** las tres placas y m32 están desde v0.11.1 (se destapan al despertar los pozos y el muelle).
 - **Ritmo de radio:** m27, m28, m31 y xW pueden caer en la misma media hora; con 10 min de hueco mínimo, m28 (urgente) adelanta a los demás. Hay que revisarlo en la partida completa.
-- **Mensajes nuevos sin revisar** (xW, xH, xQ, xTh): Jorge no los ha leído, y falta su traducción al español en esta página (se escribe al pasarlos a `locale/es-ES`).
+- **Mensajes nuevos sin revisar** (xW, xH, xQ, xTh): Jorge no los ha leído. Su español está en `locale/es-ES` (xTh desde v0.11.2: «Humo en una chimenea de Thornfell. Llevo doce años con un catalejo apuntando a esa loma, y es el primero. Que no se apague. Están contando los días.»).

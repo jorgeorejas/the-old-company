@@ -1,4 +1,75 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.2
+Date: 2026-12-18
+  Features:
+    - El cargadero de mineral de Saltmouth cierra el acto III: la Compañía gobernaba su volcadora con un reloj, y el mar
+      tiene su propio horario. Haz zarpar tres carboneros llenos sin tirar nada al mar y el cargadero es tuyo: la llave
+      Production science pack, las placas del motor y del cobre, la línea de la Compañía por la barra, y se abre la
+      puerta de Number One Works.
+    - Thornfell, el pueblo vacío del islote: los pueblos pueden rehacer su calzada por 1.000 de Confianza. Quiere
+      carbón, y se acuerda del invierno: solo crece tras 30 minutos seguidos sin quedarse sin nada.
+    - Number One Works, tapiada, al otro lado del estrecho, se ve desde el final del cargadero. Lo de dentro llega con
+      el acto IV.
+    - El acto III acaba en la ventana de metas, que pasa entonces al acto IV. Cinco mensajes nuevos de Morwen.
+    - Cada pueblo te presta su vieja oficina de dibujo desde la etapa 2, junto a su almacén: un laboratorio que no
+      necesita corriente, para investigar allí mismo la patente que ha encontrado. Las patentes de la panadería y la
+      conservera cuestan ahora 50 unidades de 15 s.
+    - Aviso de corriente: una nota y una alerta cuando tus calderas se quedan sin combustible o sin agua, tus máquinas
+      de vapor sin vapor o varias de tus máquinas van cortas de corriente, diciendo dónde.
+    - Los sitios que Morwen nombra por radio (Hollow Cross, Tallyman's Crossing, el pozo Maestro, la costa) se marcan en
+      el mapa la primera vez que los nombra.
+  Changes:
+    - Las partidas de antes reciben el cargadero, Thornfell y la tapia, salvo donde hayas construido en su sitio.
+    - Las etapas 3 y 4 de un pueblo gastan 60 de carbón y 40 ladrillos por minuto (eran 90 y 60). El almacén dice lo que
+      gastará la etapa siguiente antes de que empiece.
+    - Las etapas 3 y 4 dan la mitad de Confianza por unidad de carbón, ladrillo, pan y conservas, y el puente de Emsbach
+      cuesta 4.000 de Confianza (eran 1.500).
+    - Cuando Morwen pregunta, la radio sale delante y una línea en el chat dice dónde contestar; el botón de la radio
+      queda pulsado mientras la pregunta está abierta y, si la radio sigue cerrada, se abre otra vez. Una pregunta sin
+      contestar lo dice al decidirse.
+    - Las líneas «Mientras tanto» de las metas del acto dicen solo lo que falta.
+---------------------------------------------------------------------------------------------------
+Version: 0.11.1
+Date: 2026-12-18
+  Features:
+    - Los pozos de Ebbwater, en la marisma: el alambique de la Compañía nunca ha ido a pleno con los tres pozos que
+      quedan. Pon tu propia máquina en la base vacía, con tu propia corriente, y el alambique vuelve a respirar: la
+      patente Pozos de la marisma, las farolas de gas de Ebbwater y la placa del petróleo.
+    - Ebbwater, el pueblo de la marisma: quema combustible sólido, nunca carbón de la Compañía.
+    - El muelle de Saint Orrin: la refinería de la Compañía está parada desde que se llenó su tanque de aceite
+      ligero. Gasta ese aceite y el muelle vuelve a girar, y devuelve la llave Fluid wagon. El petrolero de la
+      Compañía sigue viniendo a por el aceite pesado.
+    - Tres metas nuevas del acto III, en gris con la investigación que piden hasta que la tienes, y palabras nuevas
+      de Morwen.
+  Changes:
+    - Las partidas de antes reciben los pozos, el muelle y Ebbwater, salvo donde hayas construido en su sitio; una
+      ruina que se queda fuera así cuenta como despierta al abrirse el acto III y da lo suyo (también la llave Fluid
+      wagon).
+---------------------------------------------------------------------------------------------------
+Version: 0.11.0
+Date: 2026-12-18
+  Features:
+    - Empieza el acto III: al despertar el pozo Maestro se rehace el viaducto del estuario y la vía vieja sigue hasta
+      Saltmouth, hasta un tope antes de Halfway Loop, la vía única de la costa. Despeja sus señales y la línea es
+      tuya, unida al viaducto.
+    - Dos pueblos nuevos: Marrow Bank, que lleva las cuentas (paga su Confianza cada 20 minutos con un 10 % más), y
+      Saint Orrin, el puerto, cuya flota entra cada 40 minutos y gasta el triple de todo.
+    - Todos los pueblos pueden crecer una vez más cuando se abre la costa, hasta la etapa 4: engranajes y motores.
+    - Cuatro mensajes nuevos de Morwen, una tercera pregunta y un giro del relé 7 con el primer tren a Saint Orrin.
+    - La ventana de metas tiene un capítulo del acto III: las metas del acto en una lista, la actual marcada en el mapa.
+---------------------------------------------------------------------------------------------------
+Version: 0.10.2
+Date: 2026-12-18
+  Features:
+    - La costa de los actos III y IV ya está en el Valle, todavía sin ruinas: el cabo de Saltmouth al este de Emsbach,
+      la marisma de Ebbwater con su petróleo, la orilla de Saint Orrin, el islote de Thornfell y el promontorio de
+      Number One Works al noreste. Se llega a pie: vadeando el viaducto roto, por la barra y por las calzadas hundidas.
+    - El estuario entre Emsbach y Saltmouth no admite relleno ni pilares de vía: los trenes cruzarán por el viaducto.
+    - El plano del Valle llega hasta la costa.
+  Changes:
+    - El Valle crece hacia el este y el sur; sus bordes oeste y norte no se mueven. Las partidas viejas reciben la
+      costa donde no hay nada construido.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.0
 Date: 2026-12-18
   Features:

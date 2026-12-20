@@ -231,6 +231,30 @@ local function blocked_here(p, pos)
   return "something blocks your way at " .. fmt(pos) .. what
 end
 
+-- When the walk gives up with no room round you: what boxes you in, within 3 tiles, so you know
+-- what to mine to get out (round 8 was caught between boilers and poles and read only "you can't
+-- find a way there on foot", twice).
+local function boxed_in(p)
+  local pos = p.position
+  local near = {}
+  for _, e in pairs(p.surface.find_entities_filtered{position = pos, radius = 3}) do
+    if e.valid and e ~= p.character and not SKIP_TYPES[e.type] and e.type ~= "resource" and e.type ~= "item-entity"
+      and e.type ~= "entity-ghost" and e.type ~= "tile-ghost" then
+      near[#near + 1] = {e = e, d = dist(e.position, pos)}
+    end
+  end
+  if #near == 0 then return "" end
+  table.sort(near, function(a, b) return a.d < b.d end)
+  local parts = {}
+  for i = 1, math.min(5, #near) do
+    local e = near[i].e
+    parts[#parts + 1] = string.format("the %s at %s", e.name, fmt(e.position))
+  end
+  return "; you are boxed in at " .. fmt(pos) .. " by " .. table.concat(parts, ", ")
+    .. (#near > 5 and string.format(" (and %d more)", #near - 5) or "")
+    .. ": mine one of them (or a neighbour of it) to get out"
+end
+
 local TRAIL = {} -- where the character has walked lately (every walk adds to it): the way back out
 
 local function walker(goal, radius)
@@ -276,10 +300,11 @@ local function walker(goal, radius)
       W.ci = (W.ci or 0) + 1
       if W.cands[W.ci] then W.phase = "plan_via"; return nil end
     end
+    local boxed = not roomy(s, p.position, 1.0) and boxed_in(p) or ""
     if W.hops > 0 then
-      return "you can't find a way there on foot (you got to " .. fmt(p.position) .. ", " .. string.format("%.0f", dist(p.position, W.goal)) .. " tiles short)"
+      return "you can't find a way there on foot (you got to " .. fmt(p.position) .. ", " .. string.format("%.0f", dist(p.position, W.goal)) .. " tiles short)" .. boxed
     end
-    return "you can't find a way there on foot"
+    return "you can't find a way there on foot" .. boxed
   end
   -- Stuck in a pocket (between trees or buildings the route squeezed into): go back the way you
   -- came, to the last spot with room round it, and plan again from there with a wider berth.
@@ -739,6 +764,25 @@ function ACT.craft(a)
     local m = machines_for(rec)
     return nil, name .. " can't be made by hand: it is made in " .. (#m > 0 and table.concat(m, ", ") or ("a machine (" .. table.concat(rcats, ", ") .. ")"))
   end
+  -- "front": true crafts these first (round 8: a chest and a pump waited behind 30 green packs).
+  -- The game has no such button: like a player, the harness cancels what is queued (its
+  -- ingredients come back), queues these, and queues the rest again in the same order. What was
+  -- being crafted starts over; anything that can't be queued again (these used its ingredients)
+  -- is said.
+  local requeue
+  if a.front then
+    requeue = {}
+    for _, c in pairs(p.crafting_queue or {}) do
+      if not c.prerequisite then requeue[#requeue + 1] = {recipe = c.recipe, count = c.count} end
+    end
+    for _ = 1, 200 do
+      local q = p.crafting_queue or {}
+      local last
+      for i = #q, 1, -1 do if not q[i].prerequisite then last = q[i] break end end
+      if not last then break end
+      if not pcall(p.cancel_crafting, {index = last.index, count = last.count}) then break end
+    end
+  end
   -- what is in the queue already (crafted first: the queue goes in order)
   queued_before, ahead_before = {}, 0
   for _, c in pairs(p.crafting_queue or {}) do
@@ -747,6 +791,19 @@ function ACT.craft(a)
   end
   local started = 0
   local okc, err = pcall(function() started = p.begin_crafting{count = n, recipe = name, silent = true} end)
+  local requeue_note = ""
+  if requeue then
+    local lost = {}
+    for _, c in ipairs(requeue) do
+      local got = 0
+      pcall(function() got = p.begin_crafting{count = c.count, recipe = c.recipe, silent = true} end)
+      if got < c.count then lost[#lost + 1] = (c.count - got) .. " × " .. c.recipe end
+    end
+    if #requeue > 0 then
+      requeue_note = "; put first: what was queued before goes after it" .. (#lost > 0 and
+        (" (could not queue again, short of ingredients: " .. table.concat(lost, ", ") .. ")") or "")
+    end
+  end
   if not okc or started == 0 then
     local missing = {}
     for _, ing in pairs(rec.ingredients) do
@@ -758,7 +815,7 @@ function ACT.craft(a)
   end
   local t0 = game.tick
   if not a.wait then
-    ok(string.format("queued %d × %s%s", started, name, started < n and (" (only enough for " .. started .. ")") or ""))
+    ok(string.format("queued %d × %s%s%s", started, name, started < n and (" (only enough for " .. started .. ")") or "", requeue_note))
     return {step = function() return true end}
   end
   -- wait for these crafts only: the queue is crafted in order, so they are done once the crafts
@@ -769,9 +826,9 @@ function ACT.craft(a)
   return {step = function()
     if W.done >= W.want or p.crafting_queue_size == 0 then
       for i, w in pairs(crafted_watch) do if w == W then table.remove(crafted_watch, i) break end end
-      ok(string.format("crafted %d × %s (%.0f s)%s%s", started, name, (game.tick - t0) / 60,
+      ok(string.format("crafted %d × %s (%.0f s)%s%s%s", started, name, (game.tick - t0) / 60,
         started < n and (", only enough for " .. started) or "",
-        W.ahead > 0 and string.format("; the %d crafts queued before them came first", W.ahead) or ""))
+        W.ahead > 0 and string.format("; the %d crafts queued before them came first", W.ahead) or "", requeue_note))
       return true
     end
   end}
@@ -1114,6 +1171,17 @@ function ACT.insert(a)
       local okq, slot, held = pcall(slot_for, e, item, a.slot and target or nil)
       if not okq then slot = nil end
       if slot then
+        -- a fuel slot holding another fuel is not full: it takes one kind at a time (round 8 read
+        -- "its fuel slot is full" putting wood into a drill with 5 coal in it)
+        local same = false
+        for part in (held or ""):gmatch("[^,]+") do
+          if part:match("^%s*%d+ (.+)$") == item then same = true end
+        end
+        if slot == "fuel slot" and held ~= "" and not same then
+          warn(string.format("the %s at %s holds another fuel (%s): its fuel slot takes one kind at a time, so %s doesn't go in. Put in more of what it holds, or take that out first; you put nothing in",
+            e.name, fmt(e.position), held, item))
+          return true
+        end
         warn(string.format("the %s at %s has no room for %s: its %s is full%s; you put nothing in", e.name, fmt(e.position),
           item, slot, held ~= "" and (" (it holds " .. held .. ")") or ""))
         return true

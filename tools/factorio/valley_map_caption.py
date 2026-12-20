@@ -34,9 +34,13 @@ Water: a long inlet comes down from the north between Ermita Head and the east, 
 "Ermita Sound" (written on the water); a big bay fills the south-west below Ermita Head; another
 inlet reaches up from the south in the middle; open sea fills the north-east, with a few small
 islands.
-East half: CWM DORAN, land beyond Ermita Sound. Grindle Row (a row of small black squares: houses)
+Middle: CWM DORAN, land beyond Ermita Sound. Grindle Row (a row of small black squares: houses)
 sits on its north shore where the dashed line lands; a small inlet bites into it in the middle;
-Maestro Pit and Hollow Cross Junction are small squares to the south-east."""
+Maestro Pit and Hollow Cross Junction are small squares to the south-east. The land runs on south
+from there, long and ragged, to the bottom edge, with more land across a channel to its east.
+East: a wide sea with small islands, and beyond it coasts with no names on them: a broad headland
+in the south-east with a small round island off its east shore, a promontory reaching out of the
+east edge above it, and more land along the north-east corner."""
 
 
 def _art():

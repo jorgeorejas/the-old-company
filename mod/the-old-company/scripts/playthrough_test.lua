@@ -1,4 +1,4 @@
--- Playthrough of acts I and II with a real player, for `factorio --test-scenario
+-- Playthrough of acts I and II, the way into act III, its oil and its ore staithe, with a real player, for `factorio --test-scenario
 -- the-old-company-tests/playthrough` (headless; tools/factorio/e2e_playthrough.py runs it).
 -- Only loaded in that scenario, which runs the real game: no debug kit, 10-minute radio gaps.
 --
@@ -14,7 +14,11 @@
 -- Log lines are for the test runner: plain English, not locale.
 local M = {}
 local G = require("scripts.guide")
+local LA2 = require("layout-act2")
 local LAYOUT_RUIN = require("scripts.lib").find_ruin
+local lib = require("scripts.lib")
+local L3 = require("layout-act3")
+local L4 = require("layout-act4")
 
 local api
 local results = {}
@@ -310,6 +314,17 @@ local function research(tech)
   end
   list[#list + 1] = step_research(tech)
   return list
+end
+
+-- a step built when it starts (its numbers read the inventory then), rebuilt each time it runs
+local function lazy(make)
+  local f
+  return function()
+    f = f or make()
+    local r = f()
+    if r then f = nil end
+    return r
+  end
 end
 
 local BOOT = {}
@@ -1020,9 +1035,26 @@ steps = {
     return storage.sig.ruins["hollow-cross"].run == nil
   end, 5, function() return "" end),
   -- 0.9.8: once the villages have the Trust, the notice board is pinned on the map
+  -- 0.10.1: the bridge costs 4,000 and stage 3 pays half a unit: keep Grindle Row stocked by hand
+  -- until the villages have the Trust (what a player on foot does)
+  function()
+    local cost = LA2.south.bridge.cost
+    if (storage.act2.trust or 0) >= cost then return true end
+    if t_step == 0 then t_step = game.tick end
+    if game.tick - t_step > 90 * 3600 then rec("the villages earn the bridge's Trust", false, "trust " .. math.floor(storage.act2.trust or 0)) return "stop" end
+    if game.tick < (data.next_top or 0) then return end
+    data.next_top = game.tick + 5 * 3600
+    local v = storage.act2.village
+    local back = player().position
+    go(v.depot.position.x, v.depot.position.y + 3)
+    local need = 400 - v.depot.get_inventory(defines.inventory.chest).get_item_count("coal")
+    if need > 0 then mine("coal", need) hand(v.depot, "coal", need) end
+    if have("stone-brick") > 0 then hand(v.depot, "stone-brick", have("stone-brick")) end
+    go(back.x, back.y)
+  end,
   until_("the notice board is pinned once the villages have the Trust for the bridge", function()
     local st = storage.act2.works["emsbach-bridge"]
-    return (storage.act2.trust or 0) >= 1500 and st.pin and st.pin.valid
+    return (storage.act2.trust or 0) >= LA2.south.bridge.cost and st.pin and st.pin.valid
   end, 5, function() return "trust " .. math.floor(storage.act2.trust or 0) end),
   function()
     local p = player()
@@ -1081,6 +1113,60 @@ steps = {
     pcall(function() l = T.box.custom_status.label end)
     return "runs " .. T.runs .. " fails " .. T.fails .. " " .. serpent.line(l)
   end),
+  -- 0.11.0, ACT III · the entry: the Maestro is awake, so the estuary viaduct is rebuilt and
+  -- Halfway Loop's tests start; crossing it is m27 and the act III goals; Halfway Loop's signal
+  -- box tells its failed test; back on the Valley side the act II goal shows again
+  until_("act III opens with the Maestro: the viaduct is rebuilt to a buffer short of Halfway Loop", function()
+    local a, H = storage.act3, storage.sig.ruins["halfway-loop"]
+    return a and a.opened and a.viaduct_rails == 24 and #(a.buffer or {}) == 3 and H and not H.held
+  end, 10, function()
+    local a, H = storage.act3 or {}, storage.sig.ruins["halfway-loop"] or {}
+    return "opened " .. tostring(a.opened) .. " rails " .. tostring(a.viaduct_rails) .. " held " .. tostring(H.held)
+  end),
+  function()
+    go(1712, 849)
+    return true
+  end,
+  until_("across the viaduct: m27, and the act III goals take the window with Halfway Loop next", function()
+    local f = player().gui.screen.toc_goals
+    local c = f and f.valid and f.head.count.caption
+    local P = storage.goals.players[player().index] or {}
+    return storage.act3.entered and (storage.radio.queued.m27 or storage.radio.sent.m27)
+      and type(c) == "table" and c[1] == "toc-goals.count-a3" and tonumber(c[2]) == 1 and P.a3 == 2
+  end, 30, function()
+    local f = player().gui.screen.toc_goals
+    local P = storage.goals.players[player().index] or {}
+    return "entered " .. tostring(storage.act3.entered) .. " count " .. serpent.line(f and f.valid and f.head.count.caption)
+      .. " goal " .. tostring(P.a3)
+  end),
+  function()
+    local H = storage.sig.ruins["halfway-loop"]
+    go(H.box.position.x, H.box.position.y + 4)
+    return true
+  end,
+  until_("Halfway Loop: the Company's signals fail a test, the box tells it in player words", function()
+    local H = storage.sig.ruins["halfway-loop"]
+    local l
+    pcall(function() l = H.box.custom_status.label end)
+    local found = {}
+    local function walk(t) if type(t) ~= "table" then return end
+      if type(t[1]) == "string" then found[t[1]] = (found[t[1]] or 0) + 1 end
+      for k = 2, #t do walk(t[k]) end end
+    walk(l)
+    return H.fails >= 1 and found["toc-sig.report"] and found["toc-sig.train"] and found["toc-sig.hover-levers"]
+  end, 400, function()
+    local H = storage.sig.ruins["halfway-loop"]
+    return "runs " .. H.runs .. " fails " .. H.fails .. " last " .. tostring(H.last_fail)
+  end),
+  function()
+    go(1500, 880)
+    return true
+  end,
+  until_("back on the Valley side the act II goal shows again", function()
+    local f = player().gui.screen.toc_goals
+    local c = f and f.valid and f.head.count.caption
+    return type(c) == "table" and c[1] ~= "toc-goals.count-a3"
+  end, 10, function() return "" end),
   function()
     local ids = {}
     for _, l in ipairs(storage.radio.log) do ids[#ids + 1] = l.id end
@@ -1105,6 +1191,294 @@ steps = {
     return true
   end,
 }
+
+local OIL = {
+  -- 0.11.1, ACT III · the oil (slice 9): the Ebbwater Wells. Oil gathering in the labs, a
+  -- pumpjack handcrafted from smelted steel, then on the marsh a power plant of the player's own
+  -- (the Company's poles are dead) on the nearest pool, poles to the empty footing and the
+  -- pumpjack on it. The still runs full and the wells wake; the pumpjack's first crude researches
+  -- Oil processing by its own trigger.
+  function()
+    local W = R("ebbwater-wells")
+    local g = player().force.technologies["oil-gathering"]
+    rec("the Ebbwater Wells stand on the marsh, asleep, the still short of crude", W.built and W.state == "dormant"
+      and W.still and W.still.valid and W.still.custom_status ~= nil and not g.researched,
+      tostring(W.state) .. " " .. serpent.line(W.still and W.still.valid and W.still.custom_status and W.still.custom_status.label))
+    return W.built and true or "stop"
+  end,
+  lazy(function() return step_smelt("iron-ore", "iron-plate", have("iron-plate") + 120, "iron for the pumpjack and the marsh plant") end),
+  lazy(function() return step_smelt("copper-ore", "copper-plate", have("copper-plate") + 20, "copper for the pumpjack's circuits") end),
+  lazy(function() return step_smelt("iron-plate", "steel-plate", have("steel-plate") + 5, "steel for the pumpjack") end),
+  step_craft("pumpjack", 1),
+  step_craft("offshore-pump", 1), step_craft("boiler", 1), step_craft("steam-engine", 1),
+  function()
+    -- wood for the marsh poles: chop trees on the coast, near the wells
+    local gap, got = L3.wells.gap, 0
+    for _, tr in pairs(surface().find_entities_filtered{type = "tree", position = gap, radius = 150, limit = 40}) do
+      if have("wood") >= 10 then break end
+      player().teleport(surface().find_non_colliding_position("character", tr.position, 6, 0.5) or tr.position)
+      if player().mine_entity(tr, false) then got = got + 1 end
+    end
+    rec("chop trees on the coast for the marsh poles", have("wood") >= 8, have("wood") .. " wood from " .. got .. " trees")
+    return have("wood") >= 8 and true or "stop"
+  end,
+  step_craft("small-electric-pole", 8), -- 16 poles
+  function()
+    -- the marsh plant: the nearest pool to the footing that takes an offshore pump
+    local s, P = surface(), data.marsh or {}
+    data.marsh = P
+    local gap = L3.wells.gap
+    if have("coal") < 60 then mine("coal", 100) end
+    if P.pump and not P.pump.valid then P.pump = nil end
+    if not P.pump then
+      local water = s.find_tiles_filtered{position = gap, radius = 90, collision_mask = "water_tile", limit = 3000}
+      table.sort(water, function(a, b)
+        return (a.position.x - gap.x) ^ 2 + (a.position.y - gap.y) ^ 2 < (b.position.x - gap.x) ^ 2 + (b.position.y - gap.y) ^ 2 end)
+      for i = 1, math.min(#water, 600), 3 do
+        P.pump = place_near("offshore-pump", water[i].position.x, water[i].position.y, 2)
+        if P.pump then break end
+      end
+      if not P.pump then rec("marsh power plant", false, "no pool takes an offshore pump") return "stop" end
+      return
+    end
+    local function fluid(e, f) local ok, n = pcall(e.get_fluid_count, f) return ok and n or 0 end
+    local function first(name, around, r, test)
+      for d = 1, r do for dx = -d, d do for dy = -d, d do
+        if math.max(math.abs(dx), math.abs(dy)) == d then
+          for _, dir in ipairs(DIR4) do
+            local pos = {around.x + dx, around.y + dy}
+            local key = name .. "@" .. pos[1] .. "," .. pos[2] .. "," .. dir
+            P.bad = P.bad or {}
+            if not P.bad[key] and s.can_place_entity{name = name, position = pos, direction = dir, force = "player", build_check_type = defines.build_check_type.manual} then
+              P.bad[key] = true
+              player().teleport(s.find_non_colliding_position("character", {pos[1], pos[2] + 6}, 4, 0.5) or pos)
+              local e = build(name, pos[1], pos[2], dir)
+              if e and e.valid then
+                if name == "boiler" then hand(e, "coal", 50, defines.inventory.fuel) end
+                -- a fluid box fills on the next tick: look once the game has moved on
+                P.check = {e = e, test = test, at = game.tick + 60}
+                return e
+              end
+            end
+          end
+        end
+      end end end
+    end
+    if P.check then
+      if game.tick < P.check.at then return end
+      local c = P.check
+      P.check = nil
+      if not (c.e and c.e.valid) then
+        log("TOC-PLAY note marsh plant: the piece just built is gone")
+        return
+      end
+      if c.test(c.e) then
+        if c.e.name == "boiler" then P.boiler = c.e else P.engine = c.e end
+      else
+        P.tried = (P.tried or 0) + 1
+        player().mine_entity(c.e, true)
+        if P.tried > 200 then rec("marsh power plant", false, "no spot for the " .. c.e.name) return "stop" end
+      end
+      return
+    end
+    if not P.boiler then
+      if not first("boiler", P.pump.position, 4, function(e) return fluid(e, "water") > 0 end) then
+        rec("marsh power plant", false, "no boiler spot by the pump") return "stop"
+      end
+      return
+    end
+    if not P.engine then
+      if not first("steam-engine", P.boiler.position, 5, function(e) return fluid(e, "steam") > 0 end) then
+        rec("marsh power plant", false, "no engine spot by the boiler") return "stop"
+      end
+      return
+    end
+    rec("marsh power plant: offshore pump on a marsh pool, boiler, steam engine", true,
+      string.format("pump at %.0f,%.0f, %.0f tiles from the footing", P.pump.position.x, P.pump.position.y, lib.dist(P.pump.position, gap)))
+    return true
+  end,
+  function()
+    -- poles from the engine to the footing, then the pumpjack on it (any way round: the ring of
+    -- Company pipe round the footing meets its outlet)
+    local P, gap = data.marsh, L3.wells.gap
+    local net = P.engine.electric_network_id
+    -- the first pole on the engine (its supply area has to cover it), then one every 6 tiles
+    local last = place_near("small-electric-pole", P.engine.position.x, P.engine.position.y, 4,
+      function(e) return e.electric_network_id and e.electric_network_id == P.engine.electric_network_id end)
+    if not last then rec("poles to the footing", false, "no pole reaches the engine") return "stop" end
+    net = last.electric_network_id
+    for i = 1, 20 do
+      local d = lib.dist(last.position, gap)
+      if d < 5 then break end
+      local k = math.min(1, 6 / d)
+      local tx, ty = last.position.x + (gap.x - last.position.x) * k, last.position.y + (gap.y - last.position.y) * k
+      local pole = place_near("small-electric-pole", math.floor(tx) + 0.5, math.floor(ty) + 0.5, 3,
+        function(e) return e.electric_network_id == net and lib.dist(e.position, gap) >= 2.6 end)
+      if not pole then rec("poles to the footing", false, "stuck at " .. last.position.x .. "," .. last.position.y) return "stop" end
+      last = pole
+    end
+    go(gap.x, gap.y + 5)
+    local pj = build("pumpjack", gap.x, gap.y, defines.direction.east)
+    rec("a pumpjack on the empty footing, on the player's own power", pj ~= nil and pj.valid and pj.electric_network_id == net,
+      pj and pj.valid and ("network " .. tostring(pj.electric_network_id) .. " / " .. tostring(net)) or "not built")
+    data.pumpjack = pj
+    return pj and true or "stop"
+  end,
+  until_("the still runs full and the Ebbwater Wells wake", function()
+    if game.tick % 600 == 0 then
+      local b = data.marsh.boiler
+      if b and b.valid and b.get_fuel_inventory().get_item_count("coal") < 10 then
+        go(b.position.x, b.position.y + 3)
+        hand(b, "coal", 30, defines.inventory.fuel)
+      end
+    end
+    return R("ebbwater-wells").state == "awake"
+  end, 300, function()
+    local W = R("ebbwater-wells")
+    return tostring(W.state) .. " " .. serpent.line(W.still and W.still.valid and W.still.custom_status and W.still.custom_status.label)
+  end),
+  function()
+    local f = player().force
+    local W = R("ebbwater-wells")
+    local lit = 0
+    for _, l in pairs(W.lamps or {}) do if l.valid and l.name == "toc-gas-lamp" then lit = lit + 1 end end
+    local heard = storage.radio.queued.xW or storage.radio.sent.xW
+    rec("wells awake: patent Marsh wells, xW, Ebbwater's gas lamps, Oil processing by the pumpjack's crude",
+      f.technologies["toc-patent-marsh-wells"].researched and heard and lit == 3 and f.technologies["oil-processing"].researched,
+      string.format("patent %s, xW %s, lamps %d, oil processing %s", tostring(f.technologies["toc-patent-marsh-wells"].researched),
+        tostring(heard), lit, tostring(f.technologies["oil-processing"].researched)))
+    go(1500, 880)
+    return true
+  end,
+}
+
+-- 0.11.2, ACT III · the close (slice 10): the ore staithe. Found on foot (its key shows), the
+-- tide gauge wired to the tipple with a green wire and the last pole of the Company's telegraph
+-- taken down (the clock's wire goes with it); then iron ore carried into the bunkers by hand
+-- (mined by hand, counted) until three colliers sail full with nothing spilled. Then Thornfell,
+-- seen from the coast (m31).
+local CLOSE = {
+  function()
+    local S = R("staithe")
+    local L = L3.staithe
+    go(L.centre.x, L.centre.y)
+    rec("the ore staithe stands asleep in Saltmouth, its tipple on the Company clock", S.built and S.state == "dormant"
+      and S.tipple and S.tipple.valid and S.clock and S.clock.valid, tostring(S.state))
+    return S.built and true or "stop"
+  end,
+  until_("the Production science pack key shows once the staithe is found", function()
+    return storage.keys and storage.keys.shown and storage.keys.shown["production-science-pack"] ~= nil
+  end, 30, function() return tostring(R("staithe").discovered_tick) end),
+  -- a green wire in hand, dragged from the gauge (this tick) to the tipple (the next): the
+  -- player's own input action, so the game itself says whether a player can wire the Company's
+  -- locked pieces
+  function()
+    local S, p = R("staithe"), player()
+    go(S.gauge.position.x, S.gauge.position.y + 3)
+    p.clear_cursor()
+    p.cursor_stack.set_stack{name = "green-wire", count = 1}
+    p.update_selected_entity(S.gauge.position)
+    data.drag1 = p.drag_wire{position = S.gauge.position}
+    return true
+  end,
+  function()
+    local S, p = R("staithe"), player()
+    local green = defines.wire_connector_id.circuit_green
+    p.update_selected_entity(S.tipple.position)
+    local d2 = p.drag_wire{position = S.tipple.position}
+    p.clear_cursor()
+    local ok = false
+    for _, w in pairs(S.tipple.get_wire_connector(green, true).connections) do
+      if w.target.owner == S.gauge then ok = true end
+    end
+    if not ok then log(("[toc playthrough] drag_wire gauge %s, tipple %s: not joined; cursor %s, drag target %s"):format(tostring(data.drag1), tostring(d2),
+      tostring(p.cursor_stack.valid_for_read and p.cursor_stack.name), tostring(p.drag_target and p.drag_target.target_entity and p.drag_target.target_entity.name))) end
+    local last = S.poles[#S.poles]
+    go(last.position.x + 2, last.position.y)
+    local mined = last.valid and last.minable and player().mine_entity(last, false)
+    local red = S.tipple.get_circuit_network(defines.wire_connector_id.circuit_red)
+    rec("a green wire from the tide gauge to the tipple, the last Company pole taken down", ok and mined and red == nil,
+      string.format("wire %s, pole mined %s, clock still on the red wire %s", tostring(ok), tostring(mined), tostring(red ~= nil)))
+    data.staithe_t0 = game.tick
+    return (ok and mined) and true or "stop"
+  end,
+  until_("three colliers sail full with nothing spilled: the ore staithe wakes", function()
+    local S = R("staithe")
+    if game.tick % 1800 == 0 then
+      -- top the bunkers up by hand: ore mined by hand (counted), carried into each bunker
+      for _, b in pairs(S.bunkers or {}) do
+        if b.valid then
+          local room = 1000 - b.get_inventory(defines.inventory.chest).get_item_count("iron-ore")
+          if room > 0 then
+            mine("iron-ore", room - have("iron-ore") > 0 and room - have("iron-ore") or 0)
+            go(b.position.x, b.position.y + 3)
+            hand(b, "iron-ore", room)
+          end
+        end
+      end
+    end
+    return S.state == "awake"
+  end, 30 * 60, function()
+    local S = R("staithe")
+    return string.format("%s, %d full in a row, %d colliers, %d spilled, %d min", tostring(S.state), S.streak or 0, S.ships or 0,
+      math.floor(S.spilled_total or 0), (game.tick - (data.staithe_t0 or game.tick)) / 3600)
+  end),
+  function()
+    local f, S = player().force, R("staithe")
+    local B = L3.staithe.bar_rail
+    local rails = surface().count_entities_filtered{type = "straight-rail", area = {{B.x - 1, B.y1 - 1}, {B.x + 1, B.y2 + 1}}}
+    local heard = storage.radio.queued.m35 or storage.radio.sent.m35
+    rec("staithe awake: the Production science pack back, m35, the Company's line along the bar laid",
+      f.technologies["production-science-pack"].researched and heard and rails > 50,
+      string.format("production science pack %s, m35 %s, %d rails on the bar, %d min on the tide",
+        tostring(f.technologies["production-science-pack"].researched), tostring(heard), rails,
+        (game.tick - (data.staithe_t0 or game.tick)) / 3600))
+    go(2150, 1110)
+    return true
+  end,
+  until_("Thornfell seen from the coast: m31", function()
+    return storage.radio.queued.m31 or storage.radio.sent.m31
+  end, 10, function() return tostring(storage.act3.thornfell_seen) end),
+  -- the gate m35 says is open: its line through the wall is clear, and walking in through it
+  -- ticks off the act IV goal of this version
+  function()
+    local G = L4.gate
+    local y = (G.y1 + G.y2) / 2 + 0.5
+    local blocking = surface().count_entities_filtered{area = {{G.x - 6, G.y1}, {G.x + 6, G.y2 + 1}},
+      type = {"wall", "gate", "tree", "simple-entity", "cliff"}}
+    local wet = 0
+    for x = G.x - 6, G.x + 6 do
+      if surface().get_tile(x, y).collides_with("player") then wet = wet + 1 end
+    end
+    data.gate_clear = blocking == 0 and wet == 0
+    rec("Number One's gate open: nothing in its way and dry ground through it", data.gate_clear,
+      string.format("%d walls or trees in the gateway, %d tiles a player can't walk", blocking, wet))
+    go(G.x - 4, y)
+    return true
+  end,
+  until_("walking in through the gate ticks off \"Go into Number One Works\"", function()
+    local G = L4.gate
+    if game.tick % 60 == 0 then go(G.x + 4, (G.y1 + G.y2) / 2 + 0.5) end
+    return storage.act4 and storage.act4.entered ~= nil
+  end, 10, function() return serpent.line({open = storage.act4 and storage.act4.gate_open, at = player().position}) end),
+  -- back across the viaduct, where the summary reads the act II goals
+  function() go(1500, 880) return true end,
+}
+
+-- 0.11.1: the oil steps run after the act III entry, before the summary (the last step)
+local SUMMARY = table.remove(steps)
+OIL = (function()
+  local out = {OIL[1]}
+  out[#out + 1] = lazy(function() return step_smelt("iron-ore", "iron-plate", have("iron-plate") + 1200, "iron for Oil gathering") end)
+  out[#out + 1] = lazy(function() return step_smelt("copper-ore", "copper-plate", have("copper-plate") + 300, "copper for Oil gathering") end)
+  for _, f in ipairs(research("oil-gathering")) do out[#out + 1] = f end
+  for i = 2, #OIL do out[#out + 1] = OIL[i] end
+  return out
+end)()
+for _, f in ipairs(OIL) do steps[#steps + 1] = f end
+-- 0.11.2: the close after the oil
+for _, f in ipairs(CLOSE) do steps[#steps + 1] = f end
+steps[#steps + 1] = SUMMARY
 
 function M.start(a)
   api = a

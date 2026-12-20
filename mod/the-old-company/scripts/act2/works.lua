@@ -3,19 +3,28 @@
 -- Walk up to it and a small window says what the work is, what it costs in Trust (shared by
 -- every village) and how much the villages have. "Ask the villages" spends the Trust and a
 -- crew rebuilds the work in about a minute. Trust is never traded for items.
--- Act II has one work: the old line's bridge across the Kessick channel to Emsbach.
+-- Act II has one work: the old line's bridge across the Kessick channel to Emsbach. Act III adds
+-- the Thornfell causeway (slice 10, v0.11.2; apuesta, 18 Dec 2026, Claude, docs/acto3.md): 1,000
+-- Trust, its board on the Saint Orrin side, asked only once the coast is open (`coast`); rebuilt,
+-- Thornfell can be lived in again.
 local lib = require("scripts.lib")
 local L = require("layout-act2")
+local L3 = require("layout-act3")
 local terrain = require("scripts.act2.terrain")
+local terrain3 = require("scripts.act3.terrain")
 local village = require("scripts.act2.village")
 
 local W = {}
 
 local BR = L.south.bridge
+local TC = L3.thornfell_causeway
 local WORKS = {
   {id = BR.id, cost = BR.cost, board = BR.board, label = BR.label, seconds = 60,
     name = "toc-works.emsbach-bridge", text = "toc-works.emsbach-bridge-text",
-    from = BR.from, to = BR.to, done_msg = "xB"},
+    from = BR.from, to = BR.to, done_msg = "xB", restore = terrain.restore_bridge},
+  {id = TC.id, cost = TC.cost, board = TC.board, label = {x = (TC.from.x + TC.to.x) / 2, y = TC.from.y - 8}, seconds = 60,
+    name = "toc-works.thornfell-causeway", text = "toc-works.thornfell-causeway-text",
+    from = TC.from, to = TC.to, restore = terrain3.restore_causeway, coast = true},
 }
 W.WORKS = WORKS
 local BY_ID = {}
@@ -81,7 +90,10 @@ local function open(player, w)
   local trust = village.trust()
   local price = f.toc_works_price
   local btn = f.toc_works_ask
-  if st.state == "broken" then
+  if st.state == "broken" and w.coast and not village.coast_open() then
+    price.caption = {"toc-works.waiting-line"}
+    btn.visible = false
+  elseif st.state == "broken" then
     price.caption = {"toc-works.price", w.cost, trust}
     btn.visible = true
     btn.enabled = trust >= w.cost
@@ -104,6 +116,7 @@ function W.ask(id)
   local w = BY_ID[id]
   local st = w and state(id)
   if not st or st.state ~= "broken" then return false end
+  if w.coast and not village.coast_open() then return false end
   if village.trust() < w.cost then return false end
   village.add_trust(-w.cost)
   st.state = "building"
@@ -128,13 +141,14 @@ end
 
 local function finish(w, st)
   local surface = lib.surface()
-  st.tiles = terrain.restore_bridge(surface)
+  st.tiles = w.restore(surface)
   st.rails = lay_rails(surface, w)
   st.state = "done"
   st.done_at = game.tick
   if st.text then pcall(function() st.text.text = {w.name} end) end
-  lib.enqueue(w.done_msg)
+  if w.done_msg then lib.enqueue(w.done_msg) end
   lib.note({"toc-works.finished", {w.name}})
+  for _, d in ipairs(village.DEFS) do village.refresh_status(d.id) end
   lib.siren()
 end
 
@@ -175,7 +189,7 @@ function W.pin_boards()
   local force = game.forces["player"]
   for _, w in ipairs(WORKS) do
     local st = state(w.id)
-    if st.state == "broken" and village.trust() >= w.cost then
+    if st.state == "broken" and village.trust() >= w.cost and not (w.coast and not village.coast_open()) then
       if not (st.pin and st.pin.valid) then
         local at = {w.board.x + 0.5, w.board.y + 0.5}
         pcall(force.chart, surface, {{at[1] - 16, at[2] - 16}, {at[1] + 16, at[2] + 16}})

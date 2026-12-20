@@ -6,6 +6,9 @@
 --  * A village's goods shed with none of a good it has been getting, for 5 minutes.
 --  * Research that has not moved for 10 minutes (labs short of packs or power), or no research
 --    for 10 minutes while the player carries science packs.
+--  * The player's power (0.10.1): boilers out of fuel or water, steam engines with no steam,
+--    and machines running slow for want of power (round 8: a veteran's base went dark twice and
+--    nothing said so; he lost 8 minutes of science before he noticed).
 -- Checked every 10 s, cheaply. Off with the per-player setting toc-reminders.
 -- Words: locale/*/ui.cfg, section [toc-remind].
 local lib = require("scripts.lib")
@@ -127,6 +130,7 @@ local function check_fuel(s, surface)
   s.fuel_n = (s.fuel_n or 0) + 1
   if s.fuel_n < M.FUEL_EVERY then return end
   s.fuel_n = 0
+  if M.check_power then pcall(M.check_power, s, surface) end
   s.fuelled = s.fuelled or {} -- unit_number -> true (had fuel) or "said"
   local ok, list = pcall(surface.find_entities_filtered, {type = "mining-drill", force = "player"})
   if not ok then return end
@@ -158,6 +162,106 @@ end
 M.check_fuel = check_fuel
 
 ---------------------------------------------------------------------------
+-- The player's power (apuesta, 18 Dec 2026, Claude, after blind round 8: the veteran's base
+-- power died twice, once with the coal under the boilers' drills mined out and once with
+-- electric inserters feeding the boilers, and nothing said so). Looked at once a minute, with
+-- the fuel check: boilers that had worked and now have no fuel or no water, steam engines that
+-- had worked and now have no steam, and machines running slow or stopped for want of power
+-- while the steam engines run flat out. Each said once, naming where, until it works again.
+---------------------------------------------------------------------------
+M.SHORT_MIN = 3 -- machines short of power before the note (one may just be starting up)
+local CONSUMERS = {"lab", "assembling-machine", "mining-drill", "inserter", "furnace", "pump", "radar", "roboport"}
+
+local function first_where(list)
+  return list[1] and list[1].position
+end
+
+local function check_power(s, surface)
+  s.power = s.power or {boilers = {}, engines = {}}
+  local P = s.power
+  local okb, boilers = pcall(surface.find_entities_filtered, {type = "boiler", force = "player"})
+  local okg, engines = pcall(surface.find_entities_filtered, {type = "generator", force = "player"})
+  if not (okb and okg) then return end
+  local fuel, water, steam, seen = {}, {}, {}, {}
+  for _, b in pairs(boilers) do
+    local k = b.unit_number
+    seen[k] = true
+    local st = b.status
+    local bad = (st == defines.entity_status.no_fuel and "fuel") or (st == defines.entity_status.no_input_fluid and "water") or nil
+    if not bad then
+      if P.boilers[k] == "said" then each_player(function(player) pcall(player.remove_alert, {entity = b}) end) end
+      if st == defines.entity_status.working or st == defines.entity_status.output_full then P.boilers[k] = true end
+    elseif P.boilers[k] == true then
+      P.boilers[k] = "said"
+      if bad == "fuel" then fuel[#fuel + 1] = b else water[#water + 1] = b end
+    end
+  end
+  for _, g in pairs(engines) do
+    local k = g.unit_number
+    seen[k] = true
+    local st = g.status
+    if st ~= defines.entity_status.no_input_fluid then
+      if P.engines[k] == "said" then each_player(function(player) pcall(player.remove_alert, {entity = g}) end) end
+      if st == defines.entity_status.working then P.engines[k] = true end
+    elseif P.engines[k] == true then
+      P.engines[k] = "said"
+      steam[#steam + 1] = g
+    end
+  end
+  for k in pairs(P.boilers) do if not seen[k] then P.boilers[k] = nil end end
+  for k in pairs(P.engines) do if not seen[k] then P.engines[k] = nil end end
+  -- engines starved because their boilers went out: one note, about the boilers
+  local said_boilers = #fuel + #water > 0
+  if #fuel > 0 then
+    each_player(function(player)
+      local at = first_where(fuel)
+      note(player, {"toc-remind.power-fuel", #fuel, where(player, at), gps(at)})
+      for i = 1, math.min(#fuel, MAX_ALERTS) do
+        pcall(player.add_custom_alert, fuel[i], {type = "item", name = "coal"}, {"toc-remind.alert-power"}, true)
+      end
+    end)
+  end
+  if #water > 0 then
+    each_player(function(player)
+      local at = first_where(water)
+      note(player, {"toc-remind.power-water", #water, where(player, at), gps(at)})
+      for i = 1, math.min(#water, MAX_ALERTS) do
+        pcall(player.add_custom_alert, water[i], {type = "fluid", name = "water"}, {"toc-remind.alert-power"}, true)
+      end
+    end)
+  end
+  if #steam > 0 and not said_boilers then
+    each_player(function(player)
+      local at = first_where(steam)
+      note(player, {"toc-remind.power-steam", #steam, where(player, at), gps(at)})
+      for i = 1, math.min(#steam, MAX_ALERTS) do
+        pcall(player.add_custom_alert, steam[i], {type = "fluid", name = "steam"}, {"toc-remind.alert-power"}, true)
+      end
+    end)
+  end
+  -- short of power: machines slow or stopped for want of it, on networks with power at all
+  if #engines == 0 then P.short = nil return end
+  local okc, list = pcall(surface.find_entities_filtered, {type = CONSUMERS, force = "player"})
+  if not okc then return end
+  local short = {}
+  for _, e in pairs(list) do
+    local st = e.status
+    if st == defines.entity_status.low_power then short[#short + 1] = e end
+  end
+  if #short < M.SHORT_MIN then
+    P.short = nil
+    return
+  end
+  if P.short then return end
+  P.short = true
+  each_player(function(player)
+    local at = first_where(short)
+    note(player, {"toc-remind.power-short", #short, where(player, at), gps(at)})
+  end)
+end
+M.check_power = check_power
+
+---------------------------------------------------------------------------
 -- A village's shed empty of a good it has been getting
 ---------------------------------------------------------------------------
 local function check_villages(s)
@@ -165,7 +269,7 @@ local function check_villages(s)
     local v = village.state(d.id)
     if v.built and v.depot and v.depot.valid then
       local inv = v.depot.get_inventory(defines.inventory.chest)
-      for _, g in ipairs(village.STAGES[v.stage].goods) do
+      for _, g in ipairs(village.stage_of(d.id, v.stage).goods) do
         local k = d.id .. "/" .. g
         local ok, n = pcall(function() return inv.get_item_count(g) end)
         n = ok and n or 0

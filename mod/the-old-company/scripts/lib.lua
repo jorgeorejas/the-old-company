@@ -2,6 +2,11 @@
 local layout = require("layout")
 local MESSAGES = require("scripts.radio-messages")
 local L2 = require("layout-act2")
+local L3 = require("layout-act3")
+local L4 = require("layout-act4")
+-- the shared mod button row (Informatron and other mods), where the radio's button sits
+local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
+if not ok_mod_gui then mod_gui = nil end
 
 local lib = {}
 lib.SURFACE = "toc-valley"
@@ -110,6 +115,24 @@ function lib.connect_poles(a, b)
     local cb = b.get_wire_connector(defines.wire_connector_id.pole_copper, true)
     ca.connect_to(cb, false)
   end)
+end
+
+-- Company pipes along an axis-aligned polyline of tile centres ({{x, y}, ...}), locked; returns them.
+function lib.pipe_line(surface, pts, out)
+  out = out or {}
+  local function put(x, y)
+    local e = lib.make(surface, "pipe", {x, y})
+    if e then lib.lock(e); out[#out + 1] = e end
+  end
+  if #pts == 1 then put(pts[1][1], pts[1][2]) return out end
+  for i = 1, #pts - 1 do
+    local a, b = pts[i], pts[i + 1]
+    local dx = b[1] > a[1] and 1 or (b[1] < a[1] and -1 or 0)
+    local dy = b[2] > a[2] and 1 or (b[2] < a[2] and -1 or 0)
+    local n = math.max(math.abs(b[1] - a[1]), math.abs(b[2] - a[2]))
+    for k = (i == 1 and 0 or 1), n do put(a[1] + dx * k, a[2] + dy * k) end
+  end
+  return out
 end
 
 function lib.lock(e)
@@ -345,6 +368,26 @@ local function add_el(parent, spec)
 end
 lib.add_el = add_el
 
+-- The radio's header: "RELAY 7 · recording" until m28, then "RELAY 7 · LIVE" with a red dot,
+-- and never back (act III's turn, docs/acto3.md).
+function lib.radio_title()
+  if storage.radio and storage.radio.live then return {"toc-ui.radio-title-live"} end
+  return {"toc-ui.radio-title"}
+end
+
+function lib.set_live()
+  local R = storage.radio
+  if not R then return end
+  R.live = true
+  for _, player in pairs(game.players) do
+    local f = player.gui.screen.toc_radio
+    if f and f.valid and f.head and f.head.ch then pcall(function() f.head.ch.caption = lib.radio_title() end) end
+    local flow = mod_gui and mod_gui.get_button_flow(player) or player.gui.top
+    local b = flow and flow.toc_radio_toggle
+    if b and b.valid then pcall(function() b.sprite = "toc-relay-radio-live" end) end
+  end
+end
+
 function lib.radio_frame(player)
   local screen = player.gui.screen
   local f = screen.toc_radio
@@ -357,7 +400,7 @@ function lib.radio_frame(player)
   end
   f = add_el(screen, {type = "frame", name = "toc_radio", direction = "vertical"})
   local head = add_el(f, {type = "flow", name = "head", direction = "horizontal"})
-  add_el(head, {type = "label", name = "ch", caption = {"toc-ui.radio-title"}, style = "frame_title"})
+  add_el(head, {type = "label", name = "ch", caption = lib.radio_title(), style = "frame_title"})
   local drag = add_el(head, {type = "empty-widget", name = "drag", style = "draggable_space_header"})
   pcall(function()
     drag.style.horizontally_stretchable = true
@@ -412,8 +455,6 @@ end
 
 -- The radio button sits in the shared mod button row (next to Informatron and
 -- other mods), as a square sprite button with our own icon.
-local ok_mod_gui, mod_gui = pcall(require, "mod-gui")
-if not ok_mod_gui then mod_gui = nil end
 
 function lib.ensure_toggle(player)
   local top = player.gui.top
@@ -421,7 +462,8 @@ function lib.ensure_toggle(player)
   local flow = mod_gui and mod_gui.get_button_flow(player) or top
   if flow.toc_radio_toggle and flow.toc_radio_toggle.valid then return end
   add_el(flow, {
-    type = "sprite-button", name = "toc_radio_toggle", sprite = "toc-relay-radio",
+    type = "sprite-button", name = "toc_radio_toggle",
+    sprite = (storage.radio and storage.radio.live) and "toc-relay-radio-live" or "toc-relay-radio",
     style = mod_gui and mod_gui.button_style or nil,
     tooltip = {"toc-ui.radio-tooltip"},
   })
@@ -502,6 +544,37 @@ local function place_area(id)
     local b = L2.south.bridge
     return {{b.from.x - 48, b.from.y - 48}, {b.to.x + 48, b.to.y + 48}}
   end
+  -- act III (layout-act3.lua): the peninsula, the viaduct, Halfway Loop and every reserved site
+  if id == "saltmouth" then return {{L3.entry_x - 20, 760}, {2160, 1240}} end
+  if id == "viaduct" then
+    local v = L3.viaduct
+    return {{v.from.x - 40, v.from.y - 40}, {v.to.x + 40, v.to.y + 40}}
+  end
+  -- act III's close (slice 10): the Thornfell causeway, the end of the bar, and act IV's
+  -- causeway and gate as m35 charts them (docs/acto4.md «Sitios nuevos»)
+  if id == "thornfell-causeway" and L3.thornfell_causeway then
+    local c = L3.thornfell_causeway
+    return {{c.from.x - 24, c.from.y - 24}, {c.to.x + 24, c.to.y + 24}}
+  end
+  if id == "works-gate" then return around(2100, 645, 32) end
+  if L4 and id == "nocauseway" then
+    local x1, y1, x2, y2 = 1e9, 1e9, -1e9, -1e9
+    for _, p in ipairs(L4.causeway.line) do
+      x1, y1, x2, y2 = math.min(x1, p[1]), math.min(y1, p[2]), math.max(x2, p[1]), math.max(y2, p[2])
+    end
+    return {{x1 - 64, y1 - 64}, {x2 + 64, y2 + 64}}
+  end
+  if L4 and id == "gate" then return around(L4.gate.x, (L4.gate.y1 + L4.gate.y2) / 2, 32) end
+  if L3.halfway and id == L3.halfway.id then
+    local o = L3.halfway.origin
+    return {{o.x - 210, o.y - 40}, {o.x + 210, o.y + 40}}
+  end
+  for _, st in ipairs(L3.sites or {}) do
+    if st.id == id and st.land then
+      local b = st.land
+      return {{b.left_top.x - 40, b.left_top.y - 40}, {b.right_bottom.x + 40, b.right_bottom.y + 40}}
+    end
+  end
   if L2.tallymans and id == L2.tallymans.id then
     local b = L2.tallymans.box
     return {{b.left_top.x - 16, b.left_top.y - 16}, {b.right_bottom.x + 16, b.right_bottom.y + 16}}
@@ -575,6 +648,7 @@ local function deliver(id)
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
   end
   if msg.reveal then lib.reveal(msg.reveal) end
+  if msg.live then lib.set_live() end
   if lib.on_deliver then pcall(lib.on_deliver, id, msg) end
 end
 
@@ -608,7 +682,12 @@ end
 -- Hints at 10 and 20 min of being stuck (apuesta, 17 Dec 2026; were 20 and 40: both blind
 -- playtests gave up about 12 min after the start guide ended).
 lib.HINT1_MINUTES, lib.HINT2_MINUTES = 10, 20
-function lib.watch(id, centre, study_msg, hint1, hint2, after)
+-- opts (act III, since 0.11.1; docs/acto3.md «La pista no llega antes de tiempo»):
+--   opts.needs  a technology: the clock only runs once it is researched (investigating is not
+--               being stuck), counting from when it was;
+--   opts.held   a function: while it returns true the clock does not run (a coast ruin before
+--               the act opens).
+function lib.watch(id, centre, study_msg, hint1, hint2, after, opts)
   local R = lib.ruin(id)
   if R.state == "awake" then return end
   for _, player in pairs(game.connected_players) do
@@ -628,6 +707,19 @@ function lib.watch(id, centre, study_msg, hint1, hint2, after)
       if not (P and P.state == "awake") then since = nil break end
       since = math.max(since or 0, P.awake_tick or 0)
     end
+  end
+  if opts then
+    local ok = not (opts.held and opts.held())
+    if ok and opts.needs then
+      local t = game.forces["player"].technologies[opts.needs]
+      ok = t ~= nil and t.researched
+    end
+    if not ok then
+      R.solvable_tick = nil
+      return
+    end
+    R.solvable_tick = R.solvable_tick or game.tick
+    if since then since = math.max(since, R.solvable_tick) end
   end
   if since then
     local t = game.tick - since

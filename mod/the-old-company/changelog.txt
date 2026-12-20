@@ -1,4 +1,72 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.11.2
+Date: 2026-12-18
+  Features:
+    - The Saltmouth ore staithe closes act III: the Company ran its tipple by a clock, and the sea keeps its own hours.
+      Get three colliers away full with nothing tipped into the sea and the staithe is yours: the Production science
+      pack key, the engine and copper plates, the Company's line along the bar, and Number One Works' gate opens.
+    - Thornfell, the empty village on the islet: the villages can rebuild its causeway for 1,000 Trust. It wants coal,
+      and it remembers the winter: it only grows after 30 minutes in a row without running out of anything.
+    - Number One Works stands across the strait, walled in, seen from the end of the staithe. What is inside comes with
+      act IV.
+    - Act III ends in the goals window, which then turns to act IV. Five new messages from Morwen.
+    - Each village lends you its old drawing office from stage 2, beside its goods shed: a lab that needs no power, to
+      research the patent it found right there. The bakery and cannery patents now cost 50 units of 15 s.
+    - Power reminder: a note and an alert when your boilers run out of fuel or water, your steam engines run out of
+      steam, or several of your machines are short of power, saying where.
+    - Places Morwen names on the radio (Hollow Cross, Tallyman's Crossing, the Maestro Pit, the coast) get a pin on the
+      map the first time she names them.
+  Changes:
+    - Older saves get the staithe, Thornfell and the wall, except where you have built on their site.
+    - Village stages 3 and 4 use 60 coal and 40 bricks a minute (was 90 and 60). The goods shed says what the next stage
+      will use before it begins.
+    - Stages 3 and 4 pay half the Trust per unit of coal, bricks, bread and tins, and the Emsbach bridge costs 4,000
+      Trust (was 1,500).
+    - When Morwen asks a question, the radio comes to the front and a chat line says where to answer; the radio button
+      stays pressed while it is open, and the radio opens again once if it stays closed. A question left unanswered says
+      so when it is decided.
+    - The act goals' "Meanwhile" lines only list what is still to do.
+---------------------------------------------------------------------------------------------------
+Version: 0.11.1
+Date: 2026-12-18
+  Features:
+    - The Ebbwater Wells, on the marsh: the Company's still has never run full on the three wells that are left.
+      Put your own machine on the empty footing, with your own power, and the still breathes again: the patent
+      Marsh wells, Ebbwater's gas lamps and the oil plate.
+    - Ebbwater, the marsh village: it burns solid fuel, never Company coal.
+    - Saint Orrin quay: the Company's refinery has stood still since its light oil tank filled up. Use the light oil
+      up and the quay turns again, and gives back the Fluid wagon key. The Company tanker still calls for the heavy
+      oil.
+    - Three new act III goals, grey with the research they need until you have it, and new words from Morwen.
+  Changes:
+    - Older saves get the wells, the quay and Ebbwater, except where you have built on their site; a ruin left out
+      that way counts as woken once act III opens and gives what it would have given (the Fluid wagon key too).
+---------------------------------------------------------------------------------------------------
+Version: 0.11.0
+Date: 2026-12-18
+  Features:
+    - Act III begins: when the Maestro Pit wakes, the estuary viaduct is rebuilt and the old line runs on to
+      Saltmouth, as far as a buffer short of Halfway Loop, the coast's single line. Clear its signals and the line
+      is yours, joined to the viaduct.
+    - Two new villages: Marrow Bank, which keeps the books (its Trust is paid every 20 minutes with 10 % more), and
+      Saint Orrin, the harbour, whose fleet comes in every 40 minutes and uses three times everything.
+    - Every village can grow once more when the coast opens, to stage 4: iron gear wheels and engine units.
+    - Four new messages from Morwen, a third question, and a turn for relay 7 on the first train into Saint Orrin.
+    - The act goals window has an act III chapter: the act's goals in one list, the current one marked on the map.
+---------------------------------------------------------------------------------------------------
+Version: 0.10.2
+Date: 2026-12-18
+  Features:
+    - The coast of acts III and IV is now in the Valley, with no ruins yet: the Saltmouth headland east of Emsbach,
+      the Ebbwater marsh with its crude oil, Saint Orrin's shore, the Thornfell islet, and the Number One Works
+      promontory to the north-east. You can walk there: wade across the broken viaduct, along the bar and over the
+      sunk causeways.
+    - The estuary between Emsbach and Saltmouth takes no landfill and no rail supports: trains will cross on the viaduct.
+    - The Valley map reaches the coast.
+  Changes:
+    - The Valley grows east and south; its west and north edges stay where they were. Older saves get the coast
+      where nothing has been built.
+---------------------------------------------------------------------------------------------------
 Version: 0.10.0
 Date: 2026-12-18
   Features:

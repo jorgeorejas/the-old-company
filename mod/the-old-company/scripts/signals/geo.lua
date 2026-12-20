@@ -86,28 +86,38 @@ end
 -- Main single track on y = 1 (eastbound runs on it through the loop); the loop
 -- is 4 tiles north (y = -3), westbound only. At each end a short spur 4 tiles
 -- north lets westbound trains enter and leave, so the two ends never meet head
--- on outside the ruin. The ends carry fixed Company chain signals, outside the
+-- on outside the ruin. The ends carry fixed Company signals, outside the
 -- lever area: only the middle of the line is the puzzle.
+--
+-- Shortened for the coast (apuesta, 18 Dec 2026, Claude, docs/acto3.md: the closed design laid
+-- 562 tiles and the coast has 400): track from -199 to 199, end spurs at -161 and 141, fixed
+-- signals at +-165, the Company's middle pair at -89, ghost trains from +-181 to -+185. Rails
+-- sit on odd centres, so the page's round numbers move by one where they must.
+-- o.box, o.dry, o.hints... (the Valley's copy) pass through.
 function geo.halfway_loop_spec(o)
   local Y, N = 1, -3
-  local W_JOIN, E_SWITCH = -223, 207      -- end spurs (west: last spur straight; east: switch)
+  local W_JOIN, E_SWITCH = -161, 141      -- end spurs (west: last spur straight; east: switch)
   local L_SWITCH, L_END = -31, 15         -- the loop: switch straight, last loop straight
+  local MID = -89                         -- the Company's split of the west single track
   local spec = {
     id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
-    area = {{-195, -40}, {195, 40}},
-    box = {x = 0, y = -22},
+    area = {{-170, -40}, {170, 40}},
+    -- only this corridor is cleared and dried (the yard; the Valley's copy also has `dry`)
+    footprint = {{-205, -9}, {205, 7}},
+    box = o.box or {x = 0, y = -22},
     -- named places for the signal box's account of a failed test (engine.lua, place_words)
-    places = {{-8, N, "loop"}, {-121, Y, "west-single"}, {110, Y, "east-single"},
-      {-235, Y, "west-end"}, {235, N, "east-end"}},
+    places = {{-8, N, "loop"}, {MID, Y, "west-single"}, {80, Y, "east-single"},
+      {-181, Y, "west-end"}, {181, N, "east-end"}},
   }
+  for _, k in ipairs({"dry", "hints", "hints_after", "hints_tech", "admits", "held"}) do spec[k] = o[k] end
   spec.build = function(ctx)
-    geo.line_ew(ctx, Y, -281, 281)
+    geo.line_ew(ctx, Y, -199, 199)
     -- west spur: westbound trains leave on it
-    geo.line_ew(ctx, N, -261, W_JOIN)
+    geo.line_ew(ctx, N, -199, W_JOIN)
     geo.bend_down_east(ctx, W_JOIN, Y)
     -- east spur: westbound trains arrive on it
     geo.bend_up_east(ctx, E_SWITCH, Y)
-    geo.line_ew(ctx, N, E_SWITCH + 16, 271)
+    geo.line_ew(ctx, N, E_SWITCH + 16, 199)
     -- the passing loop
     geo.bend_up_east(ctx, L_SWITCH, Y)
     geo.line_ew(ctx, N, L_SWITCH + 16, L_END)
@@ -115,23 +125,24 @@ function geo.halfway_loop_spec(o)
     -- fixed end signals (outside the levers). Plain signals, not chain: a
     -- chain signal here would hold each train out until the whole middle is
     -- clear, so the Company's bad middle signals would never be tested.
-    geo.fixed_signal(ctx, "rail-signal", -231, Y, "east")
-    geo.fixed_signal(ctx, "rail-signal", 231, N, "west")
+    geo.fixed_signal(ctx, "rail-signal", -165, Y, "east")
+    geo.fixed_signal(ctx, "rail-signal", 165, N, "west")
     -- the Company's four: the single track split in the middle, loop exits
-    geo.signal(ctx, "rail-signal", -121, Y, "east")
-    geo.signal(ctx, "rail-signal", -121, Y, "west")
+    geo.signal(ctx, "rail-signal", MID, Y, "east")
+    geo.signal(ctx, "rail-signal", MID, Y, "west")
     geo.signal(ctx, "rail-signal", 13, Y, "east")     -- main exit of the loop
     geo.signal(ctx, "rail-signal", -15, N, "west")    -- loop exit, westbound
   end
   spec.clue = function(ctx)
-    ctx.label({"toc-sig.clue-token"}, -121, Y + 6, 1.2, {0.8, 0.7, 0.6, 0.85})
+    ctx.label({"toc-sig.clue-token"}, MID, Y + 6, 1.2, {0.8, 0.7, 0.6, 0.85})
   end
   spec.reward = function(ctx)
     ctx.label({"toc-sig.restored"}, 0, Y + 8, 1.4, {0.6, 0.95, 0.6})
+    if o.reward then o.reward(ctx) end
   end
   spec.routes = {
-    east = {spawn = {x = -245, y = Y}, dir = D.east, wagons = 2, path = {{x = 251, y = Y}}},
-    west = {spawn = {x = 245, y = N}, dir = D.west, wagons = 2, path = {{x = -245, y = N}}},
+    east = {spawn = {x = -181, y = Y}, dir = D.east, wagons = 2, path = {{x = 185, y = Y}}},
+    west = {spawn = {x = 181, y = N}, dir = D.west, wagons = 2, path = {{x = -185, y = N}}},
   }
   -- Ghost trains are fast and reserve blocks far ahead, so two trains only
   -- meet in the middle when the westbound is already on the single track as
@@ -142,7 +153,7 @@ function geo.halfway_loop_spec(o)
   }
   -- what a player does: move the two middle signals to the loop entries
   spec.solution = {
-    remove = {geo.signal_at("rail-signal", -121, Y, "east"), geo.signal_at("rail-signal", -121, Y, "west")},
+    remove = {geo.signal_at("rail-signal", MID, Y, "east"), geo.signal_at("rail-signal", MID, Y, "west")},
     add = {geo.signal_at("rail-signal", -15, Y, "east"), geo.signal_at("rail-signal", 13, N, "west")},
   }
   return spec

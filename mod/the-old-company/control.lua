@@ -29,6 +29,9 @@ local limekilns = require("scripts.limekilns")
 local pumphouse = require("scripts.pumphouse")
 local minor = require("scripts.minor")
 local act2 = require("scripts.act2.init")
+local act3_terrain = require("scripts.act3.terrain")
+local act3 = require("scripts.act3.init")
+local act4_terrain = require("scripts.act4.terrain")
 local keys = require("scripts.keys")
 local guide = require("scripts.guide")
 local goals = require("scripts.goals")
@@ -41,13 +44,16 @@ local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 sig.register(sig_ruins.hollow_cross_valley)
 sig.register(sig_ruins.tallymans_valley)
+sig.register(sig_ruins.halfway_loop_valley)
 -- failed test runs are written to the log only in the debug scenarios (never in a real game)
 sig.debug = DEBUG
 -- Debug: the signal ruins that are not in the Valley yet, on their own yard.
 local yard = DEBUG and require("scripts.signals.yard_world")
 if yard then
   -- Hollow Cross (act II) and Tallyman's Crossing (Emsbach, since 0.9.10) are in the Valley
-  local valley = {[sig_ruins.hollow_cross_valley.id] = true, [sig_ruins.tallymans_valley.id] = true}
+  -- and Halfway Loop is on the coast since 0.11.0 (act III)
+  local valley = {[sig_ruins.hollow_cross_valley.id] = true, [sig_ruins.tallymans_valley.id] = true,
+    [sig_ruins.halfway_loop_valley.id] = true}
   local rest = {}
   for _, spec in ipairs(sig_ruins.list) do
     if not valley[spec.id] then rest[#rest + 1] = spec end
@@ -55,7 +61,10 @@ if yard then
   yard.register(rest)
 end
 require("scripts.signals.radio")
-lib.on_deliver = function(id, msg) act2.ask.on_deliver(id, msg) end
+lib.on_deliver = function(id, msg)
+  act2.ask.on_deliver(id, msg)
+  goals.on_deliver(id, msg)
+end
 lib.on_radio_built = function(player) act2.ask.restore(player) end
 
 local SURFACE = lib.SURFACE
@@ -72,8 +81,8 @@ local TERRAIN = require("terrain")
 local function configure_mapgen(surface)
   local mgs = surface.map_gen_settings
   mgs.seed = TERRAIN.SEED
-  mgs.width = 4000
-  mgs.height = 2500
+  mgs.width = TERRAIN.MAP_SIZE.width
+  mgs.height = TERRAIN.MAP_SIZE.height
   -- the map was chosen with Nauvis's starting island here (terrain.lua), not at the capsule
   mgs.starting_points = {{x = TERRAIN.START.x, y = TERRAIN.START.y}}
   mgs.no_enemies_mode = true
@@ -115,6 +124,9 @@ local function get_or_create_valley()
   return surface, true
 end
 
+local coast = require("scripts.coast")
+local COAST_VERSION = coast.VERSION
+
 local function build_world(surface)
   local wrecks = {
     {"crash-site-spaceship-wreck-big-1", -5, -3}, {"crash-site-spaceship-wreck-medium-1", 4, -4},
@@ -144,13 +156,17 @@ local function setup_valley()
   if not created and not storage.world_built then
     -- the scenario's saved map (tools/factorio/bake.py): its ground is already shaped
     act2.terrain.mark_shaped(surface)
+    act3_terrain.mark_shaped(surface)
+    act4_terrain.mark_shaped(surface)
   end
+  if created or not storage.world_built then storage.coast_terrain = COAST_VERSION end
   if created or not storage.world_built then
     build_world(surface)
     storage.world_built = true
     storage.world_version = 2
   end
   act2.setup(surface)
+  act3.setup(surface)
   local force = game.forces["player"]
   pcall(force.set_spawn_position, {CAPSULE.x + 2, CAPSULE.y + 2}, surface)
   pcall(force.chart, surface, {{CAPSULE.x - 256, CAPSULE.y - 256}, {CAPSULE.x + 256, CAPSULE.y + 256}})
@@ -193,6 +209,14 @@ keys.finders = {
       if p.surface.name == SURFACE and lib.dist(p.position, {x = o.x + 70, y = o.y}) < 110 then return true end
     end
     return false
+  end,
+  -- Saint Orrin quay (act III, v0.11.1): found within 45 tiles of it once the act is open
+  ["orrin-quay"] = function()
+    return lib.ruin("orrin-quay").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
+  end,
+  -- the ore staithe (act III close, v0.11.2): the same, within 45 tiles of its yard
+  staithe = function()
+    return lib.ruin("staithe").discovered_tick ~= nil and storage.act3 ~= nil and storage.act3.opened ~= nil
   end,
 }
 
@@ -266,8 +290,12 @@ script.on_configuration_changed(function()
       -- hover notes and the hoverable gap (0.9.6) on ruins built by an older version
       for _, mod in pairs(RUINS) do if mod.notes then pcall(mod.notes, surface) end end
       act2.setup(surface)
+      act3.setup(surface)
     end
   end
+  -- a save that heard m28 before the LIVE header existed gets it now
+  local R = storage.radio
+  if R and R.sent and (R.sent.m28a or R.sent.m28b or R.sent.m28c) and not R.live then lib.set_live() end
   -- Company records (0.10.0): the Ermita Halt wall, plates whose ruin already woke, rewards
   records.setup()
   -- Remove the dark rectangle that older versions drew over dormant ruins.
@@ -279,6 +307,9 @@ script.on_configuration_changed(function()
     storage.pond = true
     mapgen.make_pond(game.surfaces[lib.SURFACE], true)
   end
+  if storage.world_built and (storage.coast_terrain or 0) < COAST_VERSION and game.surfaces[lib.SURFACE] then
+    coast.upgrade(game.surfaces[lib.SURFACE])
+  end
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end
@@ -287,11 +318,42 @@ end)
 script.on_event(defines.events.on_chunk_generated, function(event)
   mapgen.on_chunk_generated(event)
   act2.terrain.on_chunk_generated(event)
+  act3_terrain.on_chunk_generated(event)
+  act4_terrain.on_chunk_generated(event)
 end)
+
+-- A chapter start (blind play only: tools/factorio/chapter.py): the save was built with acts I
+-- and II done and the player's character left standing where the chapter begins. The first
+-- player to join takes that character over, with what it carries.
+local function take_chapter(player)
+  if level.level_name ~= "blind-play" then return false end
+  local C = storage.chapter
+  local c = C and C.stand_in
+  if not (c and c.valid) or C.taken then return false end
+  local old = player.character
+  local ok = pcall(function() player.set_controller{type = defines.controllers.character, character = c} end)
+  if not ok or player.character ~= c then
+    -- move what it carries instead
+    player.teleport(c.position, c.surface)
+    local from, to = c.get_main_inventory(), player.get_main_inventory()
+    if from and to then
+      for i = 1, #from do if from[i].valid_for_read then to.insert(from[i]) end end
+    end
+    c.destroy()
+  elseif old and old.valid then
+    old.destroy()
+  end
+  C.taken = player.index
+  C.stand_in = nil
+  -- seen already, long ago: no survey map over the screen at the start
+  storage.map_shown = storage.map_shown or {}
+  storage.map_shown[player.index] = true
+  return true
+end
 
 script.on_event(defines.events.on_player_created, function(event)
   local player = game.get_player(event.player_index)
-  bring_to_valley(player)
+  if not take_chapter(player) then bring_to_valley(player) end
   lib.ensure_toggle(player)
   give_debug_kit(player)
   if level.level_name ~= "player-test" then valley_map.first(player) end
@@ -364,6 +426,7 @@ script.on_nth_tick(60, function()
     for _, mod in pairs(RUINS) do mod.tick() end
   end
   act2.tick()
+  act3.tick()
   keys.tick()
   sig.on_second()
   lib.radio_pump()
@@ -376,6 +439,12 @@ script.on_nth_tick(600, function()
   for _, mod in pairs(RUINS) do mod.upkeep() end
   reminders.tick()
   records.tick()
+end)
+
+-- Act III: the player's first train into Saint Orrin is the LIVE turn (m28)
+script.on_event(defines.events.on_train_changed_state, function(event)
+  if BAKE then return end
+  act3.on_train_changed_state(event)
 end)
 
 script.on_event(defines.events.on_resource_depleted, function(event)
@@ -396,8 +465,11 @@ local function on_gui_click(event)
     if event.button == defines.mouse_button_type.right then
       lib.show_history(player, true) -- right-click: straight to the history
     else
+      -- a window made by this click (a player who joined after the last message, as at a chapter
+      -- start) opens: it would have been made visible and hidden in the same click
+      local had = player.gui.screen.toc_radio
       local f = lib.radio_frame(player)
-      f.visible = not f.visible
+      f.visible = not (had and had.valid and had.visible) or false
     end
   elseif el.name == "toc_radio_history" then
     lib.show_history(player)
@@ -455,6 +527,8 @@ local function goto_place(player, where)
     target = records.where(where:sub(7))
   elseif act2.goto_target(where) then
     target = act2.goto_target(where)
+  elseif act3.goto_target(where) then
+    target = act3.goto_target(where)
   else
     local r = lib.find_ruin(where or "washery")
     if r then target = {x = r.x, y = r.y + r.h / 2 + 4} end
@@ -485,6 +559,7 @@ commands.add_command("toc-status", {"toc-cmd.toc-status"}, function(cmd)
   if not player then return end
   for _, mod in pairs(RUINS) do player.print(mod.status()) end
   for _, line in pairs(act2.status()) do player.print(line) end
+  player.print(act3.status())
   player.print({"toc-msg.status-radio", #storage.radio.log, #storage.radio.queue})
   player.print("keys: " .. keys.status())
   player.print(records.status())
@@ -513,13 +588,37 @@ if DEBUG then
     if what == "beat" then records.beat(id) else records.uncover(id) end
     if player then player.print(records.status()) end
   end)
-  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro}
+  -- /toc-tide <0-100> holds the staithe's tide there (testing); /toc-tide alone lets it run again
+  commands.add_command("toc-tide", {"toc-cmd.toc-tide"}, function(cmd)
+    local player = cmd.player_index and game.get_player(cmd.player_index)
+    local S = storage.ruins and storage.ruins.staithe
+    if not (S and S.built) then return end
+    local n = tonumber(cmd.parameter or "")
+    S.debug_tide = n and math.max(0, math.min(100, math.floor(n))) or nil
+    if player then player.print({"toc-msg.tide-now", S.debug_tide and tostring(S.debug_tide) or "-"}) end
+  end)
+  local BY_NAME = {washery = washery, pumphouse = pumphouse, limekilns = limekilns, incline = incline, maestro = act2.maestro,
+    wells = act3.wells, quay = act3.quay, staithe = act3.staithe}
   commands.add_command("toc-wake", {"toc-cmd.toc-wake"}, function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     local what = cmd.parameter or ""
     local list = {}
     if what == "all" then
       list = {washery, pumphouse, limekilns, incline}
+    elseif what == "halfway" or what == "halfway-loop" then
+      -- the coast's signal ruin: open act III first if the Maestro is still asleep
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      sig.force_wake("halfway-loop")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
+    elseif what == "causeway" or what == "thornfell" then
+      -- the Thornfell causeway rebuilt without asking (act III must be open for anyone to live there)
+      if not lib.is_awake("maestro") then pcall(act2.maestro.force_wake) end
+      act3.open()
+      act2.works.force("thornfell-causeway")
+      if player then player.print({"toc-msg.woken", what}) end
+      return
     elseif BY_NAME[what] then
       list = {BY_NAME[what]}
     end

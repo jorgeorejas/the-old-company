@@ -229,6 +229,24 @@ Under your mouse at 0:22:40: Lime kiln (toc-lime-kiln) at [-474, -528] — Stirr
 
 Las caleras despertaron un minuto después, a la 0:23:47.
 
+## Ronda 8: un veterano de punta a punta (v0.10.0)
+
+Una sola partida. Acabó el acto I a la 1:12:56 (las cuatro placas del acto I batidas) y llegó a la meta 5 de 10 del acto II a las 3:34, con Grindle Row en la etapa 3, el pozo Maestro a medias y el puente de Emsbach rehecho. El tren cargaba carbón y ladrillos en Cwm Doran y llegó a Grindle Row a las 2:07:30.
+
+| Hallazgo | Qué cambió (v0.10.1) |
+| --- | --- |
+| La corriente de la base se murió dos veces sin aviso (calderas sin carbón). | Aviso de corriente en «Reminders»: calderas sin combustible o agua, máquinas de vapor sin vapor, máquinas cortas de corriente, con dónde. |
+| La pregunta 1 solo se veía abriendo la radio; la 2 se le pasó con la radio cerrada y se decidió sola sin decirlo. | La pregunta abre la radio delante y lo dice en el chat; el botón queda pulsado; con la radio cerrada se abre otra vez una vez; decidida por silencio, una nota. |
+| «Meanwhile: research Automated rail transportation» seguía con la investigación hecha y la línea andando. | Las líneas «mientras tanto» dicen solo lo que falta. |
+| La etapa 3 saltó de 30 a 90 de carbón y su línea no daba abasto; nada lo anunciaba. | Etapa 3 a 60 y 40; el almacén dice lo que gastará la etapa siguiente antes de llegar. |
+| 14.000 de Confianza a las 3:33; el puente de 1.500 le pareció regalado. | Media Confianza por unidad en la etapa 3; el puente cuesta 4.000. |
+| La patente de la conservera pedía otra investigación en su base, a 2.000 casillas. | Oficina de dibujo del pueblo (laboratorio sin corriente) y patentes a 50 × 15 s. |
+| Tallyman's, Hollow Cross y la costa sonaban en la radio sin marca en el mapa. | Marca en el mapa la primera vez que la radio los nombra. |
+| La cola de fabricación en orden le atascó cofres y una bomba tras 30 packs verdes (lo deshizo unas 5 veces). | Arnés: `craft` con `"front": true`. |
+| Encerrado entre calderas y postes: «can't find a way» dos veces, sin decir qué lo encerraba. | Arnés: dice qué lo encierra y qué picar. |
+| «Fuel slot is full» al meter madera en una perforadora con 5 de carbón. | Arnés: dice que tiene otro combustible y que admite uno cada vez. |
+| Probar el acto III exige jugar antes tres horas y media. | Arnés: `play new PARTIDA --chapter act3`. |
+
 ## Límites
 
 - **Una IA no es una persona.** El «novato» sabe Factorio: en la ronda 2 los dos adivinaron la ruta hasta Fluid handling de memoria de vainilla, así que la prueba no ve lo que le pasaría a alguien que nunca ha jugado. No se cansa ni se aburre como una persona (aunque lo apunte: «Boredom high»), no se distrae y lee todo el texto. Lo que mide es si la información está y se entiende, no si un humano la leería.

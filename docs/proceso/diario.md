@@ -247,6 +247,110 @@ Lo único que cambió al juntarlas: `records` daba la placa de Emsbach y `rail-1
 
 Pruebas tras juntar: `locale_check` sin problemas, `control_test2`, `data_test` y `keys_test` bien, `e2e_records` 9/9, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_gui` 23/23, `e2e_playthrough` 123/123 (las metas cuentan «4 de 10»), `e2e_soak` 6/6.
 
+## 18 dic: la octava ronda y el inicio por capítulos (v0.10.1)
+
+Un veterano jugó v0.10.0 a ciegas de punta a punta: acto I en 1:13, meta 5 de 10 del acto II a las 3:34 ([pruebas-a-ciegas.md](pruebas-a-ciegas.md#ronda-8-un-veterano-de-punta-a-punta-v0100)). Lo que salió, en la rama `polish8` (todas apuestas de Claude, en [decisiones.md](../decisiones.md)): aviso de corriente; las preguntas de Morwen abren la radio y lo dicen; las líneas «mientras tanto» al día; etapa 3 a 60 de carbón y 40 ladrillos, anunciada antes; media Confianza en la etapa 3 y puente a 4.000; oficina de dibujo en cada pueblo para las patentes; marcas en el mapa de lo que nombra la radio.
+
+Para la Confianza se miraron las cifras antes de decidir: dos pueblos surtidos llegan a la etapa 3 con unos 5.400 (las etapas 1 y 2 no cambian), así que bajar solo la etapa 3 no basta para que el puente cueste algo; por eso también sube a 4.000. Lo que sobre queda para las obras de los actos III y IV, que hay que repreciar. Para los viajes a investigar se descartó pagar packs con Confianza (Jorge decidió que no se cambia por objetos) y se eligió algo de la historia: la oficina donde la Compañía dibujaba sus patentes.
+
+El arnés aprendió a empezar en un capítulo: `play new PARTIDA --chapter act3` empieza en el acto III con los actos I y II hechos por un guion que actúa como un jugador (`tools/factorio/chapter.py`). Factorio no guarda durante una prueba, así que el capítulo se construye en un servidor sin ventana y se guarda; cada turno lo carga con `--test-save`. Dos cosas que hubo que averiguar: un servidor sin la carpeta `saves` se cae al guardar, y una partida guardada tras `run_ticks` queda en pausa (`tick_paused`), así que al cargarla con `--test-save` los ticks no corrían y el conductor nunca empezaba. Construir el capítulo tarda unos 2,5 min; cada turno desde él, unos 2 s.
+
+Pruebas: `locale_check` sin problemas (544 claves), `control_test2`, `data_test` y `keys_test` bien, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_gui` 23/23, `e2e_soak` 6/6, `e2e_playthrough` 123/123. Partida de v0.10.0 (Grindle Row y Low Kessick en la etapa 2, 1.500 de Confianza) cargada con v0.10.1: las dos oficinas aparecen, el puente pide 4.000, la patente 50 unidades, sin errores.
+
+![La oficina de dibujo junto al almacén de Grindle Row](../../art/screens/polish8/drawing-office.png) ![Morwen pregunta; la radio sale delante con sus dos respuestas](../../art/screens/polish8/morwen-asks.png)
+
+## 18 dic: el terreno de la costa (v0.10.2)
+
+Tramo 7 del orden de construcción, en la rama `act3`: el suelo de los actos III y IV y un solo horneado del mapa, antes de ninguna ruina. Las páginas de los actos III y IV se habían medido el 17 dic con la elevación de Nauvis; al leer las casillas que genera el juego salieron diferencias que la elevación no ve. La barra de Saltmouth es agua normal, no un bajío que se pise. La orilla oeste del promontorio está 50 casillas más al este de lo apuntado. El apeadero de Marrow Bank, dos pozos de crudo y parte del cargadero y del muelle caían en el agua. Y en un rincón del atraque del cargadero asomaba un banco de arena. Las tres primeras se arreglaron moviendo el sitio, la del cargadero y el muelle con terreno ganado al mar, y la del atraque dragándolo ([acto3.md](../acto3.md#terreno-en-el-juego-v0102)).
+
+El riesgo de la marisma se cumplió: en Factorio 2.1 ni el agua poco profunda ni el barro admiten una bomba de crudo. Se tomó la salida que ya preveía la página, tierra mojada con charcas.
+
+Para cerrar el estuario primero se probó a cambiar su agua por el agua profunda propia del mod. Funcionaba, pero en la captura se veía un borde recto donde terminaba la caja. Se cambió por una copia del agua normal que no admite relleno: no deja borde.
+
+El mapa de Factorio va siempre centrado en (0, 0), y el promontorio de Number One Works quedaba fuera de los 4000 × 2500 de antes. Se ensanchó a 5760 × 2700 y el mod convierte en vacío lo que sobra al oeste y al norte. Las partidas viejas reciben la costa al actualizar. El horneado pasó a 10.224 chunks y 8,6 MB, y hubo que generarlo por columnas porque de una vez se pasaba del tiempo de espera de RCON.
+
+El plano del Valle se redibujó hasta la costa, sin nombres nuevos, a partir de una vista del mapa guardado. Capturas: [`art/screens/act3-terrain/`](../../art/screens/act3-terrain/).
+
+| Viaducto roto y estuario | La costa: marisma, barra, islote y promontorio |
+| --- | --- |
+| ![Viaducto](../../art/screens/act3-terrain/viaduct.png) | ![Costa](../../art/screens/act3-terrain/coast.png) |
+
+Pruebas: `locale_check` sin problemas, `control_test2` y `data_test` bien, `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_signals` 23/23, `e2e_act3` 14/14 (nuevo, sección del terreno), `e2e_playthrough` 123/123, `e2e_soak` 6/6.
+
+## 18 dic: la entrada del acto III (v0.11.0)
+
+Tramo 8 del orden de construcción, en la rama `act3`. Al despertar el pozo Maestro se rehace el viaducto del estuario y la vía vieja llega hasta un tope antes de Halfway Loop. Halfway Loop, la ruina de señales que ya estaba en el patio, pasa a la costa acortada de 562 a 400 casillas, y se construye dormida hasta que se abre el acto. Para eso el motor de señales ganó un estado nuevo, «dormida», con su texto en la caseta.
+
+Las cifras acortadas de la página no caían en los centros impares de las vías y hubo que moverlas una casilla. Con eso falla como la dejó la Compañía y despierta con la solución de siempre, tanto en el patio como en la costa.
+
+Los dos pueblos de la entrada salen de `village.lua` con dos manías nuevas. La flota de Saint Orrin hace que el pueblo gaste el triple durante 10 min de cada 40. Marrow Bank lleva las cuentas: apunta la Confianza y la paga cada 20 min con un 10 % más. Todos los pueblos tienen ahora una etapa 4 de engranajes y motores.
+
+La radio llega a m30. El primer tren del jugador en Saint Orrin es el giro de Morwen («I'm not a recording»): la cabecera de la radio pasa a «LIVE».
+
+La ventana de metas tiene su primer capítulo aparte: el del acto III es una lista y no una fila de pasos. Sale al acabar el acto II, o antes si el jugador cruza el viaducto con metas del acto II abiertas.
+
+| El viaducto rehecho, con su tope | Saint Orrin, etapa 1 |
+| --- | --- |
+| ![Viaducto](../../art/screens/act3-entry/viaduct.png) | ![Saint Orrin](../../art/screens/act3-entry/saint-orrin.png) |
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_signals halfway-loop` 7/7; `e2e_act3` 27/27, con la sección nueva de la entrada (13 comprobaciones); `e2e_playthrough` 127/127, ampliado hasta Halfway Loop en la costa. Capturas: [`art/screens/act3-entry/`](../../art/screens/act3-entry/).
+
+Una revisión a fondo antes de guardar encontró cuatro cosas. Las vías del viaducto se podían desmontar aunque la página decía que no; ahora están bloqueadas, como la calzada del plano inclinado. La caseta de Halfway Loop quedaba dentro de un bosquecillo, sin verse ni poder llegar a ella; ahora tiene un claro y un paso hasta la vía. La meta «Cross to Saltmouth» decía que se podía cruzar en tren, y el tren no pasa del tope; ahora dice que se cruza a pie y por qué. Y `e2e_gui` esperaba dos ruinas en el patio de señales, cuando Halfway Loop ya está en la costa.
+
+También se añadieron pruebas: las variantes a y b de m28 y m30, que la radio sigue LIVE tras guardar y cargar, `/toc-goto halfway` en `e2e_gui` y la entrada del acto III en `e2e_soak`. Dos partidas de v0.10.2 cargaron con v0.11.0 sin errores. En una, con el Maestro despierto, el acto se abre al cargar; en la otra, del escenario real, todo queda dormido. Las capturas con interfaz (la ventana de metas y la radio LIVE) no se pudieron sacar: el cliente no escribía la imagen. Quedan dos capturas sin interfaz en [`art/screens/act3-0.11.0/`](../../art/screens/act3-0.11.0/).
+
+Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 29/29, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 127/127, `e2e_gui` 24/24 y `e2e_soak` 6/6, a unos 3.600 UPS con todo despierto.
+
+## 18 dic: el petróleo de la costa (v0.11.1)
+
+Tramo 9: los pozos de Ebbwater, el pueblo Ebbwater, el muelle de Saint Orrin y la llave Fluid wagon ([acto3.md](../acto3.md#el-petróleo-en-el-juego-v0111)).
+
+Lo primero que salió al probar en el servidor: el alambique y la refinería no arrancaban, con el estado «Recipe not researched». En 2.1 una máquina no hace una receta que su fuerza no ha investigado, y las ruinas son de la fuerza del jugador. Ahora hacen copias ocultas de las recetas, solo para ellas. La otra sorpresa fue buena: el alambique y su gasómetro se conectan pegados, sin tubo, y la planta química del muelle echa su gas directamente en la conducción del pueblo.
+
+Las posiciones de los tubos se midieron en el juego antes de escribir el sitio: dónde caen la entrada y las salidas de una refinería mirando al sur y al norte, y adónde da la salida de una bomba de crudo en cada dirección. Por eso el pozo vacío lleva un anillo de tubo: la bomba conecta mire hacia donde mire.
+
+xW2 decía «Put a fourth head back on the empty footing», que nombra la pieza. Ahora dice que la cuarta base está vacía y que lo que vaya encima necesita su propia corriente.
+
+La partida completa sigue ahora hasta los pozos: investiga Oil gathering, funde acero, fabrica la bomba, monta una central de vapor en una charca de la marisma a 30 casillas, tiende postes hasta el pozo vacío y pone la bomba. Los pozos despiertan y Oil processing se investiga sola con el primer crudo, como en cualquier partida.
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act3 --oil` 12/12; `e2e_act3 --entry` (la entrada, la recarga y el petróleo) 27/27; `e2e_act3` entero 39/40, con el primer tren de Saint Orrin sin descargar en 90 s una vez (pasó en las otras dos tandas: la prueba depende del horario del tren); `e2e_playthrough` 146/146; `e2e_act2` 33/33. Capturas sin interfaz en [`art/screens/act3-oil/`](../../art/screens/act3-oil/).
+
+Revisión del mismo día, antes del commit. Con una partida real de v0.11.0 (el acto III abierto y un cofre en el muelle) cargada con el mod nuevo salieron dos fallos. Ebbwater no se construía nunca: el código contaba lo del jugador en su patio justo después de construir los pozos, y las farolas de gas de los pozos están en ese patio. Ahora cuenta los tres sitios antes de construir nada. Y un muelle que no se construye dejaba la llave Fluid wagon cerrada para siempre: ahora una ruina que no se construyó cuenta como despierta al abrirse el acto y da lo suyo. Además, los pozos y el muelle ya no despiertan antes de abrirse el acto (la patente y xW llegaban antes que la historia), y la llave no se enseña por pasar por el muelle antes de tiempo. En xW, «la luz de su antorcha» pasa a «la luz de su llama».
+
+Las dos filas que fallaban a veces en `e2e_act3` eran de la prueba, no del juego: la placa del plástico se mira cada 10 s (`records.tick`) y la prueba la buscaba en el mismo segundo en que despertaban los pozos; ahora espera una vuelta. El tren de Saint Orrin tiene ahora 3 min, no 90 s. `e2e_soak` despierta también los pozos y el muelle.
+
+No jugué el petróleo a ciegas con `tools.factorio.play`: llegar al acto III turno a turno son horas de partida. Lo que dice el juego lo leí como jugador: ningún texto nombra la bomba de crudo ni la planta química; el hueco dice qué entra y qué sale, y la meta gris dice qué investigación falta. Queda para la próxima ronda a ciegas.
+
+Pruebas tras la revisión: `locale_check` sin problemas; `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 40/40, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 146/146, `e2e_gui` 24/24, `e2e_soak` 6/6 (8.928 UPS en el escenario real, 3.815 con todo despierto, también los pozos y el muelle). Tres capturas con cliente en [`art/screens/act3-0.11.1/`](../../art/screens/act3-0.11.1/): los pozos dormidos, el muelle con el petrolero y los pozos despiertos junto a Ebbwater.
+
+## 18 dic: el cierre del acto III (v0.11.2)
+
+Tramo 10: el cargadero de mineral de Saltmouth con su mareógrafo, la llave Production science pack, Thornfell y su calzada, m31–m35 y xTh, el final del acto III y, adelantada del tramo 11, la tapia de Number One Works con su puerta ([acto3.md](../acto3.md#el-cierre-en-el-juego-v0112)).
+
+El acertijo es el de la página: la volcadora lee el reloj de la Compañía, cuya ventana es más corta que lo que tarda en llenarse un barco, y el mareógrafo de al lado no tiene cable. Al montarlo salió un desfase de un segundo: lo que lee la volcadora es lo que se escribió en los cables el segundo anterior, y si el barco seguía la marea de este segundo, una volcadora bien cableada tiraba ocho de mineral al mar en cada marea y no despertaba nunca. Ahora el barco sigue el mismo valor que ven los cables. La otra decisión fue que el barco lleno no zarpe: espera a que baje la marea y la volcadora no tira nada mientras está atracado, para que tener reserva de sobra no castigue.
+
+El cable del reloj va por los postes del muelle. Si todos estuvieran bloqueados no habría forma clara de cortarlo, así que el último, junto a la volcadora, se puede quitar. Ningún texto dice qué cable cambiar; m34 dice que se mire a qué está cableado el mareógrafo.
+
+m35 dice «The gate's open». En vez de dejar la puerta cerrada y la radio diciendo lo contrario, la tapia, el postigo y la puerta se construyen ya y el cargadero la abre. Dentro no hay nada todavía, y la meta del acto IV lo dice al entrar.
+
+Thornfell se construye con sus cuatro filas a oscuras desde el principio y su calzada es una obra más del tablón, como el puente de Emsbach; para eso cada obra lleva ahora su propia función de terreno. Su manía cuenta segundos con algo de todo en el almacén y vuelve a cero, con aviso, al quedarse sin algo.
+
+Pruebas: `locale_check` sin problemas; `control_test2`, `data_test` y `keys_test` bien; `e2e_act3 --close` 15/15 y `e2e_act3` entero 54/54; `e2e_playthrough` 152/152 (el cargadero despierta a los 15 min de cablear el mareógrafo, con el mineral llevado a mano).
+
+No lo jugué a ciegas: el cargadero llega tras horas de partida. La partida completa sí lo resuelve como un jugador: cablea, quita el poste y lleva el mineral a mano.
+
+Revisión (otro agente, mismo día). Lo que se arregló:
+
+- **Una partida vieja con algo del jugador en el cargadero no abría nunca la puerta de Number One:** el cargadero contaba como despierto y daba la llave, pero la puerta solo se abría al despertar de verdad, así que «Go into Number One Works» no se podía cumplir. Ahora el cargadero que no se construyó también abre la puerta. Probado con dos partidas guardadas con la versión anterior (`git archive` del commit de 0.11.1, la partida de `e2e_act3` con el acto III abierto, cargada en una copia): limpia, se construyen el cargadero (21 postes, 2 tolvas), la tapia (831 piezas, 8 de puerta) y la calzada rota, sin errores; con un cofre del jugador en el cargadero y otro en la línea de la tapia, ninguno de los dos se construye, el cargadero cuenta como despierto y da Production science pack, y no hay errores.
+- **Nadie había comprobado que un jugador pueda cablear las piezas bloqueadas de la Compañía:** `e2e_playthrough` unía el mareógrafo y la volcadora con `connect_to` desde el script. Ahora arrastra el cable verde con `drag_wire`, la acción del jugador (en dos ticks y con `update_selected_entity`; sin eso falla también entre combinadores del jugador), y el juego lo deja.
+- **La vía de la calzada de Thornfell acababa metida en el bosque del islote**, a 20 casillas del apeadero (se vio en la captura). Al rehacerla se talan los árboles entre su final y el recinto.
+- **La línea roja del cable cortado seguía dibujada** junto al mareógrafo después de cablearlo; ahora se quita en cuanto tiene un cable.
+- `e2e_playthrough` entra por la puerta abierta y comprueba que se cumple la meta del acto IV y que no hay muro, árbol ni agua en el paso; `e2e_soak` despierta también el cargadero y la calzada (3.219 UPS con todo despierto). `server.py` crea la carpeta `saves` (en una carpeta de pruebas nueva, guardar fallaba).
+
+Pruebas tras la revisión: `locale_check` sin problemas (696 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6 (9.121 UPS en el escenario real, 3.808 con todo despierto, también el cargadero y la calzada). Tres capturas con cliente en [`art/screens/act3-0.11.2/`](../../art/screens/act3-0.11.2/): la cabeza del muelle con la volcadora, el mareógrafo y el carbonero; la puerta de Number One abierta; la calzada de Thornfell rehecha hasta el islote despejado.
+
+No lo jugué a ciegas con `tools.factorio.play` por lo mismo que arriba. Leído como jugador: la meta manda pasar el ratón por la volcadora, el mareógrafo y el reloj; la volcadora dice que suma rojo y verde y que vuelca con T ≥ 60; el mareógrafo, que no tiene cable (como pedía el diseño, «Wire: cut»); el reloj, que su cable va por los postes; el último poste es el único que se puede quitar. Ningún texto nombra qué cable cambiar.
+
 ## Lo que se tiró
 
 | Qué | Cuándo | Por qué | Dónde queda |
@@ -270,4 +374,10 @@ Pruebas tras juntar: `locale_check` sin problemas, `control_test2`, `data_test` 
 - Del primer commit a v0.9.5: dos días (15 y 16 dic). Versiones del mod de la 0.3 a la 0.9.5 ([prototipo.md](../prototipo.md)). Hasta v0.9.10, cuatro días (15 al 18 dic).
 - 96 commits en `main` a 18 dic, y 106 en `integration`. 44 PR: 35 mergeados, 2 cerrados (16 y 24) y 7 abiertos (38 a 44).
 - Pruebas con el juego real en v0.9.5 (PR 37): partida completa 80/80, acto I 14/14, acto II 20/20, señales 18/18, interfaz 17/17, progreso 39/39. En v0.9.9 (PR 43): partida completa 117/117 y acto II 24/24.
-- Siete rondas de partidas a ciegas en dos días (17 y 18 dic), 13 partidas. Ver [pruebas-a-ciegas.md](pruebas-a-ciegas.md).
+- Ocho rondas de partidas a ciegas en dos días (17 y 18 dic), 14 partidas. Ver [pruebas-a-ciegas.md](pruebas-a-ciegas.md).
+
+## 18 dic: `polish8` en `act3` (v0.11.2)
+
+Se juntó la rama `polish8` (v0.10.1, la octava ronda) con `act3`, que queda en v0.11.2 con un solo apunte en los changelogs. Lo único que había que decidir: la etapa 4 de `act3` copiaba las cifras viejas de la etapa 3 (90 de carbón y 60 ladrillos, Confianza entera); ahora sigue las nuevas (60 y 40, media Confianza por carbón, ladrillo, pan y conservas; engranajes y motores pagan lo suyo). El inicio por capítulos sirve ya para el acto III de verdad: `play new PARTIDA --chapter act3` empieza con el viaducto rehecho y la meta «Cross to Saltmouth», y al cruzarlo a pie pasa a «Clear Halfway Loop».
+
+Pruebas: `locale_check` sin problemas (714 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6.
