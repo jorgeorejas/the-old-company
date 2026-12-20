@@ -468,6 +468,10 @@ script.on_event(defines.events.on_player_joined_game, function() lib.signs_joine
 -- A new window size or UI scale: the Valley map fits itself again (GUI only, the same on every machine)
 script.on_event(defines.events.on_player_display_resolution_changed, valley_map.on_display_changed)
 script.on_event(defines.events.on_player_display_scale_changed, valley_map.on_display_changed)
+-- and its language: the picture in the player's language (LuaPlayer.locale is "en" until this event)
+if defines.events.on_player_locale_changed then
+  script.on_event(defines.events.on_player_locale_changed, valley_map.on_locale_changed)
+end
 if defines.events.on_player_display_density_scale_changed then
   script.on_event(defines.events.on_player_display_density_scale_changed, valley_map.on_display_changed)
 end

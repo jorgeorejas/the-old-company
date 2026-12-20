@@ -97,4 +97,16 @@ function M.on_display_changed(event)
   pcall(function() f.force_auto_center() end)
 end
 
+-- The player's language came in: an open map takes the picture in that language. Like the
+-- screen, LuaPlayer.locale is "en" for everyone during on_player_created and the real one comes
+-- shortly after with on_player_locale_changed, often after the arrival map is open (Jorge's
+-- Spanish game showed the English picture, 20 dic 2026).
+function M.on_locale_changed(event)
+  local player = game.get_player(event.player_index)
+  if not (player and player.valid) then return end
+  local f = player.gui.screen.toc_valley_map
+  if not (f and f.valid and f.inner and f.inner.pic) then return end
+  pcall(function() f.inner.pic.sprite = M.sprite(player) end)
+end
+
 return M

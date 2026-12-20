@@ -108,7 +108,7 @@ Jorge, al empezar una partida en su Mac (Retina, interfaz en español): «el map
 
 | Decisión | Dónde | Página |
 | --- | --- | --- |
-| **Apuesta (20 dic 2026, Claude):** el plano del Valle ocupa como mucho el **85 % del ancho y el 75 % del alto** de la pantalla (en unidades de la interfaz, resolución entre escala), nunca más que su tamaño natural (1720 × 848), y el texto de debajo se parte en líneas al ancho del plano. Al llegar no se abre en el mismo instante: se abre en cuanto el juego dice cómo es la pantalla del jugador, o un segundo después, y vuelve a ajustarse si cambia la ventana o la escala de la interfaz. Las ventanas que se ponen a mano junto al centro (la decisión del horno, las obras del acto II) y la guía y las metas se mueven para no salirse de la pantalla | Rama `mapfit` | [mapa.md](mapa.md#barrera-plano-del-valle-y-revelado-pr-30-v090) |
+| **Apuesta (20 dic 2026, Claude):** el plano del Valle ocupa como mucho el **85 % del ancho y el 75 % del alto** de la pantalla (en unidades de la interfaz, resolución entre escala), nunca más que su tamaño natural (1720 × 848), y el texto de debajo se parte en líneas al ancho del plano. Al llegar no se abre en el mismo instante: se abre en cuanto el juego dice cómo es la pantalla del jugador, o un segundo después, y vuelve a ajustarse si cambia la ventana o la escala de la interfaz; si el idioma del jugador llega después (`on_player_locale_changed`), cambia al dibujo de ese idioma. Las ventanas que se ponen a mano junto al centro (la decisión del horno, las obras del acto II) y la guía y las metas se mueven para no salirse de la pantalla | Rama `mapfit` | [mapa.md](mapa.md#barrera-plano-del-valle-y-revelado-pr-30-v090) |
 
 ## 20 dic 2026 (castellano en las docs)
 
