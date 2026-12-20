@@ -13,7 +13,7 @@ defines = {
     on_robot_built_entity="rbuilt", script_raised_built="srb", script_raised_revive="srr", on_object_destroyed="od", on_gui_click="gc", on_gui_opened="go", on_player_rotated_entity="rot", on_entity_damaged="dmg", on_player_driving_changed_state="drv", on_player_mined_entity="pm", on_robot_mined_entity="rm", on_entity_died="died", script_raised_destroy="srd"},
 }
 local handlers, nth = {}, {}
-script = {level = {level_name = "act-1-debug", mod_name = "the-old-company"},
+script = {level = {level_name = "act-1-debug", mod_name = "the-old-company-tests"},
   on_init = function(f) handlers.init = f end,
   on_load = function(f) handlers.load = f end,
   on_configuration_changed = function(f) handlers.cc = f end,

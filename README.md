@@ -4,13 +4,23 @@
 
 **Land in a valley a mining company abandoned thirty years ago, and bring its ruined works back to life by working out what each one is missing.**
 
+## How to play · Cómo jugar
+
+1. You need Factorio **2.1**. Space Age is optional: with it the story goes on into orbit for the epilogue (and bread and tins spoil); without it, it ends at the decision in act IV.
+2. Install the mod: copy or symlink `mod/the-old-company/` into Factorio's `mods` folder (or zip it), and enable it.
+3. **Single player > New game > Mod scenarios > The Old Company.** That is the whole game, from the landing to the end; there is no other entry to pick.
+
+The mod does nothing in other games. In Freeplay it only says, once, in the chat, where to find the story. The start guide and the act goals can be turned off in Settings > Mod settings.
+
+> **ES:** necesitas Factorio 2.1 (Space Age es opcional y añade el epílogo). Instala el mod en la carpeta `mods` y actívalo. Luego **Un jugador > Nuevo juego > Escenarios de mods > The Old Company**: es la historia completa y la única entrada que hay que elegir.
+
 A story scenario for Factorio 2.1 (working title «Herencia»). Every ruin is a dead production line in grey with something missing: hover over it to see what goes in and what comes out, build the missing piece with normal recipes, keep the line at the right rate for 60 seconds, and it wakes. Morwen Hale talks you through the Valley on the radio from relay seven, about the people who worked here and never about mechanics. Villages ask for coal, bricks, bread and tins and pay in Trust, and Trust rebuilds the Company's broken works. Railway, Elevated rail and Circuit network can't be researched: their ruins give them back. Peaceful, fixed map, English and Spanish.
 
 Design docs are in Spanish: start at [`docs/README.md`](docs/README.md). Player-facing text (logline, mod portal description, FAQ) is in [`marketing/`](marketing/README.md), in English and Spanish.
 
 ## Status
 
-Prototype, **v0.14.5** ([changelog](mod/the-old-company/changelog.txt)): **the whole story is playable**, from the landing to the victory.
+**v0.15.0**, the first release ([changelog](mod/the-old-company/changelog.txt)): **the whole story is playable**, from the landing to the victory.
 
 - **Act I**, Ermita Head: the washery, pumphouse, limekilns and incline, plus two minor ruins. A start guide walks you through the first steps.
 - **Act II**, the three valleys: Cwm Doran, Grindle Row, the Maestro Pit, Samar, Emsbach, Low Kessick, the signal ruins and Tallyman's Crossing.
@@ -31,14 +41,6 @@ Prototype, **v0.14.5** ([changelog](mod/the-old-company/changelog.txt)): **the w
 | The works board at the Emsbach bridge: Trust rebuilds it | The limekilns awake (drawn headless, v0.9.5) |
 
 More, with the story of each one: [making-of diary](docs/proceso/diario.md) and [art gallery](docs/proceso/arte.md).
-
-## How to play
-
-1. You need Factorio **2.1**. Space Age is optional: with it, bread and tins spoil, and the epilogue in orbit is there. Without it the story ends at the decision in act IV.
-2. Copy or symlink `mod/the-old-company/` into Factorio's `mods` folder and enable it.
-3. Play > Scenarios > **The Old Company**.
-
-The mod only acts inside its own scenario: freeplay and other games are left alone. The start guide can be turned off per player in Settings > Mod settings.
 
 ## How it's made
 

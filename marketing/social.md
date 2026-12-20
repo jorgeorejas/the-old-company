@@ -11,11 +11,11 @@ Antes de publicar:
 
 ## r/factorio (inglés)
 
-**Título:** The Old Company: a story scenario where the ruins are puzzles (prototype, acts I–II, 2.1)
+**Título:** The Old Company: a story scenario where the ruins are puzzles (four acts, 2.1)
 
 **Texto:**
 
-> Been building a story mod for 2.1 and acts I and II are playable end to end, so here goes
+> Been building a story mod for 2.1 and it's done, four acts end to end, so here goes
 >
 > You land in a valley a mining company abandoned thirty years ago. Every ruin is a dead production line in grey with something missing. You hover, figure out the gap, build it, keep it running 60 s and it wakes up. No help text, no blueprints inside the ruin
 >
@@ -24,7 +24,7 @@ Antes de publicar:
 > - Railway, elevated rail and circuit network are locked: their ruins give them back. No trains until the incline wakes
 > - Peaceful, fixed map, English and Spanish. Space Age optional (with it the bread spoils)
 >
-> Heads up, it's a prototype: acts III and IV and the epilogue are designed but not built yet
+> Four acts and a decision at the end. With Space Age the story goes on into orbit for the epilogue. To play: New game > Mod scenarios > The Old Company
 >
 > Design is mine, most of the code is written with Claude Code, and most sprites are Blender renders repainted with an image model
 >
@@ -36,14 +36,14 @@ Antes de publicar:
 
 Cabe en 280 caracteres (X) y en 300 (Bluesky).
 
-> Acts I and II of The Old Company are playable. A Factorio 2.1 story scenario: you wake an abandoned mining company's ruins by working out what each one is missing. Radio voice, villages that pay in Trust, peaceful. Prototype
+> The Old Company is out: a Factorio 2.1 story scenario. You wake an abandoned mining company's ruins by working out what each one is missing. Four acts, radio voice, villages that pay in Trust, peaceful
 >
 > [enlace]
 
 ## Bluesky / X (español)
 
-> Ya se pueden jugar los actos I y II de The Old Company, un escenario con historia para Factorio 2.1
+> Ya se puede jugar The Old Company entero, un escenario con historia para Factorio 2.1
 >
-> Las ruinas de una vieja compañía minera son acertijos: averiguas qué le falta a cada una y despierta. Radio, pueblos, modo pacífico. Prototipo
+> Las ruinas de una vieja compañía minera son acertijos: averiguas qué le falta a cada una y despierta. Cuatro actos, radio, pueblos, sin enemigos
 >
 > [enlace]

@@ -7,6 +7,26 @@ Date: 2026-12-20
   Info:
     - Saves from older versions get every sign's lettering shown without Alt when loaded.
 ---------------------------------------------------------------------------------------------------
+Version: 0.15.0
+Date: 2026-12-20
+  Major Features:
+    - First release: the whole story, acts I to IV, the Company records and, with Space Age, the epilogue.
+  Changes:
+    - New game shows one scenario, The Old Company: the whole story, from the landing to the end. Its description
+      says where to start, that it is peaceful, and that Space Age is optional and adds the epilogue.
+    - The testing scenario, with its starting kit and its commands, is no longer in the mod.
+    - The commands that teleport (/toc-goto, /toc-goto-washery) and print the internal state (/toc-status) are gone
+      from the game; /toc-map, /toc-radio, /toc-ledger and /toc-board stay.
+    - In Freeplay the mod says once, in the chat, where to find the story. Nothing else changes in Freeplay.
+    - The mod's title, description, scenario picture and key art no longer say "prototype".
+    - New scenario picture, sharp in New game at 1920x1080 (it was 480x270): the Company tanker at the Saint Orrin
+      jetty. New mod thumbnail: the collier's bow with its hold full of coal. Both are in-game screenshots with the
+      Company's board.
+  Locale:
+    - The end of act I, the end of act IV and the act goals setting no longer talk about a prototype or only act II.
+  Info:
+    - Requires base 2.1.0 or newer.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.10
 Date: 2026-12-20
   Changes:

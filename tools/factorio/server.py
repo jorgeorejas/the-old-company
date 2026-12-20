@@ -23,14 +23,23 @@ from .rcon import Rcon, RconError
 REPO = Path(__file__).resolve().parents[2]
 MOD_NAME = "the-old-company"
 MOD_DIR = REPO / "mod" / MOD_NAME
-# Scenarios that only the automatic tests use live in a test-only mod, loaded
-# here and never in the player's own mods folder, so Play > Scenarios stays short.
+# Test scenarios (act-1-debug with its kit and commands, and the ones only the automatic tests
+# use) live in a test-only mod, loaded here and never in the player's own mods folder, so a
+# player's New game shows only the real scenario (since 0.15.0).
 TEST_MOD_NAME = f"{MOD_NAME}-tests"
 TEST_MOD_DIR = REPO / "tools" / "factorio" / "test-mod" / TEST_MOD_NAME
 DEFAULT_BIN = Path.home() / "Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/MacOS/factorio"
 MODS_ON = ["base", "elevated-rails", "quality", "space-age", "recycler", MOD_NAME, TEST_MOD_NAME]
-SCENARIOS = {"debug": f"{MOD_NAME}/act-1-debug", "act1": f"{MOD_NAME}/{MOD_NAME}",
+SCENARIOS = {"debug": f"{TEST_MOD_NAME}/act-1-debug", "act1": f"{MOD_NAME}/{MOD_NAME}",
              "signals": f"{TEST_MOD_NAME}/signal-ruins"}
+
+
+def scenario_source(scenario):
+    """What Factorio loads for a scenario name. 'debug' is act-1-debug: in the test mod since 0.15.0,
+    in the mod itself before (an old version under test, e2e_migrate, still has it there)."""
+    if scenario == "debug" and not (Path(TEST_MOD_DIR) / "scenarios" / "act-1-debug").is_dir():
+        return f"{MOD_NAME}/act-1-debug"
+    return SCENARIOS.get(scenario, scenario)
 
 
 class FactorioError(Exception):
@@ -40,11 +49,14 @@ class FactorioError(Exception):
 # The Valley map (tools/factorio/bake.py) is tracked once, in the real scenario. Factorio reads a
 # scenario's map only from its own folder, so the other scenarios that play in the Valley get theirs
 # here, before any test (untracked: *.zip in .gitignore):
-#   * act-1-debug, in the mod: a real copy, because a mod zip for the portal needs a real file;
-#   * player-test, playthrough, playthrough-villages, blind-play, in the test mod: a symlink.
+#   * act-1-debug, player-test, playthrough, playthrough-villages, blind-play, in the test mod
+#     (never zipped): a symlink;
+#   * act-1-debug in the mod itself, only in versions before 0.15.0 (e2e_migrate): a real copy, as
+#     those versions had it, so their mod zip had a real file.
 MAP_SOURCE = ("scenarios", MOD_NAME, "blueprint.zip")
 MAP_COPIES = [("scenarios", "act-1-debug")]
-MAP_LINKS = [("scenarios", s) for s in ("player-test", "playthrough", "playthrough-villages", "blind-play")]
+MAP_LINKS = [("scenarios", s) for s in ("act-1-debug", "player-test", "playthrough", "playthrough-villages",
+                                        "blind-play")]
 
 
 def place_maps(mod_dir=None, test_mod_dir=None):
@@ -58,6 +70,17 @@ def place_maps(mod_dir=None, test_mod_dir=None):
         return []
     done = []
     for parts in MAP_COPIES:
+        folder = mod_dir.joinpath(*parts)
+        if not folder.is_dir():
+            continue  # since 0.15.0 act-1-debug is in the test mod
+        if not (folder / "control.lua").is_file():
+            # A checkout updated across 0.15.0 keeps the untracked map copy (ignored, so git leaves it)
+            # in an otherwise empty act-1-debug, and Factorio would list that folder as a second,
+            # nameless scenario. Take the leftover away; never a folder with anything else in it.
+            if all(f.name == "blueprint.zip" or f.name.startswith(".blueprint-") for f in folder.iterdir()):
+                shutil.rmtree(folder)
+                done.append(folder)
+            continue
         dst = mod_dir.joinpath(*parts, "blueprint.zip")
         if dst.is_symlink():
             dst.unlink()
@@ -159,6 +182,10 @@ class Factorio:
         if running:
             raise FactorioError(f"a test server is already running (pid {running.state['pid']}); stop it first")
         d = data_dir()
+        source = None if save else scenario_source(scenario)
+        if source and source.startswith(TEST_MOD_NAME + "/") and mods_on is not None and TEST_MOD_NAME not in mods_on:
+            # a test scenario (act-1-debug) with a mod list of its own (e2e_vanilla, e2e_perf): its mod too
+            mods_on = list(mods_on) + [TEST_MOD_NAME]
         _prepare(d, extra_mods, mods_on)
         port, rport = _free_port(socket.SOCK_DGRAM), _free_port(socket.SOCK_STREAM)
         password = secrets.token_hex(12)
@@ -170,7 +197,6 @@ class Factorio:
             args += ["--start-server", str(Path(save).resolve())]
             source = str(save)
         else:
-            source = SCENARIOS.get(scenario, scenario)
             args += ["--start-server-load-scenario", source]
         # A headless server quits when stdin closes, so feed it a pipe that never ends.
         cmd = "tail -f /dev/null | exec \"$0\" \"$@\""

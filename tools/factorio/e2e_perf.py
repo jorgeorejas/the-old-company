@@ -40,7 +40,7 @@ import time
 from pathlib import Path
 
 from . import server
-from .server import MOD_NAME, Factorio, FactorioError, binary
+from .server import MOD_NAME, TEST_MOD_NAME, Factorio, FactorioError, binary
 
 PERF_MOD = (f"{MOD_NAME}-perf", Path(__file__).resolve().parent / "test-mod" / f"{MOD_NAME}-perf")
 SA = ["elevated-rails", "quality", "space-age", "recycler"]
@@ -68,12 +68,14 @@ CONFIGS = {
     "vanilla": {"mods": ["base"], "scenario": f"{PERF_MOD[0]}/perf-vanilla", "surface": "nauvis"},
     "vanilla-sa": {"mods": ["base"] + SA, "scenario": f"{PERF_MOD[0]}/perf-vanilla", "surface": "nauvis"},
     "toc-act1": {"mods": ["base", MOD_NAME], "scenario": "act1", "surface": "toc-valley"},
-    "toc-awake": {"mods": ["base", MOD_NAME], "scenario": "debug", "surface": "toc-valley", "wake": WAKE},
+    # the debug scenario (act-1-debug) is in the test mod since 0.15.0: that mod is on too (it does
+    # nothing outside its blind-play scenario)
+    "toc-awake": {"mods": ["base", MOD_NAME, TEST_MOD_NAME], "scenario": "debug", "surface": "toc-valley", "wake": WAKE},
     "toc-act1-sa": {"mods": ["base"] + SA + [MOD_NAME], "scenario": "act1", "surface": "toc-valley"},
-    "toc-awake-sa": {"mods": ["base"] + SA + [MOD_NAME], "scenario": "debug", "surface": "toc-valley",
+    "toc-awake-sa": {"mods": ["base"] + SA + [MOD_NAME, TEST_MOD_NAME], "scenario": "debug", "surface": "toc-valley",
                      "wake": WAKE, "wake_sa": WAKE_SA},
     # the mod's world alone, as in e2e_soak: what of toc-awake-sa is the mod's own entities
-    "toc-alone-sa": {"mods": ["base"] + SA + [MOD_NAME], "scenario": "debug", "surface": "toc-valley",
+    "toc-alone-sa": {"mods": ["base"] + SA + [MOD_NAME, TEST_MOD_NAME], "scenario": "debug", "surface": "toc-valley",
                      "wake": WAKE, "wake_sa": WAKE_SA, "no_base": True},
 }
 

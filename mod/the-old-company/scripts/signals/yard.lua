@@ -2,8 +2,8 @@
 --
 -- The four signal ruins side by side on the yard (scripts/signals/yard_world.lua),
 -- for tools/factorio/e2e_signals.py. The scenario lives in the test-only mod
--- (tools/factorio/test-mod), so players never see it; to play the ruins, use
--- the debug scenario and /toc-goto tallymans|longwall|halfway. The mod's
+-- (tools/factorio/test-mod), so players never see it; to try the ruins, use
+-- the debug scenario (act-1-debug, also in the test mod) and /toc-goto tallymans|longwall|halfway. The mod's
 -- control.lua hands over to this file, so nothing of Act I runs here.
 local lib = require("scripts.lib")
 local engine = require("scripts.signals.engine")

@@ -25,7 +25,7 @@ Coordenadas de `mod/the-old-company/layout.lua`. Los textos en pantalla son fras
 | 7 | 0:34–0:39 | Las caleras despiertas, paneo a lo largo de la cinta | `screens pumphouse-after --keep` (despierta las ruinas) y luego `screens --at caleras=-483,-529@1.75` | [limekilns-awake.jpg](source/limekilns-awake.jpg) | «Lime for the mortar, lime for the fields.» / «Cal para el mortero, cal para los campos.» (xL) |
 | 8 | 0:39–0:45 | El plano inclinado y el estrecho | `screens incline-after` y [estrecho.png](../art/screens/valle-nauvis/estrecho.png) | Sí | «My mother called it the only honest machine in the Valley.» / «Mi madre decía que era la única máquina honrada del Valle.» (m13, recortada) |
 | 9 | 0:45–0:51 | Los pueblos: el tablón de obras del puente de Emsbach | `--client`, como en el PR 36 | [works-board.png](../art/screens/jugable/works-board.png) | «The Valley was never a place, it was a timetable.» / «El Valle nunca fue un lugar, fue un horario.» (m7) |
-| 10 | 0:51–1:00 | Cartel final | `python3 marketing/make_visuals.py` | [key-art.jpg](key-art.jpg) | «The Old Company» · «Acts I–II prototype · Factorio 2.1» / «Prototipo de los actos I y II · Factorio 2.1» |
+| 10 | 0:51–1:00 | Cartel final | `python3 marketing/make_visuals.py` | [key-art.jpg](key-art.jpg) | «The Old Company» · «Four acts and an epilogue · Peaceful · Space Age optional» / «Cuatro actos y un epílogo · Sin enemigos · Space Age opcional» |
 
 ## Notas de montaje
 

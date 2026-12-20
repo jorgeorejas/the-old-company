@@ -13,8 +13,8 @@ same tiles whatever Factorio version makes the noise, and it loads faster:
   3. it saves the game and the game itself turns the save into a scenario (--map2scenario,
      headless);
   4. the scenario's blueprint.zip goes to the one tracked place, the mod's "the-old-company"
-     scenario, and from there (server.place_maps, which every test also runs) a copy to act-1-debug
-     and a symlink to each test-mod scenario that plays in the Valley. Its script.dat (the bake's
+     scenario, and from there (server.place_maps, which every test also runs) a symlink to each
+     test-mod scenario that plays in the Valley (act-1-debug among them since 0.15.0). Its script.dat (the bake's
      script state) is not used.
 
 When a new game starts from that map, on_init sees the Valley surface already there: it builds the

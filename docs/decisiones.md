@@ -36,7 +36,7 @@ Todas las decisiones las toma Jorge (director). «Chat» es el chat del proyecto
 | Seguir con el mapa: mar como barrera sin relleno hasta el plano inclinado, plano del Valle al empezar con sitios revelados por la radio, mapa guardado en el escenario | Tarjeta (chat del proyecto) | [mapa.md](mapa.md) |
 | Abrir Factorio siempre sin sonido (capturas y pruebas) | Hilo | [herramientas.md](herramientas.md) |
 | Probar todo sin ventana (capturas y jugador headless) | Hilo | [herramientas.md](herramientas.md) |
-| Menos escenarios: solo la partida y el de pruebas; los de pruebas automáticas, en un mod aparte | Hilo | [prototipo.md](prototipo.md) |
+| ~~Menos escenarios: solo la partida y el de pruebas; los de pruebas automáticas, en un mod aparte~~ **Histórico:** sustituida el 20 dic 2026 (v0.15.0): el jugador ve solo la partida; el de pruebas, `act-1-debug`, va también al mod de pruebas (abajo, «primera versión publicable») | Hilo | [prototipo.md](prototipo.md#histórico) |
 | Área «árbol tecnológico» cerrada: todas las apuestas («Lo veo bien») | Hilo | [arbol.md](arbol.md) |
 | Mods externos: «solo el pack ligero» (flib obligatoria; Informatron y Better Victory Screen opcionales); sin Alien Biomes | Tarjeta | [mods.md](mods.md) |
 | Documentar todo el diseño en `docs/` del repo | Hilo | [README.md](README.md) |
@@ -110,6 +110,19 @@ Jorge, jugando: «los textos de las señales se ven solo con el alt» (su captur
 | --- | --- | --- |
 | **Apuesta (20 dic 2026, Claude):** las letras pintadas en un letrero (tablón, chapa, placa) y en la franja del tablero de estaciones del horno se ven **siempre, con Alt o sin él**: son parte del objeto, como su esmalte. El estilo aprobado el 19 dic no cambia. Los iconos y vistos encima de algo (el visto de una placa batida, los iconos de la pizarra del Maestro, el visto o la cruz de una parada) siguen **solo con Alt**. Las partidas viejas se repintan al cargar | Rama `signs-always` | [arte.md](arte.md#las-letras-siempre-v0152-20-dic-2026-claude) |
 
+## 20 dic 2026 (primera versión publicable, v0.15.0)
+
+Jorge abrió Nuevo juego, vio «The Old Company/Acts I–II (prototype)» y «The Old Company/Testing: Acts I–II and signal ruins» y preguntó: «qué modo tengo que escoger, me gustaría que fuese super claro, déjalo ya como si fuese de producción». Claude, con las decisiones de diseño delegadas. Rama `release`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el jugador ve **un solo escenario**, «The Old Company» (el nombre propio también en es-ES), el primero, con una descripción corta: la historia completa, empieza aquí; sin enemigos; Space Age opcional, necesario para el epílogo; el mod no hace nada en otras partidas. Su imagen sale de una captura nuestra con el título (ver la fila de la imagen, abajo). Sustituye a la decisión del 16 dic «solo la partida y el de pruebas» | Rama `release` | [prototipo.md](prototipo.md#cómo-se-juega) |
+| **Apuesta (20 dic 2026, Claude):** `act-1-debug` pasa al mod de pruebas (`tools/factorio/test-mod/the-old-company-tests/`), como pide CLAUDE.md para los escenarios de pruebas. Jorge lo pierde en su Factorio salvo que enlace esa carpeta en su carpeta de mods | Rama `release` | [herramientas.md](herramientas.md#mapa-guardado-en-los-escenarios) |
+| **Apuesta (20 dic 2026, Claude):** en la partida de verdad solo quedan las órdenes para el jugador (`/toc-map`, `/toc-radio`, `/toc-ledger`, `/toc-board`); `/toc-goto`, `/toc-goto-washery` y `/toc-status` pasan a los escenarios de pruebas con las demás de depuración | Rama `release` | [prototipo.md](prototipo.md#cómo-se-juega) |
+| **Apuesta (20 dic 2026, Claude):** en el modo libre con el mod activo, una línea en el chat a cada jugador, una sola vez, que dice dónde está la historia. Matiza «las partidas normales no se tocan» (15 dic, Jorge): no cambia nada del juego, solo avisa | Rama `release` | [prototipo.md](prototipo.md#cómo-se-juega) |
+| **Apuesta (20 dic 2026, Claude):** la imagen del escenario y la miniatura del mod salen de capturas reales del cliente, con el rótulo «THE OLD COMPANY» en el estilo de los letreros. La imagen, a 1920 × 1080 (la de 480 × 270 se veía borrosa en Nuevo juego, según Jorge): el petrolero en el pantalán de Saint Orrin. La miniatura: la proa del carbonero cargado de carbón. Las eligió un juez a ciegas; sustituyen al lavadero sobre el panel oscuro (miniatura) y al cargadero de 480 × 270 | Rama `release` | [arte.md](arte.md#imagen-del-escenario-y-miniatura-del-mod-v0150-20-dic-2026-claude) |
+| **Apuesta (20 dic 2026, Claude):** ningún texto que vea el jugador dice «prototipo», «pruebas» ni «actos I y II» (título y descripción del mod, escenario, final de los actos I y IV, ajuste de metas, README y textos del portal). `info.json` pide `base >= 2.1.0`. Versión 0.15.0, primera publicable | Rama `release` | [prototipo.md](prototipo.md) |
+
 ## 20 dic 2026 (castellano en las docs)
 
 Jorge delegó las decisiones abiertas el 19 dic 2026 («Las decisiones abiertas decídelas tú»). Rama `docs-es`, solo docs.
@@ -144,7 +157,7 @@ Claude, con las decisiones de diseño delegadas por Jorge. Lo encontró `e2e_per
 
 | Decisión | Dónde | Página |
 | --- | --- | --- |
-| **Apuesta (20 dic 2026, Claude):** el mapa guardado del Valle (`blueprint.zip`, 8,6 MB) va en git una sola vez, en el escenario `the-old-company`. Las herramientas lo reparten antes de cada prueba (`place_maps` en `server.py`): una copia de verdad a `act-1-debug` (el zip del mod para el portal necesita el fichero, no un enlace; Factorio solo lee el mapa de la carpeta del propio escenario) y un enlace simbólico a los cuatro escenarios del mod de pruebas que se juegan en el Valle, todo fuera de git. Si un día se empaqueta el mod, el empaquetador reparte antes | Rama `dedup` | [herramientas.md](herramientas.md#mapa-guardado-en-los-escenarios) |
+| **Apuesta (20 dic 2026, Claude):** el mapa guardado del Valle (`blueprint.zip`, 8,6 MB) va en git una sola vez, en el escenario `the-old-company`. Las herramientas lo reparten antes de cada prueba (`place_maps` en `server.py`): ~~una copia de verdad a `act-1-debug` (el zip del mod para el portal necesita el fichero, no un enlace; Factorio solo lee el mapa de la carpeta del propio escenario) y~~ un enlace simbólico a los escenarios del mod de pruebas que se juegan en el Valle (**Histórico:** desde v0.15.0 `act-1-debug` está en el mod de pruebas y recibe un enlace como los demás; la copia solo se hace para versiones viejas en `e2e_migrate`), todo fuera de git. Si un día se empaqueta el mod, el empaquetador reparte antes | Rama `dedup` | [herramientas.md](herramientas.md#mapa-guardado-en-los-escenarios) |
 
 ## 19 dic 2026 (apuestas delegadas, v0.14.7)
 
@@ -468,6 +481,7 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 
 ## Sin confirmar que conviene llevar a Jorge
 
+- La primera versión publicable (20 dic, v0.15.0, Claude): un solo escenario para el jugador, `act-1-debug` fuera del mod, las órdenes de teletransporte y estado solo en pruebas, el aviso en el modo libre y la imagen del escenario y la miniatura nuevas ([prototipo.md](prototipo.md#cómo-se-juega)).
 - Publicar el kit de marketing en el portal de mods y en redes, y si los posts cuentan cómo está hecho (con Claude Code): es de Jorge ([marketing/README.md](../marketing/README.md)). Los textos de `marketing/es/` están al día (v0.14.6) y no se ha publicado nada.
 - El pantalán del petrolero en Saint Orrin y su tubo enterrado (20 dic, v0.14.10, Claude) ([acto3.md](acto3.md#el-pantalán-del-petrolero-v01410)).
 - Los barcos de la quinta pasada (19 dic, v0.14.7, Claude): mejorar los nuestros en vez de usar Cargo Ships, el carbonero de 10 casillas de manga y `water_transport` apagada hasta el acto III con Cargo Ships instalado ([arte.md](arte.md#barcos-quinta-pasada-v0147-19-dic-2026-claude)).

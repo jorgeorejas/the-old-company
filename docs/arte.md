@@ -219,6 +219,16 @@ Vista previa: [`art/props/tanker-jetty.jpg`](../art/props/tanker-jetty.jpg) (el 
 
 Las seis capturas (1920×1080, zoom 1 y 0,5, con Alt, en inglés; JPG de menos de 300 KB) están en [`art/screens/tanker/`](../art/screens/tanker/).
 
+### Imagen del escenario y miniatura del mod (v0.15.0, 20 dic 2026, Claude)
+
+**Apuesta.** Jorge vio borrosa la imagen del escenario en Nuevo juego: era de 480 × 270 y el panel la enseña a unos 1.630 px de ancho en su pantalla Retina (las del juego base miden 2048 × 1152). Ahora las dos imágenes salen de capturas reales del cliente (`game.take_screenshot`, sin interfaz, sin Alt), sin IA y sin ampliar nada:
+
+- **Imagen del escenario** (`scenarios/the-old-company/image.png`, 1920 × 1080, el tamaño nativo de la captura): el petrolero de la Compañía atracado en el pantalán de Saint Orrin (acto III, zoom 1), con el rótulo «THE OLD COMPANY» abajo a la derecha, sobre el agua. PNG de 256 colores, 0,8 MB.
+- **Miniatura** (`thumbnail.png`, 144 × 144): la proa del carbonero con la bodega llena de carbón, el mismo rótulo, más grande para que se lea a 144 (letras de unos 11 px), y el marco minio.
+- **El rótulo** sigue el estilo de los letreros ([arriba](#texto-en-el-mundo-letreros-de-la-compañía-v0145)): esmalte oscuro `#16191c`, borde minio `#d9472b` con pernos en las esquinas y letras de pergamino (`lib.LETTER`) en DIN Condensed Bold. No parece texto de depuración: es un letrero más de la Compañía.
+
+Las eligió un juez a ciegas entre cuatro imágenes y dos miniaturas (el cargadero con el carbonero, el lavadero de noche, la plataforma del cohete). Lo que dijo del petrolero: la única que hace parar la vista, una forma clara y el agua y la tierra a cada lado; lo flojo, que se lee más como «compañía industrial» que como «ruinas» y que el 40 % de la izquierda es tierra vacía. El lavadero de noche es el más fiel a la premisa («despiertas las ruinas»), pero el encuadre era flojo: queda para una toma más cerrada. Cómo se hacen y de qué capturas: [marketing/README.md](../marketing/README.md#imagen-del-escenario-y-miniatura); el antes y el después, en [proceso/arte.md](proceso/arte.md#imagen-del-escenario-y-cartel-v0150).
+
 ### Medidas a escala real (19 dic 2026, Claude)
 
 Con el cliente de capturas a 1920×1080, sin el suavizado 2× (`--no-aa`, la pantalla no lo hace), en inglés, a zoom 1 y 0,5, con Alt y sin Alt (`tools/factorio/lettering_ref.py` y `screens --res --no-alt --locale --full`, ver [herramientas.md](herramientas.md#capturas)).
