@@ -1,6 +1,6 @@
 # Prueba de mods externos en la partida (16 dic 2026)
 
-Jorge pidió ver la partida con y sin dos mods de la comparativa ([mods.md](mods.md)): **Abandoned Ruins** y **Cargo Ships**. Esta página guarda lo que salió. Ninguno entra en el pack: Abandoned Ruins sigue descartado y Cargo Ships queda como idea para el puerto de Saint Orrin (acto III).
+Jorge pidió ver la partida con y sin dos mods de la comparativa ([mods.md](mods.md)): **Abandoned Ruins** y **Cargo Ships**. Esta página guarda lo que salió. Ninguno entra en el paquete de mods: Abandoned Ruins sigue descartado y Cargo Ships queda como idea para el puerto de Saint Orrin (acto III).
 
 ## Cómo se probó
 
@@ -30,13 +30,13 @@ Las mismas vistas de la cápsula y del estrecho salen iguales que sin el mod ([r
 | (−879, −622), a ~300 casillas al norte de la cápsula | Restos de una centrifugadora y un cofre de madera | ![ruins-centrifuge](../art/screens/mods-trial/ruins-centrifuge.png) |
 | (−1460, 361) | 5 hornos eléctricos, cintas turbo y insertadores bulk | ![ruins-turbo-furnaces](../art/screens/mods-trial/ruins-turbo-furnaces.png) |
 | (−1102, −1196) | 2 torretas de un bando enemigo con munición (las cajas amarillas: el dibujo sin ventana no pinta torretas) | ![ruins-turrets](../art/screens/mods-trial/ruins-turrets.png) |
-| (910, 1173), en Cwm Doran | Fábrica pequeña: ensambladoras 2, hornos de acero, insertadores rápidos | ![ruins-farm-910](../art/screens/mods-trial/ruins-farm-910.png) |
+| (910, 1173), en Cwm Doran | Fábrica pequeña: máquinas de ensamblaje 2, hornos de acero, insertadores rápidos | ![ruins-farm-910](../art/screens/mods-trial/ruins-farm-910.png) |
 
 Lo que se vio:
 
 - **Al empezar la partida no sale casi ninguna.** El escenario genera de golpe todo el mapa que se ve al principio y el mod tiene un fallo: su cola de ruinas tiene un solo hueco (`queue.ruins[#queue.ruins] = item` escribe siempre en el 0), así que de todos los chunks generados en un mismo tick sobrevive una ruina como mucho, y esa cayó en agua. Las ruinas aparecen solo en los chunks que se generan después, al explorar. Para las capturas se generó el resto del mapa poco a poco, como haría un jugador: salieron 17 ruinas en 1.200 chunks.
 - **No pisó nuestras ruinas, la vía vieja ni las menas** en esta prueba: nuestras ruinas están en chunks que ya existen al empezar, y el mod solo construye en chunks nuevos. Pero para hacer sitio borra todo lo que no sea mena en un cuadrado de hasta 32 casillas, y ese cuadrado puede tocar un chunk vecino ya generado: no está garantizado.
-- **Botín fuera de época:** cintas turbo, hornos eléctricos, insertadores bulk, centrifugadora, bombas de petróleo, ensambladoras 2. Todo se puede desmontar y recoger en el acto I: se salta las llaves del árbol.
+- **Botín fuera de época:** cintas turbo, hornos eléctricos, insertadores bulk, centrifugadora, bombas de petróleo, máquinas de ensamblaje 2. Todo se puede desmontar y recoger en el acto I: se salta las llaves del árbol.
 - **Torretas y minas de un bando enemigo propio** (`AbandonedRuins:enemy`, sin alto el fuego) en una partida pacífica.
 - El escenario carga sin errores y `e2e_act1` pasa 9 de 9 con el mod puesto.
 

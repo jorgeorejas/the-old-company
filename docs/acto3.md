@@ -25,7 +25,7 @@ Las dos pruebas a ciegas (veterano y novato, 17 dic) se perdieron hacia el minut
 
 | Regla | Cómo se cumple aquí |
 | --- | --- |
-| Toda ruina se lee al pasar el ratón | Cada pieza dice qué entra, qué sale, a qué ritmo y su estado («Salida llena: aceite ligero»). El hueco es una marca en el suelo con lo que entra y lo que sale, sin nombrar la pieza |
+| Toda ruina se lee al pasar el ratón | Cada pieza dice qué entra, qué sale, a qué ritmo y su estado («Salida llena: petróleo ligero»). El hueco es una marca en el suelo con lo que entra y lo que sale, sin nombrar la pieza |
 | El hueco dice que falta algo | Placa de hueco común `toc-gap-<an>x<al>` (p. ej. `toc-gap-3x3`), con su texto: «Falta una máquina: entra X, sale Y». **No existe todavía:** hoy los huecos del lavadero y de la casa de bombas son solo un rectángulo dibujado (`lib.draw`) que no se puede señalar. La define [epilogo-impl.md](epilogo-impl.md#datos-nuevos-data-stage) y la usan los actos III, IV y el epílogo; conviene ponerla también en los dos huecos del acto I |
 | Si depende de investigar, lo dice | El texto del hueco y el del tablón del pueblo llevan `[technology=…]` con lo que falta: Oil gathering (pozos), Advanced oil processing (muelle), Oil processing (Ebbwater pide combustible sólido) |
 | Siempre hay una meta a la vista | Capítulo del acto III en la ventana de la guía: lista de metas del acto, la actual con flecha y marca, las hechas tachadas, las bloqueadas con su motivo. Los capítulos van con su propio ajuste, «Act goals» (`toc-goals`, por jugador, activo por defecto), aparte del de la guía de inicio: quien apaga el tutorial del acto I sigue viendo adónde ir |
@@ -166,7 +166,7 @@ Tramo 9 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): los
 - **Despierta** con la ventana móvil de 60 s (≥ 11,4 ciclos/min). Como la bomba empieza a medio minuto de una ventana al 82 %, en la prueba despierta a los 50 s, no a los 60–75.
 - **Las farolas de gas** de la calle de Ebbwater (y 824,5) son `toc-gas-lamp`, lámparas sin energía que se encienden al anochecer; dormidas son `toc-dead-lamp`. Al despertar, el alambique, el gasómetro y los tubos pasan a ser operables (siguen sin poder minarse, como las demás ruinas).
 - **Pistas xW1/xW2** con `lib.watch(..., {needs = "oil-gathering", held = acto cerrado})`: el reloj cuenta desde que la ruina está encontrada **y** la investigación hecha y el acto abierto, lo último que pase. xW2 ya no nombra la pieza ([radio-guion.md](radio-guion.md#pistas-y-avisos-del-petróleo-apuesta-18-dic-2026-claude-v0111)).
-- **El muelle**, en otras posiciones (las de arriba no cabían en la tierra ganada al mar, x 2100–2168, y 1008–1072): refinería mirando al norte en (2130,5, 1046,5); tanque de crudo (20.000) en su entrada de crudo (2132,5, 1050,5); agua de la Compañía (tubería de agua infinita, como en el acto I) en su entrada de agua; aceite pesado por tubo al tanque de (2124,5, 1042,5); aceite ligero al tanque lleno de (2129,5, 1041,5); gas por tubo hasta la conducción del pueblo, a lo largo del muelle, en (2101,5, 1034,5), que quema 20/s. El hueco (`toc-gap-quay`) está en (2129,5, 1037,5), con el tubo del tanque ligero a un lado, otra tubería de agua al otro y la conducción de gas justo encima: una planta química mirando al sur con craqueo de ligero toma ligero y agua y echa su gas en la conducción.
+- **El muelle**, en otras posiciones (las de arriba no cabían en la tierra ganada al mar, x 2100–2168, y 1008–1072): refinería mirando al norte en (2130,5, 1046,5); tanque de crudo (20.000) en su entrada de crudo (2132,5, 1050,5); agua de la Compañía (tubería de agua infinita, como en el acto I) en su entrada de agua; petróleo pesado por tubo al tanque de (2124,5, 1042,5); petróleo ligero al tanque lleno de (2129,5, 1041,5); gas por tubo hasta la conducción del pueblo, a lo largo del muelle, en (2101,5, 1034,5), que quema 20/s. El hueco (`toc-gap-quay`) está en (2129,5, 1037,5), con el tubo del tanque ligero a un lado, otra tubería de agua al otro y la conducción de gas justo encima: una planta química mirando al sur con craqueo de ligero toma ligero y agua y echa su gas en la conducción.
 - **El petrolero** es un rectángulo oscuro con su nombre sobre el atraque (x 2177–2186) durante 1 min cada 4: se lleva hasta 2.000 de petróleo pesado, dormido o despierto. Sin brazo de carga ni sprite propio. **Histórico:** desde v0.14.5 es un barco dibujado en Blender, y desde v0.14.10 atraca en un pantalán con su brazo de carga (ver abajo, «El pantalán del petrolero»).
 - **La refinería dice** «Stopped: Output full. The light oil tank has had nowhere to go since the Company left…» en rojo; los tanques llevan su nombre escrito en el suelo («Light oil», «Heavy oil (the tanker takes it)»…) en vez de hover propio.
 - **La llave Fluid wagon** se muestra cuando el muelle cuenta como encontrado (45 casillas, `lib.watch`) y se da al despertar. Su texto de disparo pasa a «Wake Saint Orrin quay».
@@ -174,7 +174,7 @@ Tramo 9 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): los
 - **Partidas viejas:** `setup` versión 2 construye los pozos, el muelle y Ebbwater en las partidas de v0.11.0, salvo donde el jugador ya tenga algo suyo en el sitio (se cuentan los tres sitios antes de construir nada, porque las farolas de los pozos están en el patio de Ebbwater); `/toc-status` dice «not placed» y su meta cuenta como hecha. Revisión (18 dic 2026, Claude): una ruina que no se construyó cuenta como despierta en cuanto se abre el acto y da lo suyo (la patente Marsh wells, o la llave Fluid wagon, que si no se quedaba cerrada para siempre), y así se destapan las placas que esperan por ella. Probado con una partida real de v0.11.0 con un cofre en el muelle.
 - **Antes de abrir el acto** (revisión, 18 dic 2026, Claude): los pozos y el muelle no despiertan aunque el alambique o la refinería vayan a pleno, y la llave Fluid wagon no se enseña aunque se haya pasado por el muelle; cuentan en cuanto se abre, para que la historia llegue en orden.
 - **Metas del acto III:** «Wake the Ebbwater Wells» (gris con «Needs research: [Oil gathering]» hasta tenerla; marca en el hueco), «Wake Saint Orrin quay» (gris hasta Advanced oil processing; desde v0.11.3, hasta la patente Marsh wells: ver «Tras la novena ronda») y la opcional «Ebbwater» (gris hasta Oil processing; hecha en la etapa 2). El empujón de los 8 min en las dos ruinas dice «The marked spot is what's missing. Hover it.»; el reloj del empujón vuelve a cero al cambiar de meta. El texto del final ya no dice que las ruinas de Saltmouth faltan: faltan el cargadero y Thornfell.
-- **Placas:** la del plástico (`plastic-1`) se destapa sola al despertar los pozos (ya estaba en `record-list.lua`), y m32 queda en la tabla de radio; las del hormigón y el raíl, al despertar el muelle.
+- **Placas:** la del plástico (`plastic-1`) se destapa sola al despertar los pozos (ya estaba en `record-list.lua`), y m32 queda en la tabla de radio; las del hormigón y la vía, al despertar el muelle.
 - **Depuración:** `/toc-goto wells|quay|ebbwater`, `/toc-wake wells|quay`.
 
 | Lo que no se hizo | Por qué |
@@ -242,7 +242,7 @@ Tramo 10 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): el
 
 Un veterano jugó a ciegas desde el inicio del capítulo del acto III (v0.11.2) unos 70 min: 5 de las 10 metas, diversión 6/10. Se paró ante el muelle de Saint Orrin, que pedía Advanced oil processing (toda la ciencia azul) sin decirlo hasta pasar el ratón. Todo **apuesta (19 dic 2026, Claude, acto3.md «Tras la novena ronda»)**, con las decisiones de diseño delegadas por Jorge:
 
-- **El muelle no pide la ciencia azul.** La patente Marsh wells (los pozos de Ebbwater) trae ahora, además de su +10 %, el craqueo de aceite ligero de la Compañía (`toc-company-light-oil-cracking`, copia de `light-oil-cracking`, en planta química): con Oil processing, que sale sola al picar crudo, y los pozos despiertos, el muelle se puede despertar. Advanced oil processing sigue valiendo, mucho más tarde. Encaja con el acto: el dibujo de la refinería del muelle está en la marisma, y los trenes llevan el crudo y las mercancías a la costa. Descartado: una oficina de dibujo que abarate la escalada (otra máquina más) y una receta barata sin historia.
+- **El muelle no pide la ciencia azul.** La patente Marsh wells (los pozos de Ebbwater) trae ahora, además de su +10 %, el craqueo de petróleo ligero de la Compañía (`toc-company-light-oil-cracking`, copia de `light-oil-cracking`, en planta química): con Oil processing, que sale sola al picar crudo, y los pozos despiertos, el muelle se puede despertar. Advanced oil processing sigue valiendo, mucho más tarde. Encaja con el acto: el dibujo de la refinería del muelle está en la marisma, y los trenes llevan el crudo y las mercancías a la costa. Descartado: una oficina de dibujo que abarate la escalada (otra máquina más) y una receta barata sin historia.
 - **La meta del muelle lo dice antes:** «Wake Saint Orrin quay» está gris con «opens when the Ebbwater Wells wake: the Company's drawing for this refinery is on the marsh» hasta tener la patente (o Advanced oil processing), luego con Oil processing si falta, y su texto dice que lo que necesita viene de la marisma, sin nombrar la pieza. Las pistas xQ1/xQ2 cuentan desde la patente o Advanced oil processing (`lib.watch` con `needs` en lista: vale cualquiera). La lista de investigaciones de la meta de los pozos enseña la cadena que falta hasta Oil gathering (`GO.chain`: cada una tras las que espera, hasta 8).
 - **El viaducto, en los dos sentidos.** Las señales fijas de los extremos de Halfway Loop solo eran de un sentido (hacia el este en la del viaducto, (1729,5, 854,5)), y la Compañía no deja quitarlas: con la ruina despierta un tren no podía volver al oeste por el viaducto y nada lo decía. Al despertar, cada una lleva al lado otra para el sentido contrario, del jugador (`act3.pair_end_signals`; una partida con Halfway Loop ya despierta las recibe al cargar, `setup` versión 4). Descartado: un texto que lo explique (era un fallo, no un acertijo).
 - **Halfway Loop pide que los trenes se crucen.** Quitar las tres señales del medio dejaba la línea con un solo tren cada vez (las señales fijas hacían de bastón) y la prueba pasaba sin poner una señal. Ahora la prueba solo pasa si al menos 3 parejas de trenes este-oeste se cruzan donde la vía es doble (`must_pass` en `geo.halfway_loop_spec`); si no, «Last test: no two trains passed each other in the loop». Ver [ruinas-senales.md](ruinas-senales.md).
@@ -251,12 +251,12 @@ Un veterano jugó a ciegas desde el inicio del capítulo del acto III (v0.11.2) 
 - **Ebbwater desde la etapa 3** quema el doble de combustible sólido (20/min), no el triple, a 1,5 de Confianza cada uno, como el carbón de la etapa 3 tras la octava ronda ([pueblos.md](pueblos.md#tras-la-novena-ronda-ebbwater-y-la-calzada-apuesta-19-dic-2026-claude-v0113)).
 - **La calzada de Thornfell cuesta 6.000** (era 1.000): el veterano llegó a la costa con 4.815 y la pagó sin pensarlo (tenía 8.100 poco después).
 - **La marca «To the coast»** del final de Tallyman's se quita al cruzar a Saltmouth (antes se quedaba para siempre).
-- **Laboratorios sin packs:** aviso nuevo en «Reminders» ([prototipo.md](prototipo.md)).
+- **Laboratorios sin paquetes de ciencia:** aviso nuevo en «Reminders» ([prototipo.md](prototipo.md)).
 - **Capítulo del acto III en el arnés:** la base de la Cápsula tiene ahora ciencia roja y verde automática y algo de mena entrando ([herramientas.md](herramientas.md)).
 
 Código: `data-act3.lua` (la receta y la patente), `scripts/goals.lua` (`a3_current`, `GO.chain`, `GO.on_gui_click`), `scripts/act3/init.lua` (`pair_end_signals`, `setup` versión 4), `scripts/act3/quay.lua`, `scripts/signals/engine.lua` (`must_pass`, `lever_signals`), `scripts/signals/geo.lua`, `scripts/act2/village.lua`, `layout-act3.lua`, `scripts/reminders.lua`, `scripts/lib.lua`.
 
-**Histórico (sustituido en v0.11.3):** «Wake Saint Orrin quay» gris hasta Advanced oil processing; craqueo y combustible sólido de aceite ligero solo con Advanced oil processing; Ebbwater a 30/min y 3 de Confianza desde la etapa 3; la calzada de Thornfell a 1.000.
+**Histórico (sustituido en v0.11.3):** «Wake Saint Orrin quay» gris hasta Advanced oil processing; craqueo y combustible sólido de petróleo ligero solo con Advanced oil processing; Ebbwater a 30/min y 3 de Confianza desde la etapa 3; la calzada de Thornfell a 1.000.
 
 ### Letreros (v0.14.5)
 
@@ -313,7 +313,7 @@ Una lectura de hover de la refinería con su porcentaje es nueva; el resto ya ex
 - El alambique (receta básica: 100 de crudo cada 5 s) necesita 20/s. Las tres bombas viejas dan 16,5/s (82 %).
 - Falta la cuarta bomba en el pozo vacío. La del jugador, en ese crudo de 55 %, da 5,5/s: 22/s en total.
 - Para fabricarla hace falta investigar Fluid handling y Oil gathering (roja y verde; Fluid handling pide Automation 2 y Engine). El hueco y la meta de la guía lo dicen. Oil processing solo se completa por su disparador si Oil gathering ya está investigada, que es justo lo que pide la bomba.
-- La bomba del jugador necesita su propia electricidad: en la marisma hay agua para una bomba de agua y una máquina de vapor, o se tira un tendido desde Emsbach.
+- La bomba del jugador necesita su propia electricidad: en la marisma hay agua para una bomba costera y un motor de vapor, o se tira un tendido desde Emsbach.
 - Al bombear su primer crudo, el disparador normal de Factorio investiga Oil processing. La ruina da el petróleo sin regalarlo.
 - Fallar: una bomba en otro pozo de la marisma funciona, pero no está unida al tubo de la Compañía; la guía y el hover del hueco siguen diciendo que falta. Nada se rompe.
 
@@ -356,20 +356,20 @@ m27 cartografía la marisma; la guía (meta «Wake the Ebbwater wells») pone fl
 | Pieza | Entidad | Posición | Estado dormida | Al pasar el ratón |
 | --- | --- | --- | --- | --- |
 | Depósito de crudo del último petrolero | `toc-quay-tank` (3×3, 25.000) | (2112, 1020) | 20.000 de crudo (lo bastante para despertar; después hay que traerlo) | «Crude oil 20,000/25,000 · Last cargo» |
-| Bomba de agua de la Compañía | bomba de agua bloqueada al mar | (2168, 1030) | Funciona | Normal |
+| Bomba costera de la Compañía | bomba costera bloqueada al mar | (2168, 1030) | Funciona | Normal |
 | Refinería de la costa | `toc-coast-refinery` (5×5, receta fija `advanced-oil-processing`, energía nula) | (2128, 1030) | Parada: «Output full: light oil» | «Coast refinery · In: crude 20/s, water 10/s · Out: heavy, light, gas · Stopped: light oil has nowhere to go» |
-| Tanque de fuel (aceite pesado) | `toc-quay-tank` | (2146, 1022) | Con sitio | Normal |
+| Tanque de fuel (petróleo pesado) | `toc-quay-tank` | (2146, 1022) | Con sitio | Normal |
 | Brazo de carga y petrolero | `toc-bunker-arm` en (2170, 1022); `toc-ghost-tanker` (sprite sobre el agua, x 2174–2194) | — | El petrolero viene cada 4 min y se lleva hasta 2.000 de pesado | «Company tanker · Takes heavy oil · Next in 3:10» |
-| Tanque de aceite ligero | `toc-quay-tank` | (2146, 1040) | **Lleno: 25.000/25.000** | «Light oil 25,000/25,000 · Outlet: to the empty footing» |
+| Tanque de petróleo ligero | `toc-quay-tank` | (2146, 1040) | **Lleno: 25.000/25.000** | «Light oil 25,000/25,000 · Outlet: to the empty footing» |
 | El hueco | `toc-gap-3x3` entre el tanque ligero y la tubería de gas, con un tubo de agua al lado | (2146, 1054) | — | «A machine is missing: light oil in, water in, out to the gas main · Needs research: [technology=advanced-oil-processing]» |
 | Tubería de gas a Saint Orrin | tubos de la Compañía | hasta (2080, 1060) | — | — |
 | Gasworks de Saint Orrin | `toc-gas-main` (depósito 2×2; el script le quita hasta 1.200 de gas por minuto) | (2080, 1060) | Gasta lo que le llegue | «Town gas main · Saint Orrin burns 1,200 gas/min» |
 
 ### El acertijo
 
-- La refinería (100 de crudo + 50 de agua → 25 pesado, 45 ligero, 55 gas cada 5 s) se para porque el tanque de aceite ligero está lleno. El pesado lo saca el petrolero y el gas lo quema el pueblo: el hover de cada tanque lo enseña.
-- En el hueco cabe cualquier cosa que gaste aceite ligero a 540/min o más: una planta química con craqueo de ligero (lo previsto: su gas va a la tubería del pueblo, que lo quema) o una con combustible sólido de aceite ligero y un insertador que saque el combustible. La condición mide la refinería, no la receta.
-- Craqueo y combustible sólido de aceite ligero llegan con Advanced oil processing (ciencia azul). El hueco y la guía lo dicen. (Histórico desde v0.11.3: la patente Marsh wells trae el craqueo de la Compañía con Oil processing; ver [Tras la novena ronda](#tras-la-novena-ronda-v0113).)
+- La refinería (100 de crudo + 50 de agua → 25 pesado, 45 ligero, 55 gas cada 5 s) se para porque el tanque de petróleo ligero está lleno. El pesado lo saca el petrolero y el gas lo quema el pueblo: el hover de cada tanque lo enseña.
+- En el hueco cabe cualquier cosa que gaste petróleo ligero a 540/min o más: una planta química con craqueo de ligero (lo previsto: su gas va a la tubería del pueblo, que lo quema) o una con combustible sólido de petróleo ligero y un insertador que saque el combustible. La condición mide la refinería, no la receta.
+- Craqueo y combustible sólido de petróleo ligero llegan con Advanced oil processing (ciencia azul). El hueco y la guía lo dicen. (Histórico desde v0.11.3: la patente Marsh wells trae el craqueo de la Compañía con Oil processing; ver [Tras la novena ronda](#tras-la-novena-ronda-v0113).)
 - Fallar: una planta con una receta que no gasta ligero se queda sin ingredientes con su icono; se quita sin perder nada.
 
 ### Despierta
@@ -379,8 +379,8 @@ La refinería completa al menos 10,8 ciclos por minuto (90 % del pleno, 12/min) 
 ### Recompensa
 
 - **Llave Fluid wagon** (`lib.grant_tech("fluid-wagon")`). Se muestra cuando el muelle cuenta como encontrado (45 casillas): `ruin = "orrin-quay"` en `key-list.lua` y un `finder` en `control.lua`.
-- El muelle pasa al jugador (refinería operable con su receta fija quitada; tanques operables). El petrolero sigue viniendo y se lleva aceite pesado: sumidero útil para quien no quiera craquear.
-- Placas del récord del hormigón (`concrete-1`, «Harbour wall») y del mejor año del raíl (`rail-2`, [records-impl.md](records-impl.md#actos-iii-y-iv-sitios-de-las-páginas-de-esos-actos)) en el malecón, junto a (2130, 1074), fuera de la caja de la ruina.
+- El muelle pasa al jugador (refinería operable con su receta fija quitada; tanques operables). El petrolero sigue viniendo y se lleva petróleo pesado: sumidero útil para quien no quiera craquear.
+- Placas del récord del hormigón (`concrete-1`, «Harbour wall») y del mejor año de la vía (`rail-2`, [records-impl.md](records-impl.md#actos-iii-y-iv-sitios-de-las-páginas-de-esos-actos)) en el malecón, junto a (2130, 1074), fuera de la caja de la ruina.
 - Radio xQ. Ya se puede llevar crudo de Ebbwater en vagones cisterna.
 
 ### Cómo se llega
@@ -549,7 +549,7 @@ Textos en `locale/*/guide.cfg` (`[toc-guide]`, claves `a3-*`). Se quita con el a
 | Fluid wagon | Muelle de Saint Orrin | Llave | `key-list.lua`: `ruin = "orrin-quay"` |
 | Halfway Loop | Señales 4 | Vía | La línea de costa pasa al jugador |
 | Production science pack | Cargadero | Llave | `key-list.lua`: `ruin = "staithe"` |
-| Ciencia azul | Laboratorio | Vainilla | Plásticos → circuitos avanzados + azufre → química |
+| Ciencia azul | Laboratorio | Juego base | Plásticos → circuitos avanzados + azufre → química |
 
 ### Récords
 
@@ -567,17 +567,17 @@ Regla común de [records-impl.md](records-impl.md#2-dónde-están-las-placas): c
 
 ## Cargo Ships: fuera
 
-**Apuesta (17 dic 2026, Claude, acto3.md):** Cargo Ships no entra en el pack.
+**Apuesta (17 dic 2026, Claude, acto3.md):** Cargo Ships no entra en el paquete de mods.
 
 - **Rompe la barrera del acto I.** La barca suelta (`indep-boat`) cruza el mar de Ermita con `water_transport`, que hoy no bloquea nada ([mods-prueba.md](mods-prueba.md)). Habría que cerrar esa tecnología o quitar la barca.
 - **No encaja con nuestro mar.** Sus vías de agua heredan la capa `toc_slope` y no caben en el agua profunda del Valle sin cambiar cómo cerramos el mar.
-- **No es pack ligero.** Son cinco mods, GPLv3, con tecnologías propias que pueden saltarse las llaves, y Jorge eligió «solo el pack ligero» ([mods.md](mods.md)).
+- **No es paquete de mods ligero.** Son cinco mods, GPLv3, con tecnologías propias que pueden saltarse las llaves, y Jorge eligió «solo el pack ligero» ([mods.md](mods.md)).
 - **El acto no necesita barcos del jugador.** Los barcos del acto son de la Compañía: el petrolero del muelle y los carboneros del cargadero son fantasmas movidos por script, como los trenes fantasma. Dan vida al puerto sin dar al jugador una segunda red de transporte que le quite peso al tren, que es lo que a Jorge le gusta.
 - **Se puede reconsiderar después del arco**, para el Space Age normal tras el epílogo.
 
 ## Sprites para arte
 
-Todo con el flujo de [arte.md](arte.md) (Blender con base en piezas de Factorio, sin piezas vainilla tal cual).
+Todo con el flujo de [arte.md](arte.md) (Blender con base en piezas de Factorio, sin piezas del juego base tal cual).
 
 | Sprite | Tamaño | Base | Notas |
 | --- | --- | --- | --- |
@@ -674,7 +674,7 @@ Después, `e2e_playthrough` ampliado al acto III cuando el acto esté entero.
 - **Circuitos en entidades bloqueadas.** Hay que confirmar que el jugador puede conectar y quitar cables en postes y en la volcadora que no se pueden minar ni abrir (en el Maestro se conectan; quitar no está probado). Y que `get_signal` lee bien la red de un contenedor con conectores.
 - **Trampa del cargadero:** se puede llevar el mineral a mano (3.000 caben en el inventario a lo largo de tres mareas). No rompe nada, pero se salta la prueba logística.
 - **El acertijo del muelle es fácil para un veterano** (craquear es conocido). Se acepta por ser el primer contacto del Valle con el refino avanzado; si Jorge lo resuelve en minutos, la siguiente versión puede llenar también el gasómetro y pedir dos huecos.
-- **Llave Production science pack sin sus requisitos vainilla** (módulos de productividad, procesado de materiales 2): la llave la da igual; el árbol puede verse raro.
+- **Llave Production science pack sin sus requisitos del juego base** (módulos de productividad, procesado de materiales 2): la llave la da igual; el árbol puede verse raro.
 - **Coste por script:** marea, volcadora cada 10 ticks, gas del pueblo y de las farolas, petrolero. Hay que medirlo con `e2e_soak`, con un presupuesto de 0,3 ms por tick.
 - **m28 depende de la pregunta 1:** si el jugador nunca la oyó (Grindle Row sin visitar), sale la variante de silencio. Si Saint Orrin se abastece sin tren, sale con el respaldo de la etapa 2.
 - **Récords:** las tres placas y m32 están desde v0.11.1 (se destapan al despertar los pozos y el muelle).

@@ -1,6 +1,6 @@
 # Arte y sprites
 
-**Decidido (15 dic 2026, Jorge en el hilo de sprites):** sprites con piezas propias, tomando como base hornos, tanques, chimeneas y tuberías de Factorio. Nada de piezas vainilla tal cual ni de imágenes isométricas generadas por IA (ElevenLabs, rechazado: «espantosos»).
+**Decidido (15 dic 2026, Jorge en el hilo de sprites):** sprites con piezas propias, tomando como base hornos, tanques, chimeneas y tuberías de Factorio. Nada de piezas del juego base tal cual ni de imágenes isométricas generadas por IA (ElevenLabs, rechazado: «espantosos»).
 
 ## Flujo
 

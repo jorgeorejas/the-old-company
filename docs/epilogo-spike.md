@@ -22,11 +22,11 @@ python3 -m tools.factorio.e2e_epilogue_spike
 | Riesgo | Qué se probó | Resultado | API que funciona |
 | --- | --- | --- | --- |
 | A. Planeta del Valle | Quitar `hidden` a `toc-valley`, conexión Valle–Nauvis, superficie del Valle unida al planeta, desbloqueo | **PASS** (5/5) | `planet.hidden = nil` en datos; `space-connection` con `icons`; `force.unlock_space_location("toc-valley")`; `game.planets["toc-valley"].create_surface()` deja `surface.planet` puesto |
-| B. Upcast Station | Crear la plataforma sobre el Valle, hub, hub indestructible, en pausa, horario a Nauvis, vuelo y llegada | **PASS** (6/6) | `force.create_space_platform{name, planet = "toc-valley", starter_pack}`, `apply_starter_pack()`, `hub.destructible = false`, `paused`, `schedule = {current = 1, records = {{station = "nauvis"}}}`; con 2 propulsores: `on_the_path` y llega en 1.704 ticks |
+| B. Upcast Station | Crear la plataforma sobre el Valle, centro de mando, centro de mando indestructible, en pausa, horario a Nauvis, vuelo y llegada | **PASS** (6/6) | `force.create_space_platform{name, planet = "toc-valley", starter_pack}`, `apply_starter_pack()`, `hub.destructible = false`, `paused`, `schedule = {current = 1, records = {{station = "nauvis"}}}`; con 2 propulsores: `on_the_path` y llega en 1.704 ticks |
 | C. Silo y subir al jugador | Copia del silo, `rocket_parts` escrito, cohete listo, permiso, subir, lanzar, llegar a Upcast | **PASS** en lo que pide el diseño (6/8); **FAIL** subir con la tecla (no se puede simular) y el evento de subida | `pad.rocket_parts = 30` (se lee 30 de 50); con 50 y corriente, cohete listo en 889 ticks; tecnología con `unlock-travel-to-space-platforms` → `force.unlock_travel_to_space_platforms = true`; `pad.launch_rocket({type = station, station = hub}, character)` sube al jugador y llega a Upcast con su personaje |
 | D. Cápsula a un punto exacto | `hub.create_cargo_pod()`, 20 placas, destino en el Valle con y sin `land_at_exact_position` | **PASS** (2/2) | Cae a 0,03 casillas del punto pedido; sin la opción, a 8–12 casillas. Deja un `cargo-pod-container` con la carga en el punto |
-| E. Llave de planetas | Que las llaves del mod bloqueen `planet-discovery-*` y que la llave las devuelva | **PASS** (2/2) | `keys.setup` ya las bloquea (`add_research` devuelve `false`); `script_trigger_research(toc-key-planets)` con la tecnología ya habilitada abre Vulcanus, Fulgora y Gleba |
-| F. Victoria y postales | Victoria vainilla apagada, textos propios, estado de victoria, seguir jugando | **PASS** (4/4) | `remote.call("space_finish_script", "set_no_victory", true)`; `game.set_win_ending_info{title, message, bullet_points, final_message, image_path}`; `game.set_game_state{game_finished, player_won, can_continue, victorious_force}`; 600 ticks después el juego sigue (`finished_but_continuing = true`), así que las postales pueden llegar |
+| E. Llave de planetas | Que las llaves del mod bloqueen `planet-discovery-*` y que la llave las devuelva | **PASS** (2/2) | `keys.setup` ya las bloquea (`add_research` devuelve `false`); `script_trigger_research(toc-key-planets)` con la tecnología ya habilitada abre Vulcano, Fulgora y Gleba |
+| F. Victoria y postales | Victoria del juego base apagada, textos propios, estado de victoria, seguir jugando | **PASS** (4/4) | `remote.call("space_finish_script", "set_no_victory", true)`; `game.set_win_ending_info{title, message, bullet_points, final_message, image_path}`; `game.set_game_state{game_finished, player_won, can_continue, victorious_force}`; 600 ticks después el juego sigue (`finished_but_continuing = true`), así que las postales pueden llegar |
 | G. Calidad fija y estadísticas (records-impl A y C) | Cuatro máquinas con recetas de calidad fija (con y sin módulos de calidad); flujo de 60/min durante 11 min | **PASS** con `quality_min`/`quality_max` (5/7); **FAIL** con `quality_change` | Resultado `{quality_min = "uncommon", quality_max = "uncommon"}`: 60 de 60 poco comunes, también con 2 módulos de calidad 3. `get_flow_count{count = false, precision_index = ten_minutes}` = 59,99 (unidades por minuto); `count = true` = 599,9 (total de la ventana). Un nombre sin calidad lee solo la calidad normal |
 | H. Cables en postes bloqueados | Postes y un cofre con `minable_flag`, `operable` y `destructible` en `false`; el jugador arrastra el cable rojo | **PASS** (5/5) | `player.drag_wire` (la acción del cursor) quita y pone el cable igual que en postes libres; `disconnect_from` por script también |
 
@@ -40,8 +40,8 @@ python3 -m tools.factorio.e2e_epilogue_spike
 | A | No está desbloqueado si el escenario no lo desbloquea | PASS | `is_space_location_unlocked` = `false` antes |
 | A | `unlock_space_location` lo abre | PASS | `true` después |
 | B | `create_space_platform` sobre el Valle | PASS | Plataforma 1, sin desbloquear las plataformas de la fuerza |
-| B | `apply_starter_pack` pone el hub | PASS | `space-platform-hub` en `platform-1` |
-| B | Hub indestructible | PASS | `destructible=false` |
+| B | `apply_starter_pack` pone el centro de mando | PASS | `space-platform-hub` en `platform-1` |
+| B | Centro de mando indestructible | PASS | `destructible=false` |
 | B | Upcast en órbita del Valle | PASS | `space_location=toc-valley`, `state=paused` |
 | B | Horario a Nauvis: hay ruta | PASS | `on_the_path`, conexión `toc-valley-nauvis`, 2 propulsores |
 | B | Llega a Nauvis | PASS | 1.704 ticks, sin empujar por script; `last_visited=nauvis` |
@@ -50,16 +50,16 @@ python3 -m tools.factorio.e2e_epilogue_spike
 | C | Sin permiso, entrar en el silo no sube | PASS | `unlock_travel_to_space_platforms=false` |
 | C | La tecnología oculta da el permiso | PASS | Con `script_trigger_research` una vez habilitada |
 | C | Subir con la tecla de entrar en vehículo | **FAIL** | `player.driving = true` no sube desde ningún lado del silo; fuera de una simulación no hay pulsaciones de teclas (`game.simulation` es `nil`). No es un fallo del juego: no se puede probar sin ventana |
-| C | `launch_rocket` al hub de Upcast | PASS | `launch_rocket(hub, character)` → `true` |
-| C | `on_cargo_pod_started_ascending` salta con el cohete del jugador | **FAIL** | Solo saltan `on_rocket_launch_ordered` (con `player_index`) y `on_cargo_pod_finished_ascending`. Con las cápsulas del hub sí salta |
+| C | `launch_rocket` al centro de mando de Upcast | PASS | `launch_rocket(hub, character)` → `true` |
+| C | `on_cargo_pod_started_ascending` salta con el cohete del jugador | **FAIL** | Solo saltan `on_rocket_launch_ordered` (con `player_index`) y `on_cargo_pod_finished_ascending`. Con las cápsulas del centro de mando sí salta |
 | C | El jugador llega a Upcast | PASS | Superficie `platform-1`, con su personaje, unos 28 s después |
 | D | `create_cargo_pod` + `cargo_pod_destination` | PASS | 20 placas dentro |
 | D | Cae en el punto exacto | PASS | Pedido (−857,5; −287,5), cae en (−857,50; −287,53); sin la opción, a 12 casillas |
 | E | Las llaves bloquean los planetas | PASS | Deshabilitadas, invisibles, sin investigar, `add_research=false` |
-| E | La llave abre los tres planetas | PASS | Basta la llave (sus efectos); después también las vainilla |
+| E | La llave abre los tres planetas | PASS | Basta la llave (sus efectos); después también las del juego base |
 | F | `set_no_victory(true)` | PASS | `get_no_victory=true` |
 | F | `set_win_ending_info` con textos propios | PASS | Textos del locale del escenario |
-| F | `set_game_state{…, victorious_force}` | PASS | Acepta `victorious_force` (lo usa también la victoria vainilla) |
+| F | `set_game_state{…, victorious_force}` | PASS | Acepta `victorious_force` (lo usa también la victoria del juego base) |
 | F | El juego sigue tras la victoria | PASS | `finished_but_continuing=true` a los 600 ticks |
 | G | La receta guarda `quality_min`/`quality_max` | PASS | Se leen en `prototypes.recipe[…].products` |
 | G | `count = false` en `ten_minutes` = unidades por minuto | PASS | 59,99 (60/min inyectados con `on_flow`) |
@@ -104,6 +104,6 @@ python3 -m tools.factorio.e2e_epilogue_spike
 - Que un planeta sin ocultar y sin desbloquear no se vea en el mapa estelar de una partida normal de Space Age: hace falta mirar con ventana. En esta prueba, sin desbloquear, la fuerza no lo tiene (`is_space_location_unlocked = false`) y sigue oculto en la Factoriopedia.
 - Que la receta fija `rocket-part` de la copia del silo trabaje con la llave Rocket silo recién devuelta (`acto4.md`): aquí las piezas se escriben por script.
 - Asteroides en la ruta (riesgo 8 de `epilogo-impl.md`): la conexión de la prueba no tiene.
-- Que freeplay vuelva a poner su texto de victoria en un `on_configuration_changed` (riesgo 5): hace falta cambiar de mods en mitad de la partida. Se sigue llamando a `set_win_ending_info` justo antes de `set_game_state`.
+- Que el modo libre vuelva a poner su texto de victoria en un `on_configuration_changed` (riesgo 5): hace falta cambiar de mods en mitad de la partida. Se sigue llamando a `set_win_ending_info` justo antes de `set_game_state`.
 - El vuelo con la estación cargada: aquí, una plataforma casi vacía con 2 propulsores y combustible infinito tarda unos 28 s en 6.000 km; el diseño cuenta con unos 2 min.
 - La flecha de la guía y `add_chart_tag` en órbita (riesgo 10), planos en Upcast (riesgo 4) y el mapa guardado: este escenario genera el Valle al empezar.

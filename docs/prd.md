@@ -213,7 +213,7 @@ Las partidas personales de Factorio viven en una carpeta del sistema de macOS qu
 | Atascos pasados con señales de tren (bloques sin señal de tren al final de una cadena, rotonda de un solo bloque) | Conversación de mayo | Los trenes te importan y a la vez te frustran: buen material para acertijos |
 | Un centro comercial de robots importado que fallaba por cintas subterráneas de distinto nivel | Conversación de mayo | Usas planos ajenos para lo aburrido: el mod no debe castigarlo fuera de las ruinas |
 
-**Ingeniera en directo: descartada.** Se planteó aprovechar el puente RCON para que Claude escribiera la radio en vivo con el estado de la partida. El director prefiere una radio solo guionizada. Se mantiene la idea de las ruinas de señales: un cruce abandonado con trenes bloqueados que hay que resignalizar.
+**Ingeniera en directo: descartada.** Se planteó aprovechar el puente RCON para que Claude escribiera la radio en directo con el estado de la partida. El director prefiere una radio solo guionizada. Se mantiene la idea de las ruinas de señales: un cruce abandonado con trenes bloqueados que hay que resignalizar.
 
 ## Decisiones
 
