@@ -1,6 +1,6 @@
 # Diario de creación de The Old Company
 
-Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (19 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
+Cómo se ha hecho el mod, día a día, desde el primer commit (15 dic 2026) hasta hoy (20 dic 2026): qué se probó, qué se decidió y quién, y qué se tiró.
 
 Fuentes: el historial de git de `main` (96 commits), los 38 PR del repo (35 mergeados, 2 cerrados sin mergear, 1 abierto), [decisiones.md](../decisiones.md) y las páginas de área de `docs/`. Las citas de Jorge son las que ya están apuntadas en esas páginas. Las horas de GitHub van en UTC y las de los commits mezclan zonas, así que el diario va por días y por orden, no por horas.
 
@@ -782,3 +782,18 @@ Jorge vio los barcos de v0.14.5 y dijo: «los barcos hay que mejorarlos o usar e
 Capturas en `art/screens/ships/`; antes y después en [arte.md](arte.md#barcos-v0147-quinta-pasada).
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `data_test` (con y sin Cargo Ships), `control_test2`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act3` 57/57 (con la fila nueva del carbonero), `e2e_migrate c68a1c0` 15/15.
+
+## 20 dic: Hollow Cross sin Space Age (v0.14.9)
+
+`e2e_perf` lo había encontrado el 19 dic al medir el juego base sin Space Age: sin el DLC no hay vías elevadas (son del mod `elevated-rails`, que trae Space Age), y Hollow Cross no podía poner su rampa ni su puente. Quedó en «Sin confirmar»: ¿el mod pide Space Age o la ruina tiene otro trazado? Con las decisiones delegadas, Claude eligió que el mod siga funcionando sin Space Age (**apuesta**, [decisiones.md](../decisiones.md#20-dic-2026-apuestas-delegadas-v0149-sin-space-age)).
+
+- **Trazado a nivel.** Sin `rail-ramp`, el ramal de ida no sube al puente: sigue al sur por su propia vía, junto a la principal hacia el sur, y las dos señales oxidadas de la Compañía están en él. El acertijo es el mismo: el ramal no se cruza con nada y el peligro sigue en el empalme a nivel de la vuelta con la principal hacia el norte. Mismas palancas, trenes, horario, solución, meta y placa del Ledger. Se miraron dos más: un cruce a nivel sobre la principal hacia el norte (otro acertijo, con más palancas) y el ramal al oeste (pisa la vía vieja del sur y sale de la caja de la ruina).
+- **Las palabras de la caseta y la pista** cambian donde nombraban el puente: «el ramal», «las vías principales», y la pista de los 20 min es m19g, m19 sin puente.
+- **Las llaves que no existen** (Elevated rail, Quality module sin Space Age) se dan por devueltas sin decir nada; antes salía en el chat una llave desconocida.
+- **Pruebas:** `e2e_signals` comprueba el trazado (elevado con Space Age; con `--vanilla`, a nivel) y que no hay piezas sin poner; `e2e_vanilla`, nueva, construye el Valle sin Space Age, hace fallar y despertar Hollow Cross, despierta las ruinas de los actos I a IV y busca «could not place» en el registro. `e2e_perf` ya no lo deja pasar como fallo conocido.
+
+![Hollow Cross a nivel, sin Space Age](../../art/screens/hollowcross/hollowcross-ground.png)
+
+*Hollow Cross a nivel, sin Space Age, en una prueba con las señales de la Compañía: el ramal a la izquierda con sus dos señales, las principales y los trenes fantasma chocando en el empalme (cliente sin sonido, 1920 × 1080, Alt; v0.14.9).*
+
+Pruebas: `locale_check` sin problemas; `keys_test`, `control_test2`, `data_test`, `debug_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes); `e2e_signals` 26/26 con Space Age y 26/26 con `--vanilla`; `e2e_vanilla` 10/10; `e2e_act2` 33/33; `e2e_perf --only vanilla,toc-act1,toc-awake` (2.000 máquinas) 10/10.

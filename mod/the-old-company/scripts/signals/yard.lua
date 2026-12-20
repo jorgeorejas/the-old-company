@@ -103,6 +103,7 @@ remote.add_interface("toc_signals", {
         build_errors = R.build_errors or 0, done = R.run and R.run.done or 0, total = R.run and R.run.total or 0,
         failed = R.run and R.run.failed or nil, levers = R.levers, signals = engine.count_signals(R),
         last_fail_at = R.last_fail_at, last_fail_run_s = R.last_fail_run_s, awake_tick = R.awake_tick,
+        layout = R.layout,
         run_s = R.run and math.floor((game.tick - R.run.start) / 60) or nil}
     end
     return out

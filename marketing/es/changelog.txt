@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.9
+Date: 2026-12-20
+  Changes:
+    - Sin Space Age no hay vías elevadas, así que el Nudo de Hollow Cross se construye ahora a nivel: el ramal sigue al
+      sur por su propia vía, junto a la principal, en vez de pasar por un puente. El mismo acertijo, las mismas
+      palancas, los mismos trenes fantasma, la misma solución y la misma meta; con Space Age no cambia nada.
+  Bugfixes:
+    - Sin Space Age, Hollow Cross ya no se queda sin poner su rampa y su puente.
+    - Una llave de la Compañía cuya investigación no está en la partida (vías elevadas o calidad sin Space Age) ya no
+      sale en el chat como una llave desconocida al despertar su ruina.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.7
 Date: 2026-12-19
   Changes:

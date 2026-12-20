@@ -258,7 +258,10 @@ end
 local admits_words
 
 local function route_name(R, route)
-  return {"toc-sig-route." .. R.id .. "-" .. tostring(route)}
+  -- spec.route_keys: a route whose words differ by layout (Hollow Cross on the ground)
+  local spec = SPECS[R.id]
+  local key = spec and spec.route_keys and spec.route_keys[route] or tostring(route)
+  return {"toc-sig-route." .. R.id .. "-" .. key}
 end
 
 local function train_words(R, T)
@@ -447,6 +450,7 @@ function M.place(surface, spec, origin)
     next_run_tick = game.tick + 5 * 60, runs = 0, fails = 0,
     -- held: built but asleep, no test runs and no stuck clock until its act opens (M.release)
     held = spec.held or nil,
+    layout = spec.layout,
   }
   st.ruins[spec.id] = R
   st.order[#st.order + 1] = spec.id

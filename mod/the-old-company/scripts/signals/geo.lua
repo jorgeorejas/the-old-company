@@ -170,10 +170,18 @@ end
 function geo.hollow_cross_spec(o)
   local ok, L = pcall(require, "scripts.signals.hollow_cross_layout")
   if not ok or type(L) ~= "table" then return nil end
+  local msgs = o.msgs
+  if msgs and L.hint20 then
+    msgs = {}
+    for k, v in pairs(o.msgs) do msgs[k] = v end
+    msgs.hint20 = L.hint20
+  end
   local spec = {
-    id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
+    id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = msgs,
     area = L.area, box = L.box, routes = L.routes, timetable = L.timetable, solution = L.solution,
-    places = L.places,
+    places = L.places, route_keys = L.route_keys,
+    -- "elevated" (the bridge, with elevated rails) or "ground" (without them: no Space Age)
+    layout = L.layout,
   }
   -- the whole build (track runs far beyond the lever area), to clear the ground
   local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge

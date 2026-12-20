@@ -27,7 +27,7 @@ Forma del Hitchin Flyover: un ramal sube por un puente elevado sobre la vía del
 | Idea | El puente no necesita señales. La Compañía puso 2 señales oxidadas en él y dejó la unión sin proteger. Un vagón volcado junto a la unión es la pista |
 | Palancas | 3. Solución: desmontar las 2 viejas, una señal en cada entrada de la unión y otra de salida |
 | Despierta | 12 trenes en ~3 min de juego, sin choques y sin que ninguno espere más de 1 min |
-| Recompensa | Tecnología de vías elevadas (llave, [arbol.md](arbol.md)), tramo de vía al norte y radio (m19, m20) |
+| Recompensa | Tecnología de vías elevadas (llave, [arbol.md](arbol.md)), tramo de vía al norte y radio (m19, m20). Sin Space Age, sin llave: [trazado a nivel](#sin-space-age-trazado-a-nivel-v0149) |
 | Cuándo aparece | Al investigar las señales de tren |
 
 En la ruina 1, poner señales en cadena en las entradas de la unión atasca el horario.
@@ -35,6 +35,28 @@ En la ruina 1, poner señales en cadena en las entradas de la unión atasca el h
 | <img src="../art/screens/act2-guide/hollow-cross.png" width="440" alt="Hollow Cross de lejos"> | <img src="../art/screens/valle-nauvis/hollowcross.png" width="440" alt="Hollow Cross de cerca"> |
 |---|---|
 | _Hollow Cross Junction desde arriba, entre el bosque y la costa (v0.9.7)_ | _El ramal que sube y se une a la vía del otro sentido, más de cerca (v0.8.0, recién movida a Nauvis)_ |
+
+### Sin Space Age: trazado a nivel (v0.14.9)
+
+**Apuesta (20 dic 2026, Claude; Jorge delegó).** Las vías elevadas y sus rampas son del mod `elevated-rails`, que trae Space Age. Sin él no hay prototipo `rail-ramp` y el puente no se podía poner (`could not place rail-ramp` en el registro; lo encontró `e2e_perf` el 19 dic, [rendimiento.md](rendimiento.md#pendiente)). El mod sigue funcionando sin Space Age: Hollow Cross elige su trazado al construirse, según exista `rail-ramp` (`has_elevated()` en `hollow_cross_layout.lua`; si no se pudiera leer `prototypes`, mira `script.active_mods["elevated-rails"]`). Con Space Age no cambia nada.
+
+| | Con vías elevadas (Space Age) | A nivel (sin Space Age) |
+| --- | --- | --- |
+| Ramal de ida | Sale de la principal hacia el sur en y = −61, sube por la rampa y cruza por encima de las dos vías hacia el este | Sale igual y sigue al sur por su propia vía (x = −7), 4 casillas al oeste de la principal hacia el sur, hasta el extremo sur |
+| Señales de la Compañía (2, inútiles) | En el puente: (−8,5; −12,5) y (12,5; 2,5), sobre la capa elevada | En el ramal: (−8,5; −12,5) y (−8,5; 2,5) |
+| Tren fantasma `sb_branch` | Va a (135, 1), al este | Va a (−7, 135), al sur por el ramal; se rotula «southbound, for the branch» / «hacia el sur, para el ramal» |
+| Empalme, palancas, horario, solución | Iguales: la vuelta desde el este se une a nivel a la principal hacia el norte; 3 palancas; 12 trenes; quitar las 2 viejas y poner las 3 del empalme ((2,5; −13,5), (19,5; −16,5), (2,5; −45,5)) | Iguales |
+| Sitios que nombra la caseta | El empalme, el puente, la rampa, el desvío, los extremos, el este | El empalme, el ramal, las vías principales, el desvío, los extremos, el este |
+| Pista de los 20 min | m19 («the bridge was the safest bit of track») | m19g («the branch, where nothing ever crossed you…»; fuera del guion) |
+| Recompensa | Llave Elevated rail y radio m20 | Radio m20 (la llave no existe: se da por devuelta sin decir nada, [arbol.md](arbol.md)) |
+
+La meta del acto II, la placa del Ledger (`circuit-1`, en el sitio `hollow-cross`), la caseta, el vagón volcado, el letrero y la marca del mapa son los mismos. La ruina guarda su trazado en `R.layout` («elevated» o «ground»). Descartado: un cruce a nivel del ramal sobre la principal hacia el norte (otro peligro y otra solución, con más palancas) y llevar el ramal al oeste (pisa la vía vieja del sur, en x ≈ 1000, y sale de la caja que el terreno despeja).
+
+Sin probar: una partida empezada con Space Age y cargada sin él (el juego quita las vías elevadas al cargar y la ruina se queda con su trazado elevado a medias).
+
+<img src="../art/screens/hollowcross/hollowcross-ground.png" width="720" alt="Hollow Cross a nivel, sin Space Age">
+
+_Hollow Cross a nivel, sin Space Age, en una prueba con las señales de la Compañía: el ramal a la izquierda con sus dos señales, las dos principales y, a la derecha, la vuelta desde el este que se une a la principal hacia el norte; los trenes fantasma chocan en el empalme y parpadean (cliente sin sonido, 1920 × 1080, Alt; v0.14.9)._
 
 ## Ruina 2: Tallyman's Crossing (acto II)
 
@@ -80,7 +102,7 @@ Vía única con apartadero. La Compañía partió la vía única con señales en
 - **Fallar no es un error (v0.9.8):** cada prueba fallida se escribía en el registro del juego, y el arnés de juego a ciegas lo enseñaba como «Game errors» en todos los turnos. El motor ya solo lo escribe con `engine.debug` (escenarios de depuración y prueba de señales) o `storage.sig.debug`. Las pruebas corren solo con un jugador a menos de 140 casillas del centro de la ruina; una prueba en marcha se para sin más si nadie queda a menos de 180, y vuelve a empezar al acercarse.
 - **Letreros (apuesta, 19 dic 2026, Claude, v0.14.5):** el nombre de cada caseta va en un letrero de la Compañía, y sale en el mapa. Cada señal de la Compañía lleva al lado una chapa con su número (cuarta pasada; antes, con Alt, el icono del número suelto encima; antes aún, «Lever 1…4» en letras); una señal de más parpadea con el icono de aviso (antes «✕»). Junto a la caseta, el marco de palancas (`toc-prop-leverframe-N`, con una palanca roja echada por cada señal que sostiene, atrás las libres) y una lámpara de hierro (`toc-prop-lamp`), objetos de Blender desde la cuarta pasada (antes rayas y un círculo dibujados), con su cristal: gris sin prueba, ámbar con una prueba en marcha, roja si la última falló, verde despierta (tercera pasada, 19 dic 2026: antes un letrero con la lectura «Levers in use: 3 of 4 · Waiting for the Company timetable»; las palabras siguen al pasar el ratón por la caseta). El tren parado de una historia es opaco y oxidado (antes transparente como los fantasmas). Las pistas de Tallyman's son placas de bronce de dos postes: su título con Alt, la pista al pasar el ratón. «Track restored», «To the coast», la báscula, el cargadero y las pistas de Tallyman's son letreros. Ver [arte.md](arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145).
 - Geometría de vías medida en el juego: [rail-geometry-2.1.md](rail-geometry-2.1.md).
-- Pruebas: `python3 -m tools.factorio.e2e_signals` ([herramientas.md](herramientas.md)); desde v0.9.8 comprueba también que cada caseta cuenta su prueba fallida (trenes, sitio y palancas); desde v0.9.10, que Tallyman's dice qué señales admite y que una señal fuera de sus pasillos no gasta palanca. `e2e_act2` comprueba Tallyman's en Emsbach: los 207 raíles, ninguno sobre agua, nada sobre el puente, los apeaderos ni las menas de Emsbach, las pistas, que falla, que la solución la despierta y la recompensa.
+- Pruebas: `python3 -m tools.factorio.e2e_signals` ([herramientas.md](herramientas.md)); desde v0.14.9 comprueba el trazado de Hollow Cross (elevado con Space Age; `--vanilla`, sin él, a nivel) y que en el registro no hay ninguna pieza sin poner; `e2e_vanilla` construye el Valle sin Space Age, comprueba Hollow Cross a nivel (sin errores, sin agua, señales en la vía), la hace fallar y la despierta con la solución, despierta las ruinas de los actos I a IV y busca «could not place» en el registro; desde v0.9.8 comprueba también que cada caseta cuenta su prueba fallida (trenes, sitio y palancas); desde v0.9.10, que Tallyman's dice qué señales admite y que una señal fuera de sus pasillos no gasta palanca. `e2e_act2` comprueba Tallyman's en Emsbach: los 207 raíles, ninguno sobre agua, nada sobre el puente, los apeaderos ni las menas de Emsbach, las pistas, que falla, que la solución la despierta y la recompensa.
 
 ## Pendiente
 

@@ -8,6 +8,8 @@ local MESSAGES = require("scripts.radio-messages")
 
 local LINES = {
   m19 = {n = 19, reveal = {"hollowcross"}, pin = {"hollowcross"}},
+  -- m19 for Hollow Cross on the ground (no elevated rails: no bridge to name), apuesta, 20 Dec 2026
+  m19g = {n = 19, reveal = {"hollowcross"}, pin = {"hollowcross"}},
   m20 = {n = 20, urgent = true},
   xS2 = {n = "new", urgent = true},
   xS3 = {n = "new", urgent = true},
