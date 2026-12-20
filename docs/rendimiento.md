@@ -15,7 +15,7 @@ Un mod solo de pruebas, `tools/factorio/test-mod/the-old-company-perf/`, la cons
 
 | Parte | Tamaño |
 | --- | --- |
-| Producción | 960 filas de 25 máquinas: 12.000 ensambladoras 1 (engranajes y cable de cobre) y 12.000 hornos eléctricos (hierro y acero), 48.104 insertadores rápidos, 151.680 cintas exprés, 1.920 cargadores |
+| Producción | 960 filas de 25 máquinas: 12.000 máquinas de ensamblaje 1 (engranajes y cable de cobre) y 12.000 hornos eléctricos (hierro y acero), 48.104 insertadores rápidos, 151.680 cintas exprés, 1.920 cargadores |
 | Trenes | 50 líneas rectas de 160 casillas, cada una con una parada en cada punta y un tren de dos locomotoras y dos vagones que va y viene (esperas distintas, para que no arranquen todos a la vez) |
 | Robots | 6 roboports y 500 robots logísticos llevando placas 200 casillas, siempre todos ocupados |
 | Laboratorios | 80, con rojos y verdes, en una investigación larga que vuelve a empezar al acabar |
