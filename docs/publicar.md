@@ -15,7 +15,8 @@ Cómo se empaqueta The Old Company, cómo se prueba el paquete y cómo se sube a
 | Código fuente y web | Ninguno | El repo es privado |
 | Transparencia | La ficha dice que está hecho con Claude Code (código y textos con ayuda de IA) y de dónde sale el arte | Ver abajo |
 | Multijugador | «Un jugador; el multijugador no está probado» | `description.json` lo marca compatible, pero nunca se ha probado |
-| Quest Book | Problema conocido: sus misiones genéricas se pisan con las metas; se pide desactivarlo en este escenario | [mods.md](mods.md) |
+| Quest Book | Sin probar: probablemente se activa dentro del escenario y sus misiones se pisarían con las metas; se pide desactivarlo en este escenario | [mods.md](mods.md) |
+| Cargo Ships | Problema conocido, dicho en la ficha: con Cargo Ships, `water_transport` queda bloqueada también en las demás partidas (se apaga en `data-final-fixes.lua`, que vale para todas, y solo el escenario la enciende en el acto III); se pide desactivar The Old Company en esas partidas. **Pendiente:** arreglarlo en el mod (encender la tecnología en `control.lua` fuera del escenario) y quitar la línea de la ficha | [mods-prueba.md](mods-prueba.md) |
 
 **El arte, dicho con exactitud.** El encargo pedía decir «sin imágenes de IA», pero no es del todo cierto: los siete sprites de edificios del acto I (lavadero, horno de cal, caldera, pozo inundado, bocamina, vagoneta, escombrera) son renders de Blender **repintados con Vertex AI** (Gemini) y recortados con la silueta de Blender ([arte.md](arte.md#flujo)). La ficha lo dice así: maquetas propias de Blender, esos siete repintados con un modelo de IA, iconos y plano dibujados con código, imagen del escenario, miniatura, postales y galería sacadas del juego, y ninguna imagen generada por IA desde cero. **Pendiente, decide Jorge:** si prefiere otra redacción.
 
@@ -59,6 +60,8 @@ python3 tools/publish.py details             # la ficha: título, resumen, descr
 python3 tools/publish.py images              # la galería de marketing/portal/gallery.md, en orden
 python3 tools/publish.py upload              # cada versión nueva, después
 ```
+
+- `publish` y `upload` **vuelven a empaquetar siempre** (el zip es el mismo byte a byte con los mismos archivos), para no subir un zip viejo de `dist/` con el mismo número de versión, y no mandan nada si hay cambios sin commit en `mod/the-old-company/` (con `--dry-run` solo avisan).
 
 - APIs de la wiki: [Mod publish](https://wiki.factorio.com/Mod_publish_API) (`init_publish` y luego el zip con `description`, `category`, `license`, `source_url`), [Mod upload](https://wiki.factorio.com/Mod_upload_API) (`releases/init_upload`), [Mod details](https://wiki.factorio.com/Mod_details_API) (`edit_details`) y [Mod images](https://wiki.factorio.com/Mod_images_API) (`images/add`, la imagen, `images/edit` con los id en orden).
 - **La miniatura** del portal es el `thumbnail.png` del zip: la API de imágenes no tiene llamada para ella. La galería no lleva pies: la API no los acepta; están en `gallery.md` para posts y textos alternativos.

@@ -24,13 +24,14 @@ Pacífico, sin enemigos. En inglés y en español.
 
 - **Factorio 2.1.** Space Age es opcional: con él, el pan y las conservas caducan y se juega el epílogo; sin él, nada caduca y la historia acaba en la decisión del acto IV.
 - **Un jugador; el multijugador no está probado.**
-- **No cambia nada en tus otras partidas.** El mod solo actúa dentro de su escenario. En el modo libre avisa una vez, en el chat, de dónde está la historia, y nada más.
+- **No toca tus otras partidas.** El mod solo actúa dentro de su escenario (con una excepción si usas Cargo Ships, abajo). En el modo libre avisa una vez, en el chat, de dónde está la historia, y nada más.
 - **Otros mods:** dentro del escenario, los mods que añaden recetas o tecnologías se saltan las llaves de la Compañía. Las conversiones totales no están soportadas.
-- **Problema conocido: Quest Book.** Sus misiones genéricas se pisan con las metas de la historia y con la ventana de metas del acto. Desactiva Quest Book para este escenario.
+- **Problema conocido: Cargo Ships.** Con Cargo Ships instalado, su tecnología Water transport queda bloqueada hasta el acto III, y ese bloqueo también vale en tus otras partidas mientras The Old Company esté activado. Desactiva The Old Company para esas partidas.
+- **Quest Book (sin probar).** Probablemente se activa también dentro del escenario, donde sus misiones genéricas se pisarían con las metas de la historia. Desactívalo para este escenario.
 
 ### Créditos
 
-Lo ha hecho Jorge con [Claude Code](https://claude.com/claude-code): el código y los textos están escritos con ayuda de IA, y los han jugado probadores a ciegas (también IA) y el propio Jorge.
+Lo ha hecho Jorge con [Claude Code](https://claude.com/claude-code): el código y los textos están escritos con ayuda de IA, y los han probado jugadores a ciegas (también IA) y el propio Jorge.
 
 Arte: los edificios, letreros, barcos y objetos son maquetas nuestras de Blender; los siete sprites de edificios del acto I son esos renders de Blender repintados con un modelo de imagen de IA (Gemini) y recortados con la silueta exacta de Blender. Los iconos y el plano del Valle están dibujados con código. La imagen del escenario, la miniatura, las postales y la galería son capturas del juego. Ninguna imagen la ha generado una IA desde cero, y el mod no copia ningún archivo gráfico de Factorio.
 

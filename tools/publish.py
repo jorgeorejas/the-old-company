@@ -5,7 +5,7 @@
     python3 tools/publish.py details [--dry-run]   # the page: summary, description, category, tags, license
     python3 tools/publish.py images  [--dry-run]   # the gallery (marketing/portal/gallery.md), in order
 
-The zip is dist/the-old-company_<version>.zip from tools/package.py (built here if missing).
+The zip is dist/the-old-company_<version>.zip, built again by tools/package.py on every run.
 The page text is marketing/portal/ (summary.txt, description.md). The thumbnail on the portal is
 the zip's thumbnail.png: the images API has no thumbnail call.
 
@@ -20,6 +20,7 @@ import mimetypes
 import os
 import re
 import secrets
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -48,13 +49,21 @@ def api_key(required=True):
     return key
 
 
-def mod_zip():
+def mod_zip(dry):
+    """The zip, always built again from the files now in mod/: a zip left in dist/ from before a
+    fix with the same version number would otherwise go up stale. The build is reproducible, so
+    the same files give the same zip that e2e_package tested. A real send refuses uncommitted
+    changes in the mod (package.py reads the working tree)."""
     sys.path.insert(0, str(REPO / "tools"))
     import package
-    z = package.DIST / f"{MOD_NAME}_{package.version()}.zip"
-    if not z.is_file():
-        z = package.build()
-    return z
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", str(package.MOD_DIR)], cwd=REPO,
+                           check=True, capture_output=True, text=True).stdout.strip()
+    if dirty:
+        msg = f"uncommitted changes in mod/{MOD_NAME}:\n{dirty}"
+        if not dry:
+            raise SystemExit(msg + "\ncommit them (and run e2e_package) before sending")
+        print("warning: " + msg + "\n")
+    return package.build()
 
 
 def page():
@@ -131,7 +140,7 @@ def post(url, fields, files=(), key=None, dry=False, label=""):
 
 def cmd_publish(dry):
     key = api_key(not dry)
-    z = mod_zip()
+    z = mod_zip(dry)
     _, _, description = page()
     ans = post(f"{API}/mods/init_publish", [("mod", MOD_NAME)], key=key, dry=dry, label="init_publish")
     url = ans["upload_url"] if ans else "<upload_url from init_publish>"
@@ -145,7 +154,7 @@ def cmd_publish(dry):
 
 def cmd_upload(dry):
     key = api_key(not dry)
-    z = mod_zip()
+    z = mod_zip(dry)
     ans = post(f"{API}/mods/releases/init_upload", [("mod", MOD_NAME)], key=key, dry=dry, label="init_upload")
     url = ans["upload_url"] if ans else "<upload_url from init_upload>"
     post(url, [], [("file", z)], dry=dry, label="finish_upload")
