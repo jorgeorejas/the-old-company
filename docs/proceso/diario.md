@@ -782,3 +782,13 @@ Jorge vio los barcos de v0.14.5 y dijo: «los barcos hay que mejorarlos o usar e
 Capturas en `art/screens/ships/`; antes y después en [arte.md](arte.md#barcos-v0147-quinta-pasada).
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `data_test` (con y sin Cargo Ships), `control_test2`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act3` 57/57 (con la fila nueva del carbonero), `e2e_migrate c68a1c0` 15/15.
+
+## 20 dic: un solo mapa del Valle en git (v0.14.8)
+
+El mapa guardado del Valle (`blueprint.zip`, 8,6 MB) estaba en git cinco veces, más un enlace: en el mod, `the-old-company` y `act-1-debug`; en el mod de pruebas, `player-test`, `playthrough` y `blind-play` (y `playthrough-villages`, enlazado a `playthrough`). Ahora solo va el de `the-old-company`.
+
+- **Por qué una copia en `act-1-debug` y no un enlace.** Factorio solo lee el mapa de la carpeta del propio escenario, y el zip del mod para el portal necesita un fichero de verdad. Así que `act-1-debug` sigue teniendo su copia en disco, pero fuera de git: la pone `place_maps` (`tools/factorio/server.py`), que corre en cada preparación de las pruebas y al final de `bake.py`. Los cuatro escenarios del mod de pruebas reciben un enlace simbólico, como ya hacía `playthrough-villages`.
+- **`python3 -m tools.factorio maps`** reparte el mapa sin arrancar nada, para un checkout donde aún no ha corrido ninguna prueba.
+- **Lo que se ahorra.** Git ya guardaba las cinco copias como un solo objeto (son idénticas), así que el historial no adelgaza. Lo que baja es lo que lleva cada checkout en git: de 42,8 MB de mapas a 8,6 MB (34,3 MB menos), y en disco, de 42,8 a 17,1 MB por worktree (la de `the-old-company` y la copia de `act-1-debug`; los enlaces no ocupan). Y un nuevo horneado ya no puede dejar copias distintas: escribe en un solo sitio.
+
+Pruebas, con las copias y los enlaces borrados antes de cada una y una carpeta de datos nueva (`TOC_FACTORIO_DATA`): `locale_check` sin problemas; `data_test`, `control_test2`, `debug_test`, `keys_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_harness` 22/22, `e2e_playthrough` 417/417 (los dos finales) y la partida a ciegas (`play new` y un `look`); cada una dejó las cinco puestas. `act-1-debug` arranca con los 10.224 chunks del mapa guardado.

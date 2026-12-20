@@ -102,6 +102,12 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 20 dic 2026 (un solo mapa guardado, v0.14.8)
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta (20 dic 2026, Claude):** el mapa guardado del Valle (`blueprint.zip`, 8,6 MB) va en git una sola vez, en el escenario `the-old-company`. Las herramientas lo reparten antes de cada prueba (`place_maps` en `server.py`): una copia de verdad a `act-1-debug` (el zip del mod para el portal necesita el fichero, no un enlace; Factorio solo lee el mapa de la carpeta del propio escenario) y un enlace simbólico a los cuatro escenarios del mod de pruebas que se juegan en el Valle, todo fuera de git. Si un día se empaqueta el mod, el empaquetador reparte antes | Rama `dedup` | [herramientas.md](herramientas.md#mapa-guardado-en-los-escenarios) |
+
 ## 19 dic 2026 (apuestas delegadas, v0.14.7)
 
 Jorge, al ver los barcos de v0.14.5: «los barcos hay que mejorarlos o usar el mod de barcos que ya existe». Claude, con las decisiones de diseño delegadas.

@@ -12,8 +12,10 @@ same tiles whatever Factorio version makes the noise, and it loads faster:
      chunks of every other surface;
   3. it saves the game and the game itself turns the save into a scenario (--map2scenario,
      headless);
-  4. the scenario's blueprint.zip is copied into each scenario that plays in the Valley. Its
-     script.dat (the bake's script state) is not used.
+  4. the scenario's blueprint.zip goes to the one tracked place, the mod's "the-old-company"
+     scenario, and from there (server.place_maps, which every test also runs) a copy to act-1-debug
+     and a symlink to each test-mod scenario that plays in the Valley. Its script.dat (the bake's
+     script state) is not used.
 
 When a new game starts from that map, on_init sees the Valley surface already there: it builds the
 ruins, the village and the signal ruins on top (control.lua setup_valley, act2.terrain.mark_shaped).
@@ -22,7 +24,7 @@ Chunks outside the baked area are still generated from the same seed, so there i
 Run it again after any change to the terrain or to where things stand (layout*.lua, terrain.lua,
 mapgen), then run the e2e tests.
 
-    python -m tools.factorio.bake            # bake and copy into the scenarios
+    python -m tools.factorio.bake            # bake into the real scenario, then copy/link to the rest
     python -m tools.factorio.bake --dry-run  # bake into .factorio-test only
 """
 import os
@@ -31,19 +33,13 @@ import subprocess
 import sys
 import time
 
-from .server import MOD_DIR, TEST_MOD_DIR, TEST_MOD_NAME, Factorio, FactorioError, binary, data_dir
+from .server import MAP_SOURCE, MOD_DIR, REPO, TEST_MOD_NAME, Factorio, FactorioError, binary, data_dir, place_maps
 
 SCENARIO = f"{TEST_MOD_NAME}/valley-bake"
 SAVE = "toc-valley-bake"
 MARGIN = 256
-# scenarios that play in the Valley and get its map
-TARGETS = [
-    MOD_DIR / "scenarios" / "the-old-company",
-    MOD_DIR / "scenarios" / "act-1-debug",
-    TEST_MOD_DIR / "scenarios" / "player-test",
-    TEST_MOD_DIR / "scenarios" / "playthrough",
-    TEST_MOD_DIR / "scenarios" / "blind-play",
-]
+# the one tracked copy of the map; the other scenarios get theirs from it (server.place_maps)
+TARGET = MOD_DIR.joinpath(*MAP_SOURCE)
 
 AREA = """
 local L1 = package.loaded['__the-old-company__/layout.lua']
@@ -158,9 +154,10 @@ def bake(dry_run=False):
     if dry_run:
         print(f"dry run: left in {bp}")
         return bp
-    for t in TARGETS:
-        shutil.copyfile(bp, t / "blueprint.zip")
-        print(f"  -> {t.relative_to(MOD_DIR.parent.parent) if MOD_DIR.parent.parent in t.parents else t}/blueprint.zip")
+    shutil.copyfile(bp, TARGET)
+    print(f"  -> {TARGET.relative_to(REPO)}")
+    for t in place_maps():
+        print(f"  -> {t.relative_to(REPO)}" + (" (link)" if t.is_symlink() else ""))
     return bp
 
 
