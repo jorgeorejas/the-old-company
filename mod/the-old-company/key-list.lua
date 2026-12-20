@@ -11,8 +11,10 @@
 -- Shared by data and control stages: plain data only.
 return {
   -- ruin = the place whose discovery shows the key (nil: hidden until granted;
-  -- those ruins are not in the prototype yet)
-  {id = "railway", vanilla = {"railway"}, ruin = "incline"},
+  -- those ruins are not in the prototype yet); shown = in the tree from the start, with its
+  -- lock text naming the ruin (railway, since 0.9.9: a round-5 veteran looked for trains
+  -- early and found Railway locked with no word of which ruin gives it back)
+  {id = "railway", vanilla = {"railway"}, ruin = "incline", shown = true},
   {id = "elevated-rail", vanilla = {"elevated-rail"}, ruin = "hollow-cross"},
   {id = "circuit-network", vanilla = {"circuit-network"}, ruin = "maestro"},
   {id = "fluid-wagon", vanilla = {"fluid-wagon"}},                         -- Saint Orrin harbour (act III)

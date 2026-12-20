@@ -46,6 +46,7 @@ function K.setup()
         end
       end
     end
+    if k.shown then S.shown[k.id] = true end
     local key = tech("toc-key-" .. k.id)
     if key and (S.shown[k.id] or S.granted[k.id]) then
       set(key, "enabled", true)

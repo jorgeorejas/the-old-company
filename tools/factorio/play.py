@@ -69,7 +69,9 @@ stops after 10 minutes of game time.
        turn, with the machines for those you can't make by hand.
   {"do": "craft", "recipe": "stone-furnace", "count": 2}      queue a hand craft (it takes time;
        crafting goes on while you do other things). Add "wait": true to wait until these are done
-       (the queue is crafted in order, so whatever you queued before them comes first).
+       (the queue is crafted in order, so whatever you queued before them comes first). "count"
+       is crafts: a craft of transport belts makes 2. Every screen shows the queue: what, how
+       many, and how long until each is done.
   {"do": "cancel-craft", "recipe": "iron-gear-wheel", "count": 10}   take crafts out of your
        queue, the last ones first (no recipe: everything; no count: all of that recipe); the
        ingredients come back to you.
@@ -94,8 +96,16 @@ stops after 10 minutes of game time.
        travel: its "dir" is that way of travel (dir north beside a north-south rail = on its east
        side); leave dir out and the game turns it to the side you put it on, and the build says
        which way of travel it is for. If it doesn't fit you are told where it does.
-  {"do": "rail", "from": [x, y], "to": [x, y]}  drag the rail planner in a straight line
-       (north-south or east-west): a straight rail every 2 tiles, walking along.
+  {"do": "rail", "from": [x, y], "to": [x, y]}  drag the rail planner from one spot to another,
+       as in the game: it plans the track (straight where it can, round bends with curved and
+       half-diagonal pieces where it must, round water, cliffs and buildings), then you walk
+       along it laying each piece within your reach and mining the trees and rocks in its way,
+       in real time. It takes the rail from your inventory (bends cost more: 3 a curve, 2 a
+       half-diagonal), and is refused with the reason if you have too few, or if there is no way
+       through. "from" by the free end of a track carries that track on ("from" left out: where
+       you stand); "to" by the free end of another joins them. Where "to" itself can't be reached
+       (water), the track goes as near as it can and says so. A long line: lay it in legs of a
+       few hundred tiles (a turn is at most 10 minutes).
   {"do": "rotate", "at": [x, y]}               turn a building (add "reverse": true for the other way)
   {"do": "insert", "item": "coal", "count": 5, "into": [x, y]}  put items into a building by hand
        (into the slot the game picks; or say "slot": "fuel" | "input"). No count: all you have.
@@ -173,8 +183,9 @@ stops after 10 minutes of game time.
   {"do": "wait", "seconds": 60}                let time pass
   {"do": "look"}                               do nothing, just look
 
-On the screen, a building with a fluid connection that nothing is joined to says so (with the
-tile something has to be on), and a pipe that is joined on one side or none is a loose pipe end.
+On the screen, a building says when a fluid connection of it may be a mistake (with the tile
+something has to be on): a fluid box with nothing joined to it at all, or, on a machine, a box
+its recipe needs a fluid in that is empty. A pipe joined on one side or none is a loose pipe end.
 
 Things you will want: names are the game's internal ones (iron-plate, stone-furnace, coal...),
 shown next to every item and building in the observation and in the crafting menu ("recipes").
@@ -331,6 +342,14 @@ def render(o, prev=None):
 
     out = []
     w = out.append
+
+    def part(label, f):
+        # one part of the screen that can't be shown doesn't take the rest with it
+        try:
+            f()
+        except Exception as e:  # noqa: BLE001 - a harness bug must not cost the player the turn
+            w(f"  (could not show {label}: {type(e).__name__}: {e})")
+
     w(f"=== Turn {o['turn'] - 1} · game time {_clock(o['tick'])} ===")
     if o.get("kit"):
         w(f"(harness check: this game started with the kit \"{o['kit']}\"; it is not an honest game)")
@@ -343,123 +362,170 @@ def render(o, prev=None):
             w("  (nothing)")
         if o.get("stopped"):
             w(f"  The turn stopped: {o['stopped']}.")
-    pl = o["player"]
-    w("")
-    w(f"You are at {_p(pl['pos'])}" + (f", standing on {nm('tile', o['view']['tile'])}" if o.get("view", {}).get("tile") else "")
-      + (f", riding the {nm('entity', pl['riding'])}" if pl.get("riding") else "")
-      + f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g}).")
-    heard = o.get("heard") or []
-    ev = o.get("events") or []
+    if o.get("unreadable"):
+        w("")
+        for u in o["unreadable"]:
+            w(f"(could not read {u['what']}: {u['err']})")
+    pl = o.get("player") or {}
+    if pl:
+        w("")
+        w(f"You are at {_p(pl['pos'])}" + (f", standing on {nm('tile', o['view']['tile'])}" if (o.get("view") or {}).get("tile") else "")
+          + (f", riding the {nm('entity', pl['riding'])}" if pl.get("riding") else "")
+          + f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g}).")
     said = set()  # what the chat said this turn: the radio window shows the same words again
-    if heard or ev:
+
+    def chat():
+        heard = o.get("heard") or []
+        ev = o.get("events") or []
+        if heard or ev:
+            w("")
+            w("New in the chat:")
+            seen = set()
+            for h in sorted(heard + ev, key=lambda h: h["tick"]):
+                text = resolve(h["msg"])
+                if (h["tick"], text) in seen:
+                    continue  # one line, one time
+                seen.add((h["tick"], text))
+                said.add(_bare(text))
+                w(f"  [{_clock(h['tick'])}] " + text.replace("\n", "\n      "))
+
+    part("the chat", chat)
+
+    def screen():
+        # screen GUI
         w("")
-        w("New in the chat:")
-        seen = set()
-        for h in sorted(heard + ev, key=lambda h: h["tick"]):
-            text = resolve(h["msg"])
-            if (h["tick"], text) in seen:
-                continue  # one line, one time
-            seen.add((h["tick"], text))
-            said.add(_bare(text))
-            w(f"  [{_clock(h['tick'])}] " + text.replace("\n", "\n      "))
-    # screen GUI
-    w("")
-    w("On the screen:")
-    any_gui = False
-    for root in o.get("gui") or []:
-        for el in root["children"]:
-            any_gui = True
-            w(f"  ({el.get('name') or el['type']}, {root['root']})")
-            _gui(el, 2, w, said)
-    if not any_gui:
-        w("  (no windows)")
-    if o.get("arrow"):
-        a = o["arrow"]
-        w(f"  An arrow next to your character points {a['compass']} ({a['degrees']}° clockwise from north).")
-    if o.get("opened"):
-        _opened(o["opened"], w, nm, "Open window")
-    hv = o.get("hovered") or []
-    if isinstance(hv, dict):
-        hv = [hv]
-    shown = []
-    if o.get("opened"):
-        shown.append(_hover_key(o["opened"]))
-    for h in hv:
-        k = _hover_key(h)
-        if shown and shown[-1] == k:
-            continue  # the same info box again (hovered twice, or the open window itself): shown once
-        shown.append(k)
-        _opened(h, w, nm, f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse")
-    # inventory
-    w("")
-    inv = o.get("inventory") or []
-    w("Inventory: " + (", ".join(f"{i['count']} {nm('item', i['name'])}" for i in inv) if inv else "empty"))
-    if o.get("cursor"):
-        w(f"In your hand: {o['cursor']['count']} {nm('item', o['cursor']['name'])}")
-    cq = o.get("crafting") or {}
-    if cq.get("queue"):
-        w("Crafting: " + ", ".join(f"{c['count']} {nm('recipe', c['recipe'])}" for c in cq["queue"])
-          + f" (current {cq.get('progress', 0)}%)")
-    new = o.get("new_recipes") or []
-    if new:
+        w("On the screen:")
+        any_gui = False
+        for root in o.get("gui") or []:
+            for el in root["children"]:
+                any_gui = True
+                w(f"  ({el.get('name') or el['type']}, {root['root']})")
+                _gui(el, 2, w, said)
+        if not any_gui:
+            w("  (no windows)")
+        if o.get("arrow"):
+            a = o["arrow"]
+            w(f"  An arrow next to your character points {a['compass']} ({a['degrees']}° clockwise from north).")
+        if o.get("opened"):
+            _opened(o["opened"], w, nm, "Open window")
+        hv = o.get("hovered") or []
+        if isinstance(hv, dict):
+            hv = [hv]
+        shown = []
+        if o.get("opened"):
+            shown.append(_hover_key(o["opened"]))
+        for h in hv:
+            k = _hover_key(h)
+            if shown and shown[-1] == k:
+                continue  # the same info box again (hovered twice, or the open window itself): shown once
+            shown.append(k)
+            _opened(h, w, nm, f"Under your mouse at {_clock(h['tick'])}" if h.get("tick") else "Under your mouse")
+
+    part("the windows on the screen", screen)
+
+    def inventory():
+        # inventory
         w("")
-        w("New recipes you know now: " + ", ".join(nm("recipe", r["name"]) + ("" if r.get("hand") else
-            " [not by hand: made in " + (", ".join(nm("entity", m) for m in r.get("machines") or []) or "a machine") + "]")
-                                                  for r in new))
-    if o.get("recipes") is not None:
-        _recipes(o["recipes"], w, nm)
-        _machine_recipes(o.get("machine_recipes") or [], w, nm)
-    # research
-    R = o.get("research") or {}
-    w("")
-    q = R.get("queue") or []
-    if R.get("current"):
-        w(f"Research: {nm('technology', R['current']['name'])}, {R['current']['progress']}% done"
-          + (f"; queued after it: {', '.join(nm('technology', n) for n in q[1:])}" if len(q) > 1 else "; nothing queued after it"))
-    else:
-        w("Research: none chosen (the research queue is empty; labs stand idle).")
-    if any(t.get("trigger") for t in R.get("available") or []):
-        w("  (Only what you choose goes in the queue. Technologies marked \"done by itself\" below finish without labs"
-          " when you do what they ask.)")
-    av = R.get("available") or []
-    if av:
-        w("  You can research now:")
-        for t in av:
-            if t.get("trigger"):
-                what = t.get("trigger_item") or t.get("trigger_entity") or ""
-                cnt = f"{t['trigger_count']} " if t.get("trigger_count") else ""
-                k = "item" if t.get("trigger_item") else "entity"
-                verb = {"craft-item": "make", "mine-entity": "mine", "build-entity": "build", "craft-fluid": "make",
-                    "capture-spawner": "capture", "send-item-to-orbit": "launch", "create-space-platform": "create a space platform",
-                    "scripted": "do what the story asks"}.get(t["trigger"], t["trigger"].replace("-", " "))
-                w(f"    {nm('technology', t['name'])}: done by itself when you {verb}"
-                  + (f" {cnt}{nm(k, what)}" if what else ""))
-            else:
-                ing = " + ".join(f"{i['amount']} {nm('item', i['name'])}" for i in t.get("ingredients", []))
-                w(f"    {nm('technology', t['name'])}: {t['units']} × ({ing}), {t['seconds']:g} s each")
-    if R.get("locked"):
-        w("  Locked (shown greyed out): " + ", ".join(nm("technology", n) for n in sorted(R["locked"])))
-    # pins and alerts
-    tags = o.get("tags") or []
-    if tags:
+        inv = o.get("inventory") or []
+        if "inventory" in o:
+            w("Inventory: " + (", ".join(f"{i['count']} {nm('item', i['name'])}" for i in inv) if inv else "empty"))
+        if o.get("cursor"):
+            w(f"In your hand: {o['cursor']['count']} {nm('item', o['cursor']['name'])}")
+        _crafting(o.get("crafting"), w, nm)
+        new = o.get("new_recipes") or []
+        if new:
+            w("")
+            w("New recipes you know now: " + ", ".join(nm("recipe", r["name"]) + ("" if r.get("hand") else
+                " [not by hand: made in " + (", ".join(nm("entity", m) for m in r.get("machines") or []) or "a machine") + "]")
+                                                      for r in new))
+        if o.get("recipes") is not None:
+            _recipes(o["recipes"], w, nm)
+            _machine_recipes(o.get("machine_recipes") or [], w, nm)
+
+    part("your inventory", inventory)
+
+    def research():
+        # research
+        if "research" not in o:
+            return  # (said above: could not read it)
+        R = o.get("research") or {}
         w("")
-        w("Pins on your map:")
-        for t in tags:
-            icon = f" icon {t['icon']}" if t.get("icon") else ""
-            text = f" \"{t['text']}\"" if t.get("text") else ""
-            w(f"  at {_p(t['pos'])}{text}{icon}: {t['distance']} tiles {t['compass']} of you")
-    if o.get("alerts"):
-        w("")
-        w("Alerts:")
-        for a in o["alerts"]:
-            w(f"  {a['type']}" + (f": {nm('entity', a['entity'])} at {_p(a['pos'])}" if a.get("entity") else "")
-              + (f" — {resolve(a['message'])}" if a.get("message") else ""))
-    _view(o.get("view") or {}, w, nm)
+        q = R.get("queue") or []
+        if R.get("current"):
+            w(f"Research: {nm('technology', R['current']['name'])}, {R['current']['progress']}% done"
+              + (f"; queued after it: {', '.join(nm('technology', n) for n in q[1:])}" if len(q) > 1 else "; nothing queued after it"))
+        else:
+            w("Research: none chosen (the research queue is empty; labs stand idle).")
+        if any(t.get("trigger") for t in R.get("available") or []):
+            w("  (Only what you choose goes in the queue. Technologies marked \"done by itself\" below finish without labs"
+              " when you do what they ask.)")
+        av = R.get("available") or []
+        if av:
+            w("  You can research now:")
+            for t in av:
+                if t.get("trigger"):
+                    what = t.get("trigger_item") or t.get("trigger_entity") or ""
+                    cnt = f"{t['trigger_count']} " if t.get("trigger_count") else ""
+                    k = "item" if t.get("trigger_item") else "entity"
+                    verb = {"craft-item": "make", "mine-entity": "mine", "build-entity": "build", "craft-fluid": "make",
+                        "capture-spawner": "capture", "send-item-to-orbit": "launch", "create-space-platform": "create a space platform",
+                        "scripted": "do what the story asks"}.get(t["trigger"], t["trigger"].replace("-", " "))
+                    w(f"    {nm('technology', t['name'])}: done by itself when you {verb}"
+                      + (f" {cnt}{nm(k, what)}" if what else ""))
+                else:
+                    ing = " + ".join(f"{i['amount']} {nm('item', i['name'])}" for i in t.get("ingredients", []))
+                    w(f"    {nm('technology', t['name'])}: {t['units']} × ({ing}), {t['seconds']:g} s each")
+        if R.get("locked"):
+            w("  Locked (shown greyed out): " + ", ".join(nm("technology", n) for n in sorted(R["locked"])))
+
+    part("the research", research)
+
+    def pins():
+        # pins and alerts
+        tags = o.get("tags") or []
+        if tags:
+            w("")
+            w("Pins on your map:")
+            for t in tags:
+                icon = f" icon {t['icon']}" if t.get("icon") else ""
+                text = f" \"{t['text']}\"" if t.get("text") else ""
+                w(f"  at {_p(t['pos'])}{text}{icon}: {t['distance']} tiles {t['compass']} of you")
+        if o.get("alerts"):
+            w("")
+            w("Alerts:")
+            for a in o["alerts"]:
+                w(f"  {a['type']}" + (f": {nm('entity', a['entity'])} at {_p(a['pos'])}" if a.get("entity") else "")
+                  + (f" — {resolve(a['message'])}" if a.get("message") else ""))
+
+    part("the pins and alerts", pins)
+    part("what is around you", lambda: _view(o.get("view") or {}, w, nm))
     if o.get("map"):
-        _map(o["map"], w, nm)
+        part("the map", lambda: _map(o["map"], w, nm))
     if prev:
         out = _unchanged(out, prev)
     return "\n".join(out)
+
+
+def _crafting(cq, w, nm):
+    """The crafting queue, every turn: what, how many, how long until each is done."""
+    if cq is None:
+        return
+    q = cq.get("queue") or []
+    if not q:
+        w("Crafting: nothing (your crafting queue is empty)")
+        return
+    parts = []
+    for c in q:
+        if c.get("item"):
+            what = f"{c.get('items', c['count']):g} {nm(c.get('item_type') or 'item', c['item'])}"
+            if c.get("items", c["count"]) != c["count"]:
+                what += f" ({c['count']} crafts)"
+        else:
+            what = f"{c['count']} {nm('recipe', c['recipe'])}"
+        if c.get("seconds") is not None:
+            what += f", {c['seconds']:g} s" + (f" (done {c['done_in']:g} s from now)" if len(q) > 1 and c.get("done_in") is not None else "")
+        parts.append(what)
+    w("Crafting (in this order): " + "; ".join(parts) + (f" — all done in {cq['seconds']:g} s" if cq.get("seconds") is not None and len(q) > 1 else ""))
 
 
 def _unchanged(out, prev):
@@ -828,6 +894,9 @@ def _view(V, w, nm):
     if things or groups:
         w("  Buildings and objects (nearest first):")
         for b in things[:60]:
+            if b.get("unreadable"):
+                w(f"    {nm('entity', b['name'])} at {_p(b['pos'])} (could not read it: {b['unreadable']})")
+                continue
             d = f", facing {b['dir']}" if b.get("dir") else ""
             lock = ", doesn't open" if b.get("locked") and b.get("type") not in ("wall", "simple-entity-with-owner") else ""
             hand = f"; {_hand(b['hand'], nm)}" if b.get("hand") else ""

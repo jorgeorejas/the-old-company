@@ -80,6 +80,8 @@ return {
     },
     yard = {left_top = {x = 1008, y = 748}, right_bottom = {x = 1112, y = 812}},
     tins_trust = 2,                  -- x2 Trust for tins
+    -- the stone for its bricks (stage 2): Samar's stone, the nearest to the village
+    stone = {x = 930, y = 990},
     lamps_lit = true,
     unlocks = "toc-company-cannery", -- stage 2
   },

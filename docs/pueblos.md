@@ -41,7 +41,7 @@ Grindle Row está construido en Cwm Doran (centro en (690, 8) tras el traslado a
 
 ### Low Kessick y la etapa 3 (apuestas)
 
-Low Kessick (Samar) es el segundo pueblo: mismo almacén y tablón, 3 filas de casas, abre la patente de la conservera en la etapa 2. Manías propuestas: Low Kessick deja luz en todas las ventanas y paga doble por las conservas; Grindle Row quiere el pan fresco (media Confianza por debajo del 75 %). Etapa 3 = pan (10/min, 4 de Confianza) y conservas (5/min, 6). Detalle y recetas en [prototipo.md](prototipo.md).
+Low Kessick (Samar) es el segundo pueblo: mismo almacén y tablón, 3 filas de casas, abre la patente de la conservera en la etapa 2. Manías propuestas: Low Kessick deja luz en todas las ventanas y paga doble por las conservas; Grindle Row quiere el pan fresco (media Confianza por debajo del 75 %). Etapa 3 = pan (10/min, 4 de Confianza) y conservas (5/min, 6); desde v0.9.9 la etapa 3 gasta más (ver «Tras la quinta ronda»). Detalle y recetas en [prototipo.md](prototipo.md).
 
 ### Lo que el pueblo dice que quiere (apuesta, 17 dic 2026, Claude, v0.9.7)
 
@@ -60,6 +60,30 @@ Código: `scripts/act2/village.lua`; textos: `locale/*/act2.cfg`, sección `[toc
 - **Almacén vacío:** si el almacén de un pueblo lleva 5 min sin una mercancía que ya recibía (que ha usado alguna vez), una nota en el chat lo dice una vez, con una alerta en el almacén, hasta que vuelva a haber («Grindle Row's goods shed has had no Coal for 5 minutes.»). Ajuste «Reminders» ([prototipo.md](prototipo.md)).
 - **El tren como camino:** la primera meta del acto II dice que los pueblos quedan lejos y que una línea de tren desde el lado de Ermita hasta sus apeaderos es la manera de abastecerlos, por la vieja explanación marcada en el mapa. A pie, los dos jugadores acabaron acarreando miles de unidades 1.500 casillas en cada sentido.
 - **El tablón de obras en el mapa:** cuando los pueblos tienen la Confianza del puente de Emsbach, el tablón se marca en el mapa hasta que el puente está rehecho. El veterano oyó «el tablón de la Compañía junto al canal» y no había nada en el mapa.
+
+### Tras la quinta ronda: el tren cuenta (apuesta, 17 dic 2026, Claude, v0.9.9)
+
+Los dos jugadores a ciegas abastecieron todo a pie, y el veterano, que quería trenes, acabó el acto II sin necesitar ninguno: acarrear miles de unidades andando le salía siempre más barato que tender vía. Mecánica:
+
+- **El consumo crece con la etapa.** Las etapas 1 y 2 siguen a pie; la 3 pide a pie casi la mochila llena cada media hora:
+
+| Etapa | Carbón/min | Ladrillo/min | Pan/min | Conservas/min | Reserva del tablón (30 min) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 30 | — | — | — | 900 de carbón |
+| 2 | 30 | 20 | — | — | 900 y 600 |
+| 3 | 90 | 60 | 20 | 10 | 2.700, 1.800, 600 y 300 |
+
+  Por hora en la etapa 3: 5.400 de carbón (108 huecos de inventario), 3.600 ladrillos (36), 1.200 panes y 600 latas, por pueblo. Confianza por unidad sin cambios (1, 2, 4 y 6; Low Kessick paga doble las conservas). Crecer de etapa sigue pidiendo 600 de carbón (1→2) y 600 ladrillos (2→3).
+
+  Se puede seguir a pie: la reserva de 30 min de carbón y ladrillo son 72 de los 80 huecos del inventario (con pan y conservas, 90: dos viajes), y un almacén corto no quita Confianza, solo deja de darla. El tren no es obligatorio para abastecer; es lo cómodo y paga más. Lo que sí lo pide es la meta del tren, para cerrar el acto II.
+- **Apeaderos.** Una parada de tren del jugador a menos de **30 casillas** del cartel del apeadero de un pueblo (Grindle Row (690, −44), Low Kessick (1060, 740)) es su apeadero; no hace falta ponerle nombre. Un tren parado allí (con locomotora y velocidad 0, sus vagones de carga a menos de 24 casillas de la parada, en manual o con horario) que **viene de lejos** lo descargan los vecinos en el almacén: lo que el pueblo quiere en su etapa, hasta **200 de cada mercancía por segundo y vagón**, mientras quepa. Lo que el jugador saca luego del almacén deja de contar como llegado en tren.
+- **Solo trenes que vienen de lejos** (apuesta, 17 dic 2026, Claude, en la revisión de v0.9.9): un tren cuenta como llegado de lejos cuando se le ha visto a 100 casillas o más del cartel del apeadero, y deja de contar al salir otra vez de la zona del apeadero (60 casillas). Sin esto, un vagón aparcado en el apeadero y llenado a mano daba la Confianza del tren por lo acarreado a pie y cumplía la meta del tren sin línea. Queda un resquicio pequeño: lo que se mete a mano en un tren que acaba de llegar, mientras sigue parado, también se descarga. Cada vuelta pide un viaje de verdad. El carbón y la piedra de Cwm Doran están a unas 230 a 270 casillas de Grindle Row; la piedra de Samar, a unas 280 de Low Kessick. Código: `HALT_FROM` y `HALT_ZONE` en `scripts/act2/village.lua`.
+- **Más Confianza por tren:** lo que llega en tren da **la mitad más de Confianza** (×1,5) cuando el pueblo lo usa; las fracciones se acumulan de un segundo a otro.
+- **Primer tren:** el primer tren descargado en un apeadero lo dice una nota («The first train at Grindle Row's Halt: the villagers unloaded 400 goods…») y Morwen (xR1, [radio-guion.md](radio-guion.md)).
+- **Meta del tren** (6 de 9 en la ventana de metas): descargar **500 mercancías** en un apeadero, con flecha al apeadero de Grindle Row y marcas del carbón y la piedra de Cwm Doran: una línea corta desde las menas del valle, no las 1.700 casillas desde Ermita.
+- **Piedra de Low Kessick:** al llegar a su etapa 2, una nota dice dónde está la piedra más cercana (Samar, (930, 990)) y las metas la marcan en el mapa mientras siga en esa etapa.
+
+Código: `scripts/act2/village.lua` (`STAGES[3].rates`, `HALT_R`, `UNLOAD_S`, `RAIL_BONUS`, `RAIL_GOAL`, `HALT_FROM`, `HALT_ZONE`); pruebas en `e2e_act2` (tablón de la etapa 3, vagón aparcado sin descargar, tren en el apeadero de Grindle Row, Confianza ×1,5). Cifras para ajustar al jugar.
 
 ## Pendiente
 

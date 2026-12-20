@@ -59,6 +59,8 @@ local function engine_running()
 end
 
 local function ruin(id) return storage.ruins and storage.ruins[id] or {} end
+G.STUDY_S = 8    -- seconds of looking round the washery (15 until 0.9.9)
+G.STUDY_R = 26   -- tiles: where they count (lib.watch)
 local function awake(id) return lib.is_awake(id) end
 
 -- The pond's centre is water: point at the dry shore tile nearest the player instead.
@@ -104,8 +106,12 @@ G.ore_pin = ore_pin
 G.STEPS = {
   {id = "go-washery", target = function() return ruin_centre("washery") end, place = "washery",
    done = function() return ruin("washery").discovered_tick ~= nil or awake("washery") end},
-  {id = "study", target = function() return ruin_centre("washery") end,
-   done = function() local R = ruin("washery") return (R.study or 0) >= 15 or R.machine ~= nil or awake("washery") end},
+  -- the seconds spent looking round count within STUDY_R of the washery (lib.watch); "You're
+  -- there" shows at the same distance, with the seconds left (apuesta, 17 Dec 2026, Claude:
+  -- round 5 stood 10 tiles off for 15 s with nothing saying what the step waited for)
+  {id = "study", target = function() local c = ruin_centre("washery") c.r = G.STUDY_R return c end,
+   wait = function() return math.max(0, G.STUDY_S - (ruin("washery").study or 0)) end,
+   done = function() local R = ruin("washery") return (R.study or 0) >= G.STUDY_S or R.machine ~= nil or awake("washery") end},
   -- fifty: Steam power (and with it pipes, which the gap's machine needs) comes at 50 plates
   {id = "smelt",
    done = function() return produced("iron-plate") >= 50 or awake("washery") end},
@@ -368,7 +374,10 @@ local function show(player, P, step_n, S)
   end
   local target = step.target and step.target(player)
   local d, here = point(player, P, step, target)
-  if here then
+  local wait = here and step.wait and step.wait()
+  if wait and wait > 0 then
+    f.inner.where.caption = {"toc-guide.here-wait", wait}
+  elseif here then
     f.inner.where.caption = {"toc-guide.here"}
   elseif d then
     f.inner.where.caption = {"toc-guide.distance", math.floor(d)}

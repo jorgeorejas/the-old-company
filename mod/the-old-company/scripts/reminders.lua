@@ -54,8 +54,28 @@ function M.on_resource_depleted(event)
   local e = event.entity
   if not (e and e.valid and e.surface.name == lib.SURFACE) then return end
   local s = st()
-  if #s.depleted < MAX_PENDING then s.depleted[#s.depleted + 1] = {x = e.position.x, y = e.position.y} end
+  if #s.depleted < MAX_PENDING then s.depleted[#s.depleted + 1] = {x = e.position.x, y = e.position.y, ore = e.name} end
 end
+
+-- The ore by its name in the game ("Coal"), or "ore" when unknown.
+local function ore_name(name)
+  local ok, ls = pcall(function() return prototypes.entity[name].localised_name end)
+  if ok and ls then return ls end
+  return {"toc-remind.ore"}
+end
+
+-- Where a place is from the player: "140 tiles north-east of you" (since 0.9.9: the map link
+-- alone showed as "near ." where rich text is not drawn, as in a round-5 playtest).
+local COMPASS = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"}
+local function where(player, pos)
+  local p = player.position
+  local dx, dy = pos.x - p.x, pos.y - p.y
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d < 16 then return {"toc-remind.here"} end
+  local k = math.floor(((math.atan2(dx, -dy) / (2 * math.pi)) % 1) * 8 + 0.5) % 8 + 1
+  return {"toc-remind.from-you", math.floor(d), {"toc-remind.dir-" .. COMPASS[k]}}
+end
+M.where = where
 
 local function ore_out(drill)
   return drill.valid and drill.status == defines.entity_status.no_minable_resources
@@ -72,20 +92,21 @@ local function check_drills(s, surface)
     end
   end
   if #s.depleted == 0 then return end
-  local found = {}
+  local found, ore = {}, nil
   for _, p in ipairs(s.depleted) do
     local ok, list = pcall(surface.find_entities_filtered, {position = p, radius = 3.5, type = "mining-drill", force = "player"})
     for _, d in pairs(ok and list or {}) do
       if d.unit_number and not s.drills[d.unit_number] and ore_out(d) then
         s.drills[d.unit_number] = d
         found[#found + 1] = d
+        ore = ore or p.ore
       end
     end
   end
   s.depleted = {}
   if #found == 0 then return end
   each_player(function(player)
-    note(player, {"toc-remind.ore-out", #found, gps(found[1].position)})
+    note(player, {"toc-remind.ore-out", #found, ore_name(ore), where(player, found[1].position), gps(found[1].position)})
     for i = 1, math.min(#found, MAX_ALERTS) do
       local d = found[i]
       local icon = prototypes.item[d.name] and {type = "item", name = d.name} or {type = "virtual", name = "signal-info"}

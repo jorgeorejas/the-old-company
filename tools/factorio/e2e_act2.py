@@ -150,7 +150,9 @@ for i = 1, 4 do local sl = sec and sec.get_slot(i) if sl and sl.value then o[#o 
 rcon.print('stage=' .. v.stage .. ' houses=' .. #v.houses .. ' walls=' .. ok .. '/' .. n .. ' board ' .. table.concat(o, ' '))""", mod=True)
     nums = [p.split("=")[1] for p in g3.split() if p.startswith("walls=")]
     whole = all(a == b for a, b in (x.split("/") for x in nums))
-    row("Grindle Row stage 3", "stage=3" in g3 and "houses=19" in g3 and "toc-bread=300" in g3 and "toc-tins=150" in g3 and whole, g3)
+    # 0.9.9: stage 3 uses 90 coal, 60 bricks, 20 bread and 10 tins a minute (30 min on the board)
+    row("Grindle Row stage 3", "stage=3" in g3 and "houses=19" in g3 and "coal=2700" in g3 and "stone-brick=1800" in g3
+        and "toc-bread=600" in g3 and "toc-tins=300" in g3 and whole, g3)
 
     # Bread: 20 fresh, then 20 stale (spoiled 60 %, under Grindle Row's 75 %): half Trust.
     # Tins at Low Kessick pay double. Measured over 2 s (10 bread a minute is 1 every 6 s).
@@ -174,6 +176,8 @@ v.acc = {}
     row("bread pays by freshness", u1 == u2 and u1 != "0" and p1 > 0 and p1 == 2 * p2,
         "; ".join(f"{l}: {u} used, +{p} Trust" for l, u, p in pays))
 
+    halt(f, row)
+
     # The Emsbach bridge: not enough Trust, then enough; a crew rebuilds it in a minute.
     early = f.lua(W + "storage.act2.trust = 100 rcon.print(tostring(W.ask('emsbach-bridge')))", mod=True)
     f.lua(W + "storage.act2.trust = 1600 rcon.print('ok')", mod=True)
@@ -188,6 +192,89 @@ rcon.print('state=' .. st.state .. ' rails=' .. rails .. ' shoal_left=' .. shoal
     row("villages rebuild the Emsbach bridge", early == "false" and asked.startswith("true trust=1") and "state=done" in done
         and "rails=0" not in done and "shoal_left=0" in done and "xB=true" in done,
         f"with 100 Trust: {early}; with 1600: {asked}; after 62 s: {done}")
+
+
+def halt(f, row):
+    """0.9.9: a train standing at Grindle Row's Halt is unloaded into the goods shed, its goods
+    pay half as much Trust again, and the first one is a radio beat."""
+    built = f.lua(V + S + """
+local L = package.loaded['__the-old-company__/layout-act2.lua']
+local h = L.village.halt
+local y = 2 * math.floor(h.y / 2) + 1
+for _, e in pairs(s.find_entities_filtered{area = {{h.x - 30, y - 6}, {h.x + 30, y + 6}}, type = {'tree', 'simple-entity', 'cliff'}}) do e.destroy() end
+local rails = 0
+for x = h.x - 25, h.x + 25, 2 do
+  local xx = 2 * math.floor(x / 2) + 1
+  if s.create_entity{name = 'straight-rail', position = {xx, y}, direction = defines.direction.east, force = 'player'} then rails = rails + 1 end
+end
+local stop
+for _, c in ipairs({{0, 2, defines.direction.east}, {0, -2, defines.direction.west}, {0, 2, defines.direction.west}, {0, -2, defines.direction.east}}) do
+  local pos = {2 * math.floor(h.x / 2) + c[1], y + c[2]}
+  for _, dx in ipairs({0, 1, -1}) do
+    pos[1] = 2 * math.floor(h.x / 2) + dx
+    if not stop and s.can_place_entity{name = 'train-stop', position = pos, direction = c[3], force = 'player'} then
+      local e = s.create_entity{name = 'train-stop', position = pos, direction = c[3], force = 'player'}
+      if e and e.connected_rail then stop = e elseif e then e.destroy() end
+    end
+  end
+end
+local loco = s.create_entity{name = 'locomotive', position = {h.x + 6, y}, direction = defines.direction.east, force = 'player'}
+local wagon = s.create_entity{name = 'cargo-wagon', position = {h.x - 1, y}, direction = defines.direction.east, force = 'player'}
+local locos = wagon and wagon.train and wagon.train.locomotives
+local n = locos and (#locos.front_movers + #locos.back_movers) or 0
+storage.toc_test_wagon = wagon
+local v = V.state()
+v.depot.get_inventory(defines.inventory.chest).clear()
+v.acc = {}
+v.rail_frac = 0
+wagon.get_inventory(defines.inventory.cargo_wagon).insert{name = 'coal', count = 90}
+rcon.print('rails=' .. rails .. ' stop=' .. tostring(stop and stop.valid) .. ' locos on the wagon train=' .. n
+  .. ' trust=' .. math.floor(storage.act2.trust))""", mod=True)
+    t0 = int(built.split("trust=")[1]) if "trust=" in built else 0
+    # create_entity raises no build event: the village finds its Halt at its next look (10 s).
+    # A train that never set out from afar is a wagon parked and filled by hand: not unloaded.
+    f.run_ticks(11 * 60)
+    parked = f.lua(V + """
+local w = storage.toc_test_wagon
+rcon.print('parked wagon coal=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('coal') .. ' rail_total=' .. tostring(V.rail_total()))""", mod=True)
+    # nudged along the Halt's own track: it sets out from by the Halt, still not unloaded
+    f.lua("local t = storage.toc_test_wagon.train t.manual_mode = true t.speed = 0.15 rcon.print('ok')", mod=True)
+    f.run_ticks(4 * 60)
+    nudged = f.lua(V + """
+local w = storage.toc_test_wagon
+local t = w.train
+local r = storage.toc_trains and storage.toc_trains[t.id]
+rcon.print('nudged speed=' .. t.speed .. ' watched=' .. tostring(r ~= nil) .. ' far=' .. tostring(r and r.far[V.ID]) .. ' wagon coal=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('coal'))""", mod=True)
+    row("a wagon parked at the Halt (or nudged along it) is not unloaded", "parked wagon coal=90" in parked
+        and "rail_total=0" in parked and "watched=true" in nudged and "far=true" not in nudged and "wagon coal=90" in nudged,
+        parked + " | " + nudged)
+    # as if it had come down a line from Cwm Doran's coal (seen 100 tiles or more away): unloaded
+    f.lua(V + """
+local t = storage.toc_test_wagon.train
+storage.toc_trains[t.id].far[V.ID] = true
+rcon.print('ok')""", mod=True)
+    f.run_ticks(2 * 60)
+    first = f.lua(V + """
+local v = V.state()
+local w = storage.toc_test_wagon
+rcon.print('wagon coal=' .. w.get_inventory(defines.inventory.cargo_wagon).get_item_count('coal')
+  .. ' rail_total=' .. tostring(V.rail_total()) .. ' xR1=' .. tostring(storage.radio.queued.xR1 or storage.radio.sent.xR1))""", mod=True)
+    row("a train at Grindle Row Halt is unloaded into the shed (radio beat)", "stop=true" in built
+        and "train=0" not in built and "wagon coal=0" in first and "rail_total=90" in first and "xR1=true" in first,
+        built + " | " + first)
+    # a minute at stage 3 (90 coal a minute): the 90 rail coal pays 90 Trust, plus half as much again
+    f.run_ticks(60 * 60)
+    paid = f.lua(V + """
+local v = V.state()
+rcon.print('rail used=' .. tostring(v.rail_used) .. ' trust=' .. math.floor(storage.act2.trust))""", mod=True)
+    t1 = int(paid.split("trust=")[1]) if "trust=" in paid else 0
+    row("rail goods earn half as much Trust again", "rail used=90" in paid and 133 <= t1 - t0 <= 136,
+        f"{paid}; +{t1 - t0} Trust for 90 coal (135 expected)")
+    f.lua("""
+local w = storage.toc_test_wagon
+if w and w.valid and w.train then for _, c in pairs(w.train.carriages) do c.destroy() end end
+storage.toc_test_wagon = nil
+rcon.print('ok')""", mod=True)
 
 
 def main(argv):
@@ -264,7 +351,25 @@ for _, e in pairs(R.log) do ids[#ids + 1] = e.id end
 rcon.print(#R.log .. ' sent [' .. table.concat(ids, ',') .. '], queued [' .. table.concat(R.queue, ',') .. ']')""", mod=True)
         row("radio", "m21" in radio, radio)
 
-        # Maestro Pit: wire the cage to the winder, then send each shift's load.
+        # Maestro Pit, round 5's false positive: the shift board wired to the winder and the
+        # cage on no wire (or on a wire that carries nothing) must not start a run (0.9.9).
+        fp = f.lua("""
+local S = storage.ruins.maestro
+if not (S and S.cage and S.winder and S.board) then rcon.print('no maestro') return end
+local red, green = defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green
+local inv = S.cage.get_inventory(defines.inventory.chest)
+inv.clear(); inv.insert{name = 'coal', count = 50}
+local ok = S.board.get_wire_connector(green, true).connect_to(S.winder.get_wire_connector(green, true), false)
+rcon.print('board wired=' .. tostring(ok))""", mod=True)
+        f.run_ticks(5 * 60)
+        fp += " | " + f.lua("""
+local S = storage.ruins.maestro
+local l = S.winder.custom_status and S.winder.custom_status.label
+rcon.print('shift=' .. S.shift .. ' running=' .. tostring(S.run_end ~= nil) .. ' hover=' .. tostring(l and l[3] and l[3][1]))""", mod=True)
+        row("Maestro: the board alone on the winder does not pull", "board wired=true" in fp and "shift=1" in fp
+            and "running=false" in fp and "toc-winder-no-cage" in fp, fp)
+
+        # Maestro Pit: wire the cage to the winder (the board stays on green), then send each shift's load.
         mae = f.lua("""
 local S = storage.ruins.maestro
 if not (S and S.cage and S.winder) then rcon.print('no maestro') return end
@@ -282,7 +387,11 @@ rcon.print('ok')""", mod=True))
             f.run_ticks(15 * 60)
             shifts.append(f.lua("rcon.print('shift=' .. storage.ruins.maestro.shift .. ' state=' .. storage.ruins.maestro.state)", mod=True))
         detail = "; ".join(x for x in shifts if x != "ok")
-        row("Maestro wakes", "state=awake" in detail, detail)
+        awake = f.lua("""
+local S = storage.ruins.maestro
+local l = S.winder.custom_status and S.winder.custom_status.label
+rcon.print('winder hover=' .. tostring(l and l[1]) .. ' act2-end said=' .. tostring(storage.goals and storage.goals.ended))""", mod=True)
+        row("Maestro wakes", "state=awake" in detail and "toc-winder-awake" in awake, detail + " | " + awake)
 
         hollow_cross(f, row)
         south(f, row)

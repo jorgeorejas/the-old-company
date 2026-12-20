@@ -1,8 +1,9 @@
--- Closing ruin of Act II: the Maestro Pit headframe, in Cwm Doran.
+-- The Maestro Pit headframe, in Cwm Doran: the last act goal of act II (the act ends from the
+-- act goals, scripts/goals.lua, once every goal is done; since 0.9.9 not here).
 -- "The winder at the Maestro reads the cage. Send it something it recognises and it'll pull."
 -- Puzzle (first circuit ruin): the Company's wire from the cage to the winder is cut.
--- The shift board says what the cage must carry. The winder pulls only when the signals
--- it reads on its wires are exactly what the board asks for, nothing more.
+-- The shift board says what the cage must carry. The winder pulls only when the cage's own
+-- network carries exactly what the board asks for, nothing more (M.check).
 -- Three shifts (coal, lamps for the night shift, coal) and the pit wakes.
 local lib = require("scripts.lib")
 local L = require("layout-act2")
@@ -26,6 +27,7 @@ local SHIFTS = {
 }
 M.SHIFTS = SHIFTS
 local RUN_TICKS = 8 * 60
+M.COAL_UP = 200 -- coal the cage brings back up from a day shift
 
 local function R() return lib.ruin(M.ID) end
 
@@ -122,20 +124,59 @@ end
 ---------------------------------------------------------------------------
 -- What the winder reads
 ---------------------------------------------------------------------------
+-- Since 0.9.9 the winder reads the cage's own network apart from any other wire (apuesta,
+-- 17 Dec 2026, Claude, after a round-5 blind playtest woke it with only the shift board wired:
+-- the board's coal = 50 on green and nothing on red summed to exactly what the board asks).
+-- It pulls when, and only when:
+--  * one of its wires is on the same circuit network as the cage (never an empty or missing one),
+--  * that network carries exactly what the board asks, nothing more,
+--  * the cage itself holds exactly that (so the board's signal on the cage's wire never stands
+--    in for the load), and
+--  * its other wire, if it has one, carries nothing or the same (the board, wired apart).
+local WIRES = {defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}
+
+local function net_of(e, id)
+  local ok, net = pcall(e.get_circuit_network, id)
+  if ok and net then return net end
+end
+
+local function signals_of(net)
+  local got = {}
+  for _, s in pairs(net and net.signals or {}) do
+    local k = (s.signal.type or "item") .. "/" .. s.signal.name
+    got[k] = (got[k] or 0) + s.count
+  end
+  return got
+end
+
+local function cage_contents(S)
+  local got = {}
+  pcall(function()
+    for _, it in pairs(S.cage.get_inventory(defines.inventory.chest).get_contents()) do
+      got["item/" .. it.name] = (got["item/" .. it.name] or 0) + it.count
+    end
+  end)
+  return got
+end
+
+-- The winder's wires: the one on the cage's network, the other one, and whether it has any.
 local function read_winder(S)
-  local got, wired = {}, false
-  for _, id in pairs({defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}) do
-    local ok, net = pcall(S.winder.get_circuit_network, id)
-    if ok and net then
+  local cage_ids = {}
+  for _, id in pairs(WIRES) do
+    local n = net_of(S.cage, id)
+    if n then cage_ids[n.network_id] = true end
+  end
+  local cage_net, other, wired = nil, nil, false
+  for _, id in pairs(WIRES) do
+    local n = net_of(S.winder, id)
+    if n then
       wired = true
-      for _, s in pairs(net.signals or {}) do
-        local k = (s.signal.type or "item") .. "/" .. s.signal.name
-        got[k] = (got[k] or 0) + s.count
-      end
+      if not cage_net and n.network_id ~= nil and cage_ids[n.network_id] then cage_net = n else other = n end
     end
   end
-  return got, wired
+  return cage_net, other, wired
 end
+M.read_winder = read_winder
 
 local function matches(got, want)
   local n = 0
@@ -152,11 +193,52 @@ local function matches(got, want)
 end
 M.matches = matches
 
+local function empty(got)
+  for _, v in pairs(got) do if v ~= 0 then return false end end
+  return true
+end
+
+-- Signals as the game draws them: "[item=coal] 50, [item=small-lamp] 5" (or "nothing").
+local function signal_text(got)
+  local parts = {}
+  for k, v in pairs(got) do
+    if v ~= 0 then
+      local t, name = k:match("^([^/]+)/(.+)$")
+      parts[#parts + 1] = "[" .. (t == "virtual" and "virtual-signal" or t) .. "=" .. name .. "] " .. v
+    end
+  end
+  table.sort(parts)
+  if #parts == 0 then return {"toc-maestro.nothing"} end
+  return table.concat(parts, ", ")
+end
+
+local function want_text(want)
+  local got = {}
+  for name, n in pairs(want) do got["item/" .. name] = n end
+  return signal_text(got)
+end
+
+-- Does the winder pull for this shift? Also: what its hover says (nil while it runs).
+function M.check(S, want)
+  local cage_net, other, wired = read_winder(S)
+  if not cage_net then return false, wired, {"entity-status.toc-winder-no-cage"} end
+  local on_cage = signals_of(cage_net)
+  if not matches(on_cage, want) or not matches(cage_contents(S), want) then
+    return false, wired, {"entity-status.toc-winder-reads", signal_text(on_cage), want_text(want)}
+  end
+  local o = other and signals_of(other) or {}
+  if not empty(o) and not matches(o, want) then
+    return false, wired, {"entity-status.toc-winder-other", signal_text(o), want_text(want)}
+  end
+  return true, wired
+end
+
 ---------------------------------------------------------------------------
 -- A run of the cage
 ---------------------------------------------------------------------------
 local function start_run(S)
   S.run_start, S.run_end = game.tick, game.tick + RUN_TICKS
+  S.status_key = nil
   lib.set(S.cage, "operable", false)
   S.cage_mark = lib.draw("draw_rectangle", {surface = lib.surface(), filled = true, color = {0.45, 0.4, 0.32, 1},
     left_top = {SHAFT.x - 0.9, SHAFT.y - 0.9}, right_bottom = {SHAFT.x + 0.9, SHAFT.y + 0.9}})
@@ -183,11 +265,16 @@ end
 local function finish_run(S)
   lib.destroy_render(S.cage_mark); S.cage_mark = nil
   S.run_end, S.run_start = nil, nil
+  S.status_key = nil
   local inv = S.cage.get_inventory(defines.inventory.chest)
   local shift = SHIFTS[S.shift]
   inv.clear()
-  -- what comes back up: coal from the day shift, nothing from the night one
-  if shift.want.coal then pcall(inv.insert, {name = "coal", count = 200}) end
+  -- what comes back up: coal from the day shift, nothing from the night one (since 0.9.9 a
+  -- note says so: a round-5 playtest saw the cage go from 50 to 200 coal by itself)
+  if shift.want.coal then
+    pcall(inv.insert, {name = "coal", count = M.COAL_UP})
+    lib.note({S.shift < #SHIFTS and "toc-msg.maestro-cage-up" or "toc-msg.maestro-cage-up-last", M.COAL_UP})
+  end
   lib.set(S.cage, "operable", true)
   if S.winder and S.winder.valid then
     lib.set(S.winder, "custom_status", {diode = defines.entity_status_diode.yellow, label = {"entity-status.toc-stirring"}})
@@ -197,16 +284,27 @@ local function finish_run(S)
   if S.shift > #SHIFTS then M.wake() else M.show_board() end
 end
 
+-- The winder's hover once awake (also for a pit woken before 0.9.9, from M.tick).
+function M.show_awake(S)
+  S.awake_shown = true
+  if S.winder and S.winder.valid then
+    lib.set(S.winder, "custom_status", {diode = defines.entity_status_diode.green, label = {"entity-status.toc-winder-awake"}})
+  end
+end
+
 function M.wake()
   local S = R()
   if S.state == "awake" then return end
   S.shift = #SHIFTS + 1
   lib.wake_all(S)
   for _, e in pairs({S.cage, S.winder, S.board}) do if e and e.valid then lib.wake(e); lib.set(e, "minable_flag", false) end end
-  if S.winder and S.winder.valid then lib.set(S.winder, "custom_status", nil) end
+  -- awake, the winder says so (a lamp's own status, "turned off during daytime", read as a fault)
+  M.show_awake(S)
   M.show_board()
   lib.enqueue("m26")
-  lib.note({"toc-msg.act2-end"})
+  -- act II ends once, from the act goals, when all of them are done (since 0.9.9; this note
+  -- said "end of Act II" while the goals still showed 4 of 8)
+  lib.note({"toc-msg.maestro-awake"})
 end
 M.force_wake = M.wake
 
@@ -223,15 +321,25 @@ function M.tick()
     lib.grant_tech("circuit-network")
     if t and not had and t.researched then lib.note({"toc-msg.maestro-wires"}) end
   end
-  if S.state == "awake" then return end
+  if S.state == "awake" then
+    if not S.awake_shown then M.show_awake(S) end
+    return
+  end
   if not (S.cage and S.cage.valid and S.winder and S.winder.valid) then return end
   if S.run_end then
     if game.tick >= S.run_end then finish_run(S) else move_cage(S) end
     return
   end
-  local got, wired = read_winder(S)
+  local ok, wired, why = M.check(S, SHIFTS[S.shift].want)
   S.wired = wired
-  if wired and matches(got, SHIFTS[S.shift].want) then start_run(S) end
+  if ok then start_run(S) return end
+  -- the hover says what the winder reads on the cage's wire against what the board asks
+  local key = serpent and serpent.line(why) or nil
+  if key == nil or key ~= S.status_key then
+    S.status_key = key
+    local diode = S.state == "stirring" and defines.entity_status_diode.yellow or defines.entity_status_diode.red
+    lib.set(S.winder, "custom_status", {diode = diode, label = {"entity-status.toc-winder-wait", {"toc-state." .. (S.state or "dormant")}, why}})
+  end
 end
 
 function M.status()

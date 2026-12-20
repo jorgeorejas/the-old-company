@@ -44,10 +44,11 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 | Id | Momento | Texto |
 | --- | --- | --- |
 | xPs | Steel processing investigado, casa de bombas en el mapa | Steel, then. My father said you could read the Company's mood in its steel: bright when the shares were up. The first thing they made with it here went to the Ermita. And that boiler by the shaft only ever burned washed coal, so don't feed all of yours to your own fires. |
+| xPe | Engine investigado, casa de bombas en el mapa y aún dormida (apuesta, 17 dic 2026, Claude, v0.9.9, tras la quinta ronda: el tramo de investigación seguía largo y callado) | Engines. Tomos said an engine is just a boiler that learned to keep its mouth shut. The Pumphouse pump had four of them in it once; the scrap men took the lot in one afternoon. One more patent and you can put one back. |
 
 ## Acto II: las tres cuencas
 
-Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro.
+Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro (m26). Desde v0.9.9 el final del acto en el prototipo lo dice la ventana de metas cuando están todas hechas; m26 suena al despertar el Maestro, aunque queden metas.
 
 | # | Momento | Mensaje |
 | --- | --- | --- |
@@ -87,6 +88,7 @@ Los mensajes 8 a 10 abren el acto. Cierra con el castillete del pozo Maestro.
 | xG3 | Grindle Row llega a la etapa 3 | Grindle Row's third row has its roofs on. Now they want bread on the table and tins in the cupboard, like before the Company left. Low Kessick knows about tins; ask them. |
 | xK1 | 10 min después de la etapa 2 de Grindle Row sin haber pisado Low Kessick (lo marca en el mapa) | There's another terrace south of the Maestro, in Samar: Low Kessick. Lamps in every window, every night. They'll have heard about Grindle Row by now, and they'll want the same from you. |
 | xT | Los pueblos tienen la Confianza del puente de Emsbach y sigue roto (lo marca en el mapa, y desde v0.9.8 pone una marca en el tablón hasta que se rehace) | The villages have been counting what they owe you. The Emsbach bridge has been down since the winter the piers went; they reckon they could put it back now, if you asked them at the Company notice board, at the west end of the bridge over the Kessick channel. It's marked on your map. |
+| xR1 | El primer tren descargado en el apeadero de un pueblo (apuesta, 17 dic 2026, Claude, v0.9.9, [pueblos.md](pueblos.md)) | A train at the halt, and the whole terrace out to unload it. My grandfather used to say you could tell a village was alive by how fast the wagons emptied. That one's alive. |
 
 Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle Row ya está en la etapa 3, xK1 si ya se ha pisado Low Kessick, xT si el puente ya está rehecho. Una partida de antes de v0.9.7 que ya pasó esos momentos no las oye tarde.
 

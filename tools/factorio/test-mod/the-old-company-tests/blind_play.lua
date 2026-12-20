@@ -60,6 +60,8 @@ local give_kit           -- a harness-check kit (see KITS)
 local function player() return game.get_player(1) end
 
 local function P(pos) return {x = pos.x or pos[1], y = pos.y or pos[2]} end
+-- A prototype's name from a name or an ID table ({name = ..., quality = ...} in Factorio 2.x).
+local function id_name(x) if type(x) == "table" then return x.name end return x end
 local function dist(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
 local function fmt(pos) return string.format("[%.1f, %.1f]", pos.x, pos.y) end
 local function round1(v) return math.floor(v * 10 + 0.5) / 10 end
@@ -1189,7 +1191,7 @@ local function trigger_text(t)
   local what = ""
   pcall(function()
     local it = trig.item and (type(trig.item) == "string" and trig.item or trig.item.name)
-    what = " " .. (trig.count and (trig.count .. " ") or "") .. (it or trig.entity or "")
+    what = " " .. (trig.count and (trig.count .. " ") or "") .. (it or id_name(trig.entity) or "")
   end)
   local verb = ({["craft-item"] = "make", ["mine-entity"] = "mine", ["build-entity"] = "build"})[trig.type] or trig.type:gsub("-", " ")
   return "it completes by itself when you " .. verb .. what
@@ -1615,8 +1617,8 @@ end
 
 local function cond_text(c)
   if not c or not c.first_signal then return "no condition" end
-  local rhs = c.second_signal and c.second_signal.name or tostring(c.constant or 0)
-  return c.first_signal.name .. " " .. (c.comparator or "<") .. " " .. rhs
+  local rhs = c.second_signal and tostring(c.second_signal.name) or tostring(c.constant or 0)
+  return tostring(c.first_signal.name) .. " " .. (c.comparator or "<") .. " " .. rhs
 end
 
 -- Opens the window (in reach, it must open) then does `fn(e)`; fn returns true / a reason.
@@ -1722,7 +1724,7 @@ ACT["set-combinator"] = function(a)
       if not okp then return "the decider combinator won't take that (" .. tostring(err) .. ")" end
       local cs, os_ = {}, {}
       for i, c in ipairs(conds) do cs[#cs + 1] = (i > 1 and (c.compare_type .. " ") or "") .. cond_text(c) end
-      for _, o in ipairs(outs) do os_[#os_ + 1] = o.signal.name .. (o.copy_count_from_input and " (its count on the input)" or (" = " .. o.constant)) end
+      for _, o in ipairs(outs) do os_[#os_ + 1] = tostring(o.signal.name) .. (o.copy_count_from_input and " (its count on the input)" or (" = " .. o.constant)) end
       ok(string.format("the decider combinator at %s now outputs %s when %s", fmt(e.position), table.concat(os_, ", "), table.concat(cs, " ")))
       return true
     elseif e.type == "arithmetic-combinator" then
@@ -1966,54 +1968,427 @@ ACT.rename = function(a)
   end)
 end
 
--- The rail planner dragged in a straight line, north-south or east-west: a straight rail every two
--- tiles from "from" to "to", walking along, each from your inventory.
-ACT.rail = function(a)
-  if not (a.from and a.to) then return nil, "rail needs \"from\": [x, y] and \"to\": [x, y] (a straight line, north-south or east-west)" end
-  local A_, B_ = P(a.from), P(a.to)
-  local dx, dy = B_.x - A_.x, B_.y - A_.y
-  if math.abs(dx) > 0.01 and math.abs(dy) > 0.01 then return nil, "a rail line runs north-south or east-west (same x, or same y); lay bends piece by piece (\"build\" with \"piece\")" end
-  -- straight rails lie on the game's 2-tile grid (their middles on odd tiles' corners)
-  local function odd(v) return 2 * math.floor(v / 2) + 1 end
-  A_ = {x = odd(A_.x), y = odd(A_.y)}
-  B_ = {x = odd(B_.x), y = odd(B_.y)}
-  if math.abs(dx) > 0.01 then B_.y = A_.y else B_.x = A_.x end
-  dx, dy = B_.x - A_.x, B_.y - A_.y
-  local n = math.floor(math.max(math.abs(dx), math.abs(dy)) / 2 + 0.5) + 1
-  if count("rail") < n then return nil, string.format("that line takes %d rail; you have %d", n, count("rail")) end
-  local ux, uy = dx == 0 and 0 or dx / math.abs(dx), dy == 0 and 0 or dy / math.abs(dy)
-  local dirn = math.abs(dx) > 0.01 and "east" or "north"
-  local k, cur, first = 0, nil, #results
-  local laid, already = 0, 0
-  return {step = function()
+-- The rail planner, as the game's own: drag from one spot to another and it lays the track,
+-- straight where it can and round bends (curved and half-diagonal pieces) where it must, out of the
+-- rail in your inventory. The route is planned first (and refused, with the reason, if there is
+-- none); then you walk along it laying each piece within your reach, and mine the trees and rocks
+-- in its way, all in real time.
+--
+-- The pieces' shapes come from the game itself: each piece in each direction is laid once on a
+-- scratch surface and its two rail ends read back (where each is, and which way it points). A
+-- piece joins a rail end when one of its own ends is at the same spot pointing the other way.
+local RAIL_PIECES = {"straight-rail", "half-diagonal-rail", "curved-rail-a", "curved-rail-b"}
+local rail_lib       -- by the direction of the end a piece joins with: {piece, end offset, other end, ...}
+local function rail_geometry()
+  if rail_lib then return rail_lib end
+  local s = game.create_surface("toc-blind-rail-shapes", {width = 64, height = 64})
+  s.request_to_generate_chunks({0, 0}, 1)
+  s.force_generate_chunk_requests()
+  local tiles = {}
+  for x = -12, 11 do for y = -12, 11 do tiles[#tiles + 1] = {name = "landfill", position = {x, y}} end end
+  s.set_tiles(tiles)
+  for _, e in pairs(s.find_entities_filtered{area = {{-12, -12}, {12, 12}}}) do e.destroy() end
+  rail_lib = {}
+  local seen = {}
+  for _, name in ipairs(RAIL_PIECES) do
+    local cost = 1
+    for _, it in pairs(prototypes.entity[name].items_to_place_this or {}) do if it.name == "rail" then cost = it.count end end
+    for d = 0, 15 do
+      for _, o in ipairs({{0, 0}, {1, 0}, {0, 1}, {1, 1}}) do
+        local e = s.create_entity{name = name, position = o, direction = d, force = "neutral"}
+        if e then
+          local px, py = e.position.x, e.position.y
+          local key = name .. ":" .. e.direction .. ":" .. (px % 2) .. ":" .. (py % 2)
+          if not seen[key] then
+            seen[key] = true
+            local ends = {}
+            for _, rd in pairs({defines.rail_direction.front, defines.rail_direction.back}) do
+              local loc = e.get_rail_end(rd).location
+              ends[#ends + 1] = {x = loc.position.x - px, y = loc.position.y - py, dir = loc.direction}
+            end
+            -- what it covers: its collision box, turned as the piece lies, as a plain rectangle
+            local bb = e.bounding_box
+            local cx, cy = (bb.left_top.x + bb.right_bottom.x) / 2, (bb.left_top.y + bb.right_bottom.y) / 2
+            local hx, hy = (bb.right_bottom.x - bb.left_top.x) / 2, (bb.right_bottom.y - bb.left_top.y) / 2
+            local th = (bb.orientation or 0) * 2 * math.pi
+            local ex_ = math.abs(hx * math.cos(th)) + math.abs(hy * math.sin(th))
+            local ey_ = math.abs(hx * math.sin(th)) + math.abs(hy * math.cos(th))
+            local box = {cx - ex_ - px, cy - ey_ - py, cx + ex_ - px, cy + ey_ - py}
+            local len = dist({x = ends[1].x, y = ends[1].y}, {x = ends[2].x, y = ends[2].y})
+            for k = 1, 2 do
+              local mine_, other = ends[k], ends[3 - k]
+              local want = (mine_.dir + 8) % 16 -- the direction of the rail end it joins
+              rail_lib[want] = rail_lib[want] or {}
+              table.insert(rail_lib[want], {name = name, dir = e.direction, mx = px % 2, my = py % 2, ex = mine_.x, ey = mine_.y,
+                ox = other.x, oy = other.y, odir = other.dir, cost = cost, len = len, box = box})
+            end
+          end
+          e.destroy()
+        end
+      end
+    end
+  end
+  game.delete_surface(s)
+  return rail_lib
+end
+
+-- A small binary heap (the route search's open list).
+local function heap_push(h, f, v)
+  local i = #h + 1
+  h[i] = {f, v}
+  while i > 1 do
+    local j = math.floor(i / 2)
+    if h[j][1] <= h[i][1] then break end
+    h[i], h[j] = h[j], h[i]
+    i = j
+  end
+end
+local function heap_pop(h)
+  local top = h[1]
+  if not top then return nil end
+  local last = table.remove(h)
+  if #h > 0 then
+    h[1] = last
+    local i = 1
     while true do
-      if not cur then
-        if k >= n then
-          for i = #results, first + 1, -1 do table.remove(results, i) end
-          ok(string.format("laid %d straight rail from %s to %s%s", laid, fmt(A_), fmt(B_), already > 0 and string.format(" (%d were there already)", already) or ""))
-          return true
+      local l, r, m = 2 * i, 2 * i + 1, i
+      if h[l] and h[l][1] < h[m][1] then m = l end
+      if h[r] and h[r][1] < h[m][1] then m = r end
+      if m == i then break end
+      h[i], h[m] = h[m], h[i]
+      i = m
+    end
+  end
+  return top[2]
+end
+
+-- The free rail ends near a spot: ends of rails already there with nothing joined beyond them.
+local function free_rail_ends(s, pos, radius)
+  local out = {}
+  for _, r in pairs(s.find_entities_filtered{position = pos, radius = radius, type = {"straight-rail", "curved-rail-a", "curved-rail-b", "half-diagonal-rail"}}) do
+    for _, rd in pairs({defines.rail_direction.front, defines.rail_direction.back}) do
+      pcall(function()
+        local re = r.get_rail_end(rd)
+        local c = re.make_copy()
+        if not c.move_natural() then
+          local loc = re.location
+          out[#out + 1] = {x = loc.position.x, y = loc.position.y, dir = loc.direction, d = dist(loc.position, pos)}
         end
-        local at = {A_.x + ux * 2 * k, A_.y + uy * 2 * k}
-        k = k + 1
-        local here = player().surface.find_entities_filtered{position = {at[1], at[2]}, radius = 0.6, type = "straight-rail"}
-        if #here > 0 then already = already + 1
-        else
-          local t, why = ACT.build({item = "rail", at = at, dir = dirn})
-          if not t then return why end
-          cur = t
+      end)
+    end
+  end
+  table.sort(out, function(x, y) return x.d < y.d end)
+  return out
+end
+
+local OBSTACLE = {tree = true, ["simple-entity"] = true}
+local RAIL_TYPE = {["straight-rail"] = true, ["curved-rail-a"] = true, ["curved-rail-b"] = true, ["half-diagonal-rail"] = true}
+
+-- Can a piece go there? true (free), "there" (that very piece is already laid), a list of trees
+-- and rocks to mine first, or nil (water, a cliff, a building, a rail that doesn't fit...).
+local function piece_fits(p, c, pos)
+  local s = p.surface
+  if s.can_place_entity{name = c.name, position = pos, direction = c.dir, force = p.force, build_check_type = defines.build_check_type.manual} then
+    return true
+  end
+  local area = {{pos.x + c.box[1], pos.y + c.box[2]}, {pos.x + c.box[3], pos.y + c.box[4]}}
+  for _, e in pairs(s.find_entities_filtered{position = pos, radius = 0.1, name = c.name}) do
+    if e.direction == c.dir and e.position.x == pos.x and e.position.y == pos.y then return "there" end
+  end
+  if s.count_tiles_filtered{area = area, collision_mask = "water_tile"} > 0 then return nil end
+  local clear = {}
+  for _, e in pairs(s.find_entities_filtered{area = area}) do
+    if e.valid and e ~= p.character and not SKIP_TYPES[e.type] and e.type ~= "resource" and e.type ~= "item-entity"
+      and not RAIL_TYPE[e.type] then
+      if not (OBSTACLE[e.type] and e.minable) then return nil end
+      clear[#clear + 1] = e
+    end
+  end
+  if #clear > 0 then return clear end
+  return nil
+end
+
+-- Plan the route: A* over rail ends (where the track has got to, and which way it points).
+-- Returns the pieces in order, or nil and why.
+local function plan_rail(p, from, to, from_radius)
+  local lib = rail_geometry()
+  local s = p.surface
+  local starts = {}
+  local ends = free_rail_ends(s, from, from_radius or 4)
+  if #ends > 1 then
+    -- by several free ends (the two ends of one short piece, say): carry on the nearest
+    local keep = {}
+    for _, e in ipairs(ends) do if e.d <= ends[1].d + 0.01 then keep[#keep + 1] = e end end
+    ends = keep
+  end
+  if #ends > 0 then
+    for _, e in ipairs(ends) do starts[#starts + 1] = {x = e.x, y = e.y, dir = e.dir} end
+  end
+  -- the end it should meet, when "to" is by the free end of a rail already laid
+  local meet = free_rail_ends(s, to, 4)
+  local meet_key = {}
+  for _, e in ipairs(meet) do meet_key[e.x .. "," .. e.y .. "," .. ((e.dir + 8) % 16)] = true end
+  if #meet == 0 then meet_key = nil end
+  local function goal(st)
+    if meet_key then return meet_key[st.x .. "," .. st.y .. "," .. st.dir] end
+    return dist(st, to) <= 2.1
+  end
+  local open, best, came = {}, {}, {}
+  -- the cost of a route is the rail it takes (and a little for its length, and for trees to mine);
+  -- at best a rail covers 2.83 tiles (a diagonal straight rail). A little greedy (W): a long route
+  -- is found fast, at the price of a rail or two more now and then.
+  local W = 1.5
+  local function h(st) return dist(st, to) / 2.83 end
+  local function step_cost(c) return c.cost + 0.05 * c.len end
+  local function key(st) return st.x .. "," .. st.y .. "," .. st.dir end
+  if #starts == 0 then
+    -- nothing to carry on from: the first piece is a straight rail at "from", whichever way suits
+    local function odd(v) return 2 * math.floor(v / 2) + 1 end
+    local function even(v) return 2 * math.floor(v / 2 + 0.5) end
+    for _, c0 in pairs(lib) do
+      for _, c in pairs(c0) do
+        if c.name == "straight-rail" then
+          local diag = c.dir % 4 == 2
+          local pos = diag and {x = even(from.x), y = even(from.y)} or {x = odd(from.x), y = odd(from.y)}
+          if pos.x % 2 == c.mx and pos.y % 2 == c.my then
+            local fit = piece_fits(p, c, pos)
+            if fit then
+              local st = {x = pos.x + c.ox, y = pos.y + c.oy, dir = c.odir}
+              local piece = {c = c, pos = pos, fit = fit}
+              local k = key(st)
+              local g = step_cost(c) + (type(fit) == "table" and 2 * #fit or 0)
+              if not best[k] or g < best[k] then
+                best[k] = g
+                came[k] = {piece = piece}
+                heap_push(open, g + W * h(st), {st = st, g = g, k = k})
+              end
+            end
+          end
         end
-      else
+      end
+    end
+    if #open == 0 then
+      local at = {{from.x - 1.5, from.y - 1.5}, {from.x + 1.5, from.y + 1.5}}
+      local what = "something is in the way there"
+      if s.count_tiles_filtered{area = at, collision_mask = "water_tile"} > 0 then what = "there is water there" else
+        local l = {}
+        for _, e in pairs(s.find_entities_filtered{area = at}) do
+          if e.valid and e ~= p.character and not SKIP_TYPES[e.type] and e.type ~= "resource" and #l < 3 then l[#l + 1] = e.name .. " at " .. fmt(e.position) end
+        end
+        if #l > 0 then what = "in the way: " .. table.concat(l, ", ") end
+      end
+      return nil, "a rail can't be laid at " .. fmt(from) .. " (" .. what .. ")"
+    end
+  else
+    for _, st in ipairs(starts) do
+      local k = key(st)
+      best[k] = 0
+      heap_push(open, W * h(st), {st = st, g = 0, k = k})
+    end
+  end
+  local span = dist(from, to)
+  local margin = math.max(60, span * 0.5)
+  local x1, x2 = math.min(from.x, to.x) - margin, math.max(from.x, to.x) + margin
+  local y1, y2 = math.min(from.y, to.y) - margin, math.max(from.y, to.y) + margin
+  local expanded, closest, cd, ck, since = 0, nil, nil, nil, 0
+  local LIMIT, STALL = 60000, 12000
+  local function path_to(k)
+    local pieces = {}
+    while k and came[k] do
+      table.insert(pieces, 1, came[k].piece)
+      k = came[k].prev
+    end
+    return pieces
+  end
+  while true do
+    local n = heap_pop(open)
+    if not n then break end
+    if n.g <= (best[n.k] or math.huge) then
+      local st = n.st
+      local d = dist(st, to)
+      if not cd or d < cd - 0.01 then closest, cd, ck, since = st, d, n.k, 0 else since = since + 1 end
+      if goal(st) then return path_to(n.k), nil, {carried = #starts > 0 and n.g >= 0 and starts, joined = meet_key ~= nil} end
+      -- as near as it gets (the spot itself is in water, say): the in-game planner stops there too
+      if since > STALL and cd <= 10 and not meet_key then break end
+      expanded = expanded + 1
+      if expanded > LIMIT then break end
+      for _, c in pairs(lib[st.dir] or {}) do
+        local pos = {x = st.x - c.ex, y = st.y - c.ey}
+        if pos.x % 2 == c.mx and pos.y % 2 == c.my then
+          local nx = {x = pos.x + c.ox, y = pos.y + c.oy, dir = c.odir}
+          if nx.x >= x1 and nx.x <= x2 and nx.y >= y1 and nx.y <= y2 then
+            local nk = key(nx)
+            local g = n.g + step_cost(c)
+            if not best[nk] or g < best[nk] then
+              local fit = piece_fits(p, c, pos)
+              if fit then
+                if fit == "there" then g = g - c.cost elseif type(fit) == "table" then g = g + 2 * #fit end
+                if not best[nk] or g < best[nk] then
+                  best[nk] = g
+                  came[nk] = {piece = {c = c, pos = pos, fit = fit}, prev = n.k}
+                  heap_push(open, g + W * h(nx), {st = nx, g = g, k = nk})
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  if ck and cd <= 10 and not meet_key and came[ck] then
+    local pieces = path_to(ck)
+    return pieces, string.format("the nearest the track gets to %s is %s, %.0f tiles away", fmt(to), fmt(closest), cd),
+      {carried = #starts > 0 and starts}
+  end
+  local why = expanded > LIMIT and "the search gave up (too many ways round to try: lay it in shorter legs)" or "water, cliffs, buildings or rails that don't fit are in the way"
+  return nil, string.format("no rail route from %s to %s: %s; the nearest it got was %s, %.0f tiles short",
+    fmt(from), fmt(to), why, fmt(closest or from), cd or span)
+end
+
+-- Mine one tree or rock out of the way, by hand (walking up to it, holding the button).
+local function mine_entity(e)
+  local idle = 0
+  return approach_then(e, "mine", {step = function()
+    local p = player()
+    if not e.valid then p.mining_state = {mining = false} return true end
+    if not can_mine_reach(p, e) then p.mining_state = {mining = false} return "the " .. e.name .. " at " .. fmt(e.position) .. " is out of reach" end
+    p.update_selected_entity(e.position)
+    if p.selected ~= e then pcall(function() p.selected = e end) end
+    p.mining_state = {mining = true, position = e.position}
+    if (p.character_mining_progress or 0) == 0 then
+      idle = idle + 1
+      if idle > 300 then
+        p.mining_state = {mining = false}
+        return "nothing happens when you mine the " .. e.name .. " at " .. fmt(e.position) .. " (is your inventory full?)"
+      end
+    else
+      idle = 0
+    end
+    return nil
+  end})
+end
+
+ACT.rail = function(a)
+  if not a.to then return nil, "rail needs \"to\": [x, y] (and \"from\": [x, y]; without it, from where you stand)" end
+  local p = player()
+  if p.vehicle then return nil, "you are riding the " .. p.vehicle.name .. ": get off first (\"leave\")" end
+  local from = a.from and P(a.from) or {x = p.position.x, y = p.position.y}
+  local to = P(a.to)
+  -- no "from": the track you stand by (the free end of one within your reach), or else here
+  local pieces, why, how = plan_rail(p, from, to, not a.from and p.build_distance or nil)
+  if not pieces then return nil, why end
+  how = how or {}
+  if why then warn(why) end
+  if #pieces == 0 then return nil, "the track already reaches " .. fmt(to) end
+  local need, new, trees = 0, 0, 0
+  for _, pc in ipairs(pieces) do
+    if pc.fit ~= "there" then need = need + pc.c.cost; new = new + 1 end
+    if type(pc.fit) == "table" then trees = trees + #pc.fit end
+  end
+  if count("rail") < need then
+    return nil, string.format("that route takes %d rail (%d pieces, bends included); you have %d", need, new, count("rail"))
+  end
+  local i, cur, first = 1, nil, #results
+  local laid, used, cleared, already = 0, 0, 0, 0
+  local t0 = game.tick
+  local shown = #pieces
+  local function last_end()
+    local pc = pieces[math.max(1, i - 1)]
+    return fmt({x = pc.pos.x + pc.c.ox, y = pc.pos.y + pc.c.oy})
+  end
+  local function trim() for k = #results, first + 1, -1 do table.remove(results, k) end end
+  local function report_fail(msg)
+    trim()
+    return string.format("%s (laid %d of %d pieces, %d rail; the track so far ends at %s)", msg, laid, shown, used, laid > 0 and last_end() or fmt(from))
+  end
+  local T_ = {}
+  -- the turn's time ran out half way: say how far the track got (the next "rail" from its end carries it on)
+  function T_.on_cap()
+    trim()
+    warn(string.format("the turn ended while you laid the track: %d of %d pieces laid, %d rail; it ends at %s for now",
+      laid, shown, used, laid > 0 and last_end() or fmt(from)))
+  end
+  function T_.step()
+    local pl = player()
+    for _ = 1, 50 do
+      if cur then
         local r = cur.step()
         if r == nil then return nil end
         cur = nil
-        if r ~= true then
-          for i = #results, first + 1, -1 do table.remove(results, i) end
-          return string.format("%s (after laying %d rail)", r, laid)
+        if r ~= true then return report_fail(r) end
+      end
+      local pc = pieces[i]
+      if not pc then
+        trim()
+        -- the track as laid: joined all the way? (follow it from its first piece both ways)
+        local joined = 1
+        pcall(function()
+          local r0 = pl.surface.find_entity(pieces[1].c.name, pieces[1].pos)
+          for _, rd in pairs({defines.rail_direction.front, defines.rail_direction.back}) do
+            local re = r0.get_rail_end(rd).make_copy()
+            local n = 0
+            while n < 20000 and re.move_natural() do n = n + 1 end
+            joined = joined + n
+          end
+        end)
+        if joined < #pieces then warn(string.format("the track isn't joined all the way: following it from %s finds %d of its %d pieces", fmt(pieces[1].pos), joined, #pieces)) end
+        local from_text = fmt(pieces[1].pos)
+        if how.carried then
+          local pc1 = pieces[1]
+          from_text = fmt({x = pc1.pos.x + pc1.c.ex, y = pc1.pos.y + pc1.c.ey}) .. " (carrying on the track that ended there)"
         end
-        laid = laid + 1
+        ok(string.format("laid the track from %s to %s%s: %d pieces, %d rail%s%s (%.0f s)", from_text, last_end(),
+          how.joined and " (joined to the track there)" or "", laid, used,
+          already > 0 and string.format(", %d pieces were there already", already) or "",
+          cleared > 0 and string.format(", %d trees and rocks mined out of the way", cleared) or "",
+          (game.tick - t0) / 60))
+        return true
+      end
+      -- within reach? if not, walk on along the route: to the farthest piece still near this one
+      if dist(pl.position, pc.pos) > pl.build_distance - 1 then
+        local j = i
+        while pieces[j + 1] and dist(pieces[j + 1].pos, pc.pos) <= 7 do j = j + 1 end
+        local goal = pieces[j].pos
+        local W = walker(goal, 1.5)
+        cur = {step = function()
+          local r = W.step()
+          if r == true and dist(player().position, pc.pos) > player().build_distance - 0.5 then return "you can't get close enough to " .. fmt(pc.pos) end
+          return r
+        end}
+      else
+        local s = pl.surface
+        local c = pc.c
+        local okp = s.can_place_entity{name = c.name, position = pc.pos, direction = c.dir, force = pl.force, build_check_type = defines.build_check_type.manual}
+        local there = false
+        if not okp then
+          for _, e in pairs(s.find_entities_filtered{position = pc.pos, radius = 0.1, name = c.name}) do
+            if e.direction == c.dir and e.position.x == pc.pos.x and e.position.y == pc.pos.y then there = true end
+          end
+        end
+        if there then
+          already = already + 1
+          i = i + 1
+        elseif okp then
+          if count("rail") < c.cost then return report_fail("you ran out of rail") end
+          local e = s.create_entity{name = c.name, position = pc.pos, direction = c.dir, force = pl.force, player = pl, raise_built = true}
+          if not e then return report_fail("nothing was built at " .. fmt(pc.pos)) end
+          inv().remove{name = "rail", count = c.cost}
+          laid, used = laid + 1, used + c.cost
+          i = i + 1
+        else
+          -- trees or rocks in the way: mine them (as a person would, holding the button)
+          local fit = piece_fits(pl, c, pc.pos)
+          if type(fit) ~= "table" then
+            return report_fail(string.format("can't lay a %s at %s any more: something is in the way", c.name, fmt(pc.pos)))
+          end
+          cleared = cleared + 1
+          cur = mine_entity(fit[1])
+        end
       end
     end
-  end}
+    return nil
+  end
+  return T_
 end
 
 ---------------------------------------------------------------------------
@@ -2080,7 +2455,7 @@ script.on_event(defines.events.on_research_finished, function(e)
     if trig then
       local it = trig.item and (type(trig.item) == "string" and trig.item or trig.item.name)
       local verb = ({["craft-item"] = "made", ["mine-entity"] = "mined", ["build-entity"] = "built", ["craft-fluid"] = "made"})[trig.type]
-      how = " — it needs no labs: it finished by itself because you " .. (verb and (verb .. " " .. (trig.count and (trig.count .. " ") or "") .. (it or trig.entity or "")) or "did what it asks")
+      how = " — it needs no labs: it finished by itself because you " .. (verb and (verb .. " " .. (trig.count and (trig.count .. " ") or "") .. (it or id_name(trig.entity) or "")) or "did what it asks")
     elseif e.by_script then
       how = " — given by the story, not by your labs"
     end
@@ -2165,7 +2540,11 @@ local function fluid_boxes(e)
 end
 
 -- Fluid connections with nothing joined to them, for the screen: on a pipe only a loose end
--- (joined on one side or none), on anything else every free connection point.
+-- (joined on one side or none). On anything else only what may be a mistake: a fluid box with
+-- nothing joined to it at all, or, on a machine, a box its recipe needs a fluid in that has none
+-- (a box joined on one side, as a boiler's water or a washery's, is how it is meant to be; a box
+-- the recipe doesn't use is no matter).
+local CRAFTER = {["assembling-machine"] = true, furnace = true, ["rocket-silo"] = true}
 local function open_fluid_ends(e)
   if e.type == "pipe" then
     local okb, boxes = pcall(fluid_boxes, e)
@@ -2179,9 +2558,31 @@ local function open_fluid_ends(e)
   end
   local okb, boxes = pcall(fluid_boxes, e)
   if not okb or not boxes then return nil end
+  local needs
+  if CRAFTER[e.type] then
+    needs = {}
+    pcall(function()
+      local r = e.get_recipe()
+      if not r and e.type == "furnace" then r = e.previous_recipe and prototypes.recipe[type(e.previous_recipe.name) == "string" and e.previous_recipe.name or e.previous_recipe.name.name] end
+      if not r then return end
+      for _, i in pairs(r.products) do if i.type == "fluid" then needs[i.name] = "out" end end
+      for _, i in pairs(r.ingredients) do if i.type == "fluid" then needs[i.name] = "in" end end
+    end)
+  end
   local free = {}
   for _, b in pairs(boxes) do
-    for _, c in pairs(b.conns) do if not c.joined then free[#free + 1] = c.to end end
+    local joined = false
+    for _, c in pairs(b.conns) do if c.joined then joined = true end end
+    local fluid = b.filter or b.fluid
+    local show
+    if needs then
+      show = fluid and needs[fluid] and (not joined or (needs[fluid] == "in" and not b.fluid))
+    else
+      show = not joined
+    end
+    if show then
+      for _, c in pairs(b.conns) do if not c.joined then free[#free + 1] = c.to end end
+    end
   end
   if #free > 0 then return free end
 end
@@ -2319,11 +2720,18 @@ end
 
 -- The circuit network as the info box and the window show it: the wires (each with what is at
 -- its other end), the signals on each network, and what the entity does with them.
+-- A SignalID or a pin's icon as "type/name": in Factorio 2.x an item's type is left out (nil).
+local function sig_path(sig)
+  if type(sig) ~= "table" then return tostring(sig) end
+  return tostring(sig.type or "item") .. "/" .. tostring(sig.name)
+end
+
 local function sig_entry(sig, n)
   local t = sig.type or "item"
   local kind = t == "virtual" and "virtual-signal" or t
-  lname(kind, sig.name)
-  return {kind = kind, name = sig.name, count = n}
+  local name = sig.name and tostring(sig.name) or "?"
+  lname(kind, name)
+  return {kind = kind, name = name, count = n}
 end
 
 local function cond_entry(c)
@@ -2476,7 +2884,16 @@ local function train_detail(tr, p)
   return T_
 end
 
+local entity_brief_
+-- One thing on the screen; one that can't be read is still listed, with why.
 local function entity_brief(e, p)
+  local okb, b = pcall(entity_brief_, e, p)
+  if okb then return b end
+  log("TOC-BLIND could not read " .. e.name .. ": " .. tostring(b))
+  return {name = e.name, pos = rpos(e.position), type = e.type, unreadable = tostring(b)}
+end
+
+entity_brief_ = function(e, p)
   lname("entity", e.name)
   local b = {name = e.name, pos = rpos(e.position), type = e.type}
   if e.supports_direction then b.dir = DIR_NAME[e.direction] end
@@ -2894,7 +3311,9 @@ local function research_view(p)
             local it = trig.item and (trig.item.name or trig.item)
             if it then e.trigger_item = type(it) == "string" and it or it.name; lname("item", e.trigger_item) end
           end)
-          pcall(function() if trig.entity then e.trigger_entity = trig.entity; lname("entity", trig.entity) end end)
+          pcall(function()
+            if trig.entity then e.trigger_entity = type(trig.entity) == "string" and trig.entity or trig.entity.name; lname("entity", e.trigger_entity) end
+          end)
           pcall(function() if trig.count then e.trigger_count = trig.count end end)
         else
           e.units = t.research_unit_count
@@ -2991,63 +3410,125 @@ local function guide_arrow(p)
   end
 end
 
+-- The crafting queue as the crafting panel shows it: what is being made, how many, and how long
+-- until each is done (the hidden intermediate crafts it needs count in its time).
+local function crafting_view(p)
+  local C = {queue = {}, progress = math.floor((p.crafting_queue_progress or 0) * 100)}
+  local speed = 1
+  pcall(function() speed = 1 + (p.character_crafting_speed_modifier or 0) + (p.force.manual_crafting_speed_modifier or 0) end)
+  if speed <= 0 then speed = 1 end
+  local pending, total = 0, 0
+  for i, c in ipairs(p.crafting_queue or {}) do
+    local r = prototypes.recipe[c.recipe]
+    local per = (r and r.energy or 0) / speed
+    local secs = per * c.count
+    if i == 1 then secs = secs - per * (p.crafting_queue_progress or 0) end
+    secs = math.max(0, secs)
+    if c.prerequisite then
+      pending = pending + secs
+    else
+      lname("recipe", c.recipe)
+      local e = {recipe = c.recipe, count = c.count}
+      pcall(function()
+        local pr = r.main_product or r.products[1]
+        if pr then
+          e.item, e.item_type = pr.name, pr.type
+          e.items = c.count * (pr.amount or pr.amount_max or 1)
+          lname(pr.type, pr.name)
+        end
+      end)
+      total = total + secs + pending
+      e.seconds = round1(secs + pending)
+      e.done_in = round1(total)
+      pending = 0
+      C.queue[#C.queue + 1] = e
+    end
+  end
+  C.seconds = round1(total + pending)
+  return C
+end
+
 local function observe()
   local p = player()
   local O = {tick = game.tick, turn = T, turns = #turns, results = results, stopped = stopped, fps = fps, kit = payload.kit}
-  O.player = {pos = rpos(p.position), surface = p.surface.name, reach = p.reach_distance,
-    resource_reach = p.resource_reach_distance, health = p.character and math.floor(p.character.health) or nil}
-  if p.vehicle then O.player.riding = p.vehicle.name; lname("entity", p.vehicle.name) end
-  O.inventory = contents(inv())
-  local okc, cs = pcall(function() return p.cursor_stack end)
-  if okc and cs and cs.valid_for_read then O.cursor = {name = cs.name, count = cs.count}; lname("item", cs.name) end
-  O.crafting = {queue = {}, progress = math.floor((p.crafting_queue_progress or 0) * 100)}
-  for _, c in pairs(p.crafting_queue or {}) do
-    if not c.prerequisite then O.crafting.queue[#O.crafting.queue + 1] = {recipe = c.recipe, count = c.count}; lname("recipe", c.recipe) end
-  end
-  O.research = research_view(p)
-  O.gui = {}
-  for _, root in pairs(GUI_ROOTS) do
-    local okg, g = pcall(function() return p.gui[root] end)
-    if okg and g then
-      local kids = {}
-      for _, c in pairs(g.children) do
-        local k = gui_tree(c, 1)
-        if k then kids[#kids + 1] = k end
-      end
-      if #kids > 0 then O.gui[#O.gui + 1] = {root = root, children = kids} end
+  -- Each part of the screen is read on its own: one that can't be read (a harness bug) is said
+  -- so, "(could not read X: why)", and the rest of the screen is still shown.
+  O.unreadable = {}
+  local function section(what, fn)
+    local okf, err = pcall(fn)
+    if not okf then
+      O.unreadable[#O.unreadable + 1] = {what = what, err = tostring(err)}
+      log("TOC-BLIND could not read " .. what .. ": " .. tostring(err))
     end
   end
-  O.opened = opened_detail(p)
+  section("where you are", function()
+    O.player = {pos = rpos(p.position), surface = p.surface.name, reach = p.reach_distance,
+      resource_reach = p.resource_reach_distance, health = p.character and math.floor(p.character.health) or nil}
+    if p.vehicle then O.player.riding = p.vehicle.name; lname("entity", p.vehicle.name) end
+  end)
+  section("your inventory", function()
+    O.inventory = contents(inv())
+    local okc, cs = pcall(function() return p.cursor_stack end)
+    if okc and cs and cs.valid_for_read then O.cursor = {name = cs.name, count = cs.count}; lname("item", cs.name) end
+  end)
+  section("the crafting queue", function() O.crafting = crafting_view(p) end)
+  section("the research", function() O.research = research_view(p) end)
+  section("the windows on the screen", function()
+    O.gui = {}
+    for _, root in pairs(GUI_ROOTS) do
+      local okg, g = pcall(function() return p.gui[root] end)
+      if okg and g then
+        local kids = {}
+        for _, c in pairs(g.children) do
+          local k = gui_tree(c, 1)
+          if k then kids[#kids + 1] = k end
+        end
+        if #kids > 0 then O.gui[#O.gui + 1] = {root = root, children = kids} end
+      end
+    end
+  end)
+  section("the open window", function() O.opened = opened_detail(p) end)
   O.hovered = hovers
   -- the chat lines printed during this turn (counted, not by tick: a line printed on the tick one
   -- turn ends and the next begins belongs to one turn only)
-  local okh, heard = pcall(remote.call, "toc_blind_play", "heard_since", p.index, 0)
-  O.heard = {}
-  if okh then for i = heard_before + 1, #heard do O.heard[#O.heard + 1] = heard[i] end end
-  O.new_recipes = {}
-  if recipes_before then
-    local cats = hand_categories(p)
-    for name in pairs(known_recipes(p)) do
-      if not recipes_before[name] then
-        lname("recipe", name)
-        local r = p.force.recipes[name]
-        local e = {name = name, hand = by_hand(r, cats)}
-        if not e.hand then e.machines = machines_for(r); for _, m in pairs(e.machines) do lname("entity", m) end end
-        O.new_recipes[#O.new_recipes + 1] = e
+  section("the chat", function()
+    local okh, heard = pcall(remote.call, "toc_blind_play", "heard_since", p.index, 0)
+    O.heard = {}
+    if okh then for i = heard_before + 1, #heard do O.heard[#O.heard + 1] = heard[i] end end
+  end)
+  section("the new recipes", function()
+    O.new_recipes = {}
+    if recipes_before then
+      local cats = hand_categories(p)
+      for name in pairs(known_recipes(p)) do
+        if not recipes_before[name] then
+          lname("recipe", name)
+          local r = p.force.recipes[name]
+          local e = {name = name, hand = by_hand(r, cats)}
+          if not e.hand then e.machines = machines_for(r); for _, m in pairs(e.machines) do lname("entity", m) end end
+          O.new_recipes[#O.new_recipes + 1] = e
+        end
       end
+      table.sort(O.new_recipes, function(x, y) return x.name < y.name end)
     end
-    table.sort(O.new_recipes, function(x, y) return x.name < y.name end)
+  end)
+  if want_recipes then
+    section("the crafting menu", function() O.recipes = crafting_menu(p) end)
+    section("the recipes only machines make", function() O.machine_recipes = machine_recipes(p) end)
   end
-  if want_recipes then O.recipes = crafting_menu(p); O.machine_recipes = machine_recipes(p) end
   O.events = events
-  O.arrow = guide_arrow(p)
-  O.tags = {}
-  for _, t in pairs(p.force.find_chart_tags(p.surface)) do
-    O.tags[#O.tags + 1] = {pos = rpos(t.position), text = t.text, icon = t.icon and ((t.icon.type or "item") .. "/" .. t.icon.name) or nil,
-      distance = math.floor(dist(p.position, t.position)), compass = compass(t.position.x - p.position.x, t.position.y - p.position.y)}
-  end
-  O.alerts = {}
-  pcall(function()
+  section("the guide arrow", function() O.arrow = guide_arrow(p) end)
+  section("the pins on your map", function()
+    O.tags = {}
+    for _, t in pairs(p.force.find_chart_tags(p.surface)) do
+      local tag = {pos = rpos(t.position), text = t.text, distance = math.floor(dist(p.position, t.position)),
+        compass = compass(t.position.x - p.position.x, t.position.y - p.position.y)}
+      pcall(function() if t.icon then tag.icon = sig_path(t.icon) end end)
+      O.tags[#O.tags + 1] = tag
+    end
+  end)
+  section("the alerts", function()
+    O.alerts = {}
     for _, by_type in pairs(p.get_alerts{}) do
       for atype, list in pairs(by_type) do
         for _, al in pairs(list) do
@@ -3059,9 +3540,10 @@ local function observe()
       end
     end
   end)
-  O.view = view(p)
-  if want_map then O.map = map_view(p, want_map) end
+  section("what is around you", function() O.view = view(p) end)
+  if want_map then section("the map", function() O.map = map_view(p, want_map) end) end
   O.names = names
+  if #O.unreadable == 0 then O.unreadable = nil end
   return O
 end
 
@@ -3096,7 +3578,14 @@ local function end_turn()
   pcall(function() p.mining_state = {mining = false} end)
   fps[#fps + 1] = fingerprint()
   if T >= #turns then
-    helpers.write_file("blind/obs.json", helpers.table_to_json(observe()), false)
+    local oko, text = pcall(function() return helpers.table_to_json(observe()) end)
+    if not oko then
+      -- the screen could not be read at all: say so, rather than leave the turn without an answer
+      log("TOC-BLIND could not read the screen: " .. tostring(text))
+      text = helpers.table_to_json({tick = game.tick, turn = T, turns = #turns, results = results, stopped = stopped, fps = fps,
+        kit = payload.kit, unreadable = {{what = "the screen", err = tostring(text)}}})
+    end
+    helpers.write_file("blind/obs.json", text, false)
     log("TOC-BLIND done turn " .. T .. " at tick " .. game.tick)
     done = true
     script.finish_test(true)
@@ -3129,6 +3618,7 @@ local function step_turn()
   -- at most a few actions start per tick (instant ones run back to back)
   for _ = 1, 20 do
     if game.tick - turn_start > cap_ticks then
+      if task and task.on_cap then pcall(task.on_cap) end
       stopped = string.format("the turn reached its limit of %d minutes of game time", cap_ticks / 3600)
       return end_turn()
     end
@@ -3175,7 +3665,14 @@ local KITS = {
       ["offshore-pump"] = 1, boiler = 1, ["steam-engine"] = 1, ["small-electric-pole"] = 10, inserter = 4,
       ["burner-inserter"] = 2, ["iron-chest"] = 2, coal = 150, ["stone-furnace"] = 2, ["iron-plate"] = 100, ["copper-plate"] = 50},
     research = {"steam-power", "electronics", "automation", "steel-processing", "logistic-science-pack", "engine", "fluid-handling"},
+    -- a map pin with an item icon: in Factorio 2.x its SignalID has no type (it crashed the screen once)
+    tags = {{dx = 12, dy = 0, text = "harness-check pin", icon = {name = "copper-ore"}}},
   },
+}
+-- the rail planner over a long way
+KITS["rail-planner"] = {
+  items = {rail = 1500, coal = 50},
+  research = {"railway"},
 }
 KITS["circuits-and-trains"] = {
   items = {["small-electric-pole"] = 20, ["medium-electric-pole"] = 10, ["copper-cable"] = 20, ["constant-combinator"] = 2,
@@ -3185,10 +3682,17 @@ KITS["circuits-and-trains"] = {
   research = {"steam-power", "electronics", "automation", "logistics", "circuit-network", "lamp", "railway",
     "automated-rail-transportation", "rail-signals", "electric-energy-distribution-1"},
 }
+local kit_tags -- a kit's map pins, put on the map once the ground there is charted
 give_kit = function(name)
   local k = KITS[name]
   if not k then log("TOC-BLIND unknown kit " .. tostring(name)) return end
   local p = player()
+  if k.tags then
+    kit_tags = {}
+    for _, t in pairs(k.tags) do
+      kit_tags[#kit_tags + 1] = {position = {p.position.x + t.dx, p.position.y + t.dy}, text = t.text, icon = t.icon}
+    end
+  end
   for item, n in pairs(k.items) do p.insert{name = item, count = n} end
   for _, t in pairs(k.research) do
     local tech = p.force.technologies[t]
@@ -3218,6 +3722,13 @@ script.on_event(defines.events.on_tick, function()
     if payload.kit then give_kit(payload.kit) end
     if #turns == 0 then turns = {{}} end
     begin_turn()
+  end
+  if kit_tags then
+    for i = #kit_tags, 1, -1 do
+      local okt, tag = pcall(p.force.add_chart_tag, p.surface, kit_tags[i])
+      if okt and tag then table.remove(kit_tags, i) end
+    end
+    if #kit_tags == 0 or game.tick > 3600 then kit_tags = nil end
   end
   step_turn()
 end)

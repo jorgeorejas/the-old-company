@@ -134,9 +134,26 @@ function W.tick()
     local inv = R.boiler.get_fuel_inventory()
     fed = inv and inv.get_item_count("toc-washed-coal") > 0
   end)
-  local rhythm = R.last_pf_tick >= 0 and game.tick - R.last_pf_tick <= RHYTHM_WINDOW
+  -- a line backed up to the end (washed coal waiting in the boiler, the washery's output full)
+  -- still counts as steady work, and the washery says so on hover (apuesta, 17 Dec 2026,
+  -- Claude: in round 5 "full output" at wake time read as a fault; the boiler has no load
+  -- until the ruin wakes, so the line always backs up)
+  local full = false
+  pcall(function() full = m.status == defines.entity_status.full_output end)
+  local rhythm = (R.last_pf_tick >= 0 and game.tick - R.last_pf_tick <= RHYTHM_WINDOW) or full
   if fed and rhythm then R.seconds = R.seconds + 1 else R.seconds = 0 end
-  if R.seconds >= WAKE_SECONDS then wake() end
+  if full ~= (R.full_said or false) then
+    R.full_said = full
+    if full then
+      lib.set(m, "custom_status", {diode = defines.entity_status_diode.green, label = {"entity-status.toc-washery-backed-up"}})
+    else
+      lib.set(m, "custom_status", nil)
+    end
+  end
+  if R.seconds >= WAKE_SECONDS then
+    if m.valid then lib.set(m, "custom_status", nil) end
+    wake()
+  end
 end
 
 function W.upkeep()
