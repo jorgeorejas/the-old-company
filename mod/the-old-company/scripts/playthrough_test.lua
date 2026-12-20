@@ -1844,8 +1844,8 @@ local EPILOGUE = {
     go(PADL.silo.x, PADL.silo.y + 8)
     return true
   end,
-  until_("at the old launch pad the goal turns to fuelling the rocket; the gap says the Company's patent is not researched",
-    function() return goal_id() == "ep-fuel" and pad().research_text ~= nil end, 10,
+  until_("at the old launch pad the goal turns to fuelling the rocket; the gap shows rocket fuel crossed out, its hover names the Company's patent",
+    function() return goal_id() == "ep-fuel" and pad().research_sign ~= nil and pad().research_tech == "toc-company-rocket-fuel" end, 10,
     function() return goal_id() end),
   -- v0.14.3: the pad's drawing office, a lab with no power, holds the patent; the goal says where
   function()

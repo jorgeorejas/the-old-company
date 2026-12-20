@@ -51,21 +51,28 @@ def _free_port(kind):
         return s.getsockname()[1]
 
 
-def _prepare(d):
-    """Write config, mod list and server settings into the private folder."""
+def _prepare(d, extra_mods=(), mods_on=None):
+    """Write config, mod list and server settings into the private folder.
+    extra_mods: (name, folder) of test-only mods one tool needs, e.g. the lettering reference.
+    mods_on: the mods to enable instead of MODS_ON (e2e_perf: vanilla, without Space Age)."""
     # saves/ too: /server-save fails on a fresh folder without it
     (d / "data" / "saves").mkdir(parents=True, exist_ok=True)
     mods = d / "mods"
     mods.mkdir(exist_ok=True)
-    for name, src in ((MOD_NAME, MOD_DIR), (TEST_MOD_NAME, TEST_MOD_DIR)):
+    extra_mods = [(n, Path(p).resolve()) for n, p in extra_mods]
+    for name, src in [(MOD_NAME, MOD_DIR), (TEST_MOD_NAME, TEST_MOD_DIR)] + extra_mods:
         link = mods / name
         if link.is_symlink() or link.exists():
             if link.resolve() != src:
                 link.unlink()
         if not link.exists():
             link.symlink_to(src)
+    on = (MODS_ON if mods_on is None else list(mods_on)) + [n for n, _ in extra_mods]
+    # a mod in the folder (or a built-in one) left out of the list would load: list it as off
+    off = [m for m in MODS_ON if m not in on]
     (mods / "mod-list.json").write_text(json.dumps(
-        {"mods": [{"name": m, "enabled": True} for m in MODS_ON]}, indent=1))
+        {"mods": [{"name": m, "enabled": True} for m in on] + [{"name": m, "enabled": False} for m in off]},
+        indent=1))
     (d / "config.ini").write_text(f"[path]\nwrite-data={d / 'data'}\n")
     (d / "server-settings.json").write_text(json.dumps({
         "name": "toc-test", "description": "", "visibility": {"public": False, "lan": False},
@@ -95,13 +102,13 @@ class Factorio:
 
     # -- lifecycle -------------------------------------------------------
     @classmethod
-    def start(cls, scenario="debug", save=None, timeout=120):
+    def start(cls, scenario="debug", save=None, timeout=120, extra_mods=(), mods_on=None):
         """Start a server from a scenario ('debug', 'act1' or 'mod/name') or a save file."""
         running = cls.running()
         if running:
             raise FactorioError(f"a test server is already running (pid {running.state['pid']}); stop it first")
         d = data_dir()
-        _prepare(d)
+        _prepare(d, extra_mods, mods_on)
         port, rport = _free_port(socket.SOCK_DGRAM), _free_port(socket.SOCK_STREAM)
         password = secrets.token_hex(12)
         log = d / "server.out"

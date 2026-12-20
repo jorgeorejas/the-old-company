@@ -148,9 +148,10 @@ function M.build(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   S.entities, S.feed, S.state, S.seconds = all, all, "dormant", 0
   lib.gap_marker(surface, S, "toc-gap-fuel", P.gap)
-  S.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
-    left_top = {P.gap.x - 1.5, P.gap.y - 1.5}, right_bottom = {P.gap.x + 1.5, P.gap.y + 1.5}, draw_on_ground = true})
-  lib.label(surface, {"toc-place.launchpad"}, {P.label.x, P.label.y}, 2.2)
+  -- where the missing piece goes: the footing of what stood there (fourth pass: a white outline
+  -- read as a debug box)
+  S.gap_mark = lib.footing(surface, P.gap, 3, 3)
+  lib.sign(surface, {"toc-place.launchpad"}, {P.label.x, P.label.y})
   M.mark()
   return S
 end
@@ -182,6 +183,15 @@ function M.parts()
   return s.rocket_parts or 0, need, false
 end
 
+-- Saves from before this pass's props (world_text 3): the crossed-out fuel was Alt-only; drawn again.
+function M.after_props()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not S then return end
+  lib.destroy_render(S.research_sign); S.research_sign = nil
+  lib.destroy_render(S.research_icon); S.research_icon = nil
+  M.mark()
+end
+
 function M.mark()
   local S = R()
   local s = S.silo
@@ -197,17 +207,41 @@ function M.mark()
         or defines.entity_status_diode.yellow, label = {"toc-hover.pad-silo-" .. S.state, have, need}})
     end
   end
-  -- under the gap, while Rocket fuel is not researched: "Not researched yet"
+  -- while Rocket fuel is not known: over the gap, the fuel's icon crossed out, the game's own way
+  -- of saying a recipe is not there yet, and the gap's hover says it in words (second pass, 19 dic
+  -- 2026, Claude: "Rocket fuel: not researched yet" was a state lettered in the world; a greyed
+  -- icon alone before it said too little). The hover names the Company's patent once the pad stirs
+  -- (its drawing office is open, v0.14.3), vanilla's research before.
   local show = S.state ~= "awake" and not fuel_known()
-  if show and not (S.research_text and S.research_text.valid) then
-    -- the Company's patent once the pad stirs (its drawing office is open), vanilla's before
-    local tech = (S.state == "stirring" and prototypes.technology[M.PATENT]) and M.PATENT or M.TECH
-    S.research_text = lib.draw("draw_text", {text = {"toc-epilogue.not-researched", {"technology-name." .. tech}},
-      surface = s.surface, target = {P.gap.x, P.gap.y + 2.1}, color = {1, 0.65, 0.5, 0.95}, scale = 1.1,
-      alignment = "center", vertical_alignment = "middle"})
-  elseif not show and S.research_text then
-    lib.destroy_render(S.research_text)
-    S.research_text = nil
+  local gap = S.gap_entity
+  if S.research_sign and S.research_sign.object_name == "LuaEntity" then
+    lib.unsign("pad-research"); S.research_sign = nil
+  end
+  local tech = (S.state == "stirring" and prototypes.technology[M.PATENT]) and M.PATENT or M.TECH
+  if show and not (S.research_sign and S.research_sign.valid) then
+    lib.destroy_render(S.research_text); S.research_text = nil
+    lib.destroy_render(S.research_icon); S.research_icon = nil
+    lib.unsign("pad-research")
+    -- always shown, as the game's own warnings on a machine are (no power, no fuel), not only in
+    -- Alt-mode (fourth pass: in Alt alone it could not be seen at a glance)
+    local at = {P.gap.x, P.gap.y}
+    S.research_sign = lib.draw("draw_sprite", {sprite = "item/rocket-fuel", surface = s.surface, target = at,
+      x_scale = 1.1, y_scale = 1.1, render_layer = "entity-info-icon"})
+    S.research_icon = lib.draw("draw_sprite", {sprite = "virtual-signal/signal-deny", surface = s.surface,
+      target = {at[1] + 0.5, at[2] + 0.5}, x_scale = 0.7, y_scale = 0.7, render_layer = "entity-info-icon-above"})
+    S.research_tech = nil
+  elseif not show and (S.research_sign or S.research_icon or S.research_text) then
+    lib.unsign("pad-research")
+    lib.destroy_render(S.research_sign); S.research_sign = nil
+    lib.destroy_render(S.research_icon); S.research_icon = nil
+    lib.destroy_render(S.research_text); S.research_text = nil
+    S.research_tech = nil
+    if gap and gap.valid then lib.set(gap, "custom_status", nil) end
+  end
+  if show and S.research_tech ~= tech and gap and gap.valid then
+    S.research_tech = tech
+    lib.set(gap, "custom_status", {diode = defines.entity_status_diode.red,
+      label = {"toc-epilogue.not-researched", {"technology-name." .. tech}}})
   end
 end
 
@@ -228,9 +262,10 @@ function M.open_office()
   if not t.researched then
     pcall(function() t.enabled = true; t.visible_when_disabled = true end)
   end
-  -- an older save stirring before 0.14.3 drew "Rocket fuel: not researched yet" under the gap: from
-  -- here on it names the patent (M.mark draws it again)
+  -- the gap's hover names the patent from here on (M.mark writes it again; an older save's words
+  -- under the gap went with every other word in the air, lib.migrate_world_text)
   lib.destroy_render(S.research_text); S.research_text = nil
+  S.research_tech = nil
   -- never on top of what the player built there (create_entity does not check): with no room near
   -- the fuel house, no office, and any lab of the player's does the patent
   local pos = surface.find_non_colliding_position(M.OFFICE, M.OFFICE_AT, 10, 0.5, true)
@@ -242,7 +277,8 @@ function M.open_office()
       e.custom_status = {diode = defines.entity_status_diode.green, label = {"toc-hover.pad-office"}}
     end)
     S.office = e
-    lib.label(surface, {"toc-place.pad-office"}, {pos.x, pos.y - 2.2}, 1)
+    -- its name on a Company plate beside it (v0.14.5: no words in the air); the patent on its hover
+    lib.sign(surface, {"toc-place.pad-office"}, {pos.x, pos.y - 2.5}, {id = "pad-office"})
   end
   if not fuel_known() then lib.note({"toc-msg.pad-office", {"technology-name." .. M.PATENT}}) end
 end
@@ -261,7 +297,7 @@ function M.stir()
     S.last_pf_tick = -1
   end
   S.silo_said = nil
-  -- the research text names the patent from here on (open_office draws it again)
+  -- the gap's hover names the patent from here on (open_office, then M.mark)
   M.open_office()
   M.mark()
 end

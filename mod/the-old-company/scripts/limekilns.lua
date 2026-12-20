@@ -59,7 +59,7 @@ function K.build(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   R.entities, R.feed, R.state, R.seconds = all, feed, "dormant", 0
   R.overlay = lib.dim(surface, box)
-  lib.label(surface, {"toc-place." .. KR.id}, {KR.x, KR.y - KR.h / 2 - 1.5}, 2.5)
+  lib.sign(surface, {"toc-place." .. KR.id}, {KR.x, KR.y - KR.h / 2 - 1.5})
 end
 
 -- What each piece says on hover (lib.hover_note): what goes in and what comes out.

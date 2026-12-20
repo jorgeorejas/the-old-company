@@ -3608,6 +3608,15 @@ local function view(p)
         V.fish = (V.fish or 0) + 1
       elseif t == "item-entity" then
         V.items_on_ground = (V.items_on_ground or 0) + 1
+      elseif e.name:find("^toc%-sign") then
+        -- a Company sign (v0.14.5): a board, a plate or a clue's plaque; what its hover says in
+        -- the player's language: its name (and its state: "Number One gate: shut"), or a
+        -- plaque's clue. Its Alt-mode lettering is the name.
+        local okc, cs = pcall(function() return e.custom_status end)
+        local words = okc and cs and cs.label or e.display_panel_text
+        V.signs = V.signs or {}
+        V.signs[#V.signs + 1] = {text = words, pos = rpos(e.position), d = dist(pos, e.position),
+          kind = e.name:match("^toc%-sign%-(%a+)") or "plate"}
       elseif ROLLING[t] then
         local tr = e.train
         if tr and not seen_trains[tr.id] then
@@ -3674,6 +3683,10 @@ local function view(p)
   end
   table.sort(V.things, function(x, y) return x.d < y.d end)
   for _, b in pairs(V.things) do b.d = nil end
+  if V.signs then
+    table.sort(V.signs, function(x, y) return x.d < y.d end)
+    for _, g in pairs(V.signs) do g.d = nil end
+  end
   -- water (a space platform's empty space is no water: v0.13.1)
   local water = s.platform and 0 or s.count_tiles_filtered{area = area, collision_mask = "water_tile"}
   if s.platform then
@@ -3706,7 +3719,10 @@ local function view(p)
             for _, q in pairs(vis) do if q.index == p.index then vis_ok = true end end
           end
         end)
-        if o.valid and vis_ok and o.type ~= "text" and o.surface == s and o.render_mode == "game"
+        -- hidden objects (a Halt zone's ring until a stop is pointed at) are not on the screen
+        local shown = true
+        pcall(function() shown = o.visible ~= false end)
+        if o.valid and vis_ok and shown and o.type ~= "text" and o.surface == s and o.render_mode == "game"
           and not (o.type == "sprite" and o.sprite == "utility/indication_arrow") then
           local m = {type = o.type}
           pcall(function()
@@ -3719,6 +3735,10 @@ local function view(p)
               m.pos = t.position and rpos(t.position) or (t.entity and t.entity.valid and rpos(t.entity.position))
               if o.type == "circle" then m.radius = o.radius end
               if o.type == "sprite" or o.type == "animation" then m.sprite = o.sprite or o.animation end
+              if o.type == "sprite" and o.sprite == "toc-prop-glow" then
+                local c = o.color
+                if c then m.tint = {c.r or c[1] or 0, c.g or c[2] or 0, c.b or c[3] or 0} end
+              end
             end
           end)
           local c = m.pos or m.from
@@ -3732,7 +3752,7 @@ local function view(p)
           if tp and math.abs(tp.x - pos.x) <= VIEW_W and math.abs(tp.y - pos.y) <= VIEW_H then
             local vis = o.players
             if not vis or #vis == 0 or (function() for _, q in pairs(vis) do if q.index == p.index then return true end end end)() then
-              V.texts[#V.texts + 1] = {text = o.text, pos = rpos(tp)}
+              V.texts[#V.texts + 1] = {text = o.text, pos = rpos(tp), alt = o.only_in_alt_mode or nil}
             end
           end
         end
@@ -3747,6 +3767,21 @@ local function map_view(p, radius)
   local s, pos = p.surface, p.position
   local f = p.force
   local M = {labels = {}, ores = {}}
+  -- the names on the map: Company signs shown on it (v0.14.5; before, words drawn on the map)
+  local area0 = {{pos.x - radius, pos.y - radius}, {pos.x + radius, pos.y + radius}}
+  local sign_names = {}
+  for name in pairs(prototypes.get_entity_filtered{{filter = "type", type = "display-panel"}}) do
+    if name:find("^toc%-sign") then sign_names[#sign_names + 1] = name end
+  end
+  for _, e in pairs(s.find_entities_filtered{area = area0, name = sign_names}) do
+    local tp = e.position
+    local on_map = false
+    pcall(function() on_map = e.display_panel_show_in_chart end)
+    if on_map and f.is_chunk_charted(s, {math.floor(tp.x / 32), math.floor(tp.y / 32)}) then
+      local okc, cs = pcall(function() return e.custom_status end)
+      M.labels[#M.labels + 1] = {text = okc and cs and cs.label or e.display_panel_text, pos = rpos(tp)}
+    end
+  end
   local okr, objs = pcall(rendering.get_all_objects, "the-old-company")
   if okr then
     for _, o in pairs(objs) do

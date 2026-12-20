@@ -148,6 +148,34 @@ end
 rcon.print(table.concat(o, '; '))""")
         row("minor ruins", " 0 entities" not in minors and "0 chest" not in minors, minors)
 
+        # Words in the world (v0.14.5, apuesta 19 dic 2026): no text drawn in the air or on the map
+        # but in the house style (painted over a sign or a plate, Alt-mode only); each act I name on
+        # a Company sign (a display panel the player cannot mine, open or blueprint), painted, the
+        # main ones shown on the map
+        signs = f.lua("""
+local texts = 0
+for _, o in pairs(rendering.get_all_objects('the-old-company')) do
+  if o.type == 'text' and not (o.font == 'default-game' and o.only_in_alt_mode and o.render_mode == 'game') then texts = texts + 1 end
+end
+local want = {'washery', 'pumphouse', 'limekilns', 'incline', 'minor1', 'minor2', 'halt', 'gorge'}
+local found, chart, locked = 0, 0, 0
+for _, k in pairs(want) do
+  for _, s in pairs(storage.signs or {}) do
+    if s.key == '{"toc-place.' .. k .. '"}' and s.entity.valid then
+      found = found + 1
+      if s.entity.display_panel_show_in_chart then chart = chart + 1 end
+      if not s.entity.minable_flag and not s.entity.operable and not s.entity.destructible
+        and s.letters and s.letters.valid and not s.entity.display_panel_always_show then locked = locked + 1 end
+    end
+  end
+end
+local w = storage.signs and storage.signs['{"toc-place.washery"}@toc-valley:-1420,-493']
+rcon.print('texts=' .. texts .. ' act1 signs=' .. found .. '/' .. #want .. ' on the map=' .. chart .. ' locked=' .. locked
+  .. ' washery hover=' .. tostring(w and w.entity.custom_status and w.entity.custom_status.label[1])
+  .. ' icon=' .. tostring(w and w.entity.display_panel_icon and w.entity.display_panel_icon.name))""", mod=True)
+        row("words on Company signs", "texts=0 act1 signs=8/8 on the map=8 locked=8" in signs
+            and "washery hover=toc-place.washery icon=toc-coal-washery" in signs, signs)
+
         # Each ruin: act, then wait for stirring and awake.
         for rid, act, limit in [("washery", act_washery, 4 * MINUTE), ("pumphouse", act_pumphouse, 4 * MINUTE),
                                 ("limekilns", act_limekilns, 5 * MINUTE)]:

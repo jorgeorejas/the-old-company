@@ -1,4 +1,38 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.5
+Date: 2026-12-19
+  Changes:
+    - Place names are on Company signs instead of words in the air: enamel boards on posts for the main sites,
+      smaller plates for the rest, as wide as their name. Hold Alt to read the name on the sign, or hover over it.
+      The main ones are on the map too.
+    - Signs carry names and fixed notices only. A gate shut or open, a works broken, the furnace control lit or out
+      are shown when you hover over the sign; the tide gauge and telegraph clock have a dial; a signal box has a lamp
+      by its lever frame; your own figures (rates, Trust, a shed's stock) are shown when you hover over the building.
+    - Ships, dials, lamps, lever frames, the furnace's station board, the Maestro's shaft and the empty footings are
+      drawn objects now, not flat shapes; the collier shows ore in its holds as it loads. Each signal in a signal ruin
+      has a number plate, the frozen train is rusted, and the oil tanks at Saint Orrin have their plates again.
+    - Clues are bronze plaques: a short title with Alt, the clue when you hover over them.
+    - Each Company plate is a bronze plaque with its item on it and a check once beaten; its figures are on hover
+      and in the Ledger.
+    - A halt's ring is drawn on the ground only while you point at its sign or a train stop nearby, or hold a train
+      stop.
+    - The Company plates' label on the map is the site's name, "Company plates", clear of the other names there;
+      how many are found and beaten is in the Ledger.
+    - The old launch pad's drawing office has its name on a Company plate. While rocket fuel is not known, its gap
+      shows rocket fuel crossed out, and hovering over the gap names the research it needs (the Company's patent
+      once the pad stirs).
+  Optimizations:
+    - No more stutter once a minute in a big base: the reminders look over the map a strip at a time, every 10
+      seconds, instead of all of it five times in one tick. The start guide looks for your first working steam
+      engine every 5 seconds instead of every second.
+  Bugfixes:
+    - A Company sign no longer stands on track laid after it (the Number One gate's sign was on its causeway's track):
+      it moves to the nearest free spot.
+    - Hovering over a Company sign shows "Company sign" as its name, not an unknown key.
+    - The lit windows of the village houses glow like the Company's lamps instead of showing a flat orange square.
+  Info:
+    - Saves from older versions switch to the signs when loaded.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.4
 Date: 2026-12-19
   Changes:

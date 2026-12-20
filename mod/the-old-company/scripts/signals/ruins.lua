@@ -94,7 +94,7 @@ do
       -- instead of running into the one in front
       geo.fixed_signal(ctx, "rail-signal", X, -49, "south")
       geo.fixed_signal(ctx, "rail-signal", -49, Y, "east")
-      ctx.label({"toc-sig.weighbridge"}, WEIGH_X - 6, Y - 4, 1.4)
+      ctx.sign({"toc-sig.weighbridge"}, WEIGH_X - 6, Y - 4)
       for i = -1, 1 do ctx.make("stone-wall", WEIGH_X - 6 + i * 4, Y - 2.5, nil) end
     end,
     clue = function(ctx)
@@ -103,14 +103,14 @@ do
         ctx.sprite("item/" .. (i == 0 and "locomotive" or "cargo-wagon"), X + 4 - i * 6, Y, 2.4, 0.25,
           {0.55, 0.68, 0.78, 0.35})
       end
-      ctx.label({"toc-sig.clue-frozen"}, X - 6, Y + 5, 1.2, {0.7, 0.8, 0.9, 0.8})
+      ctx.sign({"toc-sig.clue-frozen"}, X - 6, Y + 5)
     end,
     reward = function(ctx)
       -- the stretch south to the shore, with stone blocks for a buffer
       geo.line_ns(ctx, X, 103, 119)
       for dx = -1, 1 do ctx.make("stone-wall", X + dx + 0.5, 121.5, nil) end
-      ctx.label({"toc-sig.restored"}, X + 6, 112, 1.4, {0.6, 0.95, 0.6})
-      ctx.label({"toc-sig.to-coast"}, 97, Y - 4, 1.4, {0.6, 0.95, 0.6})
+      ctx.sign({"toc-sig.restored"}, X + 6, 112)
+      ctx.sign({"toc-sig.to-coast"}, 97, Y - 4)
       -- both lines are the player's now: their rails and the fixed signals can be taken up
       ctx.hand_over()
     end,
@@ -162,17 +162,17 @@ do
       -- fixed block signals on both approaches (no lever): trains queue there
       geo.fixed_signal(ctx, "rail-signal", X, -49, "south")
       geo.fixed_signal(ctx, "rail-signal", -89, Y, "east")
-      ctx.label({"toc-sig.loader"}, LOAD_X - 30, Y - 4, 1.4)
+      ctx.sign({"toc-sig.loader"}, LOAD_X - 30, Y - 4)
     end,
     clue = function(ctx)
       -- a dead siding west of the through line (it must not cross it)
       geo.line_ew(ctx, Y - 14, -121, -41)
       ctx.dead_train(-45, Y - 14, D.east, 8)
-      ctx.label({"toc-sig.clue-dead-train"}, -80, Y - 18, 1.2, {0.8, 0.7, 0.6, 0.85})
+      ctx.sign({"toc-sig.clue-dead-train"}, -80, Y - 18)
     end,
     reward = function(ctx)
       geo.line_ns(ctx, X, -181, -101)
-      ctx.label({"toc-sig.restored"}, X + 6, -150, 1.4, {0.6, 0.95, 0.6})
+      ctx.sign({"toc-sig.restored"}, X + 6, -150)
     end,
     routes = {
       through = {spawn = {x = X, y = -75}, dir = D.south, wagons = 2, limit_s = 20,

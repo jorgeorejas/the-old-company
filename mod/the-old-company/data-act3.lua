@@ -10,6 +10,7 @@
 --   * the patent Marsh wells, hidden until the wells give it.
 local util = require("util")
 local deepcopy = util.table.deepcopy
+local G = "__the-old-company__/graphics/"
 
 local function company(proto, name)
   local p = deepcopy(proto)
@@ -212,9 +213,25 @@ if iron then
 end
 local cc = data.raw["constant-combinator"]["constant-combinator"]
 if cc then
+  -- a cast-iron pillar with a round dial (fourth pass, 19 dic 2026, Claude: a combinator with a
+  -- dial floating over it read as a GUI widget). The face, its ticks and the red high-water mark are
+  -- the sprite's (art/blender/props.py, dial); the needle is drawn by the script (staithe.lua).
+  local D = require("prototypes.props_list").dial
+  local function pillar()
+    return {layers = {
+      {filename = G .. "entity/props/dial.png", width = D.width, height = D.height, scale = D.scale, shift = D.shift},
+      {filename = G .. "entity/props/dial-shadow.png", width = D.width, height = D.height, scale = D.scale, shift = D.shift,
+        draw_as_shadow = true},
+    }}
+  end
+  local none = {filename = "__core__/graphics/empty.png", width = 1, height = 1}
   for _, name in pairs({"toc-tide-gauge", "toc-staithe-clock"}) do
     local g = company(cc, name)
     g.circuit_wire_max_distance = 9
+    g.sprites = {north = pillar(), east = pillar(), south = pillar(), west = pillar()}
+    g.activity_led_sprites = {north = none, east = none, south = none, west = none}
+    g.activity_led_light = nil
+    g.selection_box = {{-0.6, -2.2}, {0.6, 0.4}}
     extend[#extend + 1] = g
   end
 end

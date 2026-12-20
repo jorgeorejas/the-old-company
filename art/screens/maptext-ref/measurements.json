@@ -1,0 +1,205 @@
+{
+ "resolution": [
+  1920,
+  1080
+ ],
+ "anti_alias": false,
+ "zoom 1": {
+  "display-panel": {
+   "top": 522,
+   "height_px": 7,
+   "width_px": 51
+  },
+  "display-panel (icon)": {
+   "top": 522,
+   "height_px": 7,
+   "width_px": 51
+  },
+  "display-panel (icon, other text)": {
+   "top": 522,
+   "height_px": 6,
+   "width_px": 61
+  },
+  "2x1 copy": {
+   "top": 522,
+   "height_px": 7,
+   "width_px": 51
+  },
+  "3x1 copy": {
+   "top": 510,
+   "height_px": 19,
+   "width_px": 63
+  },
+  "toc-sign (always show on)": {
+   "top": 508,
+   "height_px": 6,
+   "width_px": 51
+  }
+ },
+ "zoom 0.5": {
+  "display-panel": {
+   "top": 526,
+   "height_px": 7,
+   "width_px": 51
+  },
+  "display-panel (icon)": {
+   "top": 526,
+   "height_px": 7,
+   "width_px": 51
+  },
+  "display-panel (icon, other text)": {
+   "top": 526,
+   "height_px": 6,
+   "width_px": 61
+  },
+  "2x1 copy": {
+   "top": 526,
+   "height_px": 7,
+   "width_px": 51
+  },
+  "3x1 copy": {
+   "top": 526,
+   "height_px": 7,
+   "width_px": 51
+  },
+  "toc-sign (always show on)": {
+   "top": 519,
+   "height_px": 6,
+   "width_px": 51
+  }
+ },
+ "entities": [
+  {
+   "name": "display-panel",
+   "text": "Halfway Loop",
+   "always_show": true,
+   "show_in_chart": true,
+   "selection_box": {
+    "left_top": {
+     "y": -0.6484375,
+     "x": -0.5
+    },
+    "right_bottom": {
+     "y": 0.5,
+     "x": 0.5
+    }
+   }
+  },
+  {
+   "name": "train-stop",
+   "text": "Halfway Loop",
+   "selection_box": {
+    "left_top": {
+     "y": -0.8984375,
+     "x": -0.8984375
+    },
+    "right_bottom": {
+     "y": 0.8984375,
+     "x": 0.8984375
+    }
+   }
+  },
+  {
+   "name": "display-panel",
+   "text": "Halfway Loop",
+   "always_show": true,
+   "show_in_chart": true,
+   "selection_box": {
+    "left_top": {
+     "y": -0.6484375,
+     "x": -0.5
+    },
+    "right_bottom": {
+     "y": 0.5,
+     "x": 0.5
+    }
+   }
+  },
+  {
+   "name": "display-panel",
+   "text": "Number One Pit",
+   "always_show": true,
+   "show_in_chart": true,
+   "selection_box": {
+    "left_top": {
+     "y": -0.6484375,
+     "x": -0.5
+    },
+    "right_bottom": {
+     "y": 0.5,
+     "x": 0.5
+    }
+   }
+  },
+  {
+   "name": "toc-lettering-panel-2x1",
+   "text": "Halfway Loop",
+   "always_show": true,
+   "show_in_chart": true,
+   "selection_box": {
+    "left_top": {
+     "y": -0.5,
+     "x": -1
+    },
+    "right_bottom": {
+     "y": 0.5,
+     "x": 1
+    }
+   }
+  },
+  {
+   "name": "toc-lettering-panel-3x1",
+   "text": "Halfway Loop",
+   "always_show": true,
+   "show_in_chart": true,
+   "selection_box": {
+    "left_top": {
+     "y": -0.5,
+     "x": -1.5
+    },
+    "right_bottom": {
+     "y": 0.5,
+     "x": 1.5
+    }
+   }
+  },
+  {
+   "name": "train-stop",
+   "text": "Grindle Village",
+   "selection_box": {
+    "left_top": {
+     "y": -0.8984375,
+     "x": -0.8984375
+    },
+    "right_bottom": {
+     "y": 0.8984375,
+     "x": 0.8984375
+    }
+   }
+  },
+  {
+   "name": "toc-sign",
+   "text": "Halfway Loop",
+   "always_show": true,
+   "show_in_chart": true,
+   "selection_box": {
+    "left_top": {
+     "y": -0.75,
+     "x": -0.6484375
+    },
+    "right_bottom": {
+     "y": 0.19921875,
+     "x": 0.6484375
+    }
+   }
+  }
+ ],
+ "client": {
+  "locale": "en",
+  "window": [
+   1512,
+   921
+  ],
+  "ui_scale": 0.75
+ }
+}

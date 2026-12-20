@@ -219,7 +219,7 @@ local function take_down()
     pcall(surface.create_trivial_smoke, {name = "smoke-building", position = {p.x, p.y}})
   end
   lamp_out(R, "furnace"); lamp_out(R, "stoves")
-  if R.control_text then pcall(function() R.control_text.text = {"toc-act4.control-out"} end) end
+  if furnace.control_lamp then furnace.control_lamp(R, false) end
   s.crew.done_at = game.tick
   s.taken_down = gone
   -- an open window drops its countdown for "down"

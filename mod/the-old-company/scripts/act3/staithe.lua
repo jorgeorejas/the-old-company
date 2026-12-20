@@ -66,11 +66,6 @@ end
 
 local function red(e) return e.get_wire_connector(defines.wire_connector_id.circuit_red, true) end
 
-local function words(surface, key, at, dy, scale)
-  return lib.draw("draw_text", {text = key, surface = surface, target = {at.x, at.y + (dy or -1.6)},
-    color = {0.85, 0.8, 0.7, 0.9}, scale = scale or 1, alignment = "center", vertical_alignment = "middle"})
-end
-
 function M.build(surface)
   local S = R()
   if S.built then return S end
@@ -125,20 +120,12 @@ function M.build(surface)
   end
   if prev and S.tipple then pcall(function() red(prev).connect_to(red(S.tipple), false, defines.wire_origin.player) end) end
   S.entities, S.state = all, "dormant"
-  -- names on the ground
-  lib.label(surface, {"toc-place.staithe"}, {ST.label.x, ST.label.y}, 2.5)
-  S.texts = {
-    words(surface, {"toc-act3.sheds"}, ST.sheds, 0, 1.6),
-    words(surface, {"toc-act3.telegraph"}, {x = P.x - 3.5, y = P.y1 - 4}, 0, 0.9),
-  }
-  -- the gauge's scale and its cut wire towards the tipple
-  local g = ST.gauge
-  S.scale = lib.draw("draw_rectangle", {surface = surface, filled = true, color = {0.3, 0.55, 0.8, 0.7},
-    left_top = {g.x + 0.7, g.y}, right_bottom = {g.x + 1.0, g.y + 0.5}})
-  S.cut = lib.draw("draw_line", {surface = surface, color = {0.8, 0.15, 0.1, 0.9}, width = 2,
-    from = {g.x - 0.2, g.y + 0.3}, to = {g.x - 1.6, g.y + 1.2}})
-  S.gauge_text = words(surface, "", g, -1.2)
-  S.clock_text = words(surface, "", ST.clock, -1.2)
+  -- names and the telegraph's notice on Company signs (the tide and the clock read on hover)
+  lib.sign(surface, {"toc-place.staithe"}, {ST.label.x, ST.label.y})
+  lib.sign(surface, {"toc-act3.sheds"}, {ST.sheds.x, ST.sheds.y})
+  lib.sign(surface, {"toc-act3.telegraph"}, {P.x - 3.5, P.y1 - 4})
+  -- the gauge's cut wire towards the tipple, coiled on the deck where it was cut
+  M.cut_wire(S, surface)
   S.t0 = game.tick
   S.shown = {tide = 0, clock = 0}
   S.streak, S.spilled, S.spilled_total, S.ships, S.loaded = 0, 0, 0, 0, 0
@@ -175,6 +162,57 @@ function M.reads(S)
 end
 
 -- The tide and the clock now, and what goes on the wires for the next second.
+-- The tide gauge and the telegraph clock each read T on a dial over the instrument (second pass,
+-- 19 dic 2026, Claude: "T = 94" lettered on a sign was a figure in the air): a cream face, a red
+-- mark at the Company's high water (T 60) and a needle from 0 (left) to 100 (right). The figure
+-- itself is on the instrument's hover.
+-- Fourth pass (19 dic 2026, Claude): the dial is the instrument's own sprite, a cast-iron pillar
+-- with the face, its ticks and the red mark painted on (art/blender/props.py, dial); only the
+-- needle is drawn here, on the face (its centre 1.41 tiles over the pillar's foot).
+local DIAL_R = 0.54
+local DIAL_Y = -1.41
+local function dial_point(c, T, r)
+  local a = math.rad(-135 + 270 * math.max(0, math.min(100, T)) / 100)
+  return {c[1] + math.sin(a) * r, c[2] - math.cos(a) * r}
+end
+local function dial(surface, c)
+  local o = {}
+  local needle = lib.draw("draw_line", {surface = surface, width = 2.5, color = {0.08, 0.07, 0.06, 1}, from = c, to = c,
+    render_layer = "higher-object-under"})
+  o[1] = needle
+  return {objs = o, needle = needle, c = c}
+end
+M.dial_point = dial_point
+
+-- The gauge's wire towards the tipple, cut: it hangs from the pillar to the deck and lies there in
+-- a coil (it was a red line ending in the air)
+function M.cut_wire(S, surface)
+  lib.destroy_render(S.cut); lib.destroy_render(S.cut_coil)
+  local g = ST.gauge
+  local at = {g.x - 1.3, g.y + 1.1}
+  S.cut = lib.draw("draw_line", {surface = surface, color = {0.75, 0.15, 0.1, 1}, width = 2,
+    from = {g.x - 0.15, g.y - 0.2}, to = {at[1] + 0.12, at[2] - 0.05}})
+  S.cut_coil = lib.prop(surface, "coil", at, {layer = "lower-object"})
+end
+
+function M.readings(S)
+  local surface = lib.surface()
+  if not (surface and S.next) then return end
+  local spots = {gauge = {ST.gauge.x, ST.gauge.y + DIAL_Y}, clock = {ST.clock.x, ST.clock.y + DIAL_Y}}
+  S.dials = S.dials or {}
+  for k, c in pairs(spots) do
+    local d = S.dials[k]
+    if not (d and d.needle and d.needle.valid) then
+      if d then for _, o in pairs(d.objs or {}) do lib.destroy_render(o) end end
+      d = dial(surface, c)
+      S.dials[k] = d
+    end
+    local T = k == "gauge" and S.next.tide or S.next.clock
+    pcall(function() d.needle.to = dial_point(d.c, T, DIAL_R * 0.85) end)
+    d.T = T
+  end
+end
+
 function M.write(S)
   local s = (game.tick - (S.t0 or 0)) / 60
   if S.debug_tide then
@@ -184,30 +222,68 @@ function M.write(S)
   end
   set_T(S.gauge, S.next.tide)
   set_T(S.clock, S.next.clock)
-  if S.gauge_text then pcall(function() S.gauge_text.text = {"toc-act3.t-now", S.next.tide} end) end
-  if S.clock_text then pcall(function() S.clock_text.text = {"toc-act3.t-now", S.next.clock} end) end
-  if S.scale then
-    local g = ST.gauge
-    pcall(function() S.scale.left_top = {g.x + 0.7, g.y + 0.5 - 2.5 * S.next.tide / 100} end)
-  end
+  M.readings(S)
 end
 
 ---------------------------------------------------------------------------
 -- The collier
 ---------------------------------------------------------------------------
+local function clear_ore(S)
+  for _, o in pairs(S.ore or {}) do lib.destroy_render(o) end
+  S.ore = nil
+end
+
 local function hull(S, on)
   local surface = lib.surface()
   for _, o in pairs(S.hull or {}) do lib.destroy_render(o) end
-  S.hull = nil
+  lib.destroy_render(S.hold_bar)
+  S.hull, S.hold_bar = nil, nil
+  clear_ore(S)
   if not on then return end
+  -- the collier (a rendered ship, fourth pass), its holds filling with ore as the tipple loads it:
+  -- a hold heaped for each quarter loaded (apuesta, 19 dic 2026, Claude: it was "Company collier ·
+  -- hold 0/1000" in the air, then a bar; the tipple's hover has the figure)
+  S.hull = lib.ship(surface, ST.hull, {style = "collier"})
+  S.ore = {}
+  M.fill_bar(S)
+end
+
+-- Older saves (before 0.14.5): a collier alongside had its hold in words; it gets its holds, and
+-- the gauge and the clock their needles. Before this pass's props (world_text 3): the same, and the
+-- cut wire coiled.
+function M.after_migrate()
+  local S = R()
+  S.texts, S.gauge_text, S.clock_text = nil, nil, nil
+  lib.destroy_render(S.scale); S.scale = nil
+  if S.dials then
+    for _, d in pairs(S.dials) do for _, o in pairs(d.objs or {}) do lib.destroy_render(o) end end
+    S.dials = nil
+  end
+  if S.built and S.state ~= "awake" and S.cut then M.cut_wire(S, lib.surface()) end
+  if S.built and S.alongside then hull(S, true) end
+  if S.built and S.next then M.readings(S) end
+end
+
+-- The holds: the i-th of four heaped once the hold is (i - 1/2) quarters full.
+function M.fill_bar(S)
+  if not S.ore then return end
+  local surface = lib.surface()
+  local P = lib.PROPS["ship-collier"]
   local b = ST.hull
-  S.hull = {
-    lib.draw("draw_rectangle", {surface = surface, filled = true, color = {0.25, 0.27, 0.3, 0.55},
-      left_top = b.left_top, right_bottom = b.right_bottom}),
-    lib.draw("draw_text", {text = {"toc-act3.collier", math.floor(S.hold or 0), ST.hold}, surface = surface,
-      target = {(b.left_top.x + b.right_bottom.x) / 2, b.left_top.y - 1.5}, color = {0.8, 0.8, 0.85, 0.85},
-      scale = 1.2, alignment = "center", vertical_alignment = "middle"}),
-  }
+  local cx, cy = (b.left_top.x + b.right_bottom.x) / 2, (b.left_top.y + b.right_bottom.y) / 2
+  local f = math.max(0, math.min(1, (S.hold or 0) / ST.hold))
+  -- the holds fill from the bow aft (the tipple stands by the bow)
+  local ys = P and P.hatches or {}
+  table.sort(ys)
+  for i, dy in ipairs(ys) do
+    local full = f >= (i - 0.5) / #ys
+    local o = S.ore[i]
+    if full and not (o and o.valid) then
+      S.ore[i] = lib.prop(surface, "ore-hold", {cx, cy + dy}, {layer = "lower-object"})
+    elseif not full and o then
+      lib.destroy_render(o); S.ore[i] = nil
+    end
+  end
 end
 
 local function sail(S)
@@ -343,7 +419,7 @@ function M.tick()
       local n = from_bunkers(S, math.min(ST.tip, ST.hold - (S.hold or 0)))
       if n > 0 then
         S.hold = (S.hold or 0) + n
-        if S.hull and S.hull[2] then pcall(function() S.hull[2].text = {"toc-act3.collier", math.floor(S.hold), ST.hold} end) end
+        M.fill_bar(S)
       end
     else
       local n = from_bunkers(S, ST.tip)
@@ -360,7 +436,10 @@ function M.tick()
   if S.cut and S.gauge and S.gauge.valid then
     for _, id in pairs(WIRES) do
       local ok, net = pcall(S.gauge.get_circuit_network, id)
-      if ok and net and S.cut then lib.destroy_render(S.cut); S.cut = nil end
+      if ok and net and S.cut then
+        lib.destroy_render(S.cut); S.cut = nil
+        lib.destroy_render(S.cut_coil); S.cut_coil = nil
+      end
     end
   end
   if S.state == "awake" then return end

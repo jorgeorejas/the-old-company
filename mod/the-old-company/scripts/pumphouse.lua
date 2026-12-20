@@ -133,9 +133,10 @@ function P.build(surface)
   end
   R.entities, R.feed, R.state = all, feed, "dormant"
   R.overlay = lib.dim(surface, box)
-  R.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
-    left_top = {GAP.x - 1, GAP.y - 0.5}, right_bottom = {GAP.x + 1, GAP.y + 0.5}, draw_on_ground = true})
-  lib.label(surface, {"toc-place." .. PR.id}, {PR.x, PR.y - PR.h / 2 - 1.5}, 2.5)
+  -- where the missing piece goes: the footing of what stood there (fourth pass: a white outline
+  -- read as a debug box)
+  R.gap_mark = lib.footing(surface, GAP, 2, 1)
+  lib.sign(surface, {"toc-place." .. PR.id}, {PR.x, PR.y - PR.h / 2 - 1.5})
 end
 
 function P.on_built(e)
@@ -185,7 +186,7 @@ local function wake()
     if e.valid then e.destroy() end
   end
   mapgen.place_ore(surface, SEAM, nil, nil)
-  lib.label(surface, {"toc-place.seam"}, {SEAM.x, SEAM.y - SEAM.radius - 2}, 1.8)
+  lib.sign(surface, {"toc-place.seam"}, {SEAM.x, SEAM.y - SEAM.radius - 2})
   lib.enqueue("xP")
 end
 

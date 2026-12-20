@@ -1,4 +1,42 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.5
+Date: 2026-12-19
+  Changes:
+    - Los nombres de los sitios están en letreros de la Compañía en vez de letras en el aire: tablones esmaltados sobre
+      postes para los sitios principales, chapas más pequeñas para el resto, tan anchos como su nombre. Mantén Alt para
+      leer el nombre en el letrero, o pasa el ratón. Los principales salen también en el mapa.
+    - Un letrero lleva solo nombres y avisos fijos. Una puerta cerrada o abierta, una obra rota, el mando del horno
+      encendido o apagado se ven al pasar el ratón por el letrero; el mareógrafo y el reloj del telégrafo tienen una
+      esfera; una caja de señales, una lámpara junto a su marco de palancas; tus cifras (ritmos, Confianza, lo que hay
+      en un almacén), al pasar el ratón por la pieza.
+    - Los barcos, las esferas, las lámparas, los marcos de palancas, el tablero de estaciones del horno, el pozo del
+      Maestro y las zapatas vacías son ahora objetos dibujados, no formas planas; el carbonero enseña el mineral en sus
+      bodegas al cargar. Cada señal de una ruina de señales tiene su chapa con número, el tren parado está oxidado y
+      los tanques de Saint Orrin vuelven a tener su chapa.
+    - Las pistas son placas de bronce: un título corto con Alt, la pista al pasar el ratón.
+    - Cada placa de la Compañía es una placa de bronce con su objeto y un visto al batirla; sus cifras, al pasar el
+      ratón y en el Ledger.
+    - El círculo de un apeadero sale en el suelo solo mientras señalas su letrero o una parada cerca, o llevas una
+      parada en la mano.
+    - El rótulo de las placas de la Compañía en el mapa es el nombre del sitio, «Placas de la Compañía», apartado de
+      los otros nombres de allí; cuántas hay y cuántas batidas, en el Ledger.
+    - La oficina de dibujo de la vieja plataforma de lanzamiento tiene su nombre en una chapa de la Compañía. Mientras
+      no se conozca el combustible de cohete, su hueco enseña el combustible de cohete tachado, y al pasar el ratón por
+      el hueco dice qué investigación falta (la patente de la Compañía en cuanto la plataforma despierta).
+  Optimizations:
+    - Se acabó el tirón de una vez por minuto en una base grande: los avisos miran el mapa por franjas, una cada
+      10 segundos, en vez de entero cinco veces en el mismo tick. La guía de inicio busca tu primera máquina de
+      vapor funcionando cada 5 segundos en vez de cada segundo.
+  Bugfixes:
+    - Un letrero de la Compañía ya no queda sobre una vía tendida después (el de la puerta de Number One estaba sobre
+      la vía de su calzada): se mueve a la casilla libre más cercana.
+    - Al pasar el ratón por un letrero de la Compañía, su nombre es «Letrero de la Compañía», no una clave
+      desconocida.
+    - Las ventanas encendidas de las casas de los pueblos brillan como las lámparas de la Compañía en vez de enseñar
+      un cuadrado naranja plano.
+  Info:
+    - Las partidas de versiones anteriores pasan a los letreros al cargarlas.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.4
 Date: 2026-12-19
   Changes:

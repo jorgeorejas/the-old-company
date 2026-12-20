@@ -70,7 +70,7 @@ local function plate_wall(surface, s)
     local w = lib.make(surface, "stone-wall", {x + 0.5, 414.5})
     if w then lib.lock(w); s.plate_wall[#s.plate_wall + 1] = w end
   end
-  lib.label(surface, {"toc-act4.plate-wall"}, {2420, 412.6}, 1.3)
+  lib.sign(surface, {"toc-act4.plate-wall"}, {2420, 412.6})
 end
 
 function M.setup(surface)

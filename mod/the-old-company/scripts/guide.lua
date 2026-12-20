@@ -40,8 +40,19 @@ local function researched(name)
 end
 
 -- A steam engine of the player's that is making power right now (not one just placed:
--- a playtest saw the step move on while the boiler had no water yet).
+-- a playtest saw the step move on while the boiler had no water yet). Looked for every
+-- ENGINE_EVERY ticks, not every second (v0.14.5, docs/rendimiento.md: a search of the whole
+-- Valley is about 9 ms, 20 with a big base, and the step can stand for many minutes).
+local ENGINE_EVERY = 300
 local function engine_running()
+  -- in storage, so every peer in a multiplayer game sees the same answer
+  storage.guide_engine = storage.guide_engine or {}
+  local engine_look = storage.guide_engine
+  if engine_look.tick and game.tick - engine_look.tick < ENGINE_EVERY and game.tick >= engine_look.tick then
+    return engine_look.found == true
+  end
+  engine_look.tick = game.tick
+  engine_look.found = false
   local surface = game.surfaces[lib.SURFACE]
   local ok, found = pcall(surface.find_entities_filtered, {name = "steam-engine", force = "player"})
   if not ok then return false end
@@ -53,7 +64,10 @@ local function engine_running()
   end
   for _, e in pairs(found) do
     local ok2, w = pcall(function() return not ruin_part[e.unit_number] and e.energy_generated_last_tick end)
-    if ok2 and w and w > 0 then return true end
+    if ok2 and w and w > 0 then
+      engine_look.found = true
+      return true
+    end
   end
   return false
 end

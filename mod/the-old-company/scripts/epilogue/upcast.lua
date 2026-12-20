@@ -126,9 +126,10 @@ local function build(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   S.entities, S.feed, S.state, S.seconds = all, feed, "dormant", 0
   lib.gap_marker(surface, S, "toc-gap-oxidiser", L.gap)
-  S.gap_mark = lib.draw("draw_rectangle", {surface = surface, filled = false, width = 2, color = {0.75, 0.75, 0.75, 0.5},
-    left_top = {L.gap.x - 1.5, L.gap.y - 1.5}, right_bottom = {L.gap.x + 1.5, L.gap.y + 1.5}, draw_on_ground = true})
-  lib.label(surface, {"toc-place.upcast"}, {0, -5.2}, 1.6)
+  -- where the missing piece goes: the footing of what stood there (fourth pass: a white outline
+  -- read as a debug box)
+  S.gap_mark = lib.footing(surface, L.gap, 3, 3)
+  lib.sign(surface, {"toc-place.upcast"}, {0, -5.2})
   U.extras(surface)
 end
 

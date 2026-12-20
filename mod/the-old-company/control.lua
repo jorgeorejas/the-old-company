@@ -145,8 +145,8 @@ local function build_world(surface)
   minor.build(surface)
   mapgen.make_pond(surface)
   storage.pond = true
-  lib.label(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3}, 2)
-  lib.label(surface, {"toc-place.gorge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y}, 2.5)
+  lib.sign(surface, {"toc-place.halt"}, {lib.layout.halt.x, lib.layout.halt.y - 3})
+  lib.sign(surface, {"toc-place.gorge"}, {lib.layout.causeway.label.x, lib.layout.causeway.label.y})
 end
 
 local function setup_valley()
@@ -286,6 +286,7 @@ script.on_init(function()
   setup_valley()
   records.setup()
   storage.start_tick = game.tick
+  storage.world_text = 3 -- words in the world are lettered on Company signs, instruments are props (lib.sign, lib.prop)
   for _, player in pairs(game.players) do
     bring_to_valley(player)
     lib.ensure_toggle(player)
@@ -296,6 +297,31 @@ end)
 
 script.on_configuration_changed(function()
   init_storage()
+  -- 0.14.5: no words in the air (apuesta, 19 dic 2026, Claude; docs/arte.md «Texto en el mundo»).
+  -- First, before anything new is painted: what read an old word goes (the furnace control's
+  -- "Lit" or "Out"), then every word goes and the names come back as Company signs where they
+  -- stood; at the end of the handler, what replaces each readout.
+  local migrate_words = storage.world_built and (storage.world_text or 0) < 1
+  -- the first cut of the signs (world_text 1): 1-tile plates, names painted wider than them and
+  -- readings on some; they come down and go up again as boards, plates and plaques (second pass,
+  -- 19 dic 2026, Claude), and what read a figure goes to its instrument or hover
+  local migrate_signs = storage.world_built and (storage.world_text or 0) == 1
+  -- the fourth pass (world_text 3, 19 dic 2026, Claude): the Company's instruments and fittings are
+  -- drawn objects (art/blender/props.py); the flat shapes of older saves go, and each module draws
+  -- its prop again at the end of the handler
+  local migrate_props = storage.world_built and (storage.world_text or 0) < 3
+  if migrate_props then
+    storage.props_migrated = {gone = lib.migrate_props(), tick = game.tick}
+  end
+  if migrate_words then
+    pcall(act4.furnace.after_migrate)
+    local gone, signs = lib.migrate_world_text()
+    storage.world_text_migrated = {gone = gone, signs = signs, tick = game.tick}
+  elseif migrate_signs then
+    local down, up = lib.migrate_signs()
+    pcall(act4.furnace.after_migrate)
+    storage.world_text_migrated = {down = down, signs = up, tick = game.tick}
+  end
   unlock_for_scenario()
   if storage.world_built then
     local surface = game.surfaces[lib.SURFACE]
@@ -329,6 +355,37 @@ script.on_configuration_changed(function()
   if storage.world_built and not storage.world_version then
     storage.old_world = true
   end
+  -- 0.14.5: no words in the air, the rest of the handler (records, every sign) after it
+  if migrate_words or migrate_signs then
+    pcall(records.after_signs)
+    pcall(act2.village.halt_zones_again)
+    pcall(act2.village.remark_stops)
+    pcall(act2.maestro.show_board)
+    pcall(act2.works.hover_all)
+    pcall(act3.staithe.after_migrate)
+    pcall(act3.quay.tank_hover)
+    pcall(act4.furnace.board_again)
+    pcall(act4.pad.mark)
+    pcall(sig.refresh_all)
+  end
+  if migrate_props then
+    -- the signs of another width first, so what a site keeps a hand on is the sign that stays up
+    lib.signs_refresh()
+    pcall(act2.maestro.after_props)
+    pcall(act3.staithe.after_migrate)
+    pcall(act3.quay.after_props)
+    pcall(act4.furnace.board_again)
+    pcall(act4.furnace.after_props)
+    pcall(act4.pad.after_props)
+    pcall(sig.refresh_all)
+  end
+  storage.world_text = 3
+  -- a lit house's window glows (review of v0.14.5; it was a flat square, also in the signs
+  -- branch's own saves at world_text 3)
+  if storage.world_built then pcall(act2.village.lights_again) end
+  -- every sign lettered as this version letters it (on its face, not the panel's caption)
+  lib.signs_refresh()
+  lib.signs_joined()
 end)
 
 script.on_event(defines.events.on_chunk_generated, function(event)
@@ -336,6 +393,7 @@ script.on_event(defines.events.on_chunk_generated, function(event)
   act2.terrain.on_chunk_generated(event)
   act3_terrain.on_chunk_generated(event)
   act4_terrain.on_chunk_generated(event)
+  lib.signs_chunk(event)
 end)
 
 -- A chapter start (blind play only: tools/factorio/chapter.py): the save was built with acts I
@@ -373,7 +431,12 @@ script.on_event(defines.events.on_player_created, function(event)
   lib.ensure_toggle(player)
   give_debug_kit(player)
   if level.level_name ~= "player-test" then valley_map.first(player) end
+  lib.signs_joined()
 end)
+
+-- Company signs: their words are translated for the first player in the game (lib.sign)
+script.on_event(defines.events.on_string_translated, lib.on_string_translated)
+script.on_event(defines.events.on_player_joined_game, function() lib.signs_joined() end)
 
 script.on_event(defines.events.on_player_respawned, function(event)
   bring_to_valley(game.get_player(event.player_index))
@@ -568,6 +631,12 @@ script.on_event(defines.events.on_selected_entity_changed, function(event)
     act2.village.refresh_entity(player.selected)
     epilogue.on_selected(player)
   end
+  -- the Halt zone on the ground while pointing at a halt sign or a stop (act2/village.lua)
+  pcall(act2.village.update_zone_views)
+end)
+
+script.on_event(defines.events.on_player_cursor_stack_changed, function()
+  pcall(act2.village.update_zone_views)
 end)
 
 ---------------------------------------------------------------------------
