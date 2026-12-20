@@ -802,9 +802,9 @@ Pruebas, con las copias y los enlaces borrados antes de cada una y una carpeta d
 - **Las llaves que no existen** (Elevated rail, Quality module sin Space Age) se dan por devueltas sin decir nada; antes salía en el chat una llave desconocida.
 - **Pruebas:** `e2e_signals` comprueba el trazado (elevado con Space Age; con `--vanilla`, a nivel) y que no hay piezas sin poner; `e2e_vanilla`, nueva, construye el Valle sin Space Age, hace fallar y despertar Hollow Cross, despierta las ruinas de los actos I a IV y busca «could not place» en el registro. `e2e_perf` ya no lo deja pasar como fallo conocido.
 
-![Hollow Cross a nivel, sin Space Age](../../art/screens/hollowcross/hollowcross-ground.png)
+![Hollow Cross a nivel, sin Space Age](../../art/screens/hollowcross/hollowcross-ground.jpg)
 
-*Hollow Cross a nivel, sin Space Age, en una prueba con las señales de la Compañía: el ramal a la izquierda con sus dos señales, las principales y los trenes fantasma chocando en el empalme (cliente sin sonido, 1920 × 1080, Alt; v0.14.9).*
+*Hollow Cross a nivel, sin Space Age, en reposo antes de la primera prueba: el ramal a la izquierda con las dos señales de la Compañía, las principales y la vuelta desde el este que entra en el empalme; arriba, la caseta y el vagón volcado (cliente sin sonido, 1920 × 1080, Alt; v0.14.9).*
 
 Pruebas: `locale_check` sin problemas; `keys_test`, `control_test2`, `data_test`, `debug_test` y `gate_freeplay_test` bien (`control_test` ya fallaba antes); `e2e_signals` 26/26 con Space Age y 26/26 con `--vanilla`; `e2e_vanilla` 10/10; `e2e_act2` 33/33; `e2e_perf --only vanilla,toc-act1,toc-awake` (2.000 máquinas) 10/10.
 
