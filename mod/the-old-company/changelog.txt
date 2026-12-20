@@ -8,6 +8,8 @@ Date: 2026-12-20
       or the UI scale changes.
     - The Valley map at the start of a game is in your language: in a Spanish game it showed the English picture,
       because the game only says the player's language a moment after they arrive.
+    - No name on the Valley map is cut by its frame (Brookhead Smithy, in the corner), and in Spanish the washery and
+      incline names no longer touch.
     - The furnace decision, the works windows of Act II, the start guide and the goals stay on the screen on small
       screens or with a large UI scale.
 ---------------------------------------------------------------------------------------------------

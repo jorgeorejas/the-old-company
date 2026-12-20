@@ -182,8 +182,31 @@ def render(src):
     return out
 
 
+MARGIN = 14  # labels stay this far inside the picture's edge, clear of the frame drawn over it
+
+
 def label(d, xy, text, size, style="Regular", fill=INK, anchor="mm", halo=True):
     f = font(style, size)
+    # a name that would cross the frame is moved in, for any language (Herreria de Brookhead
+    # was cut at the west edge of the Spanish map, 20 Dec 2026)
+    w, h = d.im.size
+    x0, y0, x1, y1 = d.textbbox(xy, text, font=f, anchor=anchor, stroke_width=3 if halo else 0)
+    dx = max(0, MARGIN - x0) - max(0, x1 - (w - MARGIN))
+    dy = max(0, MARGIN - y0) - max(0, y1 - (h - MARGIN))
+    # and one that would touch a name already written moves up or down until it is clear
+    # (the Spanish washery and incline names touched, 20 Dec 2026)
+    placed = getattr(d, "toc_labels", None)
+    if placed is None:
+        placed = d.toc_labels = []
+    pad = 2
+    for step in [0] + [k * s for k in range(1, 13) for s in (-2, 2)]:
+        box = (x0 + dx - pad, y0 + dy + step - pad, x1 + dx + pad, y1 + dy + step + pad)
+        if box[1] >= MARGIN - pad and box[3] <= h - MARGIN + pad and not any(
+                box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in placed):
+            dy += step
+            break
+    placed.append((x0 + dx, y0 + dy, x1 + dx, y1 + dy))
+    xy = (xy[0] + dx, xy[1] + dy)
     if halo:
         d.text(xy, text, font=f, fill=fill, anchor=anchor, stroke_width=3, stroke_fill=(233, 222, 190))
     else:
