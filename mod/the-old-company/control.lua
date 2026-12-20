@@ -32,11 +32,14 @@ local act2 = require("scripts.act2.init")
 local keys = require("scripts.keys")
 local guide = require("scripts.guide")
 local goals = require("scripts.goals")
+local reminders = require("scripts.reminders")
 lib.keys = keys -- lib.grant_tech gives keyed technologies back through their key
 local valley_map = require("scripts.valley_map")
 local sig = require("scripts.signals.engine")
 local sig_ruins = require("scripts.signals.ruins")
 sig.register(sig_ruins.hollow_cross_valley)
+-- failed test runs are written to the log only in the debug scenarios (never in a real game)
+sig.debug = DEBUG
 -- Debug: the signal ruins that are not in the Valley yet, on their own yard.
 local yard = DEBUG and require("scripts.signals.yard_world")
 if yard then
@@ -355,6 +358,12 @@ end)
 script.on_nth_tick(600, function()
   if BAKE then return end
   for _, mod in pairs(RUINS) do mod.upkeep() end
+  reminders.tick()
+end)
+
+script.on_event(defines.events.on_resource_depleted, function(event)
+  if BAKE then return end
+  reminders.on_resource_depleted(event)
 end)
 
 local function on_gui_click(event)
@@ -385,6 +394,16 @@ script.on_event(defines.events.on_gui_click, on_gui_click)
 script.on_event(defines.events.on_gui_closed, function(event)
   local el = event.element
   if el and el.valid and el.name == "toc_valley_map" then el.destroy() end
+  if event.entity then act2.village.refresh_entity(event.entity) end
+end)
+
+-- A village's goods shed says what it is short of the moment goods go in (scripts/act2/village.lua).
+script.on_event(defines.events.on_player_fast_transferred, function(event)
+  act2.village.refresh_entity(event.entity)
+end)
+script.on_event(defines.events.on_selected_entity_changed, function(event)
+  local player = game.get_player(event.player_index)
+  if player and player.selected then act2.village.refresh_entity(player.selected) end
 end)
 
 ---------------------------------------------------------------------------

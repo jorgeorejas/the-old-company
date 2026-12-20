@@ -129,6 +129,7 @@ function M.beats(v)
   if lk.first_seen then lib.drop("xK1") end
   local bridge = works.state(L.south.bridge.id)
   if bridge.state == "broken" and village.trust() >= L.south.bridge.cost then lib.enqueue("xT") end
+  works.pin_boards()
   -- a line still waiting in the queue when what it asks for is done is dropped
   if bridge.state ~= "broken" then lib.drop("xT") end
 end

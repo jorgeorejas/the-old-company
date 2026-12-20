@@ -93,6 +93,22 @@ def main(argv):
                 r, t = got
                 row(f"{rid}: Company signals fail", True, f"{describe_fail(r)} (found after {t // 60} s)")
 
+        # -- the signal box tells the failed test in player words (0.9.8) ---
+        for rid in ids:
+            if not first_fail.get(rid):
+                continue
+            got = f.lua(
+                f"local R = storage.sig.ruins['{rid}'] local l = R.box and R.box.valid and R.box.custom_status "
+                "and R.box.custom_status.label local keys = {} "
+                "local function walk(t) if type(t) ~= 'table' then return end "
+                "if type(t[1]) == 'string' and t[1] ~= '' then keys[#keys + 1] = t[1] end "
+                "for k = 2, #t do walk(t[k]) end end walk(l) rcon.print(table.concat(keys, ' '))", mod=True)
+            keys = got.split()
+            ok = ("toc-sig.report" in keys and "toc-sig.hover-levers" in keys
+                  and any(k.startswith("toc-sig-place.") for k in keys)
+                  and ("toc-sig.train" in keys or "toc-sig.a-train" in keys))
+            row(f"{rid}: signal box says what went wrong", ok, " ".join(k for k in keys if k.startswith("toc-sig")))
+
         # -- the solution: every ruin must wake ---------------------------
         solved = {}
         for rid in ids:

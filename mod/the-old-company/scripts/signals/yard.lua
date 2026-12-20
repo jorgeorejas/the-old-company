@@ -9,6 +9,8 @@ local lib = require("scripts.lib")
 local engine = require("scripts.signals.engine")
 local ruins = require("scripts.signals.ruins")
 require("scripts.signals.radio")
+-- a test scenario: the engine's own lines about each failed run go to the log
+engine.debug = true
 
 local yard = require("scripts.signals.yard_world")
 

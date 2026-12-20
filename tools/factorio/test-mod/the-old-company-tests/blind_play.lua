@@ -24,6 +24,8 @@ local CARDINAL = {north = defines.direction.north, east = defines.direction.east
   south = defines.direction.south, west = defines.direction.west}
 local DIR_NAME = {}
 for name, v in pairs(defines.direction) do DIR_NAME[v] = name end
+local DIR16 = {}
+for name, v in pairs(defines.direction) do DIR16[name] = v end
 local STATUS_NAME = {}
 for name, v in pairs(defines.entity_status) do STATUS_NAME[v] = name end
 
@@ -478,6 +480,7 @@ local function approach_then(e_or_pos, kind, after, build_r)
     else
       in_reach = p.can_reach_entity(target)
     end
+    if not in_reach and p.vehicle then return "it is out of your reach, and you are riding the " .. p.vehicle.name .. ": get off first (\"leave\")" end
     if in_reach then
       p.walking_state = {walking = false, direction = defines.direction.north}
       T_.step = after.step
@@ -522,6 +525,7 @@ function ACT.walk(a)
   if not a.to then return nil, "walk needs \"to\": [x, y]" end
   local goal = P(a.to)
   local within = a.within or 0.5
+  if player().vehicle then return nil, "you are riding the " .. player().vehicle.name .. ": get off first (\"leave\")" end
   local W = walker(goal, within)
   local t0, from = game.tick, player().position
   if dist(from, W.goal) <= W.radius then
@@ -533,6 +537,11 @@ function ACT.walk(a)
     local here = player().position
     if r == true then
       if dist(here, from) < 0.3 then
+        -- a step away or less: you are there already (never a failure)
+        if dist(here, W.goal) <= math.max(W.radius, 0.5) + 1.5 then
+          ok(string.format("you are already there: at %s, %.1f tiles from %s", fmt(here), dist(here, W.goal), fmt(W.goal)))
+          return true
+        end
         -- never "walked" when the character didn't move
         return string.format("you didn't move: you are still at %s, %.0f tiles from %s", fmt(here), dist(here, W.goal), fmt(W.goal))
       end
@@ -734,7 +743,7 @@ function ACT.craft(a)
       local have = ing.type == "item" and count(ing.name) or 0
       if have < ing.amount then missing[#missing + 1] = string.format("%s (have %d, need %d each)", ing.name, have, ing.amount) end
     end
-    if #missing == 0 then missing[1] = "the ingredients" end
+    if #missing == 0 then return nil, "you can't craft " .. name .. ": you don't have what it takes (the game wouldn't start it)" end
     return nil, "you can't craft " .. name .. ": not enough " .. table.concat(missing, ", ")
   end
   local t0 = game.tick
@@ -759,6 +768,9 @@ function ACT.craft(a)
 end
 
 local DIR4 = {"north", "east", "south", "west"}
+local describe -- entity_detail, defined further down
+local wire_reach -- a pole's copper wire reach, defined with the observation
+local rail_spots, spot_text, nearest_rail, travel_dir -- rails, defined with the trains
 local inserter_hand_text, build_extra -- defined with the observation
 
 -- Which side of `c` (north, east, south, west) the spot `q` is on.
@@ -861,8 +873,38 @@ function ACT.build(a)
   if not ent then return nil, item .. " can't be built (it isn't a building)" end
   if not a.at then return nil, "build needs \"at\": [x, y]" end
   local pos = P(a.at)
-  local dir = CARDINAL[a.dir or "north"]
-  if not dir then return nil, "dir must be north, east, south or west" end
+  local etype = ent.type
+  local BESIDE = etype == "rail-signal" or etype == "rail-chain-signal" or etype == "train-stop"
+  local ON_RAILS = etype == "locomotive" or etype == "cargo-wagon" or etype == "fluid-wagon" or etype == "artillery-wagon"
+  local RAIL = ip.type == "rail-planner"
+  local dir = (RAIL or ON_RAILS or BESIDE) and DIR16[a.dir or "north"] or CARDINAL[a.dir or "north"]
+  if not dir then
+    return nil, (RAIL or ON_RAILS or BESIDE) and "dir must be a compass direction (north, northeast, east...)" or "dir must be north, east, south or west"
+  end
+  -- a curved rail piece (the rail planner lays them when you drag round a bend)
+  if RAIL and a.piece and a.piece ~= "straight-rail" then
+    local pp = prototypes.entity[a.piece]
+    if not pp or not (pp.type == "curved-rail-a" or pp.type == "curved-rail-b" or pp.type == "half-diagonal-rail") then
+      return nil, "\"piece\" is curved-rail-a, curved-rail-b or half-diagonal-rail (or leave it out for a straight rail)"
+    end
+    local cost = 0
+    for _, it in pairs(pp.items_to_place_this or {}) do if it.name == item then cost = it.count end end
+    if count(item) < cost then return nil, string.format("a %s takes %d %s; you have %d", a.piece, cost, item, count(item)) end
+    return approach_then(pos, "build", {step = function()
+      local s = p.surface
+      if not s.can_place_entity{name = a.piece, position = pos, direction = dir, force = p.force, build_check_type = defines.build_check_type.manual} then
+        local spots = rail_spots(p, a.piece, pos, 2, 3)
+        local hints = {}
+        for _, o in ipairs(spots) do hints[#hints + 1] = fmt(o.pos) .. " dir " .. o.dir end
+        return "can't lay a " .. a.piece .. " at " .. fmt(pos) .. " dir " .. a.dir .. (#hints > 0 and ("; it fits at " .. table.concat(hints, ", ")) or "; it fits nowhere within 2 tiles")
+      end
+      local e = s.create_entity{name = a.piece, position = pos, direction = dir, force = p.force, player = p, raise_built = true}
+      if not e then return "nothing was built" end
+      inv().remove{name = item, count = cost}
+      ok(string.format("laid a %s at %s facing %s (it used %d %s)", e.name, fmt(e.position), DIR_NAME[e.direction] or "?", cost, item))
+      return true
+    end}, 3)
+  end
   local area = footprint(ent.name, pos, dir)
   local half = math.max(area[2][1] - area[1][1], area[2][2] - area[1][2]) / 2
   local after = {}
@@ -879,6 +921,31 @@ function ACT.build(a)
     if not stack then return "you have no " .. item end
     p.cursor_stack.transfer_stack(stack)
     local spec = {position = pos, direction = dir}
+    local travel
+    if BESIDE then
+      -- the game turns a signal or a stop to the side of the track it stands on (right-hand
+      -- running): "dir" is the way the trains it is for travel; the build picks the turn
+      local want = a.dir
+      local fits, other = nil, nil
+      for dn, dv in pairs(DIR16) do
+        if p.can_build_from_cursor{position = pos, direction = dv} then
+          local r = nearest_rail(p.surface, pos)
+          local tv = r and travel_dir(r, pos)
+          if not want or tv == want or not tv then fits = fits or {dv, tv} else other = other or {dv, tv} end
+        end
+      end
+      if fits then spec.direction = fits[1]; travel = fits[2]
+      elseif other then
+        p.clear_cursor()
+        local hints = {}
+        for _, o in ipairs(rail_spots(p, ent.name, pos, 4, 40)) do
+          local r = nearest_rail(p.surface, o.pos)
+          if r and travel_dir(r, o.pos) == want and #hints < 2 then hints[#hints + 1] = fmt(o.pos) end
+        end
+        return string.format("can't build %s at %s for trains travelling %s: there it is for trains travelling %s (signals and stops stand on the right-hand side of the way trains go)%s",
+          item, fmt(pos), want, other[2], #hints > 0 and ("; for trains travelling " .. want .. " it fits at " .. table.concat(hints, ", ")) or "")
+      end
+    end
     if not p.can_build_from_cursor(spec) then
       if not stepped and in_area(area, p.position, 0.3) then
         -- standing on the spot: step aside first, as a person would
@@ -889,6 +956,12 @@ function ACT.build(a)
       end
       local why
       if dist(p.position, pos) > p.build_distance then why = "it is out of reach" end
+      if not why and (BESIDE or ON_RAILS) then
+        local hints = {}
+        for _, o in ipairs(rail_spots(p, ent.name, pos, BESIDE and 4 or 3, 3)) do hints[#hints + 1] = spot_text(p, ent.name, o) end
+        why = (ON_RAILS and "it must stand on rails" or BESIDE and "it must stand beside a rail" or cant_place_reason(p, ent.name, pos, dir))
+          .. (#hints > 0 and ("; it fits at " .. table.concat(hints, ", ")) or (RAIL and "" or "; there is no rail near there it fits on"))
+      end
       why = why or cant_place_reason(p, ent.name, pos, dir)
       p.clear_cursor()
       return "can't build " .. item .. " at " .. fmt(pos) .. ": " .. why
@@ -917,6 +990,11 @@ function ACT.build(a)
       if okx and x then extra = "; " .. x end
       local facing = ""
       if e.supports_direction and e.type ~= "pipe" and e.type ~= "electric-pole" then facing = " facing " .. (DIR_NAME[e.direction] or "?") end
+      if travel then facing = facing .. (e.type == "train-stop" and " (a stop for trains travelling " or " (it signals trains travelling ") .. travel .. ")" end
+      if e.type == "train-stop" then facing = facing .. ", named \"" .. e.backer_name .. "\" (\"rename\" to change it)" end
+      if ON_RAILS then
+        pcall(function() facing = string.format(" facing %s, on the rails (train of %d)", compass(math.sin(e.orientation * 2 * math.pi), -math.cos(e.orientation * 2 * math.pi)), #e.train.carriages) end)
+      end
       ok(string.format("built %s at %s%s%s", e.name, fmt(e.position), facing, extra))
       return true
     end
@@ -1099,35 +1177,83 @@ function ACT.take(a)
   end})
 end
 
+local function queue_names(f)
+  local q = {}
+  for _, x in pairs(f.research_queue or {}) do q[#q + 1] = x.name end
+  return q
+end
+
+local function trigger_text(t)
+  local trig = t.prototype.research_trigger
+  if not trig then return nil end
+  local what = ""
+  pcall(function()
+    local it = trig.item and (type(trig.item) == "string" and trig.item or trig.item.name)
+    what = " " .. (trig.count and (trig.count .. " ") or "") .. (it or trig.entity or "")
+  end)
+  local verb = ({["craft-item"] = "make", ["mine-entity"] = "mine", ["build-entity"] = "build"})[trig.type] or trig.type:gsub("-", " ")
+  return "it completes by itself when you " .. verb .. what
+end
+
+-- Choose research, as the research screen does: the technology goes at the end of the queue
+-- ("front": true puts it first), and what it needs that isn't researched or queued yet goes in
+-- before it. A technology already in the queue with "front" moves to the front.
 function ACT.research(a)
   local f = player().force
   local t = a.tech and f.technologies[a.tech]
   if not t then return nil, "there is no technology called \"" .. tostring(a.tech) .. "\"" end
   if t.researched then return nil, a.tech .. " is already researched" end
   if not t.enabled then return nil, a.tech .. " can't be researched (it is locked)" end
-  for n, pre in pairs(t.prerequisites) do
-    if not pre.researched then return nil, a.tech .. " needs " .. n .. " first" end
+  local trig = trigger_text(t)
+  if trig then return nil, a.tech .. " isn't researched in labs: " .. trig end
+  local q = queue_names(f)
+  local queued = {}
+  for _, n in pairs(q) do queued[n] = true end
+  if queued[a.tech] and not a.front then
+    warn(a.tech .. " is already in the research queue (\"front\": true moves it to the front): " .. table.concat(q, ", "))
+    return {step = function() return true end}
   end
-  local trig = t.prototype.research_trigger
-  if trig then
-    local what = ""
-    pcall(function()
-      local it = trig.item and (type(trig.item) == "string" and trig.item or trig.item.name)
-      what = " " .. (trig.count and (trig.count .. " ") or "") .. (it or trig.entity or "")
-    end)
-    local verb = ({["craft-item"] = "make", ["mine-entity"] = "mine", ["build-entity"] = "build"})[trig.type] or trig.type:gsub("-", " ")
-    return nil, a.tech .. " isn't researched in labs: it completes by itself when you " .. verb .. what
+  -- what it needs first, in order (deepest first)
+  local need, seen = {}, {}
+  local function walk(tt)
+    for n, pre in pairs(tt.prerequisites) do
+      if not pre.researched and not seen[n] then
+        seen[n] = true
+        if not pre.enabled then error(a.tech .. " needs " .. n .. ", which is locked", 0) end
+        local tr = trigger_text(pre)
+        if tr then error(a.tech .. " needs " .. n .. " first, and " .. n .. " isn't researched in labs: " .. tr, 0) end
+        walk(pre)
+        need[#need + 1] = n
+      end
+    end
   end
-  for _, q in pairs(f.research_queue or {}) do
-    if q.name == t.name then return nil, a.tech .. " is already in the research queue" end
+  local okw, err = pcall(walk, t)
+  if not okw then return nil, tostring(err) end
+  local new
+  if a.front then
+    new = {}
+    local put = {}
+    for _, n in ipairs(need) do new[#new + 1] = n; put[n] = true end
+    new[#new + 1] = a.tech; put[a.tech] = true
+    for _, n in ipairs(q) do if not put[n] then new[#new + 1] = n end end
+  else
+    new = {}
+    for _, n in ipairs(q) do new[#new + 1] = n end
+    for _, n in ipairs(need) do if not queued[n] then new[#new + 1] = n end end
+    new[#new + 1] = a.tech
   end
-  local r = f.add_research(t)
-  if not r then return nil, "the game didn't take " .. a.tech .. " into the research queue" end
-  -- the research queue: what labs work on, in order (the harness never adds to it by itself)
-  local q = {}
-  for _, x in pairs(f.research_queue or {}) do q[#q + 1] = x.name end
-  if #q <= 1 then ok("research chosen: " .. a.tech .. " (the labs work on it now)")
-  else ok("research queued: " .. a.tech .. " (the queue is now: " .. table.concat(q, ", ") .. "; the labs work on the first)") end
+  local okq = pcall(function() f.research_queue = new end)
+  local now = queue_names(f)
+  local there = false
+  for _, n in pairs(now) do if n == a.tech then there = true end end
+  if not okq or not there then
+    return nil, "the game didn't take " .. a.tech .. " into the research queue (the queue holds " .. #q .. " now)"
+  end
+  local added = {}
+  for _, n in ipairs(need) do if not queued[n] then added[#added + 1] = n end end
+  local pre = #added > 0 and (" with what it needs first: " .. table.concat(added, ", ")) or ""
+  if #now <= 1 then ok("research chosen: " .. a.tech .. " (the labs work on it now)")
+  else ok("research " .. (a.front and ("moved to the front" .. (#need > 0 and ", after what it needs first" or "")) or "queued") .. ": " .. a.tech .. pre .. " (the queue is now: " .. table.concat(now, ", ") .. "; the labs work on the first)") end
   return {step = function() return true end}
 end
 
@@ -1136,23 +1262,39 @@ function ACT.open(a)
   if not e then return nil, why end
   return approach_then(e, "reach", {step = function()
     if not e.valid then return "it is gone" end
-    if not e.operable then return "the " .. e.name .. " doesn't open" end
-    player().opened = e
-    if player().opened ~= e then return "the " .. e.name .. " doesn't open" end
+    if e.operable then player().opened = e end
+    if not e.operable or player().opened ~= e then
+      -- nothing opens: you see its info box, as the mouse over it shows
+      if final then local d = describe(e) d.tick = game.tick hovers[#hovers + 1] = d end
+      warn("the " .. e.name .. " at " .. fmt(e.position) .. " has no window to open: you see its info box instead")
+      return true
+    end
     ok("opened " .. e.name .. " at " .. fmt(e.position))
     return true
   end})
 end
 
-local describe -- entity_detail, defined further down
+local function rect_overlaps(b, area)
+  return b.right_bottom.x >= area[1][1] and b.left_top.x <= area[2][1] and b.right_bottom.y >= area[1][2] and b.left_top.y <= area[2][2]
+end
+
+local function screen_area(p)
+  local pos = p.position
+  return {{pos.x - VIEW_W, pos.y - VIEW_H}, {pos.x + VIEW_W, pos.y + VIEW_H}}
+end
+
 function ACT.hover(a)
   if not a.at then return nil, "hover needs \"at\": [x, y]" end
   local pos = P(a.at)
   local p = player()
-  if math.abs(pos.x - p.position.x) > VIEW_W or math.abs(pos.y - p.position.y) > VIEW_H then
-    return nil, "that spot is off the screen"
-  end
+  -- the screen is the same rectangle "Around you" lists: what overlaps it can be pointed at
   local e = entity_at(pos, true)
+  local area = screen_area(p)
+  local on = e and rect_overlaps(e.selection_box or e.bounding_box, area)
+    or (pos.x >= area[1][1] and pos.x <= area[2][1] and pos.y >= area[1][2] and pos.y <= area[2][2])
+  if not on then
+    return nil, string.format("that spot is off the screen (the screen is x %.1f to %.1f, y %.1f to %.1f)", area[1][1], area[2][1], area[1][2], area[2][2])
+  end
   if not e then
     -- bare ground: no info box, nothing to stop for
     local t0 = game.tick
@@ -1289,6 +1431,644 @@ function ACT.click(a)
 end
 
 ---------------------------------------------------------------------------
+-- Circuit wires, conditions and combinators: what their windows let a player set
+---------------------------------------------------------------------------
+-- A signal as the player names it: an item or fluid name ("coal"), a virtual signal
+-- ("signal-A", or just "A"), or {"type": ..., "name": ...}.
+local function signal_id(s)
+  if type(s) == "table" and s.name then return {type = s.type or "item", name = s.name} end
+  if type(s) ~= "string" then return nil end
+  if prototypes.item[s] then return {type = "item", name = s} end
+  if prototypes.fluid[s] then return {type = "fluid", name = s} end
+  if prototypes.virtual_signal[s] then return {type = "virtual", name = s} end
+  if prototypes.virtual_signal["signal-" .. s] then return {type = "virtual", name = "signal-" .. s} end
+end
+
+local COMPARATORS = {[">"] = ">", ["<"] = "<", ["="] = "=", ["=="] = "=", [">="] = "≥", ["≥"] = "≥",
+  ["<="] = "≤", ["≤"] = "≤", ["!="] = "≠", ["~="] = "≠", ["≠"] = "≠"}
+
+-- {"signal": "coal", "op": ">", "value": 100} (or "signal2": another signal instead of a value)
+-- into the game's condition. Returns the condition, or nil and why.
+local function make_condition(c)
+  if type(c) ~= "table" then return nil, "a condition is {\"signal\": NAME, \"op\": \">\", \"value\": N} (or \"signal2\": NAME instead of value)" end
+  local first = signal_id(c.signal)
+  if not first then return nil, "there is no signal called \"" .. tostring(c.signal) .. "\" (an item, a fluid, or a virtual signal like signal-A)" end
+  local op = COMPARATORS[c.op or ">"]
+  if not op then return nil, "\"op\" is one of > < = >= <= !=" end
+  local cond = {first_signal = first, comparator = op}
+  if c.signal2 ~= nil then
+    local second = signal_id(c.signal2)
+    if not second then return nil, "there is no signal called \"" .. tostring(c.signal2) .. "\"" end
+    cond.second_signal = second
+  else
+    cond.constant = math.floor(tonumber(c.value) or 0)
+  end
+  return cond
+end
+
+local COMBINATOR = {["decider-combinator"] = true, ["arithmetic-combinator"] = true, ["selector-combinator"] = true}
+local WIRE_COLOURS = {red = true, green = true, copper = true}
+
+-- The wire connector a player's wire of that colour goes to on this entity (a combinator has an
+-- input side and an output side; a power switch two copper sides).
+local function connector_for(e, colour, side)
+  local W = defines.wire_connector_id
+  if colour == "copper" then
+    if e.type == "electric-pole" then return W.pole_copper end
+    if e.type == "power-switch" then return side == "right" and W.power_switch_right_copper or W.power_switch_left_copper end
+    return nil, "a copper cable joins electric poles (and power switches); the " .. e.name .. " takes none"
+  end
+  if COMBINATOR[e.type] then
+    if side ~= "input" and side ~= "output" then
+      return nil, "the " .. e.name .. " at " .. fmt(e.position) .. " has an input side and an output side: say which (\"from_side\" / \"to_side\": \"input\" or \"output\")"
+    end
+    if colour == "red" then return side == "input" and W.combinator_input_red or W.combinator_output_red end
+    return side == "input" and W.combinator_input_green or W.combinator_output_green
+  end
+  return colour == "red" and W.circuit_red or W.circuit_green
+end
+
+local function wire_connector(e, id)
+  local okc, c = pcall(e.get_wire_connector, id, true)
+  if okc and c then return c end
+end
+
+local function circuit_unlocked(p)
+  local t = p.force.technologies["circuit-network"]
+  return not t or t.researched
+end
+
+local function max_circuit_reach(e)
+  local r
+  pcall(function() r = e.prototype.get_max_circuit_wire_distance() end)
+  if not r then pcall(function() r = e.prototype.max_circuit_wire_distance end) end
+  return r
+end
+
+-- Wire two things together as a player does with a wire in hand: click the first (in reach), walk
+-- if needed, click the second (in reach). Red and green wires are free once the circuit network is
+-- researched; a copper cable joins two poles and uses one copper cable from your inventory.
+local function wire_action(a, connect)
+  local p = player()
+  local colour = a.color or a.colour or (connect and "red" or nil)
+  if colour and not WIRE_COLOURS[colour] then return nil, "\"color\" is red, green or copper" end
+  local e1, why = target_entity(a, "from")
+  if not e1 then return nil, why end
+  local e2, why2 = target_entity(a, "to")
+  if not e2 then return nil, why2 end
+  if e1 == e2 then return nil, "\"from\" and \"to\" are the same " .. e1.name end
+  local colours = colour and {colour} or {"red", "green", "copper"}
+  if connect and colour ~= "copper" and not circuit_unlocked(p) then
+    return nil, "you have no red or green wire yet: they come with the circuit network (research)"
+  end
+  if connect and colour == "copper" and count("copper-cable") < 1 then return nil, "you have no copper-cable to wire with" end
+  local function ids_for(col)
+    local i1, w1 = connector_for(e1, col, a.from_side)
+    local i2, w2 = connector_for(e2, col, a.to_side)
+    return i1, i2, w1 or w2
+  end
+  if colour then
+    local i1, i2, w = ids_for(colour)
+    if not (i1 and i2) then return nil, w end
+    if not wire_connector(e1, i1) then return nil, "the " .. e1.name .. " takes no " .. colour .. " wire" end
+    if not wire_connector(e2, i2) then return nil, "the " .. e2.name .. " takes no " .. colour .. " wire" end
+  end
+  local second = {}
+  function second.step()
+    if not (e1.valid and e2.valid) then return "it is gone" end
+    local done = {}
+    for _, col in pairs(colours) do
+      local i1, i2 = ids_for(col)
+      local c1, c2 = i1 and wire_connector(e1, i1), i2 and wire_connector(e2, i2)
+      if c1 and c2 then
+        if connect then
+          if c1.is_connected_to(c2) then
+            warn(string.format("the %s at %s and the %s at %s are already joined by a %s wire", e1.name, fmt(e1.position), e2.name, fmt(e2.position), col))
+            return true
+          end
+          local okc, r = pcall(c1.connect_to, c2, true, defines.wire_origin.player)
+          if not okc or not r then
+            local d = dist(e1.position, e2.position)
+            local r1 = col == "copper" and wire_reach(e1) or max_circuit_reach(e1)
+            local r2 = col == "copper" and wire_reach(e2) or max_circuit_reach(e2)
+            local reach = (r1 and r2) and math.min(r1, r2) or (r1 or r2)
+            if reach and d > reach then
+              return string.format("the wire doesn't stretch that far: the two are %.1f tiles apart, and a %s wire between a %s and a %s reaches %g tiles (put a pole between them)",
+                d, col, e1.name, e2.name, reach)
+            end
+            return "the game won't join them with a " .. col .. " wire"
+          end
+          if col == "copper" then inv().remove{name = "copper-cable", count = 1} end
+          done[#done + 1] = col
+        elseif c1.is_connected_to(c2) then
+          pcall(c1.disconnect_from, c2, defines.wire_origin.player)
+          if col == "copper" then
+            local put = inv().insert{name = "copper-cable", count = 1}
+            if put == 0 then p.surface.spill_item_stack{position = p.position, stack = {name = "copper-cable", count = 1}} end
+          end
+          done[#done + 1] = col
+        end
+      end
+    end
+    local what = string.format("the %s at %s%s and the %s at %s%s", e1.name, fmt(e1.position), a.from_side and (" (" .. a.from_side .. ")") or "",
+      e2.name, fmt(e2.position), a.to_side and (" (" .. a.to_side .. ")") or "")
+    if #done == 0 then
+      if connect then return "nothing was wired" end
+      warn("no wire joins " .. what .. "; nothing to cut")
+      return true
+    end
+    ok((connect and "wired " or "cut the " .. table.concat(done, " and ") .. " wire between ") .. what
+      .. (connect and (" with a " .. done[1] .. " wire" .. (done[1] == "copper" and " (it used 1 copper cable)" or "")) or ""))
+    return true
+  end
+  -- click the first one (in reach), then the second one (in reach)
+  return approach_then(e1, "reach", {step = function()
+    local T2 = approach_then(e2, "reach", second)
+    return {chain = T2}
+  end})
+end
+
+-- approach_then returns a task; a step that returns {chain = task} hands over to that task.
+local function chained(t)
+  local cur = t
+  return {step = function()
+    local r = cur.step()
+    if type(r) == "table" and r.chain then cur = r.chain; return nil end
+    return r
+  end}
+end
+
+ACT.wire = function(a) local t, why = wire_action(a, true) if not t then return nil, why end return chained(t) end
+ACT.unwire = function(a) local t, why = wire_action(a, false) if not t then return nil, why end return chained(t) end
+
+-- The entity's circuit wires (red/green), as its window would need to show circuit settings.
+local function has_circuit_wire(e)
+  for _, id in pairs({1, 2, 3, 4}) do
+    local okc, c = pcall(e.get_wire_connector, id, false)
+    if okc and c and c.connection_count and c.connection_count > 0 then
+      local okw, real = pcall(function() return id <= 2 or COMBINATOR[e.type] end)
+      if okw and real then return true end
+    end
+  end
+  return false
+end
+
+local function cond_text(c)
+  if not c or not c.first_signal then return "no condition" end
+  local rhs = c.second_signal and c.second_signal.name or tostring(c.constant or 0)
+  return c.first_signal.name .. " " .. (c.comparator or "<") .. " " .. rhs
+end
+
+-- Opens the window (in reach, it must open) then does `fn(e)`; fn returns true / a reason.
+local function in_window(a, fn)
+  local e, why = target_entity(a, "at")
+  if not e then return nil, why end
+  return approach_then(e, "reach", {step = function()
+    if not e.valid then return "it is gone" end
+    if not e.operable then return "the " .. e.name .. " doesn't open" end
+    return fn(e)
+  end})
+end
+
+ACT["set-condition"] = function(a)
+  local cond, why = make_condition(a.condition)
+  if a.condition ~= false and not cond then return nil, why end
+  return in_window(a, function(e)
+    local okb, cb = pcall(e.get_or_create_control_behavior)
+    if not okb or not cb then return "the " .. e.name .. "'s window has no circuit condition" end
+    local has = pcall(function() return cb.circuit_condition end)
+    if not has then return "the " .. e.name .. "'s window has no circuit condition" end
+    if not has_circuit_wire(e) then
+      return "the " .. e.name .. "'s window shows no circuit settings until a red or green wire is connected to it (\"wire\")"
+    end
+    if a.condition == false then
+      pcall(function() cb.circuit_enable_disable = false end)
+      ok("the " .. e.name .. " at " .. fmt(e.position) .. " no longer reads a condition")
+      return true
+    end
+    pcall(function() cb.circuit_enable_disable = true end)
+    local okc, err = pcall(function() cb.circuit_condition = cond end)
+    if not okc then return "the " .. e.name .. " won't take that condition (" .. tostring(err) .. ")" end
+    local now
+    pcall(function() now = cb.circuit_condition end)
+    local verb = ({lamp = "lights up", inserter = "works", ["transport-belt"] = "moves", pump = "pumps", ["offshore-pump"] = "pumps",
+      ["train-stop"] = "is open to trains", ["rail-signal"] = "shows red", ["rail-chain-signal"] = "shows red", ["mining-drill"] = "mines",
+      ["power-switch"] = "is on"})[e.type] or "works"
+    ok(string.format("the %s at %s now %s only when %s", e.name, fmt(e.position), verb, cond_text(now or cond)))
+    return true
+  end)
+end
+
+-- A constant combinator's signals: {"signals": [{"signal": "coal", "count": 50}, ...]}; "on": false switches it off.
+ACT["set-signals"] = function(a)
+  local list = {}
+  for i, s in pairs(a.signals or {}) do
+    local id = signal_id(s.signal)
+    if not id then return nil, "there is no signal called \"" .. tostring(s.signal) .. "\"" end
+    list[#list + 1] = {id = id, n = math.floor(tonumber(s.count) or 1)}
+  end
+  if not a.signals and a.on == nil then return nil, "set-signals needs \"signals\": [{\"signal\": NAME, \"count\": N}, ...] (or \"on\": true/false)" end
+  return in_window(a, function(e)
+    if e.type ~= "constant-combinator" then return "the " .. e.name .. " is not a constant combinator: it has no signals to set" end
+    local cb = e.get_or_create_control_behavior()
+    if a.on ~= nil then cb.enabled = a.on and true or false end
+    if a.signals then
+      for i = cb.sections_count, 2, -1 do pcall(cb.remove_section, i) end
+      local sec = cb.get_section(1) or cb.add_section()
+      for k = 1, math.max(#list, sec.filters_count or 0) do pcall(sec.clear_slot, k) end
+      for k, s in ipairs(list) do
+        local v = {type = s.id.type, name = s.id.name, quality = "normal"}
+        local okv = pcall(sec.set_slot, k, {value = v, min = s.n})
+        if not okv then
+          v.quality = nil
+          okv = pcall(sec.set_slot, k, {value = v, min = s.n})
+        end
+        if not okv then return "the " .. e.name .. " won't hold " .. s.id.name end
+      end
+    end
+    local parts = {}
+    for _, s in ipairs(list) do parts[#parts + 1] = s.n .. " " .. s.id.name end
+    ok(string.format("the %s at %s now sends %s%s", e.name, fmt(e.position), #parts > 0 and table.concat(parts, ", ") or "nothing",
+      cb.enabled and "" or " (it is switched off)"))
+    return true
+  end)
+end
+
+local ARITH_OPS = {["*"] = "*", ["/"] = "/", ["+"] = "+", ["-"] = "-", ["%"] = "%", ["^"] = "^", ["<<"] = "<<", [">>"] = ">>",
+  AND = "AND", OR = "OR", XOR = "XOR", ["and"] = "AND", ["or"] = "OR", ["xor"] = "XOR"}
+
+-- A decider combinator: {"conditions": [{"signal","op","value"|"signal2", "and": true}], "outputs": [{"signal", "copy_count": true | "value": N}]}
+-- An arithmetic combinator: {"left": SIGNAL or N, "op": "*", "right": SIGNAL or N, "output": SIGNAL}
+ACT["set-combinator"] = function(a)
+  return in_window(a, function(e)
+    local cb = e.get_or_create_control_behavior()
+    if e.type == "decider-combinator" then
+      local conds, outs = {}, {}
+      for i, c in ipairs(a.conditions or (a.condition and {a.condition}) or {}) do
+        local cond, why = make_condition(c)
+        if not cond then return why end
+        cond.compare_type = (i > 1 and c["and"]) and "and" or "or"
+        conds[#conds + 1] = cond
+      end
+      if #conds == 0 then return "a decider combinator needs \"conditions\": [{\"signal\": NAME, \"op\": \">\", \"value\": N}]" end
+      for _, o in ipairs(a.outputs or (a.output and {a.output}) or {}) do
+        local id = signal_id(type(o) == "table" and o.signal or o)
+        if not id then return "there is no signal called \"" .. tostring(type(o) == "table" and o.signal or o) .. "\"" end
+        local copy = type(o) == "table" and o.copy_count and true or false
+        outs[#outs + 1] = {signal = id, copy_count_from_input = copy, constant = (type(o) == "table" and tonumber(o.value)) or 1}
+      end
+      if #outs == 0 then return "a decider combinator needs \"outputs\": [{\"signal\": NAME, \"value\": 1}] (or \"copy_count\": true)" end
+      local okp, err = pcall(function() cb.parameters = {conditions = conds, outputs = outs} end)
+      if not okp then return "the decider combinator won't take that (" .. tostring(err) .. ")" end
+      local cs, os_ = {}, {}
+      for i, c in ipairs(conds) do cs[#cs + 1] = (i > 1 and (c.compare_type .. " ") or "") .. cond_text(c) end
+      for _, o in ipairs(outs) do os_[#os_ + 1] = o.signal.name .. (o.copy_count_from_input and " (its count on the input)" or (" = " .. o.constant)) end
+      ok(string.format("the decider combinator at %s now outputs %s when %s", fmt(e.position), table.concat(os_, ", "), table.concat(cs, " ")))
+      return true
+    elseif e.type == "arithmetic-combinator" then
+      local op = ARITH_OPS[a.op or "*"]
+      if not op then return "\"op\" is one of * / + - % ^ << >> AND OR XOR" end
+      local P_ = {operation = op}
+      for _, side in pairs({{"left", "first"}, {"right", "second"}}) do
+        local v = a[side[1]]
+        if type(v) == "number" then P_[side[2] .. "_constant"] = math.floor(v)
+        else
+          local id = signal_id(v)
+          if not id then return "\"" .. side[1] .. "\" is a signal or a number" end
+          P_[side[2] .. "_signal"] = id
+        end
+      end
+      local out = signal_id(a.output)
+      if not out then return "\"output\" is the signal it outputs" end
+      P_.output_signal = out
+      local okp, err = pcall(function() cb.parameters = P_ end)
+      if not okp then return "the arithmetic combinator won't take that (" .. tostring(err) .. ")" end
+      ok(string.format("the arithmetic combinator at %s now outputs %s = %s %s %s", fmt(e.position), out.name,
+        tostring(type(a.left) == "number" and a.left or (P_.first_signal and P_.first_signal.name)), op,
+        tostring(type(a.right) == "number" and a.right or (P_.second_signal and P_.second_signal.name))))
+      return true
+    end
+    return "the " .. e.name .. " is not a decider or arithmetic combinator (constant combinator: \"set-signals\")"
+  end)
+end
+
+---------------------------------------------------------------------------
+-- Trains
+---------------------------------------------------------------------------
+local ROLLING = {locomotive = true, ["cargo-wagon"] = true, ["fluid-wagon"] = true, ["artillery-wagon"] = true}
+local RAILS = {"straight-rail", "curved-rail-a", "curved-rail-b", "half-diagonal-rail", "legacy-straight-rail", "legacy-curved-rail"}
+-- The direction a rail runs along, as a unit vector (straight rails only).
+local function rail_axis(r)
+  if r.type ~= "straight-rail" then return nil end
+  local d = r.direction
+  local D = defines.direction
+  if d == D.north or d == D.south then return {x = 0, y = 1} end
+  if d == D.east or d == D.west then return {x = 1, y = 0} end
+  if d == D.northeast or d == D.southwest then return {x = 0.7071, y = -0.7071} end
+  if d == D.southeast or d == D.northwest then return {x = 0.7071, y = 0.7071} end
+end
+
+-- Signals and stops stand on the right-hand side of the way trains go: which way is that, for
+-- something at `pos` beside the rail `r`? (a compass name, or nil beside a curve)
+travel_dir = function(r, pos)
+  local ax = rail_axis(r)
+  if not ax then return nil end
+  local s = {x = pos.x - r.position.x, y = pos.y - r.position.y}
+  for _, t in pairs({ax, {x = -ax.x, y = -ax.y}}) do
+    -- the right-hand side of travel t (y grows to the south): (-t.y, t.x)
+    if s.x * (-t.y) + s.y * t.x > 0 then return compass(t.x, t.y) end
+  end
+end
+
+nearest_rail = function(s, pos, r)
+  local best, bd
+  for _, x in pairs(s.find_entities_filtered{position = pos, radius = r or 3, type = {"straight-rail", "curved-rail-a", "curved-rail-b", "half-diagonal-rail"}}) do
+    local d = dist(x.position, pos)
+    if not bd or d < bd then best, bd = x, d end
+  end
+  return best
+end
+
+-- Where something that sits on or beside the rails fits near `pos` (as the game's ghost snaps
+-- it): nearest first, with its direction.
+rail_spots = function(p, name, pos, radius, max)
+  local s = p.surface
+  local out, seen = {}, {}
+  for dx = -radius, radius, 0.5 do
+    for dy = -radius, radius, 0.5 do
+      local c = {x = pos.x + dx, y = pos.y + dy}
+      for dn, dv in pairs(DIR16) do
+        if s.can_place_entity{name = name, position = c, direction = dv, force = p.force, build_check_type = defines.build_check_type.manual} then
+          local k = string.format("%.1f,%.1f,%d", c.x, c.y, dv)
+          if not seen[k] then seen[k] = true; out[#out + 1] = {pos = c, dir = dn, d = dist(c, pos)} end
+        end
+      end
+    end
+  end
+  table.sort(out, function(x, y) return x.d < y.d end)
+  local res = {}
+  for _, o in ipairs(out) do
+    if #res >= (max or 3) then break end
+    local dup = false
+    for _, q in pairs(res) do if dist(q.pos, o.pos) < 0.6 then dup = true end end
+    if not dup then res[#res + 1] = o end
+  end
+  return res
+end
+
+spot_text = function(p, name, o)
+  local t = string.format("%s dir %s", fmt(o.pos), o.dir)
+  if name == "rail-signal" or name == "rail-chain-signal" or name == "train-stop" then
+    local r = nearest_rail(p.surface, o.pos)
+    local tv = r and travel_dir(r, o.pos)
+    if tv then t = t .. (name == "train-stop" and " (trains travelling " or " (for trains travelling ") .. tv .. ")" end
+  end
+  return t
+end
+
+local TRAIN_STATE = {}
+for k, v in pairs(defines.train_state) do TRAIN_STATE[v] = k end
+
+local function train_of(a)
+  local e, why = target_entity(a, "at")
+  if not e then return nil, why end
+  if not ROLLING[e.type] then return nil, "the " .. e.name .. " at " .. fmt(e.position) .. " is not a locomotive or a wagon" end
+  return e
+end
+
+local WAIT = {time = true, inactivity = true, full = true, empty = true, item_count = true, fluid_count = true, circuit = true,
+  passenger_present = true, passenger_not_present = true, robots_inactive = true, fuel_item_count_all = true}
+
+-- {"stops": [{"station": "A", "wait": [{"type": "full"}, {"type": "time", "seconds": 30, "and": true}]}]}
+ACT.schedule = function(a)
+  local recs = {}
+  for i, st in ipairs(a.stops or {}) do
+    if type(st) == "string" then st = {station = st} end
+    if not st.station then return nil, "each stop is {\"station\": NAME, \"wait\": [...]}" end
+    local conds = {}
+    for k, w in ipairs(st.wait or {}) do
+      if not WAIT[w.type or ""] then return nil, "a wait condition's type is time, inactivity, full, empty, item_count, fluid_count, circuit, passenger_present or passenger_not_present" end
+      local c = {type = w.type, compare_type = (k > 1 and w["and"]) and "and" or "or"}
+      if w.type == "time" or w.type == "inactivity" then c.ticks = math.floor((tonumber(w.seconds) or 5) * 60) end
+      if w.type == "item_count" or w.type == "fluid_count" or w.type == "circuit" then
+        local cond, why = make_condition(w)
+        if not cond then return nil, why end
+        c.condition = cond
+      end
+      conds[#conds + 1] = c
+    end
+    recs[#recs + 1] = {station = st.station, wait_conditions = conds}
+  end
+  if #recs == 0 then return nil, "schedule needs \"stops\": [{\"station\": NAME, \"wait\": [{\"type\": \"full\"}]}]" end
+  local e, why = train_of(a)
+  if not e then return nil, why end
+  return approach_then(e, "reach", {step = function()
+    if not e.valid then return "it is gone" end
+    if not e.operable then return "the " .. e.name .. " doesn't open" end
+    local tr = e.train
+    local oks, err = pcall(function() tr.schedule = {current = 1, records = recs} end)
+    if not oks then
+      oks, err = pcall(function()
+        local sc = tr.get_schedule()
+        sc.clear_records()
+        for _, r in ipairs(recs) do sc.add_record(r) end
+      end)
+    end
+    if not oks then return "the train won't take that schedule (" .. tostring(err) .. ")" end
+    local names = {}
+    for _, r in ipairs(recs) do names[#names + 1] = r.station end
+    ok("the train's schedule is now: " .. table.concat(names, " → ") .. (tr.manual_mode and " (it is in manual mode: \"auto\" sets it going)" or ""))
+    local missing = {}
+    for _, r in ipairs(recs) do
+      local okf, found = pcall(function() return #game.train_manager.get_train_stops{surface = e.surface, station_name = r.station} > 0 end)
+      if okf and not found then missing[#missing + 1] = r.station end
+    end
+    if #missing > 0 then warn("there is no train stop called " .. table.concat(missing, ", ") .. " (yet): the train will find no path to it") end
+    return true
+  end})
+end
+
+local function set_mode(a, manual)
+  local e, why = train_of(a)
+  if not e then return nil, why end
+  return approach_then(e, "reach", {step = function()
+    if not e.valid then return "it is gone" end
+    if not e.operable then return "the " .. e.name .. " doesn't open" end
+    local tr = e.train
+    if not manual and #tr.locomotives.front_movers + #tr.locomotives.back_movers == 0 then return "this train has no locomotive" end
+    tr.manual_mode = manual
+    ok(manual and "the train is in manual mode now" or "the train runs on its schedule now (automatic)")
+    return true
+  end})
+end
+ACT.auto = function(a) return set_mode(a, false) end
+ACT.manual = function(a) return set_mode(a, true) end
+
+-- Get on: walk up to it and press Enter (the game's enter-vehicle distance).
+ACT.ride = function(a)
+  local e, why = target_entity(a, "at")
+  if not e then return nil, why end
+  if not (ROLLING[e.type] or e.type == "car" or e.type == "spider-vehicle") then return nil, "the " .. e.name .. " is not something you can ride" end
+  return approach_then(e, "reach", {step = function()
+    local p = player()
+    if not e.valid then return "it is gone" end
+    local okd = pcall(function() if e.get_driver() == nil then e.set_driver(p.character) else e.set_passenger(p.character) end end)
+    if not okd or not p.vehicle then return "you can't get on the " .. e.name end
+    ok("you got on the " .. e.name .. " at " .. fmt(e.position))
+    return true
+  end})
+end
+
+ACT.leave = function()
+  local p = player()
+  if not p.vehicle then ok("you are not riding anything") return {step = function() return true end} end
+  local v = p.vehicle
+  p.driving = false
+  if p.vehicle then return nil, "you can't get off here" end
+  ok("you got off the " .. v.name .. "; you are at " .. fmt(p.position))
+  return {step = function() return true end}
+end
+
+-- Drive what you sit in as the driver (a train in manual mode): W/S and A/D held for some seconds.
+ACT.drive = function(a)
+  local p = player()
+  local v = p.vehicle
+  if not v then return nil, "you are not in a vehicle (\"ride\" first)" end
+  local okd, drv = pcall(v.get_driver)
+  if not okd or not drv or (drv ~= p.character and drv ~= p) then return nil, "you are a passenger: only the driver drives" end
+  if v.train and not v.train.manual_mode then return nil, "the train is running on its schedule: \"manual\" first" end
+  local secs = tonumber(a.seconds) or 5
+  local acc = a.dir == "reverse" and defines.riding.acceleration.reversing or (a.dir == "brake" and defines.riding.acceleration.braking or defines.riding.acceleration.accelerating)
+  local turn = a.turn == "left" and defines.riding.direction.left or (a.turn == "right" and defines.riding.direction.right or defines.riding.direction.straight)
+  local untl = game.tick + math.floor(secs * 60)
+  local from = v.position
+  return {step = function()
+    if not (v.valid and p.vehicle == v) then return "you are no longer in it" end
+    if game.tick >= untl then
+      p.riding_state = {acceleration = defines.riding.acceleration.nothing, direction = defines.riding.direction.straight}
+      ok(string.format("drove %g s: the %s went from %s to %s, now at %.0f km/h", secs, v.name, fmt(from), fmt(v.position), math.abs(v.speed) * 216))
+      return true
+    end
+    p.riding_state = {acceleration = acc, direction = turn}
+  end}
+end
+
+
+-- A train stop's name, as its window's title edits it.
+ACT.rename = function(a)
+  if type(a.name) ~= "string" or a.name == "" then return nil, "rename needs \"name\": TEXT" end
+  return in_window(a, function(e)
+    if e.type ~= "train-stop" then return "the " .. e.name .. " has no name to change" end
+    local old = e.backer_name
+    e.backer_name = a.name
+    ok(string.format("the train stop at %s is now called \"%s\" (it was \"%s\")", fmt(e.position), e.backer_name, old))
+    return true
+  end)
+end
+
+-- The rail planner dragged in a straight line, north-south or east-west: a straight rail every two
+-- tiles from "from" to "to", walking along, each from your inventory.
+ACT.rail = function(a)
+  if not (a.from and a.to) then return nil, "rail needs \"from\": [x, y] and \"to\": [x, y] (a straight line, north-south or east-west)" end
+  local A_, B_ = P(a.from), P(a.to)
+  local dx, dy = B_.x - A_.x, B_.y - A_.y
+  if math.abs(dx) > 0.01 and math.abs(dy) > 0.01 then return nil, "a rail line runs north-south or east-west (same x, or same y); lay bends piece by piece (\"build\" with \"piece\")" end
+  -- straight rails lie on the game's 2-tile grid (their middles on odd tiles' corners)
+  local function odd(v) return 2 * math.floor(v / 2) + 1 end
+  A_ = {x = odd(A_.x), y = odd(A_.y)}
+  B_ = {x = odd(B_.x), y = odd(B_.y)}
+  if math.abs(dx) > 0.01 then B_.y = A_.y else B_.x = A_.x end
+  dx, dy = B_.x - A_.x, B_.y - A_.y
+  local n = math.floor(math.max(math.abs(dx), math.abs(dy)) / 2 + 0.5) + 1
+  if count("rail") < n then return nil, string.format("that line takes %d rail; you have %d", n, count("rail")) end
+  local ux, uy = dx == 0 and 0 or dx / math.abs(dx), dy == 0 and 0 or dy / math.abs(dy)
+  local dirn = math.abs(dx) > 0.01 and "east" or "north"
+  local k, cur, first = 0, nil, #results
+  local laid, already = 0, 0
+  return {step = function()
+    while true do
+      if not cur then
+        if k >= n then
+          for i = #results, first + 1, -1 do table.remove(results, i) end
+          ok(string.format("laid %d straight rail from %s to %s%s", laid, fmt(A_), fmt(B_), already > 0 and string.format(" (%d were there already)", already) or ""))
+          return true
+        end
+        local at = {A_.x + ux * 2 * k, A_.y + uy * 2 * k}
+        k = k + 1
+        local here = player().surface.find_entities_filtered{position = {at[1], at[2]}, radius = 0.6, type = "straight-rail"}
+        if #here > 0 then already = already + 1
+        else
+          local t, why = ACT.build({item = "rail", at = at, dir = dirn})
+          if not t then return why end
+          cur = t
+        end
+      else
+        local r = cur.step()
+        if r == nil then return nil end
+        cur = nil
+        if r ~= true then
+          for i = #results, first + 1, -1 do table.remove(results, i) end
+          return string.format("%s (after laying %d rail)", r, laid)
+        end
+        laid = laid + 1
+      end
+    end
+  end}
+end
+
+---------------------------------------------------------------------------
+-- Research queue and the crafting queue: cancel, move to the front
+---------------------------------------------------------------------------
+ACT["cancel-research"] = function(a)
+  local f = player().force
+  local t = a.tech and f.technologies[a.tech]
+  if not t then return nil, "there is no technology called \"" .. tostring(a.tech) .. "\"" end
+  local q = queue_names(f)
+  local inq = false
+  for _, n in pairs(q) do if n == a.tech then inq = true end end
+  if not inq then return nil, a.tech .. " is not in the research queue" end
+  -- what needs it goes too (the research screen does the same)
+  local function needs(name, seen)
+    if name == a.tech then return true end
+    seen = seen or {}
+    if seen[name] then return false end
+    seen[name] = true
+    for pn in pairs(f.technologies[name].prerequisites) do if needs(pn, seen) then return true end end
+    return false
+  end
+  local keep, gone = {}, {}
+  for _, n in pairs(q) do if needs(n) then gone[#gone + 1] = n else keep[#keep + 1] = n end end
+  f.research_queue = keep
+  ok("removed from the research queue: " .. table.concat(gone, ", ") .. "; the queue is now: " .. (#keep > 0 and table.concat(keep, ", ") or "empty"))
+  return {step = function() return true end}
+end
+ACT["research-cancel"] = ACT["cancel-research"]
+
+ACT["cancel-craft"] = function(a)
+  local p = player()
+  local want = tonumber(a.count) or math.huge
+  local left = want
+  local done = 0
+  for _ = 1, 200 do
+    if left <= 0 then break end
+    local q = p.crafting_queue or {}
+    local pick
+    for i = #q, 1, -1 do
+      if not q[i].prerequisite and (not a.recipe or q[i].recipe == a.recipe) then pick = q[i] break end
+    end
+    if not pick then break end
+    local n = math.min(pick.count, left)
+    local okc = pcall(p.cancel_crafting, {index = pick.index, count = n})
+    if not okc then break end
+    left, done = left - n, done + n
+  end
+  if done == 0 then return nil, a.recipe and ("there is no " .. a.recipe .. " in your crafting queue") or "your crafting queue is empty" end
+  ok(string.format("cancelled %d %s from the crafting queue; the ingredients came back to you", done, a.recipe and ("× " .. a.recipe) or "crafts"))
+  return {step = function() return true end}
+end
+ACT["craft-cancel"] = ACT["cancel-craft"]
+
+---------------------------------------------------------------------------
 -- Events the player is told about
 ---------------------------------------------------------------------------
 -- Research the game finishes. A trigger technology (steel axe: "make 50 steel plates") finishes
@@ -1318,6 +2098,7 @@ local function lname(kind, name)
     local protos = kind == "item" and prototypes.item or kind == "entity" and prototypes.entity
       or kind == "recipe" and prototypes.recipe or kind == "technology" and prototypes.technology
       or kind == "fluid" and prototypes.fluid or kind == "tile" and prototypes.tile
+      or kind == "virtual-signal" and prototypes.virtual_signal
     local pr = protos and protos[name]
     names[key] = pr and pr.localised_name or name
   end
@@ -1500,7 +2281,7 @@ local function network_of(e)
   return n
 end
 
-local function wire_reach(e)
+wire_reach = function(e)
   local r
   pcall(function() r = e.prototype.get_max_wire_distance() end)
   if not r then pcall(function() r = e.prototype.max_wire_distance end) end
@@ -1535,6 +2316,166 @@ build_extra = function(e)
   end
 end
 
+
+-- The circuit network as the info box and the window show it: the wires (each with what is at
+-- its other end), the signals on each network, and what the entity does with them.
+local function sig_entry(sig, n)
+  local t = sig.type or "item"
+  local kind = t == "virtual" and "virtual-signal" or t
+  lname(kind, sig.name)
+  return {kind = kind, name = sig.name, count = n}
+end
+
+local function cond_entry(c)
+  if not (c and c.first_signal) then return nil end
+  local out = {first = sig_entry(c.first_signal), op = c.comparator or "<"}
+  if c.second_signal then out.second = sig_entry(c.second_signal) else out.constant = c.constant or 0 end
+  if c.compare_type then out.compare = c.compare_type end
+  return out
+end
+
+local CONN_NAME = {[1] = "red", [2] = "green", [3] = "red", [4] = "green"}
+local function circuit_detail(e)
+  local C = {wires = {}, networks = {}}
+  local combi = COMBINATOR[e.type]
+  for id = 1, combi and 4 or 2 do
+    local okc, c = pcall(e.get_wire_connector, id, false)
+    if okc and c then
+      local side = combi and (id <= 2 and "input" or "output") or nil
+      pcall(function()
+        for _, cn in pairs(c.connections) do
+          local o = cn.target.owner
+          if o and o.valid and o ~= e then
+            local tid = cn.target.wire_connector_id
+            lname("entity", o.name)
+            C.wires[#C.wires + 1] = {colour = CONN_NAME[id], side = side, to = o.name, at = rpos(o.position),
+              to_side = COMBINATOR[o.type] and (tid <= 2 and "input" or "output") or nil}
+          end
+        end
+      end)
+      local okn, net = pcall(e.get_circuit_network, id)
+      if okn and net then
+        local sigs = {}
+        for _, sg in pairs(net.signals or {}) do sigs[#sigs + 1] = sig_entry(sg.signal, sg.count) end
+        table.sort(sigs, function(x, y) return x.name < y.name end)
+        C.networks[#C.networks + 1] = {colour = CONN_NAME[id], side = side, id = net.network_id, signals = sigs}
+      end
+    end
+  end
+  local okb, cb = pcall(e.get_control_behavior)
+  if okb and cb then
+    pcall(function()
+      local en = true
+      pcall(function() en = cb.circuit_enable_disable end)
+      local c = cb.circuit_condition
+      if en and c then C.condition = cond_entry(c) end
+      if C.condition then pcall(function() C.condition.fulfilled = not cb.disabled end) end
+    end)
+    if e.type == "constant-combinator" then
+      pcall(function()
+        C.on = cb.enabled
+        C.sends = {}
+        for _, sec in pairs(cb.sections) do
+          if sec.active ~= false then
+            for _, f in pairs(sec.filters) do
+              if f.value and f.value.name then C.sends[#C.sends + 1] = sig_entry(f.value, f.min or 0) end
+            end
+          end
+        end
+      end)
+    elseif e.type == "decider-combinator" then
+      pcall(function()
+        local P_ = cb.parameters
+        C.decider = {conditions = {}, outputs = {}}
+        for _, c in pairs(P_.conditions or {}) do C.decider.conditions[#C.decider.conditions + 1] = cond_entry(c) end
+        for _, o in pairs(P_.outputs or {}) do
+          if o.signal and o.signal.name then
+            C.decider.outputs[#C.decider.outputs + 1] = {signal = sig_entry(o.signal), copy = o.copy_count_from_input, constant = o.constant or 1}
+          end
+        end
+      end)
+    elseif e.type == "arithmetic-combinator" then
+      pcall(function()
+        local P_ = cb.parameters
+        C.arith = {op = P_.operation,
+          left = P_.first_signal and P_.first_signal.name and sig_entry(P_.first_signal) or {constant = P_.first_constant or 0},
+          right = P_.second_signal and P_.second_signal.name and sig_entry(P_.second_signal) or {constant = P_.second_constant or 0},
+          output = P_.output_signal and P_.output_signal.name and sig_entry(P_.output_signal) or nil}
+      end)
+    end
+  end
+  if #C.wires == 0 and #C.networks == 0 and not C.sends and not C.decider and not C.arith then
+    -- something wires can join: say so (nothing joined yet)
+    local can = false
+    pcall(function() can = e.get_wire_connector(1, false) ~= nil or (max_circuit_reach(e) or 0) > 0 end)
+    if not can then return nil end
+  end
+  return C
+end
+
+-- What lies on a belt (both lanes), as the info box shows it.
+local function belt_items(e)
+  if e.type ~= "transport-belt" and e.type ~= "underground-belt" and e.type ~= "splitter" then return nil end
+  local out = {}
+  for i = 1, 2 do
+    local okl, line = pcall(e.get_transport_line, i)
+    if okl and line then
+      local lane = {}
+      for _, it in pairs(line.get_contents()) do lname("item", it.name); lane[#lane + 1] = {name = it.name, count = it.count} end
+      table.sort(lane, function(x, y) return x.name < y.name end)
+      out[i] = lane
+    end
+  end
+  return out
+end
+
+-- A train, as its window shows it: what it is doing, its schedule, cargo and fuel.
+local function train_detail(tr, p)
+  local T_ = {id = tr.id, state = TRAIN_STATE[tr.state], manual = tr.manual_mode, kmh = math.floor(math.abs(tr.speed) * 216 + 0.5), cars = {}}
+  for _, c in pairs(tr.carriages) do
+    lname("entity", c.name)
+    local car = {name = c.name, pos = rpos(c.position), facing = compass(math.sin(c.orientation * 2 * math.pi), -math.cos(c.orientation * 2 * math.pi))}
+    pcall(function()
+      local fi = c.get_fuel_inventory()
+      if fi then car.fuel = contents(fi) end
+    end)
+    if c.type == "cargo-wagon" then
+      pcall(function()
+        local ci = c.get_inventory(defines.inventory.cargo_wagon)
+        if ci then car.cargo = contents(ci) end
+      end)
+    end
+    if c.type == "fluid-wagon" then
+      pcall(function()
+        local f = c.get_fluid(1)
+        car.cargo = f and {{name = f.name, count = math.floor(f.amount)}} or {}
+      end)
+    end
+    pcall(function() local d = c.get_driver() if d and (d == p.character or d == p) then car.you = "driving" end end)
+    pcall(function() local d = c.get_passenger() if d and (d == p.character or d == p) then car.you = "a passenger" end end)
+    T_.cars[#T_.cars + 1] = car
+  end
+  pcall(function() if tr.station and tr.station.valid then T_.station = tr.station.backer_name end end)
+  pcall(function()
+    local sc = tr.schedule
+    if sc and sc.records then
+      T_.schedule = {current = sc.current, stops = {}}
+      for _, r in pairs(sc.records) do
+        local waits = {}
+        for _, w in pairs(r.wait_conditions or {}) do
+          local t = w.type
+          if w.ticks then t = t .. " " .. (w.ticks / 60) .. " s" end
+          if w.condition then t = t .. " " .. cond_text(w.condition) end
+          waits[#waits + 1] = (#waits > 0 and (w.compare_type or "or") .. " " or "") .. t
+        end
+        T_.schedule.stops[#T_.schedule.stops + 1] = (r.station or (r.rail and "a rail") or "?") .. (#waits > 0 and (" (wait: " .. table.concat(waits, " ") .. ")") or "")
+      end
+    end
+  end)
+  pcall(function() if tr.path_end_stop and tr.path_end_stop.valid then T_.going_to = tr.path_end_stop.backer_name end end)
+  return T_
+end
+
 local function entity_brief(e, p)
   lname("entity", e.name)
   local b = {name = e.name, pos = rpos(e.position), type = e.type}
@@ -1556,6 +2497,14 @@ local function entity_brief(e, p)
   b.hand = inserter_hand(e)
   if b.hand then b.dir = nil end -- its hand says which way it works
   b.drop = drill_drop(e)
+  if e.type == "train-stop" then b.label = e.backer_name end
+  if e.type == "rail-signal" or e.type == "rail-chain-signal" then
+    pcall(function() for k, v in pairs(defines.signal_state) do if v == e.signal_state then b.signal = k end end end)
+    pcall(function()
+      local r = nearest_rail(e.surface, e.position)
+      b.travel = r and travel_dir(r, e.position)
+    end)
+  end
   return b
 end
 
@@ -1612,6 +2561,11 @@ local function entity_detail(e, opened)
     d.wire_reach = wire_reach(e)
     pcall(function() d.supply = e.prototype.get_supply_area_distance() end)
   end
+  local okk, circ = pcall(circuit_detail, e)
+  if okk and circ then d.circuit = circ end
+  local okbi, bi = pcall(belt_items, e)
+  if okbi and bi then d.belt = bi end
+  if ROLLING[e.type] then pcall(function() d.train = train_detail(e.train, player()) end) end
   -- an assembling machine's window with no recipe chosen shows the recipes it can make
   if opened and e.type == "assembling-machine" and not d.recipe then
     pcall(function()
@@ -1714,8 +2668,9 @@ local function view(p)
   local s, pos = p.surface, p.position
   local area = {{pos.x - VIEW_W, pos.y - VIEW_H}, {pos.x + VIEW_W, pos.y + VIEW_H}}
   local V = {area = {rpos({x = area[1][1], y = area[1][2]}), rpos({x = area[2][1], y = area[2][2]})},
-    resources = {}, trees = nil, rocks = {}, things = {}, groups = {}, texts = {}}
+    resources = {}, trees = nil, rocks = {}, things = {}, groups = {}, texts = {}, trains = {}}
   local res, trees, by_name = {}, {n = 0}, {}
+  local seen_trains = {}
   for _, e in pairs(s.find_entities_filtered{area = area}) do
     if e.valid and e ~= p.character and not SKIP_TYPES[e.type] then
       local t = e.type
@@ -1737,6 +2692,13 @@ local function view(p)
         V.fish = (V.fish or 0) + 1
       elseif t == "item-entity" then
         V.items_on_ground = (V.items_on_ground or 0) + 1
+      elseif ROLLING[t] then
+        local tr = e.train
+        if tr and not seen_trains[tr.id] then
+          seen_trains[tr.id] = true
+          local okt, td = pcall(train_detail, tr, p)
+          if okt then V.trains[#V.trains + 1] = td end
+        end
       elseif t == "simple-entity" or t == "simple-entity-with-owner" and e.force.name == "neutral" then
         V.rocks[#V.rocks + 1] = {name = e.name, pos = rpos(e.position), d = dist(pos, e.position)}
         lname("entity", e.name)
@@ -2034,6 +2996,7 @@ local function observe()
   local O = {tick = game.tick, turn = T, turns = #turns, results = results, stopped = stopped, fps = fps, kit = payload.kit}
   O.player = {pos = rpos(p.position), surface = p.surface.name, reach = p.reach_distance,
     resource_reach = p.resource_reach_distance, health = p.character and math.floor(p.character.health) or nil}
+  if p.vehicle then O.player.riding = p.vehicle.name; lname("entity", p.vehicle.name) end
   O.inventory = contents(inv())
   local okc, cs = pcall(function() return p.cursor_stack end)
   if okc and cs and cs.valid_for_read then O.cursor = {name = cs.name, count = cs.count}; lname("item", cs.name) end
@@ -2080,7 +3043,7 @@ local function observe()
   O.arrow = guide_arrow(p)
   O.tags = {}
   for _, t in pairs(p.force.find_chart_tags(p.surface)) do
-    O.tags[#O.tags + 1] = {pos = rpos(t.position), text = t.text, icon = t.icon and (t.icon.type .. "/" .. t.icon.name) or nil,
+    O.tags[#O.tags + 1] = {pos = rpos(t.position), text = t.text, icon = t.icon and ((t.icon.type or "item") .. "/" .. t.icon.name) or nil,
       distance = math.floor(dist(p.position, t.position)), compass = compass(t.position.x - p.position.x, t.position.y - p.position.y)}
   end
   O.alerts = {}
@@ -2117,6 +3080,8 @@ local function begin_turn()
   turn_start = game.tick
   final = T >= #turns
   if final then
+    -- the log from here on is this turn's (play.py reports only the errors after this line)
+    log("TOC-BLIND final turn begins")
     -- only the last turn is shown: remember what the player had already seen before it
     local p = player()
     local okh, heard = pcall(remote.call, "toc_blind_play", "heard_since", p.index, 0)
@@ -2211,6 +3176,14 @@ local KITS = {
       ["burner-inserter"] = 2, ["iron-chest"] = 2, coal = 150, ["stone-furnace"] = 2, ["iron-plate"] = 100, ["copper-plate"] = 50},
     research = {"steam-power", "electronics", "automation", "steel-processing", "logistic-science-pack", "engine", "fluid-handling"},
   },
+}
+KITS["circuits-and-trains"] = {
+  items = {["small-electric-pole"] = 20, ["medium-electric-pole"] = 10, ["copper-cable"] = 20, ["constant-combinator"] = 2,
+    ["decider-combinator"] = 2, ["arithmetic-combinator"] = 2, ["small-lamp"] = 4, inserter = 4, ["iron-chest"] = 2, coal = 200,
+    rail = 100, ["train-stop"] = 2, ["rail-signal"] = 4, ["rail-chain-signal"] = 2, locomotive = 2, ["cargo-wagon"] = 1,
+    ["steam-engine"] = 1, boiler = 1, ["offshore-pump"] = 1, pipe = 20, ["iron-plate"] = 50},
+  research = {"steam-power", "electronics", "automation", "logistics", "circuit-network", "lamp", "railway",
+    "automated-rail-transportation", "rail-signals", "electric-energy-distribution-1"},
 }
 give_kit = function(name)
   local k = KITS[name]

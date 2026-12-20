@@ -1,0 +1,12 @@
+Map pins (chart tags) of the player force, v0.9.8, act1 scenario after the incline wakes (/toc-wake equivalent):
+goal grindle:
+  at [-970, -236] icon -/rail
+  at [338, -38] icon -/rail
+  at [468, -62] icon -/rail
+  at [690, -24] icon virtual/signal-check
+
+goal coal:
+  at [480, 60] icon -/stone
+  at [550, 190] icon -/coal
+  at [690, -24] icon virtual/signal-check
+  at [820, 250] icon -/iron-ore

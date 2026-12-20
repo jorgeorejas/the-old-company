@@ -54,6 +54,13 @@ Tras la tercera ronda de partidas a ciegas: los dos jugadores llegaron a Grindle
 
 Código: `scripts/act2/village.lua`; textos: `locale/*/act2.cfg`, sección `[toc-village]`.
 
+### Tras la cuarta ronda (apuesta, 17 dic 2026, Claude, v0.9.8)
+
+- **Lo que le falta, al momento:** el almacén y el tablón de pedidos se vuelven a leer al meter o sacar mercancía (también con Ctrl+clic), al cerrar el almacén y al pasar el ratón por encima; antes, hasta el segundo siguiente, y los dos jugadores vieron «900 short» justo después de llenarlo.
+- **Almacén vacío:** si el almacén de un pueblo lleva 5 min sin una mercancía que ya recibía (que ha usado alguna vez), una nota en el chat lo dice una vez, con una alerta en el almacén, hasta que vuelva a haber («Grindle Row's goods shed has had no Coal for 5 minutes.»). Ajuste «Reminders» ([prototipo.md](prototipo.md)).
+- **El tren como camino:** la primera meta del acto II dice que los pueblos quedan lejos y que una línea de tren desde el lado de Ermita hasta sus apeaderos es la manera de abastecerlos, por la vieja explanación marcada en el mapa. A pie, los dos jugadores acabaron acarreando miles de unidades 1.500 casillas en cada sentido.
+- **El tablón de obras en el mapa:** cuando los pueblos tienen la Confianza del puente de Emsbach, el tablón se marca en el mapa hasta que el puente está rehecho. El veterano oyó «el tablón de la Compañía junto al canal» y no había nada en el mapa.
+
 ## Pendiente
 
 - La manía de Saint Orrin, Marrow Bank y Ebbwater.

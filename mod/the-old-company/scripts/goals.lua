@@ -1,6 +1,7 @@
 -- Act goals (apuesta, 17 Dec 2026, Claude, after round-3 blind playtests found act II "almost
--- unplayable blind"; slice 2 of the build order in docs/prototipo.md). When the start guide is
--- over, a window of its own leads through act II one goal at a time, with the guide's arrow and
+-- unplayable blind"; slice 2 of the build order in docs/prototipo.md). When the incline wakes
+-- (since 0.9.8; it waited for the start guide's end note before), a window of its own, in the
+-- guide's place, leads through act II one goal at a time, with the guide's arrow and
 -- map pin and a live progress line (stage, what the goods shed is short of, Trust). A goal
 -- already done is skipped; the window closes a minute after the last one. It never names the
 -- piece a ruin is missing. Words: locale/*/goals.cfg, section [toc-goals]. Off with the
@@ -8,6 +9,7 @@
 -- the goals.
 local lib = require("scripts.lib")
 local L = require("layout-act2")
+local L1 = require("layout")
 local G = require("scripts.guide")
 local village = require("scripts.act2.village")
 local works = require("scripts.act2.works")
@@ -65,16 +67,43 @@ local function grow_need(stage)
   return gr and gr.used or 0
 end
 
+-- Pins with an icon (apuesta, 17 Dec 2026, Claude, after the round-4 blind playtests):
+-- the old line from Ermita Halt across the causeway marked with rails, as the way to lay a
+-- railway to the villages; Cwm Doran's coal, stone and iron for Grindle Row's coal and bricks.
+local RAIL = {type = "item", name = "rail"}
+local function old_line_pins()
+  local c = L1.causeway
+  return {
+    {x = L1.halt.x, y = L1.halt.y, icon = RAIL},
+    {x = c.from.x, y = c.from.y, icon = RAIL},
+    {x = c.to.x, y = c.to.y, icon = RAIL},
+  }
+end
+local function doran_pins(names)
+  return function()
+    local out = {}
+    for _, r in ipairs(L.resources) do
+      for _, n in ipairs(names) do
+        if r.name == n then out[#out + 1] = {x = r.x, y = r.y, icon = {type = "item", name = n}} end
+      end
+    end
+    return out
+  end
+end
+
 -- Each goal: id (locale key), text parameters, where it points, research it lists and ticks
 -- off, live progress lines and when it is done.
 GO.GOALS = {
   -- trains are the way over this distance once Railway is back (the incline gave it)
   {id = "grindle", params = function() return {{"technology-name.railway"}} end, target = function() return shed(GRINDLE) end, reveal = {"grindle"},
+   pins = old_line_pins,
    done = function() local v = vstate(GRINDLE.id) return v.first_seen ~= nil or v.first_delivery ~= nil end},
   {id = "coal", params = function() return {grow_need(1)} end, target = function() return shed(GRINDLE) end,
+   pins = doran_pins({"coal", "stone", "iron-ore"}),
    lines = function() return village_lines(GRINDLE) end,
    done = function() return vstate(GRINDLE.id).stage >= 2 end},
   {id = "bricks", params = function() return {grow_need(2)} end, target = function() return shed(GRINDLE) end,
+   pins = doran_pins({"coal", "stone"}),
    techs = {"toc-company-bakery"},
    lines = function() return village_lines(GRINDLE) end,
    done = function() return vstate(GRINDLE.id).stage >= 3 end},
@@ -123,7 +152,13 @@ end
 local function frame(player)
   local screen = player.gui.screen
   local f = screen.toc_goals
-  if f and f.valid then return f end
+  local at
+  if f and f.valid then
+    if f.inner and f.inner.news then return f end
+    -- a window from before v0.9.8's news line: rebuild it where it was
+    at = f.location
+    f.destroy()
+  end
   f = lib.add_el(screen, {type = "frame", name = "toc_goals", direction = "vertical"})
   local head = lib.add_el(f, {type = "flow", name = "head", direction = "horizontal"})
   lib.add_el(head, {type = "label", name = "title", caption = {"toc-goals.title"}, style = "frame_title"})
@@ -136,6 +171,13 @@ local function frame(player)
   end)
   lib.add_el(head, {type = "label", name = "count", caption = ""})
   local inner = lib.add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
+  -- what the incline gave back, for a while after it wakes (the start guide closes then)
+  local news = lib.add_el(inner, {type = "label", name = "news", caption = ""})
+  G.style_text(news, {0.55, 0.9, 0.45})
+  pcall(function()
+    news.style.bottom_margin = 6
+    news.visible = false
+  end)
   local body = lib.add_el(inner, {type = "label", name = "body", caption = ""})
   local lines = lib.add_el(inner, {type = "label", name = "lines", caption = ""})
   local list = lib.add_el(inner, {type = "label", name = "list", caption = ""})
@@ -152,6 +194,7 @@ local function frame(player)
     head.count.style.top_margin = 2
   end)
   pcall(function()
+    if at then f.location = at return end
     local scale = player.display_scale
     -- where the start guide stands, right of the radio (at 440 the radio's Map and close
     -- buttons went under it at a small UI scale)
@@ -168,6 +211,9 @@ end
 
 local function show(player, P, idx)
   local f = frame(player)
+  local news = G.news and G.news()
+  f.inner.news.visible = news ~= nil
+  if news then f.inner.news.caption = news end
   local goal = GO.GOALS[idx]
   if not goal then
     f.inner.body.caption = {"toc-goals.end"}
@@ -206,9 +252,10 @@ function GO.current()
   end
 end
 
--- Act II has begun for the goals: the incline is awake and the start guide has had its say.
+-- Act II has begun for the goals: the incline is awake. Until 0.9.7 the goals also waited for
+-- the start guide's end note (a minute); now they open at once and the guide closes for them.
 function GO.active()
-  return lib.is_awake("incline") and G.finished()
+  return lib.is_awake("incline")
 end
 
 -- Once a second from control.lua.

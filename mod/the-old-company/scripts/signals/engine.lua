@@ -29,10 +29,20 @@ local RAIL_TYPES = {"straight-rail", "half-diagonal-rail", "curved-rail-a", "cur
 local PAUSE_AFTER_FAIL = 8 * 60
 local PAUSE_AFTER_CHANGE = 4 * 60
 local NEAR = 140          -- tiles: tests run only while a player is this close
+local FAR = NEAR + 40     -- a test under way stops quietly once nobody is this close
 local STALL_TICKS = 4 * 60
 local POLL = 10           -- ticks between train checks while a test runs
 
 local SPECS = {}          -- id -> spec (code, not saved)
+
+-- A failed test run is the puzzle's normal answer, not an error: the engine writes its own
+-- lines to the log only when a host asks for it (the debug scenarios, the signal yard tests),
+-- or when storage.sig.debug is set (apuesta, 17 Dec 2026, Claude: the round-4 blind playtests
+-- saw every failed run of Hollow Cross reported to them as a game error).
+M.debug = false
+local function dlog(text)
+  if M.debug or (storage.sig and storage.sig.debug) then log(text) end
+end
 
 ---------------------------------------------------------------------------
 -- small helpers
@@ -110,7 +120,7 @@ local function make_ctx(surface, R)
     for k, v in pairs(opts.extra or {}) do args[k] = v end
     local ok, e = pcall(surface.create_entity, args)
     if not (ok and e) then
-      log(("[toc signals] %s: could not place %s at %s,%s dir %s (%s)"):format(R.id, name, x, y, tostring(dir), tostring(e)))
+      dlog(("[toc signals] %s: could not place %s at %s,%s dir %s (%s)"):format(R.id, name, x, y, tostring(dir), tostring(e)))
       R.build_errors = (R.build_errors or 0) + 1
       return nil
     end
@@ -194,6 +204,62 @@ local function count_signals(R)
   return n
 end
 
+-- Words for the box's hover: a train as the ruin shows it ("Company train 3 (northbound
+-- main)") and the nearest named place of the ruin (spec.places, relative to the origin).
+local function route_name(R, route)
+  return {"toc-sig-route." .. R.id .. "-" .. tostring(route)}
+end
+
+local function train_words(R, T)
+  return {"toc-sig.train", T.index, route_name(R, T.route)}
+end
+
+local function place_words(R, where)
+  local spec = SPECS[R.id]
+  if not (where and spec and spec.places) then return {"toc-sig.place-line"} end
+  local best, bd
+  for _, pl in ipairs(spec.places) do
+    local dx, dy = where.x - (R.ox + pl[1]), where.y - (R.oy + pl[2])
+    local d = dx * dx + dy * dy
+    if not bd or d < bd then best, bd = pl, d end
+  end
+  if not best then return {"toc-sig.place-line"} end
+  return {"toc-sig-place." .. R.id .. "-" .. best[3]}
+end
+
+-- What the box says on hover (apuesta, 17 Dec 2026, Claude: in the round-4 playtests the box
+-- only said that signals take levers, and a player solved Hollow Cross without knowing why).
+-- What is happening now, the last failed test in a player's words (which trains, and where),
+-- and the levers in use. It says what went wrong, never which signal to place.
+local function update_hover(R, used)
+  local box = R.box
+  if not (box and box.valid) then return end
+  local now
+  local diode = defines.entity_status_diode
+  local d = diode.yellow
+  if R.state == "awake" then
+    now, d = {"toc-sig.awake"}, diode.green
+  elseif R.run and not R.run.failed then
+    now = {"toc-sig.hover-testing", R.run.done, R.run.total}
+  elseif R.status and R.status[1] == "toc-sig.changed" then
+    now = {"toc-sig.changed"}
+  elseif not R.report then
+    now = {"toc-sig.hover-idle"}
+  end
+  local parts = {""}
+  if now then parts[#parts + 1] = now end
+  if R.state ~= "awake" then
+    if R.report then
+      if now then parts[#parts + 1] = " " end
+      parts[#parts + 1] = R.report
+      d = diode.red
+    end
+    parts[#parts + 1] = " "
+    parts[#parts + 1] = {"toc-sig.hover-levers", math.min(used, R.levers), R.levers}
+  end
+  lib.set(box, "custom_status", {diode = d, label = parts})
+end
+
 local function refresh_box(R)
   for _, r in pairs(R.box_renders or {}) do undraw(r) end
   R.box_renders = {}
@@ -220,6 +286,7 @@ local function refresh_box(R)
   local status = R.status or {"toc-sig.idle"}
   add(draw("draw_text", {text = status, surface = s, target = abs(R, bx, by + 2.4),
     color = R.status_color or {0.75, 0.75, 0.7}, scale = 1.1, alignment = "center"}))
+  update_hover(R, used)
 end
 
 local function set_status(R, text, color)
@@ -238,7 +305,7 @@ function M.place(surface, spec, origin)
   -- Rails sit on a 2-tile grid: an odd origin would shift every rail by one
   -- tile but not the signals, spawns and solution, which then miss the track.
   if origin.x % 2 ~= 0 or origin.y % 2 ~= 0 then
-    log(("[toc signals] %s: origin %s,%s is not even; using %s,%s"):format(spec.id, origin.x, origin.y,
+    dlog(("[toc signals] %s: origin %s,%s is not even; using %s,%s"):format(spec.id, origin.x, origin.y,
       origin.x - origin.x % 2, origin.y - origin.y % 2))
     origin = {x = origin.x - origin.x % 2, y = origin.y - origin.y % 2}
   end
@@ -313,7 +380,7 @@ local function build_schedule(R, route)
       end
       records[#records + 1] = rec
     else
-      log(("[toc signals] %s route %s: no rail at %s,%s"):format(R.id, route.name, stop.x, stop.y))
+      dlog(("[toc signals] %s route %s: no rail at %s,%s"):format(R.id, route.name, stop.x, stop.y))
     end
   end
   return records
@@ -326,7 +393,7 @@ local function spawn(R, route, index, name)
   local loco = s.create_entity{name = GHOST_LOCO, position = p, direction = route.dir, force = "player",
     raise_built = false}
   if not loco then
-    log(("[toc signals] %s: ghost locomotive failed at %s,%s"):format(R.id, p.x, p.y))
+    dlog(("[toc signals] %s: ghost locomotive failed at %s,%s"):format(R.id, p.x, p.y))
     return nil
   end
   local stock = {loco}
@@ -344,7 +411,7 @@ local function spawn(R, route, index, name)
   local records = build_schedule(R, route)
   pcall(function() train.schedule = {current = 1, records = records} end)
   set(train, "manual_mode", false)
-  local tag = draw("draw_text", {text = {"toc-sig.ghost-tag", index}, surface = s, target = {entity = loco, offset = {0, -2.5}},
+  local tag = draw("draw_text", {text = {"toc-sig.ghost-tag", index, route_name(R, name)}, surface = s, target = {entity = loco, offset = {0, -2.5}},
     color = {0.75, 0.85, 0.95, 0.8}, scale = 1, alignment = "center"})
   return {id = train.id, train = train, loco = loco, stock = stock, route = name, index = index,
     born = game.tick, wait = 0, stall = 0, done = false, tag = tag,
@@ -383,8 +450,50 @@ local function clear_run(R)
   R.run = nil
 end
 
+-- The trains nearest a spot (any of their stock), nearest first, up to n of them within 20 tiles.
+local function trains_near(run, where, n)
+  local list = {}
+  for _, T in pairs(run.trains) do
+    local best
+    for _, e in pairs(T.stock or {}) do
+      if e.valid then
+        local dx, dy = e.position.x - where.x, e.position.y - where.y
+        local d = dx * dx + dy * dy
+        if not best or d < best then best = d end
+      end
+    end
+    if best and best <= 400 then list[#list + 1] = {T = T, d = best} end
+  end
+  table.sort(list, function(a, b) if a.d ~= b.d then return a.d < b.d end return a.T.index < b.T.index end)
+  local out = {}
+  for i = 1, math.min(n, #list) do out[i] = list[i].T end
+  return out
+end
+
+-- The last failed test in a player's words, kept for the box's hover.
+-- who: the train(s) at fault (collision: the two that met); entering: a train kept outside.
+local function report(R, reason, where, who, entering)
+  local place = place_words(R, where)
+  local limit = R.run and R.run.fail_limit or SPECS[R.id].limit_s
+  local first = who and who[1]
+  local t1 = first and (first.route and first.index) and train_words(R, first) or {"toc-sig.a-train"}
+  local text
+  if reason == "collision" then
+    local second = who and who[2]
+    local t2 = second and train_words(R, second) or {"toc-sig.another-train"}
+    text = {"toc-sig.report-collision", t1, t2, place}
+  elseif reason == "wait" and entering then
+    text = {"toc-sig.report-enter", t1, limit or 0, place}
+  elseif reason == "wait" then
+    text = {"toc-sig.report-wait", t1, limit or 0, place}
+  else
+    text = {"toc-sig.report-jam", t1, place}
+  end
+  R.report = {"toc-sig.report", R.run and R.run.run_no or R.runs, text}
+end
+
 -- Failing: the ghosts stop, blink and fade (cleared a few seconds later).
-local function fail(R, reason, where)
+local function fail(R, reason, where, who, entering)
   local run = R.run
   if not run or run.failed then return end
   run.failed = reason
@@ -396,10 +505,12 @@ local function fail(R, reason, where)
         T.loco.position.x - R.ox, T.loco.position.y - R.oy, tostring(T.train.valid and T.train.state), T.train.valid and T.train.speed or 0)
     end
   end
-  log(("[toc signals] %s run %d failed: %s at %s, %d s in; trains: %s"):format(R.id, run.run_no, reason,
+  dlog(("[toc signals] %s run %d failed: %s at %s, %d s in; trains: %s"):format(R.id, run.run_no, reason,
     where and ("%.0f,%.0f"):format(where.x - R.ox, where.y - R.oy) or "?", math.floor((game.tick - run.start) / 60),
     table.concat(lines, "; ")))
   R.fails = R.fails + 1
+  if where and not who and reason == "collision" then who = trains_near(run, where, 2) end
+  report(R, reason, where, who, entering)
   local s = surface_of(R)
   run.fx = run.fx or {}
   for _, T in pairs(run.trains) do
@@ -435,6 +546,7 @@ local function finish(R)
   clear_run(R)
   R.state = "awake"
   R.awake_tick = game.tick
+  R.report = nil
   -- free the Company's track: signals no longer need levers
   set_status(R, {"toc-sig.awake"}, {0.6, 0.95, 0.6})
   local ctx = make_ctx(surface_of(R), R)
@@ -487,7 +599,7 @@ local function step_run(R)
       local lim = route_limit(spec, q.route)
       if lim and game.tick - q.since > lim * 60 then
         run.fail_limit = lim
-        fail(R, "wait", abs(R, route.spawn.x, route.spawn.y))
+        fail(R, "wait", abs(R, route.spawn.x, route.spawn.y), {{index = q.index, route = q.route}}, true)
         return
       end
     end
@@ -516,18 +628,21 @@ local function step_run(R)
         local lim = route_limit(spec, T.route)
         if lim and T.wait > lim * 60 then
           run.fail_limit = lim
-          fail(R, "wait", pos)
+          fail(R, "wait", pos, {T})
           return
         end
         if spec.jam_s and T.wait > spec.jam_s * 60 then
-          fail(R, "jam", pos)
+          fail(R, "jam", pos, {T})
           return
         end
         -- physically blocked while it has a path: it ran into something
         if st == defines.train_state.on_the_path and math.abs(train.speed) < 0.001 and game.tick - T.born > 120 then
           T.stall = T.stall + POLL
           if T.stall > STALL_TICKS then
-            fail(R, "collision", pos)
+            local others = trains_near(run, pos, 3)
+            local who = {T}
+            for _, o in ipairs(others) do if o ~= T and #who < 2 then who[#who + 1] = o end end
+            fail(R, "collision", pos, who)
             return
           end
         else
@@ -550,7 +665,12 @@ function M.on_tick()
   for _, id in ipairs(st.order) do
     local R = st.ruins[id]
     if R and R.state ~= "awake" and SPECS[id] then
-      if R.run then
+      if R.run and not (st.always_run or players_near(R, FAR)) then
+        -- everyone has walked away: the test stops quietly and starts again when someone is back
+        clear_run(R)
+        R.next_run_tick = game.tick + PAUSE_AFTER_CHANGE
+        set_status(R, {"toc-sig.idle"})
+      elseif R.run then
         step_run(R)
       elseif game.tick >= R.next_run_tick and (st.always_run or players_near(R, NEAR)) then
         start_run(R)

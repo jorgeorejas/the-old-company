@@ -70,6 +70,9 @@ stops after 10 minutes of game time.
   {"do": "craft", "recipe": "stone-furnace", "count": 2}      queue a hand craft (it takes time;
        crafting goes on while you do other things). Add "wait": true to wait until these are done
        (the queue is crafted in order, so whatever you queued before them comes first).
+  {"do": "cancel-craft", "recipe": "iron-gear-wheel", "count": 10}   take crafts out of your
+       queue, the last ones first (no recipe: everything; no count: all of that recipe); the
+       ingredients come back to you.
   {"do": "build", "item": "stone-furnace", "at": [x, y], "dir": "north"}   walk up and build from
        your hand (stepping aside first if you stand on the spot). dir: north (default), east,
        south, west. An offshore pump's dir is the side the water is on: the screen lists the
@@ -83,6 +86,16 @@ stops after 10 minutes of game time.
        and its network; its info box lists its wires, and anything electric says which network
        it is on and whether power flows in it. A pump's dir is the way it pumps: it lets fluid
        out on that side.
+       Rails: "item": "rail" lays a straight rail (dir north = a north-south rail, east = east-west,
+       northeast / southeast = diagonal); add "piece": "curved-rail-a" | "curved-rail-b" |
+       "half-diagonal-rail" (and a dir) to lay a bend piece by piece (3, 3 and 2 rail). A
+       locomotive or a wagon goes on the rails (dir: the way it faces). A rail signal, chain signal
+       or train stop stands beside a rail, on the right-hand side of the way the trains it is for
+       travel: its "dir" is that way of travel (dir north beside a north-south rail = on its east
+       side); leave dir out and the game turns it to the side you put it on, and the build says
+       which way of travel it is for. If it doesn't fit you are told where it does.
+  {"do": "rail", "from": [x, y], "to": [x, y]}  drag the rail planner in a straight line
+       (north-south or east-west): a straight rail every 2 tiles, walking along.
   {"do": "rotate", "at": [x, y]}               turn a building (add "reverse": true for the other way)
   {"do": "insert", "item": "coal", "count": 5, "into": [x, y]}  put items into a building by hand
        (into the slot the game picks; or say "slot": "fuel" | "input"). No count: all you have.
@@ -99,7 +112,7 @@ stops after 10 minutes of game time.
   {"do": "open", "at": [x, y]}                 open a building's window (you then see what is in it:
        a machine's recipe, what goes in and out, how far it is, its slots; a pipe, boiler, engine
        or pump's fluid and its connection points: the tile each one joins, and what is joined
-       there or "NOT CONNECTED")
+       there or "NOT CONNECTED"). Something with no window shows its info box instead.
   {"do": "hover", "at": [x, y]}                point the mouse at something on the screen: you see
        its info box (name, state, recipe with what goes in and what comes out, contents, fluid
        and connection points, where an inserter takes from and drops into). The
@@ -107,11 +120,53 @@ stops after 10 minutes of game time.
   {"do": "close"}                              close the open window, and the mod's windows (radio,
        map) as their "x" would
   {"do": "research", "tech": "automation"}     choose research: it goes at the end of the research
-       queue (labs with science packs work on the first). Nothing else adds to the queue; the
-       screen shows it every turn. Technologies "done by itself" (steel axe: make 50 steel plates)
-       need no labs and finish when you do what they ask, whatever the labs are on.
+       queue (labs with science packs work on the first), with whatever it needs that isn't
+       researched or queued yet going in before it, as the research screen does. Add "front": true
+       to put it (or move it, if it is queued already) at the front of the queue. Nothing else adds
+       to the queue; the screen shows it every turn. Technologies "done by itself" (steel axe:
+       make 50 steel plates) need no labs and finish when you do what they ask, whatever the labs
+       are on.
+  {"do": "cancel-research", "tech": "lamp"}    take it out of the queue (and what needs it)
   {"do": "click", "button": "NAME"}            click a button on the screen, by the name shown
        as (button: NAME) in the observation. Add "right": true for a right click.
+
+  Circuit network (red and green wires come with the circuit network research; they cost nothing):
+  {"do": "wire", "from": [x, y], "to": [x, y], "color": "red"}   join two things with a wire, as
+       with the wire in your hand: you walk up to (within reach of) the first, then the second. The
+       wire only stretches so far (each thing's wire reach; put a pole in between). "color": red,
+       green, or copper (a copper cable between two electric poles: it uses 1 copper cable). A
+       decider or arithmetic combinator has an input side and an output side: add "from_side" /
+       "to_side": "input" or "output". {"do": "unwire", ...} cuts it (no color: every wire there).
+       Hovering shows every wire (what is at its other end) and the signals on each network.
+  {"do": "set-condition", "at": [x, y], "condition": {"signal": "coal", "op": ">", "value": 100}}
+       what its window lets you set once a red or green wire is connected to it: an inserter,
+       belt, pump, lamp, train stop, rail signal, mining drill... works (is lit, is open...) only
+       while the condition holds. op: > < = >= <= !=; "signal2": NAME instead of a value compares
+       two signals; signals are items, fluids or virtual signals (signal-A, or just A).
+       "condition": false stops it reading one.
+  {"do": "set-signals", "at": [x, y], "signals": [{"signal": "coal", "count": 50}]}   what a
+       constant combinator sends ("on": false switches it off).
+  {"do": "set-combinator", "at": [x, y], "conditions": [{"signal": "coal", "op": ">", "value": 50}],
+       "outputs": [{"signal": "signal-A", "value": 1}]}   a decider combinator (an output can
+       take "copy_count": true: the count on its input; a second condition with "and": true must
+       hold too). An arithmetic combinator: "left": SIGNAL or N, "op": "*", "right": SIGNAL or N,
+       "output": SIGNAL.
+
+  Trains:
+  {"do": "rename", "at": [x, y], "name": "Coal pickup"}   name a train stop
+  {"do": "schedule", "at": [x, y], "stops": [{"station": "A", "wait": [{"type": "full"}]},
+       {"station": "B", "wait": [{"type": "time", "seconds": 30}]}]}   a train's schedule, in its
+       locomotive's window (in reach). Wait types: time and inactivity ("seconds"), full, empty,
+       item_count / fluid_count / circuit (with "signal", "op", "value"), passenger_present,
+       passenger_not_present; "and": true joins a condition to the one before it.
+  {"do": "auto", "at": [x, y]} / {"do": "manual", "at": [x, y]}   set the train going on its
+       schedule (it needs fuel in a locomotive: "insert" coal), or stop it taking orders.
+  {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger);
+  {"do": "drive", "seconds": 5, "dir": "forward" | "reverse" | "brake", "turn": "left" | "right"}
+       drive the train you are driving in manual mode; {"do": "leave"} get off. While you ride you
+       can't walk; a train on its schedule takes you with it ("wait").
+       The screen lists the trains in view: what each is doing, its schedule, cargo and fuel.
+
   {"do": "map"}                                look at the map (M): named places, ore fields,
        pins. "radius": 400 by default (tiles around you). (The Company's survey map, the picture
        in the radio's "Map" window, is told in words whenever that window is on the screen.)
@@ -261,7 +316,10 @@ def _p(pos):
     return f"[{f(x)}, {f(y)}]"
 
 
-def render(o):
+def render(o, prev=None):
+    """The observation in words. prev: the text of the turn before, so that what stands unchanged
+    on the screen turn after turn (the radio's earlier messages, the research list) is said once,
+    not again every turn."""
     names = o.get("names") or {}
 
     def nm(kind, name):
@@ -288,6 +346,7 @@ def render(o):
     pl = o["player"]
     w("")
     w(f"You are at {_p(pl['pos'])}" + (f", standing on {nm('tile', o['view']['tile'])}" if o.get("view", {}).get("tile") else "")
+      + (f", riding the {nm('entity', pl['riding'])}" if pl.get("riding") else "")
       + f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g}).")
     heard = o.get("heard") or []
     ev = o.get("events") or []
@@ -398,7 +457,45 @@ def render(o):
     _view(o.get("view") or {}, w, nm)
     if o.get("map"):
         _map(o["map"], w, nm)
+    if prev:
+        out = _unchanged(out, prev)
     return "\n".join(out)
+
+
+def _unchanged(out, prev):
+    """Long runs of screen lines that were on the last screen too become one line saying so."""
+    old = set(prev.splitlines())
+    lines = "\n".join(out).split("\n")
+    res = []
+    i = 0
+    section = None
+    while i < len(lines):
+        l = lines[i]
+        if l and not l.startswith(" "):
+            section = l
+        # the research list, when it is the same as last turn
+        if l == "  You can research now:" and l in old:
+            j = i + 1
+            while j < len(lines) and lines[j].startswith("    "):
+                j += 1
+            block = lines[i + 1:j]
+            if block and all(b in old for b in block):
+                res.append(f"  You can research now: the same {len(block)} as on your last screen")
+                i = j
+                continue
+        if section == "On the screen:":
+            j = i
+            while (j < len(lines) and lines[j].startswith("    ") and lines[j] in old and "(button:" not in lines[j]):
+                j += 1
+            if j - i >= 6:
+                res.extend(lines[i:i + 2])
+                res.append(lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+                           + f"(… and {j - i - 2} more lines as on your last screen, unchanged)")
+                i = j
+                continue
+        res.append(l)
+        i += 1
+    return res
 
 
 def _bare(text):
@@ -549,11 +646,105 @@ def _opened(d, w, nm, title):
             w("  wired to: " + ", ".join(f"the {nm('entity', x['name'])} at {_p(x['pos'])} ({x['d']:g} tiles)" for x in wires) + reach + sup)
         else:
             w("  wired to: no other pole" + reach + sup)
+    if d.get("label"):
+        w(f"  name: \"{d['label']}\"")
+    if d.get("signal") or d.get("travel"):
+        w("  signal: " + ", ".join(x for x in [f"showing {d['signal']}" if d.get("signal") else "",
+                                          f"for trains travelling {d['travel']}" if d.get("travel") else ""] if x))
+    if d.get("circuit"):
+        _circuit(d["circuit"], w, nm)
+    if d.get("belt") is not None:
+        lanes = d["belt"]
+        def lane(i):
+            l = lanes[i] if i < len(lanes) and lanes[i] else []
+            return ", ".join(f"{x['count']} {nm('item', x['name'])}" for x in l) or "nothing"
+        if isinstance(lanes, dict):
+            lanes = [lanes.get("1") or [], lanes.get("2") or []]
+        w(f"  on the belt: left lane {lane(0)}; right lane {lane(1)}")
+    if d.get("train"):
+        _train(d["train"], w, nm, "  ")
     if d.get("can_make") is not None:
         lst = d["can_make"]
         w("  no recipe chosen; it can make (\"set-recipe\"): " + (", ".join(nm("recipe", r) for r in lst) if lst else "nothing you know yet"))
     if d.get("power") is not None:
         w(f"  power buffer: {d['power']}%")
+
+
+def _sig(x, nm):
+    return nm(x["kind"], x["name"])
+
+
+def _cond(c, nm):
+    if not c:
+        return "no condition"
+    rhs = _sig(c["second"], nm) if c.get("second") else f"{c.get('constant', 0):g}"
+    return f"{_sig(c['first'], nm)} {c['op']} {rhs}"
+
+
+def _circuit(C, w, nm):
+    wires = C.get("wires") or []
+    if wires:
+        parts = []
+        for x in wires:
+            side = f" {x['side']}" if x.get("side") else ""
+            other = f" ({x['to_side']})" if x.get("to_side") else ""
+            parts.append(f"{x['colour']}{side} to the {nm('entity', x['to'])} at {_p(x['at'])}{other}")
+        w("  circuit wires: " + "; ".join(parts))
+    else:
+        w("  circuit wires: none")
+    for n in C.get("networks") or []:
+        side = f" ({n['side']})" if n.get("side") else ""
+        sigs = ", ".join(f"{_sig(x, nm)} = {x['count']}" for x in n.get("signals") or []) or "no signals"
+        w(f"  {n['colour']} network #{n['id']}{side}: {sigs}")
+    if C.get("condition"):
+        c = C["condition"]
+        holds = "" if c.get("fulfilled") is None else (" (it holds now)" if c["fulfilled"] else " (it doesn't hold now)")
+        w(f"  enabled when: {_cond(c, nm)}{holds}")
+    if C.get("sends") is not None:
+        w("  sends: " + (", ".join(f"{_sig(x, nm)} = {x['count']}" for x in C["sends"]) or "nothing")
+          + ("" if C.get("on", True) else " (switched off)"))
+    if C.get("decider"):
+        D = C["decider"]
+        conds = []
+        for i, c in enumerate(D.get("conditions") or []):
+            conds.append((f"{c.get('compare', 'or')} " if i else "") + _cond(c, nm))
+        outs = [f"{_sig(o['signal'], nm)} " + ("(its count on the input)" if o.get("copy") else f"= {o.get('constant', 1)}")
+                for o in D.get("outputs") or []]
+        w(f"  decides: when {' '.join(conds) or 'nothing set'}, outputs {', '.join(outs) or 'nothing'}")
+    if C.get("arith"):
+        A = C["arith"]
+        side = lambda x: _sig(x, nm) if x.get("name") else f"{x.get('constant', 0):g}"
+        out = _sig(A["output"], nm) if A.get("output") else "nothing"
+        w(f"  computes: {out} = {side(A['left'])} {A.get('op')} {side(A['right'])}")
+
+
+TRAIN_STATE = {"on_the_path": "running", "path_lost": "lost its path", "no_schedule": "has no schedule",
+               "no_path": "finds no path", "arrive_signal": "slowing for a signal", "wait_signal": "waiting at a red signal",
+               "arrive_station": "arriving at a station", "wait_station": "waiting at a station",
+               "manual_control_stop": "stopped (manual)", "manual_control": "under manual control",
+               "destination_full": "waiting: its destination is full"}
+
+
+def _train(t, w, nm, pad):
+    st = TRAIN_STATE.get(t.get("state"), (t.get("state") or "?").replace("_", " "))
+    where = f" at \"{t['station']}\"" if t.get("station") else ""
+    going = f", heading for \"{t['going_to']}\"" if t.get("going_to") and t.get("going_to") != t.get("station") else ""
+    w(f"{pad}train #{t['id']}: {'manual' if t.get('manual') else 'automatic'}, {st}{where}{going}, {t.get('kmh', 0)} km/h")
+    sc = t.get("schedule")
+    if sc and sc.get("stops"):
+        stops = [(f"[{s}]" if i + 1 == sc.get("current") else s) for i, s in enumerate(sc["stops"])]
+        w(f"{pad}  schedule: " + " → ".join(stops) + " (in brackets: the stop it is on now)")
+    elif t.get("state") != "manual_control_stop":
+        w(f"{pad}  schedule: none")
+    for c in t.get("cars") or []:
+        bits = [f"{nm('entity', c['name'])} at {_p(c['pos'])}, facing {c['facing']}"]
+        if c.get("fuel") is not None:
+            bits.append("fuel: " + (", ".join(f"{i['count']} {nm('item', i['name'])}" for i in c["fuel"]) or "none"))
+        if c.get("cargo") is not None:
+            bits.append("cargo: " + (", ".join(f"{i['count']} {nm('item', i['name'])}" for i in c["cargo"]) or "empty"))
+        if c.get("you"):
+            bits.append(f"you are in it ({c['you']})")
+        w(f"{pad}  " + "; ".join(bits))
 
 
 def _hand(h, nm):
@@ -641,6 +832,12 @@ def _view(V, w, nm):
             lock = ", doesn't open" if b.get("locked") and b.get("type") not in ("wall", "simple-entity-with-owner") else ""
             hand = f"; {_hand(b['hand'], nm)}" if b.get("hand") else ""
             hand += f"; {_drop(b['drop'], nm)}" if b.get("drop") else ""
+            if b.get("label"):
+                hand += f", named \"{b['label']}\""
+            if b.get("signal"):
+                hand += f", showing {b['signal']}"
+            if b.get("travel"):
+                hand += f", for trains travelling {b['travel']}"
             w(f"    {nm('entity', b['name'])} at {_p(b['pos'])}{d}{_status(b)}{lock}{_open_ends(b)}{hand}")
         if len(things) > 60:
             w(f"    … and {len(things) - 60} more")
@@ -661,7 +858,11 @@ def _view(V, w, nm):
                     w(f"      loose pipe ends at: " + ", ".join(_p(o["at"]) for o in loose[:8]) + (f" … and {len(loose) - 8} more" if len(loose) > 8 else ""))
                 for o in other[:8]:
                     w(f"      the one at {_p(o['at'])}: fluid connection not connected towards " + ", ".join(_p(t) for t in o["to"]))
-    if not (things or groups or V.get("resources") or V.get("trees")):
+    if V.get("trains"):
+        w("  Trains:")
+        for t in V["trains"]:
+            _train(t, w, nm, "    ")
+    if not (things or groups or V.get("resources") or V.get("trees") or V.get("trains")):
         w("  nothing but ground")
 
 
@@ -730,7 +931,10 @@ def _run(g, turns):
                            stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, timeout=3600)
     secs = time.time() - t0
     text = (g / "run.out").read_text(errors="replace")
-    errs = [l for l in text.splitlines() if re.search(r"(Error|error while running|__the-old-company[a-z-]*__/.*:\d+:)", l)
+    lines = text.splitlines()
+    # every turn replays the earlier ones: only what was logged during the reported turn is new
+    mark = max((i for i, l in enumerate(lines) if "TOC-BLIND final turn begins" in l), default=-1)
+    errs = [l for l in lines[mark + 1:] if re.search(r"(Error|error while running|__the-old-company[a-z-]*__/.*:\d+:)", l)
             and "TOC-BLIND" not in l]
     if not out.exists():
         tail = "\n".join(text.splitlines()[-25:])
@@ -794,7 +998,10 @@ def play_turn(name, actions, fresh=False, kit=None):
         warn = _check_replay(turns[:-1], o)
         fps = o.get("fps") or []
         turns[-1]["fp"] = fps[-1] if fps else None
-        text = render(o)
+        # the screen in full is kept, to tell next turn what stood unchanged (the text shown says it once)
+        prev = (turns[-2].get("full") or turns[-2].get("text")) if len(turns) > 1 else None
+        full = render(o)
+        text = render(o, prev)
         foot = [f"(turn took {o['_wall_seconds']} s of real time)"]
         if warn:
             foot.append("WARNING: " + warn)
@@ -803,6 +1010,7 @@ def play_turn(name, actions, fresh=False, kit=None):
         text += "\n\n" + "\n".join(foot)
         n = len(turns) - 1
         turns[-1]["text"] = text
+        turns[-1]["full"] = full
         turns[-1]["wall_seconds"] = o["_wall_seconds"]
         (g / "turns" / f"{n:04d}.json").write_text(json.dumps(turns[-1]))
         (g / "last.json").write_text(json.dumps(o))

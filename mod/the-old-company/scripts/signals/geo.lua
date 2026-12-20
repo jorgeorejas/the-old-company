@@ -96,6 +96,9 @@ function geo.halfway_loop_spec(o)
     id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
     area = {{-195, -40}, {195, 40}},
     box = {x = 0, y = -22},
+    -- named places for the signal box's account of a failed test (engine.lua, place_words)
+    places = {{-8, N, "loop"}, {-121, Y, "west-single"}, {110, Y, "east-single"},
+      {-235, Y, "west-end"}, {235, N, "east-end"}},
   }
   spec.build = function(ctx)
     geo.line_ew(ctx, Y, -281, 281)
@@ -155,6 +158,7 @@ function geo.hollow_cross_spec(o)
   local spec = {
     id = o.id, levers = o.levers, limit_s = o.limit_s, jam_s = o.jam_s, msgs = o.msgs,
     area = L.area, box = L.box, routes = L.routes, timetable = L.timetable, solution = L.solution,
+    places = L.places,
   }
   -- the whole build (track runs far beyond the lever area), to clear the ground
   local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge
