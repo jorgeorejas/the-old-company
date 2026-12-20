@@ -215,7 +215,27 @@ function M.jetty(surface, S, all)
         if all then all[#all + 1] = e end
       end
     end
-    put("pipe", J.tank_pipe)
+    -- a plain pipe joins on all four sides: next to a pipe of the player's (an old save) it would
+    -- run the heavy oil into their line, maybe into another fluid, so it is left out there
+    local function beside_theirs(at)
+      for _, d in pairs({{-1, 0}, {0, 1}}) do
+        local ok, found = pcall(surface.find_entities_filtered,
+          {area = {{at.x + d[1] - 0.4, at.y + d[2] - 0.4}, {at.x + d[1] + 0.4, at.y + d[2] + 0.4}}})
+        for _, e in pairs(ok and found or {}) do
+          local fb_ok, n = pcall(function() return #e.fluidbox end)
+          if e.valid and fb_ok and n > 0 then
+            local ours = false
+            for _, c in pairs(all or {}) do if c == e then ours = true break end end
+            if not ours then return e end
+          end
+        end
+      end
+    end
+    if beside_theirs(J.tank_pipe) then
+      log("[the-old-company] the jetty pipe would join a pipe of the player's at the heavy tank")
+    else
+      put("pipe", J.tank_pipe)
+    end
     -- a pipe-to-ground's direction is the side its pipe end faces
     put("toc-jetty-pipe", J.under[1], defines.direction.west)
     put("toc-jetty-pipe", J.under[2], defines.direction.east)

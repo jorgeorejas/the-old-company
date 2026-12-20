@@ -116,7 +116,12 @@ local ptg = data.raw["pipe-to-ground"] and data.raw["pipe-to-ground"]["pipe-to-g
 if ptg then
   local p = company(ptg, "toc-jetty-pipe")
   for _, c in pairs(p.fluid_box.pipe_connections or {}) do
-    if c.connection_type == "underground" then c.max_underground_distance = 45 end
+    -- its own category underground: a pipe-to-ground the player lays on the line (y 1044.5)
+    -- neither steals the Company's link nor gets the heavy oil
+    if c.connection_type == "underground" then
+      c.max_underground_distance = 45
+      c.connection_category = "toc-jetty-pipe"
+    end
   end
   extend[#extend + 1] = p
 end
