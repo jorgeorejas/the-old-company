@@ -1,4 +1,20 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.10
+Date: 2026-12-20
+  Changes:
+    - El petrolero de la Compañía en el muelle de Saint Orrin atraca en un pantalán en vez de flotar lejos de la
+      orilla: un caballete de madera, una cabeza de hormigón con defensas y un brazo de carga que se despliega sobre el
+      colector del petrolero mientras está en puerto.
+    - El petróleo pesado del tanque va al pantalán por una tubería de la Compañía, bajo el muelle, con sus losas en el
+      suelo.
+    - La cubierta del petrolero tiene más detalle: ramales y válvulas a cada tanque, el colector contra incendios,
+      chigres de amarre.
+  Bugfixes:
+    - Un petrolero traído antes de tiempo ya no deja otro barco dibujado en el muelle.
+  Info:
+    - Las partidas de versiones anteriores reciben el pantalán y su tubería al cargarlas, y el petrolero en puerto
+      pasa al pantalán.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.7
 Date: 2026-12-19
   Changes:

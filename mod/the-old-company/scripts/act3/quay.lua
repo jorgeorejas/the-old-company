@@ -85,6 +85,7 @@ function M.build(surface)
   -- read as a debug box)
   S.gap_mark = lib.footing(surface, Q.gap, 3, 3)
   lib.sign(surface, {"toc-place.orrin-quay"}, {Q.label.x, Q.label.y})
+  M.jetty(surface, S, all)
   S.entities, S.state = all, "dormant"
   S.hist = {}
   S.tanker_t0 = game.tick
@@ -147,13 +148,79 @@ local function tanker(S)
     S.tanker_took = (S.tanker_took or 0) + took
     local surface = lib.surface()
     local b = T.hull
-    -- the tanker alongside: a ship needs no name in the air (lib.ship draws it)
+    -- the tanker alongside: a ship needs no name in the air (lib.ship draws it); never two
+    for _, o in pairs(S.hull or {}) do lib.destroy_render(o) end
     S.hull = lib.ship(surface, b, {style = "tanker"})
+    M.arm(S)
   elseif not in_port and S.tanker_in then
     S.tanker_in = false
     for _, o in pairs(S.hull or {}) do lib.destroy_render(o) end
     S.hull = nil
+    M.arm(S)
   end
+end
+
+---------------------------------------------------------------------------
+-- The tanker jetty (tanker pass, v0.14.10; apuesta, 20 Dec 2026, Claude, docs/arte.md «Pantalán»)
+---------------------------------------------------------------------------
+-- The loading arm on the jetty head: swung out onto the tanker's manifold while it is alongside,
+-- folded up on its riser while it is away.
+function M.arm(S)
+  if not S.jetty_art then return end
+  if S.arm then lib.destroy_render(S.arm) end
+  S.arm = lib.prop(lib.surface(), S.tanker_in and "jetty-arm-out" or "jetty-arm-stowed",
+    {Q.jetty.at.x, Q.jetty.at.y}, {layer = "lower-object-overlay"})
+end
+
+-- The jetty (a prop over the water, under everything) and the Company's pipe to it: a pipe on the
+-- heavy tank's south connection, then an underground pipe under the quay to the quay edge, where
+-- the jetty's own pipe comes up; a line of cover slabs on the ground shows where it runs. Where
+-- something of the player's stands on a head's tile (an old save), that piece of pipe is left
+-- out; the jetty is drawn all the same.
+function M.jetty(surface, S, all)
+  local J = Q.jetty
+  if not S.jetty_art then
+    S.jetty_art = lib.prop(surface, "jetty", {J.at.x, J.at.y}, {layer = "floor"})
+    -- the cover slabs over the underground pipe, on the ground between its two heads (under
+    -- anything built over them)
+    S.trench = lib.prop(surface, "pipe-trench", {(J.under[1].x + J.under[2].x) / 2, J.under[1].y}, {layer = "floor"})
+  end
+  if not S.jetty_pipes then
+    S.jetty_pipes = {}
+    -- what stands on a tile: trees and rocks go; anything built there keeps the tile (the ground
+    -- itself may still be water in an old save whose made ground comes after, as for the rest of
+    -- the quay: the tiles are not checked)
+    local function taken(at)
+      local ok, found = pcall(surface.find_entities_filtered,
+        {area = {{at.x - 0.4, at.y - 0.4}, {at.x + 0.4, at.y + 0.4}}})
+      if not ok then return nil end
+      for _, e in pairs(found or {}) do
+        if e.valid then
+          if e.type == "tree" or e.type == "simple-entity" or e.type == "fish" then e.destroy()
+          elseif e.type ~= "resource" and e.type ~= "corpse" and e.type ~= "character" and e.type ~= "item-entity" then
+            return e
+          end
+        end
+      end
+    end
+    local function put(name, at, dir)
+      if taken(at) then
+        log("[the-old-company] the jetty pipe has no room at " .. at.x .. "," .. at.y)
+        return
+      end
+      local e = lib.make(surface, name, at, dir)
+      if e then
+        lib.lock(e)
+        S.jetty_pipes[#S.jetty_pipes + 1] = e
+        if all then all[#all + 1] = e end
+      end
+    end
+    put("pipe", J.tank_pipe)
+    -- a pipe-to-ground's direction is the side its pipe end faces
+    put("toc-jetty-pipe", J.under[1], defines.direction.west)
+    put("toc-jetty-pipe", J.under[2], defines.direction.east)
+  end
+  M.arm(S)
 end
 
 -- What each tank holds and the gas main, names on Company plates by them (fourth pass: «Crude
@@ -188,6 +255,24 @@ function M.after_ships()
   if not S then return end
   S.hull = nil
   if S.tanker_in then S.hull = lib.ship(lib.surface(), Q.tanker.hull, {style = "tanker"}) end
+end
+
+-- Saves from before the tanker pass (0.14.10): the tanker berthed 9 tiles off the quay with no way
+-- ashore. The jetty and its pipe go in, and a tanker alongside is drawn again at the jetty.
+function M.after_jetty()
+  local S = storage.ruins and storage.ruins[M.ID]
+  if not (S and S.built and S.entities) then return end
+  local surface = lib.surface()
+  for _, o in pairs(S.hull or {}) do lib.destroy_render(o) end
+  S.hull = nil
+  if S.tanker_in then S.hull = lib.ship(surface, Q.tanker.hull, {style = "tanker"}) end
+  M.jetty(surface, S, S.entities)
+  -- an awake quay's Company pieces are the player's to use: the new pipe like the rest
+  if S.state == "awake" then
+    for _, e in pairs(S.jetty_pipes or {}) do
+      if e.valid then lib.wake(e) end
+    end
+  end
 end
 
 ---------------------------------------------------------------------------

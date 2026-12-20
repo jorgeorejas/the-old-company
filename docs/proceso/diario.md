@@ -782,3 +782,18 @@ Jorge vio los barcos de v0.14.5 y dijo: «los barcos hay que mejorarlos o usar e
 Capturas en `art/screens/ships/`; antes y después en [arte.md](arte.md#barcos-v0147-quinta-pasada).
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `data_test` (con y sin Cargo Ships), `control_test2`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act3` 57/57 (con la fila nueva del carbonero), `e2e_migrate c68a1c0` 15/15.
+
+## 20 dic: el pantalán del petrolero (v0.14.10)
+
+El juez a ciegas de las capturas de los barcos vio el petrolero de Saint Orrin flotando a unas 8 casillas del muelle, sin nada que lo uniera a tierra, y la cubierta roja desnuda. Había dos salidas: un pantalán con su tubo o pegar el barco a la orilla. El acertijo del muelle permitía las dos (el petrolero es un fantasma de script que vacía el tanque de pesado), pero un barco pegado a tierra seguía sin tubo. Se hizo el pantalán (apuesta de Claude, [decisiones.md](../decisiones.md#20-dic-2026-apuestas-delegadas-v01410)).
+
+- **Pantalán en Blender** (`props.py`, `kind jetty`): estribo, caballete de madera con barandilla, cabeza de hormigón con defensas, bolardos y caseta, y el tubo con su válvula hasta la columna del brazo. El **brazo de carga** va en dos sprites, recogido y desplegado; `quay.lua` cambia uno por otro cuando llega y se va el petrolero. El barco atraca a una casilla de la cabeza, con el colector en la línea del tubo.
+- **Tubo de verdad**: un tubo en la salida sur del tanque de pesado y una tubería subterránea de la Compañía de 41 casillas (`toc-jetty-pipe`) hasta el borde del muelle. En la primera captura solo se veían las dos bocas, y no se leía por dónde iba; se añadió una fila de losas en el suelo encima del tubo (`kind trench`), con una tapa de registro cada 10.
+- **Cubierta del petrolero**: ramales y volantes, tapas de limpieza, troncos de expansión, colector contra incendios rojo con hidrantes y chigres de amarre.
+- **Un fallo de las capturas**: forzar la llegada del petrolero con uno ya en puerto dejaba dos dibujados, y al irse quedaba uno. `quay.lua` borra ahora el que hubiera antes de dibujar el nuevo.
+- **Partidas viejas**: al cargar se ponen el pantalán, el brazo, las losas y el tubo, y el petrolero en puerto pasa al atraque nuevo (`storage.jetty_art`). `e2e_migrate` carga partidas de `d6a2608` (0.14.7), la de depuración guardada con el petrolero en puerto. En las de 0.10.0, de antes de la costa, el tubo no se ponía: el muelle se construye antes que su tierra ganada al mar y `can_place_entity` veía agua. Ahora solo deja fuera una boca si hay algo construido en su casilla, como el resto del muelle.
+
+Pruebas: `locale_check` sin problemas (1.075 claves); `control_test2`, `data_test`, `debug_test`, `gate_freeplay_test` y `keys_test` bien (`control_test` ya fallaba en `main`); `e2e_act3` 58/58 (con la fila nueva del pantalán); `e2e_migrate` 180 filas con todas las versiones, y 0.10.0 y 0.14.7 otra vez tras el arreglo, 32/32; `e2e_playthrough` 417/417.
+
+Capturas en `art/screens/tanker/`; antes y después en [arte.md](../arte.md#pantalán-del-petrolero-v01410-20-dic-2026-claude).
+

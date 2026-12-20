@@ -212,8 +212,17 @@ return {
     gas_pipe = {{2132.5, 1043.5}, {2132.5, 1035.5}, {2103.5, 1035.5}},
     main = {x = 2101.5, y = 1034.5},
     main_burn = 20,         -- gas a second Saint Orrin burns (1,200 a minute)
+    -- the tanker at the jetty, bow north, its port side a tile off the jetty head (x 2173) and its
+    -- manifold on the jetty's pipe line (y 1044.5). Since 0.14.10 (apuesta, 20 Dec 2026, Claude,
+    -- docs/arte.md «Pantalán»); it floated 9 tiles off the quay, x 2177-2186, y 1012-1040.
     tanker = {every_s = 240, stay_s = 60, takes = 2000,
-      hull = {left_top = {x = 2177, y = 1012}, right_bottom = {x = 2186, y = 1040}}},
+      hull = {left_top = {x = 2174, y = 1033.5}, right_bottom = {x = 2183, y = 1061.5}}},
+    -- the jetty out to it: a trestle from the quay edge (x 2168) to a concrete head, the heavy oil
+    -- line along it to the loading arm (a prop at `at`). The Company's pipe from the heavy tank's
+    -- south connection: a pipe on it, then an underground pipe from `under[1]` to `under[2]` at the
+    -- quay edge, where the jetty's pipe comes up.
+    jetty = {at = {x = 2170, y = 1044.5}, tank_pipe = {x = 2125.5, y = 1044.5},
+      under = {{x = 2126.5, y = 1044.5}, {x = 2167.5, y = 1044.5}}},
     wake_rate = 10.8,       -- refinery cycles a minute, over the last 60 s (90 % of 12)
     label = {x = 2128, y = 1028},
   },

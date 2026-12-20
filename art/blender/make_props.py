@@ -36,6 +36,10 @@ PROPS = [
     ("footing-2x1", ["footing", "2", "1"], 64, False),
     ("coil", ["coil"], 64, False),
     ("numberplate", ["numberplate"], 64, False),
+    ("jetty", ["jetty", "base"], 64, False),
+    ("jetty-arm-stowed", ["jetty", "stowed"], 64, False),
+    ("jetty-arm-out", ["jetty", "out"], 64, False),
+    ("pipe-trench", ["trench", "40"], 64, False),
 ]
 
 

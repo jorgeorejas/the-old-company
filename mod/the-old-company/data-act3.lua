@@ -109,6 +109,18 @@ if tank then
   end
 end
 
+-- The Company's pipe from the quay's heavy oil tank to the tanker jetty: an underground pipe that
+-- runs 41 tiles under the quay (tanker pass, v0.14.10; apuesta, 20 Dec 2026, Claude, docs/arte.md
+-- «Pantalán»), so the line to the ship reads without fencing off the quay's ground.
+local ptg = data.raw["pipe-to-ground"] and data.raw["pipe-to-ground"]["pipe-to-ground"]
+if ptg then
+  local p = company(ptg, "toc-jetty-pipe")
+  for _, c in pairs(p.fluid_box.pipe_connections or {}) do
+    if c.connection_type == "underground" then c.max_underground_distance = 45 end
+  end
+  extend[#extend + 1] = p
+end
+
 -- Ebbwater's gas lamps: a small lamp on no power, lit at dusk once the still burns again.
 local lamp = data.raw.lamp and data.raw.lamp["small-lamp"]
 if lamp then

@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.10
+Date: 2026-12-20
+  Changes:
+    - The Company tanker at Saint Orrin quay berths at a jetty instead of floating off the shore: a timber trestle and
+      a concrete head with fenders, and a loading arm that swings out onto the tanker's manifold while it is in port.
+    - The heavy oil tank's oil runs to the jetty in a Company pipe, under the quay, with its cover slabs on the
+      ground.
+    - The tanker's deck has more on it: branch lines and valves to each tank, the fire main, mooring winches.
+  Bugfixes:
+    - A tanker brought in early no longer leaves a second ship drawn at the quay.
+  Info:
+    - Saves from older versions get the jetty and its pipe when loaded, and a tanker in port moves to the jetty.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.7
 Date: 2026-12-19
   Changes:
