@@ -43,6 +43,8 @@ P[opt-pithead-c]="$ITEM a mine pithead store: a short squat riveted dark iron bi
 R[opt-pithead-c]="iron-chest wooden-chest steel-chest burner-mining-drill"
 P[spoil-heap]="$ITEM a heap of grey-brown waste stone and dark shale from a coal washery, a few big angular rocks on top of smaller rubble, with a short weathered timber board leaning against the back of the heap. Reads as rubble, not coal: dull grey and brown, no shine."
 R[spoil-heap]="stone coal wooden-chest stone-brick"
+P[relay-radio]="$ITEM an old 1930s field radio transceiver relay set: a squat box case of brown bakelite with riveted dark iron corners, one big round dial with a warm glowing amber window on the front, a short whip antenna sticking up from the top corner, and a small faded red-orange band across the case. It is a toolbar button that must read at 32 pixels: very bold simple silhouette, only three big parts (case, dial, antenna), almost no fine detail. No letters."
+R[relay-radio]="radar small-lamp programmable-speaker iron-chest"
 NAMES=("$@"); [ ${#NAMES[@]} -eq 0 ] && NAMES=("${!P[@]}")
 for n in "${NAMES[@]}"; do
   refs=(); for r in ${R[$n]}; do refs+=("$REF/$r.png"); done

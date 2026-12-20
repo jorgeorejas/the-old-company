@@ -92,7 +92,7 @@ end
 
 local function note(text)
   for _, p in pairs(game.connected_players) do
-    p.print({"", "[color=0.6,0.6,0.6][", {"mod-name.the-old-company"}, "] ", text, "[/color]"})
+    lib.print(p, {"", "[color=0.6,0.6,0.6][", {"mod-name.the-old-company"}, "] ", text, "[/color]"})
   end
 end
 

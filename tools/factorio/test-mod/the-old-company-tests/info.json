@@ -4,6 +4,6 @@
   "title": "The Old Company: automatic tests",
   "author": "Jorge",
   "factorio_version": "2.1",
-  "description": "Test-only scenarios for The Old Company (player-test, signal-ruins). The test tools in tools/factorio load it into their private Factorio folder; it is never installed for play.",
+  "description": "Test-only scenarios for The Old Company (player-test, playthrough, signal-ruins, valley-bake, blind-play) and the blind-play driver (control.lua, blind_play.lua). The test tools in tools/factorio load it into their private Factorio folder; it is never installed for play.",
   "dependencies": ["the-old-company"]
 }

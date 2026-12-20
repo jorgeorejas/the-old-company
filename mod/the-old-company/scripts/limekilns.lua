@@ -55,10 +55,27 @@ function K.build(surface)
     add(make(surface, "toc-brick-stack", {kx - 0.5, KILN_Y + 2.5}))
   end
 
+  K.notes(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   R.entities, R.feed, R.state, R.seconds = all, feed, "dormant", 0
   R.overlay = lib.dim(surface, box)
   lib.label(surface, {"toc-place." .. KR.id}, {KR.x, KR.y - KR.h / 2 - 1.5}, 2.5)
+end
+
+-- What each piece says on hover (lib.hover_note): what goes in and what comes out.
+-- There is no marked gap here: the gap is how much stone reaches the kilns.
+function K.notes(surface)
+  local R = lib.ruin(K.ID)
+  if R.state == "awake" then return end
+  lib.hover_note(R.drill, "quarry-drill")
+  for y = HEAD_Y, BELT_Y - 1 do lib.hover_note_at(surface, {x = BELT_X, y = y}, "kiln-belt", "transport-belt") end
+  for x = BELT_X, KILNS_X[3] + 4.5 do lib.hover_note_at(surface, {x = x, y = BELT_Y}, "kiln-belt", "transport-belt") end
+  for _, kx in pairs(KILNS_X) do
+    lib.hover_note_at(surface, {x = kx - 0.5, y = BELT_Y + 1}, "kiln-in-inserter", "burner-inserter")
+    lib.hover_note_at(surface, {x = kx, y = KILN_Y}, "kiln", "toc-lime-kiln")
+    lib.hover_note_at(surface, {x = kx - 0.5, y = KILN_Y + 1.5}, "kiln-out-inserter", "burner-inserter")
+    lib.hover_note_at(surface, {x = kx - 0.5, y = KILN_Y + 2.5}, "brick-stack", "toc-brick-stack")
+  end
 end
 
 -- Any drill built on the limestone wakes the line up (stirring).
@@ -81,6 +98,7 @@ function K.on_built(e)
       for i, f in pairs(R.feed) do if not f.valid then R.feed[i] = d end end
       for i, f in pairs(R.entities) do if not f.valid then R.entities[i] = d end end
       R.drill = d
+      lib.hover_note(d, "quarry-drill")
     end
   end
 end

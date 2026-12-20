@@ -60,6 +60,7 @@ function W.build(surface)
   for i = 1, #poles - 1 do lib.connect_poles(poles[i], poles[i + 1]) end
   for _, p in pairs({at(7, -2), at(1, -6), at(-5, -6), at(-8, -1)}) do add(make(surface, "toc-dead-lamp", p)) end
 
+  W.notes(surface)
   for _, e in pairs(all) do lib.sleep(e) end
   R.entities, R.feed, R.state, R.seconds = all, feed, "dormant", 0
   R.overlay = lib.dim(surface, box)
@@ -68,6 +69,25 @@ function W.build(surface)
     left_top = {G.x - 1.5, G.y - 1.5}, right_bottom = {G.x + 1.5, G.y + 1.5}, draw_on_ground = true,
   })
   lib.label(surface, {"toc-place." .. WR.id}, {WR.x, WR.y - WR.h / 2 - 1.5}, 2.5)
+end
+
+-- What each piece says on hover: what goes in and what comes out, never the missing
+-- piece (lib.hover_note). Also on older saves (control.lua, on_configuration_changed).
+function W.notes(surface)
+  local R = lib.ruin(W.ID)
+  if R.state == "awake" then return end
+  local function note(dx, dy, key, name) lib.hover_note_at(surface, at(dx, dy), key, name) end
+  note(-14, 0, "pithead", "toc-pithead")
+  note(-13, 0, "pithead-inserter", "burner-inserter")
+  for dx = -12, -3 do note(dx, 0, "washery-belt", "transport-belt") end
+  note(-2, 0, "gap-in-inserter", "burner-inserter")
+  note(2, 0, "gap-out-inserter", "burner-inserter")
+  note(-2, 1, "gap-stone-inserter", "burner-inserter")
+  note(-3, 1, "spoil-heap", "toc-spoil-heap")
+  note(4, 0.5, "washery-boiler", "toc-company-boiler")
+  note(4, -3, "washery-engine", "steam-engine")
+  for dy = 2, 4 do note(0, dy, "gap-water", "pipe") end
+  lib.gap_marker(surface, R, "toc-gap-3x3", G)
 end
 
 local function sleep_feed()

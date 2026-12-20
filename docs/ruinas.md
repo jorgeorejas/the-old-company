@@ -35,6 +35,16 @@ En el prototipo el hueco es de 3×3 y el lavadero se fabrica con horno + 5 engra
 
 **Apuesta (16 dic 2026, Claude):** la guía de inicio ([prototipo.md](prototipo.md)) acompaña al jugador hasta el lavadero y le dice que pase el ratón por las máquinas y que fabrique lo que falta, pero no nombra la pieza: el acertijo sigue siendo suyo.
 
+**Apuesta (17 dic 2026, Claude, tras dos partidas a ciegas de v0.9.5; código en `scripts/lib.lua`, `washery.lua`, `pumphouse.lua`, `limekilns.lua` y `data.lua`):** la regla común «al pasar el ratón: qué entra y qué sale» no se cumplía: la bocamina solo enseñaba su cofre y un horno de cal dormido no decía nada. Ahora:
+
+- Cada pieza de una ruina dormida (lavadero, casa de bombas y caleras) añade a su línea de estado qué entra o qué sale: «Dormant. Coal from the belt into the marked square.», «Dormant. Stone in, stone bricks out; it needs no fuel. All three kilns have to keep burning.». Habla del «recuadro marcado», nunca de la pieza que falta. Textos: `locale/*/the-old-company.cfg`, sección `[toc-hover]`.
+- El recuadro marcado es algo que se puede señalar: «Missing piece (3 × 3)» en el lavadero y «Missing piece (2 × 1)» en la casa de bombas, con la descripción «Something is missing here, 3 tiles by 3…». No choca con nada (la pieza se pone encima) y desaparece al despertar la ruina.
+- Las piezas propias tienen descripción: bocamina, horno de cal, pozo inundado, desagüe, pila de ladrillos, vagoneta del plano (sin explicar el acertijo del peso).
+- La guía de inicio llega ahora hasta el plano inclinado ([prototipo.md](prototipo.md)) y sigue sin nombrar ninguna pieza.
+- **Apuesta (17 dic 2026, Claude, tras la segunda ronda de partidas a ciegas; `scripts/guide.lua`):** en la casa de bombas la guía nombra la investigación que da su pieza (Fluid handling y las tres anteriores) y que lleva motores, hechos en una máquina de ensamblaje; la máquina sigue sin nombrarse. Es el límite de la regla: esa pieza no se deduce mirando la ruina sino el árbol tecnológico, y sin esto solo la encontraba quien conocía Factorio vainilla. Las demás ruinas no nombran ni investigación ni ingredientes.
+
+**Apuesta (17 dic 2026, Claude, mismo motivo):** la pista velada sale a los **10 min** de atasco y la clara a los **20** (antes 20 y 40, la fila de arriba). Ver [radio.md](radio.md).
+
 ## Descartado
 
 - Receta oculta o proporción equivocada como primer acertijo: se guardan para ruinas posteriores.

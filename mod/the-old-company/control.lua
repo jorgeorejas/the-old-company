@@ -249,6 +249,8 @@ script.on_configuration_changed(function()
     local surface = game.surfaces[lib.SURFACE]
     if surface then
       for _, mod in pairs(RUINS) do if mod.repair then pcall(mod.repair, surface) end end
+      -- hover notes and the hoverable gap (0.9.6) on ruins built by an older version
+      for _, mod in pairs(RUINS) do if mod.notes then pcall(mod.notes, surface) end end
       act2.setup(surface)
     end
   end
@@ -288,7 +290,6 @@ local function on_built(event)
   if not (e and e.valid) then return end
   if e.type == "rail-signal" or e.type == "rail-chain-signal" then sig.on_built(event) return end
   if e.type == "locomotive" then lib.enqueue("m7") return end
-  guide.on_built(e)
   washery.on_built(e)
   pumphouse.on_built(e)
   limekilns.on_built(e)
@@ -297,7 +298,6 @@ end
 local build_filters = {
   {filter = "name", name = "toc-coal-washery"},
   {filter = "type", type = "locomotive"},
-  {filter = "name", name = "steam-engine"},
   {filter = "type", type = "pump"},
   {filter = "type", type = "mining-drill"},
   {filter = "type", type = "rail-signal"},
@@ -478,6 +478,28 @@ end
 -- and II by scripts/playthrough_test.lua under factorio --test-scenario: tools/factorio/e2e_playthrough.py.
 if level.level_name == "playthrough" then
   require("scripts.playthrough_test").start({surface = SURFACE, on_gui_click = on_gui_click})
+end
+
+-- "blind-play" (test-only mod): the real game played one turn at a time by an agent that sees
+-- only what a player sees (tools/factorio/play.py; its driver is the test mod's control.lua, in
+-- its own Lua state). Two doors, and nothing else: a click on one of our buttons goes to the
+-- same handler a real click does, and the chat lines we print are handed over.
+if level.level_name == "blind-play" then
+  local heard = {}
+  lib.on_print = function(player, msg) heard[#heard + 1] = {tick = game.tick, player = player.index, msg = msg} end
+  remote.add_interface("toc_blind_play", {
+    click = function(player_index, element, button)
+      on_gui_click({element = element, player_index = player_index, name = defines.events.on_gui_click, tick = game.tick,
+        button = button or defines.mouse_button_type.left, alt = false, control = false, shift = false})
+    end,
+    heard_since = function(player_index, tick)
+      local out = {}
+      for _, h in ipairs(heard) do
+        if h.tick >= tick and h.player == player_index then out[#out + 1] = {tick = h.tick, msg = h.msg} end
+      end
+      return out
+    end,
+  })
 end
 
 if level.level_name == "player-test" then
