@@ -32,6 +32,10 @@ Forma del Hitchin Flyover: un ramal sube por un puente elevado sobre la vía del
 
 En la ruina 1, poner señales en cadena en las entradas de la unión atasca el horario.
 
+| <img src="../art/screens/act2-guide/hollow-cross.png" width="440" alt="Hollow Cross de lejos"> | <img src="../art/screens/valle-nauvis/hollowcross.png" width="440" alt="Hollow Cross de cerca"> |
+|---|---|
+| _Hollow Cross Junction desde arriba, entre el bosque y la costa (v0.9.7)_ | _El ramal que sube y se une a la vía del otro sentido, más de cerca (v0.8.0, recién movida a Nauvis)_ |
+
 ## Ruina 2: Tallyman's Crossing (acto II)
 
 Enseña que en un cruce se espera antes, no encima («chain in, rail out»). Forma del cruce a nivel de Newark.
@@ -45,6 +49,10 @@ Enseña que en un cruce se espera antes, no encima («chain in, rail out»). For
 | Pista | Un tren fantasma congelado en mitad del cruce |
 | Despierta | Sin choques y sin que la línea de paso espere más de 15 s |
 | Recompensa | Tramo de vía al sur, radio, y la báscula vuelve a pesar y cuenta el carbón para los récords |
+
+| <img src="../art/screens/tallymans/tallymans-dormant-test.png" width="300" alt="Prueba en Tallyman's Crossing"> | <img src="../art/screens/tallymans/tallymans-awake-south.png" width="300" alt="Tramo al sur"> | <img src="../art/screens/tallymans/tallymans-awake-coast.png" width="300" alt="Línea de la báscula hasta la costa"> |
+|---|---|---|
+| _Tallyman's Crossing dormida: los trenes fantasma en la prueba, con la caseta y la báscula (v0.9.10)_ | _Despierta: el tramo al sur devuelto, «Track restored» (v0.9.10)_ | _Despierta: la línea de la báscula hasta la costa, «To the coast» (v0.9.10)_ |
 
 ## Ruina 3: Longwall Crossing (apuesta)
 
@@ -81,6 +89,6 @@ Vía única con apartadero. La Compañía partió la vía única con señales en
 - **Apuesta (18 dic 2026, Claude, v0.11.0):** Halfway Loop acortada en `geo.halfway_loop_spec`, en el patio y en la costa: línea de −199 a 199, `W_JOIN = −161`, `E_SWITCH = 141`, señales fijas en ±165, señales de la Compañía en −89 (los dos sentidos), trenes fantasma desde ±181, `area` ±170 × ±40, `footprint` y `dry` −205..205 × −9..7. Falla como la dejó la Compañía y despierta con la solución de siempre (`e2e_signals` 7/7). En la costa se construye dormida (campo `held`) hasta que se abre el acto III ([acto3.md](acto3.md#la-entrada-en-el-juego-v0110)).
 
 - Nombres definitivos (todos provisionales).
-- Que Jorge confirme las ruinas 3 y 4, y dónde van en el mapa.
+- ~~Que Jorge confirme las ruinas 3 y 4, y dónde van en el mapa.~~ Se quedan como están en el mod: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 - 2 cruces sin señalizar como misión secundaria (acto II).
 - En 2.1 las señales vienen con `automated-rail-transportation`; `rail-signals` ya no existe y el patio de pruebas la pide en vano.

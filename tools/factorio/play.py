@@ -727,6 +727,35 @@ def _bare(text):
     return re.sub(r"\s+", " ", text.split(": ", 1)[-1]).strip()
 
 
+_PROPS = {
+    "lamp": "A Company signal lamp", "shaft": "A mine shaft's mouth", "stationboard": "A station board",
+    "lever-pulled": "A lever, pulled over", "lever-back": "A lever, back in the frame",
+    "numberplate": "A lever number plate on a stake", "footing-3x3": "A concrete footing (3 x 3), its bolts bare",
+    "footing-2x1": "A concrete footing (2 x 1), its bolts bare", "coil": "A coil of cable",
+    "ship-collier": "A collier (a ship) alongside", "ship-tanker": "A tanker (a ship) alongside",
+    "ore-hold": "An ore hold", "dial": "A dial",
+}
+
+
+def _colour(c):
+    if not c:
+        return "(a colour)"
+    r, g, b = c[0], c[1], c[2]
+    if g > 0.6 and r < 0.5:
+        return "green"
+    if r > 0.8 and g < 0.35:
+        return "red"
+    if r > 0.8 and g >= 0.35:
+        return "amber"
+    return "a dim colour"
+
+
+def _prop_words(prop):
+    if prop.startswith("leverframe-"):
+        return f"A lever frame with {prop.split('-')[1]} levers"
+    return _PROPS.get(prop, f"A drawn {prop.replace('-', ' ')}") + " drawn"
+
+
 def _hover_key(d):
     d = {k: v for k, v in d.items() if k != "tick"}
     return json.dumps(d, sort_keys=True)
@@ -1090,13 +1119,30 @@ def _view(V, w, nm):
         elif m["type"] == "line":
             w(f"  A line drawn on the ground from {_p(m['from'])} to {_p(m['to'])}")
         elif m.get("pos"):
-            what = f"circle (radius {m['radius']:g})" if m["type"] == "circle" else (f"sign {m['sprite']}" if m.get("sprite") else m["type"])
-            w(f"  A {what} drawn at {_p(m['pos'])}")
+            if m["type"] == "circle":
+                what = f"A circle (radius {m['radius']:g}) drawn"
+            elif (m.get("sprite") or "").startswith("toc-prop-"):
+                # the Company's fittings (v0.14.5) are drawn objects: what a player sees, not the
+                # sprite's name (a lamp's lit glass is said with the lamp)
+                prop = m["sprite"][len("toc-prop-"):]
+                if prop == "glow":
+                    w(f"  The lamp's glass at {_p(m['pos'])} is lit {_colour(m.get('tint'))}")
+                    continue
+                what = _prop_words(prop)
+            elif m.get("sprite"):
+                what = f"A sign {m['sprite']} drawn"
+            else:
+                what = f"A {m['type']} drawn"
+            w(f"  {what} at {_p(m['pos'])}")
     for g in V.get("signs") or []:
         what = {"board": "A Company name board", "plaque": "A bronze plaque"}.get(g.get("kind"), "A Company sign")
         w(f"  {what} at {_p(g['pos'])}: \"{resolve(g['text'])}\"")
     for t in V.get("texts") or []:
-        w(f"  Written on the ground at {_p(t['pos'])}: \"{resolve(t['text'])}\"")
+        if t.get("alt"):
+            # the house style's lettering (v0.14.5): on a drawn board, shown in Alt mode
+            w(f"  Lettered on it at {_p(t['pos'])} (Alt mode): \"{resolve(t['text'])}\"")
+        else:
+            w(f"  Written on the ground at {_p(t['pos'])}: \"{resolve(t['text'])}\"")
     things = V.get("things") or []
     groups = V.get("groups") or []
     if things or groups:

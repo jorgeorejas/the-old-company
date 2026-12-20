@@ -125,19 +125,78 @@ end
 -- Burner mining drills out of fuel (apuesta, 18 Dec 2026, Claude: round 6 read "run out of
 -- Coal" on drills standing on coal as their fuel; the ore note now says it is the ore, and this
 -- one says when it is the fuel). A drill that had fuel and burnt it, said once until it burns
--- again; drills never fuelled say nothing. Looked at once a minute (a search of the surface).
+-- again; drills never fuelled say nothing. Looked at once a minute (a search of the surface, a
+-- strip every 10 s).
 ---------------------------------------------------------------------------
 M.FUEL_EVERY = 6 -- in 10-second ticks
 
+-- What the minute's checks look at (v0.14.5, docs/rendimiento.md): one search for the four kinds,
+-- spread over the minute a strip of the map at a time, one strip every 10 s. A search of the whole
+-- Valley costs about 20 ms whatever it looks for (its 15,000 chunks and 200,000 trees), and there
+-- were four in the same tick, and a fifth for the machines short of power: 150 ms on a big base,
+-- a stutter once a minute. A map with no edges (not the Valley) is searched whole, once a minute.
+local SCANNED = {"mining-drill", "boiler", "generator", "lab"}
+
+local function empty_found()
+  local by = {}
+  for _, t in ipairs(SCANNED) do by[t] = {} end
+  return by
+end
+
+-- Strip i of n (1..n) of the surface, by y: what of the four kinds stands in it goes into by.
+local function scan_strip(surface, i, n, by)
+  local mgs = surface.map_gen_settings
+  local w, h = mgs.width or 0, mgs.height or 0
+  local filter = {type = SCANNED, force = "player"}
+  local y1, y2
+  if w > 0 and h > 0 and w < 100000 and h < 100000 then
+    y1 = i == 1 and -h / 2 - 64 or -h / 2 + (i - 1) * h / n
+    y2 = i == n and h / 2 + 64 or -h / 2 + i * h / n
+    filter.area = {{-w / 2 - 64, y1}, {w / 2 + 64, y2}}
+  elseif i < n then
+    return true
+  end
+  local ok, list = pcall(surface.find_entities_filtered, filter)
+  if not ok then return false end
+  for _, e in pairs(list) do
+    local t = by[e.type]
+    -- one that crosses the strip's edge is the strip's where its centre is
+    if t and (not y1 or (e.position.y >= y1 and e.position.y < y2)) then t[#t + 1] = e end
+  end
+  return true
+end
+
+-- All of it at once (the checks' own fallback when called on their own).
+local function scan(surface)
+  local by = empty_found()
+  if not scan_strip(surface, 1, 1, by) then return nil end
+  return by
+end
+M.scan = scan
+
 local function check_fuel(s, surface)
   s.fuel_n = (s.fuel_n or 0) + 1
+  -- a minute starts with its first strip (also in a save from before the strips)
+  if s.fuel_n == 1 or not s.found then
+    s.fuel_n, s.found = 1, empty_found()
+  end
+  -- this 10 s's strip; the checks once the minute's strips are all in
+  if not scan_strip(surface, math.min(s.fuel_n, M.FUEL_EVERY), M.FUEL_EVERY, s.found) then s.found = nil end
   if s.fuel_n < M.FUEL_EVERY then return end
   s.fuel_n = 0
-  if M.check_power then pcall(M.check_power, s, surface) end
-  if M.check_labs then pcall(M.check_labs, s, surface) end
+  local found = s.found
+  s.found = nil
+  if not found then return end
+  -- what went in the minute is gone from the lists
+  for t, list in pairs(found) do
+    local live = {}
+    for _, e in ipairs(list) do if e.valid then live[#live + 1] = e end end
+    found[t] = live
+  end
+  if M.check_power then pcall(M.check_power, s, surface, found) end
+  if M.check_labs then pcall(M.check_labs, s, surface, found) end
   s.fuelled = s.fuelled or {} -- unit_number -> true (had fuel) or "said"
-  local ok, list = pcall(surface.find_entities_filtered, {type = "mining-drill", force = "player"})
-  if not ok then return end
+  local list = found["mining-drill"]
   local out, seen = {}, {}
   for _, d in pairs(list) do
     local burner = d.burner
@@ -174,18 +233,34 @@ M.check_fuel = check_fuel
 -- while the steam engines run flat out. Each said once, naming where, until it works again.
 ---------------------------------------------------------------------------
 M.SHORT_MIN = 3 -- machines short of power before the note (one may just be starting up)
-local CONSUMERS = {"lab", "assembling-machine", "mining-drill", "inserter", "furnace", "pump", "radar", "roboport"}
+-- not inserters (v0.14.5): one short of power stands by a machine that is too, and in a big base
+-- they are two in three of these
+local CONSUMERS = {"lab", "assembling-machine", "mining-drill", "furnace", "pump", "radar", "roboport"}
+
+-- Is one of these generators giving all it can? A network short of power has every generator on
+-- it at full output, so while none is the machines are not looked at (v0.14.5: that search of
+-- the surface, and the status of every machine in it, was 100 ms on a big base, once a minute).
+local function flat_out(engines)
+  for _, g in pairs(engines) do
+    local ok, full = pcall(function()
+      return g.energy_generated_last_tick >= 0.99 * g.prototype.get_max_energy_production(g.quality)
+    end)
+    if not ok or full then return true end
+  end
+  return false
+end
+M.flat_out = flat_out
 
 local function first_where(list)
   return list[1] and list[1].position
 end
 
-local function check_power(s, surface)
+local function check_power(s, surface, found)
   s.power = s.power or {boilers = {}, engines = {}}
   local P = s.power
-  local okb, boilers = pcall(surface.find_entities_filtered, {type = "boiler", force = "player"})
-  local okg, engines = pcall(surface.find_entities_filtered, {type = "generator", force = "player"})
-  if not (okb and okg) then return end
+  found = found or scan(surface)
+  if not found then return end
+  local boilers, engines = found.boiler, found.generator
   local fuel, water, steam, seen = {}, {}, {}, {}
   for _, b in pairs(boilers) do
     local k = b.unit_number
@@ -244,7 +319,7 @@ local function check_power(s, surface)
     end)
   end
   -- short of power: machines slow or stopped for want of it, on networks with power at all
-  if #engines == 0 then P.short = nil return end
+  if #engines == 0 or not flat_out(engines) then P.short = nil return end
   local okc, list = pcall(surface.find_entities_filtered, {type = CONSUMERS, force = "player"})
   if not okc then return end
   local short = {}
@@ -273,12 +348,13 @@ M.check_power = check_power
 ---------------------------------------------------------------------------
 M.LABS_MIN, M.LABS_GAP = 2, 10
 
-local function check_labs(s, surface)
+local function check_labs(s, surface, found)
   s.labs = s.labs or {}
   local L = s.labs
   local cur = game.forces["player"].current_research
-  local okl, labs = pcall(surface.find_entities_filtered, {type = "lab", force = "player"})
-  if not okl then return end
+  found = found or scan(surface)
+  if not found then return end
+  local labs = found.lab
   local starved, seen = {}, {}
   for _, l in pairs(labs) do
     local k = l.unit_number

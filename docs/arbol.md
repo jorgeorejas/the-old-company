@@ -14,7 +14,7 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 - **El mapa manda antes que el candado:** el crudo solo está en la marisma de Ebbwater (acto III), así que el petróleo y la ciencia azul llegan por el disparador normal, sin candado.
 - **Plano inclinado → Railway:** no hay trenes hasta cerrar el acto I; la ciencia verde sigue libre.
 - **Visibilidad:** cada llave está oculta hasta que encuentras su ruina; entonces aparece con «Wake <ruina>».
-- **Excepción, Railway (apuesta, 17 dic 2026, Claude, v0.9.9):** la llave de Railway se ve desde el principio, bloqueada con «Wake the Ermita Incline». Un veterano de la quinta ronda de partidas a ciegas buscó trenes al minuto 55, la encontró cerrada y nada decía qué ruina la devolvía. Revisa, solo para esta llave, el descarte «llaves visibles desde el principio» (abajo): es la llave que el jugador busca antes, y su texto lleva a la ruina. Las demás siguen ocultas hasta encontrar su ruina. Código: `shown = true` en `key-list.lua`.
+- **Excepción, Railway (apuesta, 17 dic 2026, Claude, v0.9.9):** la llave de Railway se ve desde el principio, bloqueada con «Wake the Ermita Incline». Un veterano de la quinta ronda de partidas a ciegas buscó trenes al minuto 55, la encontró cerrada y nada decía qué ruina la devolvía. Revisa, solo para esta llave, el descarte «llaves visibles desde el principio» (abajo): es la llave que el jugador busca antes, y su texto lleva a la ruina. Las demás siguen ocultas hasta encontrar su ruina. Código: `shown = true` en `key-list.lua`. Se queda así: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 - **Calidad:** los módulos de calidad llegan con el horno alto (acto IV). Durante el arco, la calidad solo viene de los récords («Company grade», [records.md](records.md)).
 - **Ruinas menores:** ocho mejoras del ingeniero: +10 huecos de inventario, +15 % al andar, +25 % fabricación a mano, +4 casillas de alcance, +5 % productividad minera, +1 objeto por brazo, +10 % frenada de trenes y el plano de la zona siguiente.
 - **Pueblos:** Grindle Row en la etapa 2 abre «Company bakery» (rojo + verde, 100 unidades de 30 s; **apuesta, 18 dic 2026, Claude, v0.10.1:** 50 unidades de 15 s, investigables en la oficina de dibujo del pueblo, un laboratorio sin corriente junto al almacén, ver [pueblos.md](pueblos.md)); Low Kessick abre «Company cannery» (mismo coste).
@@ -44,6 +44,14 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 | IV | Vieja plataforma de lanzamiento (cierre) | Llave | Rocket silo | Abre el epílogo |
 | Epílogo | Upcast Station | Space Age | Space platform, space science | Disparadores normales |
 | Epílogo | Llegada a Nauvis (cierre) | Llave | Vulcanus, Fulgora, Gleba | Luego Space Age normal |
+
+<table>
+<tr>
+<td><img src="../art/icons/tech-coal-washing.png" width="128" alt="Icono de la patente Coal washing"><br><em>Patente Coal washing (lavadero), icono del mod, v0.3.1.</em></td>
+<td><img src="../art/icons/tech-company-brickwork.png" width="128" alt="Icono de la patente Company brickwork"><br><em>Patente Company brickwork (caleras), icono del mod, v0.3.1.</em></td>
+<td><img src="../art/screens/act2-trains/act-goals-incline-window.png" width="240" alt="Ventana de metas: el plano inclinado devuelve Railway"><br><em>Una llave devuelta: al despertar el plano inclinado, la ventana de metas dice que ha devuelto Railway, v0.9.8.</em></td>
+</tr>
+</table>
 
 ## Implementación (v0.9.1, PR 29)
 

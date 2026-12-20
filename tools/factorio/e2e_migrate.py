@@ -208,6 +208,8 @@ for _, o in pairs(rendering.get_all_objects('the-old-company')) do
   if o.valid and o.type == 'rectangle' then
     local c = o.color
     if (not o.filled and math.abs(c.r - 0.75) < 0.02) or (o.filled and c.r < 0.1 and c.g < 0.11 and c.b < 0.12) then flat = flat + 1 end
+    -- a lit house's window square (review of v0.14.5: the lamps' glow now)
+    if o.filled and c.r > 0.65 and c.g > 0.45 and c.g < 0.7 and c.b < 0.3 then flat = flat + 1 end
   end
 end
 local F = storage.ruins and storage.ruins.furnace

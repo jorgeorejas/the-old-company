@@ -120,6 +120,10 @@ No hay hierro, cobre ni carbón en Saltmouth: el carbón viene de Emsbach (1,2M,
 
 Lo comprueba `python3 -m tools.factorio.e2e_act3` (comprobación 1 de [Pruebas](#pruebas), más las de arriba).
 
+| <img src="../art/screens/act3-terrain/viaduct.png" width="300" alt="Bajío del viaducto"> | <img src="../art/screens/act3-terrain/coast.png" width="300" alt="La barra hacia Number One"> |
+|---|---|
+| _El bajío vadeable del viaducto cruza el estuario; la vía vieja llega en terraplén desde Tallyman's (v0.10.2, vista del mapa)_ | _La barra: bajío desde la orilla del cargadero hasta `works-gate` y el promontorio de Number One Works (v0.10.2, vista del mapa)_ |
+
 ## Cómo se abre el acto
 
 **Apuesta (17 dic 2026, Claude, acto3.md):** contrato con el acto II. Al despertar el pozo Maestro (m26) se reconstruye el viaducto del estuario (terraplén con vía recta, como la calzada que rehace el plano inclinado) y se activa el acto III: tableros de Marrow Bank, Saint Orrin y Ebbwater, capítulo III de la guía. La vía del viaducto se queda a 6 casillas del extremo oeste de Halfway Loop (tope en x 1688): un tren del jugador no puede meterse en la vía única mientras corren los trenes fantasma. Despertar Halfway Loop pone el trozo que falta.
@@ -143,6 +147,14 @@ Tramo 8 del orden de construcción ([prototipo.md](prototipo.md#pendiente)). Có
 - **m27** al cruzar x 1695 dentro de la caja del acto III; **m28** por el primer tren del jugador parado a menos de 30 casillas del cartel de Saint Orrin (o, de respaldo, al llegar Saint Orrin a la etapa 2); **m29** en la etapa 2 tras m28; **m30** tras 300 ladrillos más. La cabecera LIVE es «RELAY 7 · ● LIVE» con el punto en rojo, y el botón de la radio usa `graphics/icons/relay-radio-live.png` (un punto rojo sobre el icono de siempre; boceto para arte).
 - **Placas de récord:** ninguna en este tramo; las del acto III llegan con los tramos 9 y 10.
 - **Depuración:** `/toc-goto saltmouth|viaduct|halfway|marrow|orrin`; `/toc-wake halfway` despierta el Maestro si hace falta, abre el acto y despierta Halfway Loop.
+
+| <img src="../art/screens/act3-0.11.0/viaduct.png" width="300" alt="Viaducto reconstruido"> | <img src="../art/screens/act3-0.11.0/halfway-loop.png" width="300" alt="Halfway Loop"> | <img src="../art/screens/act3-entry/viaduct.png" width="300" alt="Viaducto, vista del mapa"> |
+|---|---|---|
+| _El viaducto rehecho al abrirse el acto: terraplén con vía recta sobre el estuario (v0.11.0)_ | _Halfway Loop despierta, con un tren fantasma en la vía única y la caseta de señales al sur (v0.11.0)_ | _El viaducto y el extremo oeste de Halfway Loop (v0.11.0, vista del mapa)_ |
+
+| <img src="../art/screens/act3-entry/halfway-loop.png" width="300" alt="Halfway Loop, vista del mapa"> | <img src="../art/screens/act3-entry/marrow-bank.png" width="300" alt="Marrow Bank"> | <img src="../art/screens/act3-entry/saint-orrin.png" width="300" alt="Saint Orrin"> |
+|---|---|---|
+| _Halfway Loop entera, con el apartadero en medio (v0.11.0, vista del mapa)_ | _Marrow Bank junto al viaducto, todavía «Waiting for the line» (v0.11.0, vista del mapa)_ | _Saint Orrin, el puerto, con su ramal en ruinas desde el norte (v0.11.0, vista del mapa)_ |
 
 ### El petróleo en el juego (v0.11.1)
 
@@ -171,6 +183,14 @@ Tramo 9 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): los
 | Brazo de carga y sprite del petrolero | Arte; el rectángulo con nombre basta para el prototipo |
 | Prueba 5 (bomba sin corriente o en otro pozo) y 8 (combustible sólido en el muelle) | La condición mide la máquina de la Compañía, no lo que haya en el hueco; quedan para la partida a ciegas |
 
+| <img src="../art/screens/act3-0.11.1/wells-asleep.png" width="300" alt="Pozos dormidos"> | <img src="../art/screens/act3-0.11.1/wells-awake-ebbwater.png" width="300" alt="Pozos despiertos y Ebbwater"> | <img src="../art/screens/act3-0.11.1/quay-tanker.png" width="300" alt="Muelle y petrolero"> |
+|---|---|---|
+| _Los pozos de Ebbwater dormidos: el anillo de tubo alrededor del pozo vacío y el tubo que baja al alambique (v0.11.1)_ | _El alambique despierto y, abajo a la derecha, las casas de Ebbwater (v0.11.1)_ | _El muelle de Saint Orrin con la refinería, los tanques y el petrolero: un rectángulo con su nombre sobre el atraque (v0.11.1)_ |
+
+| <img src="../art/screens/act3-oil/wells-footing.png" width="300" alt="Hueco del pozo"> | <img src="../art/screens/act3-oil/wells-still.png" width="300" alt="Alambique"> | <img src="../art/screens/act3-oil/orrin-quay.png" width="300" alt="Muelle de Saint Orrin"> | <img src="../art/screens/act3-oil/ebbwater.png" width="300" alt="Ebbwater"> |
+|---|---|---|---|
+| _El hueco del pozo (`toc-gap-well`) dentro de su anillo de tubo (v0.11.1, vista del mapa)_ | _El tubo del anillo al alambique y su gasómetro (v0.11.1, vista del mapa)_ | _La refinería del muelle con sus tubos, sobre la tierra ganada al mar (v0.11.1, vista del mapa)_ | _Ebbwater: tres filas de casas y su apeadero junto a la vía (v0.11.1, vista del mapa)_ |
+
 ### El cierre en el juego (v0.11.2)
 
 Tramo 10 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): el cargadero de mineral, la llave Production science pack, m31–m35, Thornfell y su calzada, xTh, el final del acto III y el acto IV visto de lejos. Código: `scripts/act3/staithe.lua` y `scripts/act4/wall.lua` (nuevos), `scripts/act3/init.lua` (`setup` en su versión 3, m31, xTh), `scripts/act2/works.lua` (obras con su propia función de terreno y la calzada), `scripts/act3/terrain.lua` (`restore_causeway`), `scripts/act2/village.lua` (Thornfell), `scripts/goals.lua`, `scripts/lib.lua` (`place_area` de `thornfell-causeway`, `works-gate`, `nocauseway` y `gate`), `data-act3.lua`, `layout-act3.lua` (campo `staithe` y el pueblo `thornfell`), `key-list.lua`. Textos en `locale/*/act3-close.cfg`. Lo que se hizo distinto de lo de arriba, todo **apuesta (18 dic 2026, Claude, acto3.md «El cierre en el juego»)**:
@@ -180,7 +200,7 @@ Tramo 10 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): el
 - **El carbonero no zarpa al llenarse:** se queda atracado hasta que baja la marea, y la volcadora no le echa más de 1.000 ni tira nada mientras está atracado. Sin barco, lo que vuelca va al mar (salpicadura y contador). Cuenta como bueno el barco que zarpa con 1.000 y sin nada tirado desde que zarpó el anterior; tres seguidos lo despiertan, solo con el acto abierto. En la prueba despierta a los 19 min de cablear el mareógrafo.
 - **El cable del reloj:** el reloj está en (2101,5, 843,5), en la raíz del muelle; su cable rojo va por 21 postes de la Compañía (x 2104,5, cada 8 casillas) hasta la volcadora. Todos están bloqueados menos el último, junto a la volcadora: se arregla quitando ese poste (con él se va el cable) y llevando un cable del mareógrafo a la volcadora. Los postes no llevan corriente. Con los dos cables, T se suma y tira mineral.
 - **El tablero del muelle** es `stone-path` (x 2103–2110, y 672–846), no una baldosa propia. El carbonero es un barco dibujado en Blender (`toc-prop-ship-collier`, v0.14.5) en el atraque (x 2116–2132, y 656–696), como el petrolero (`toc-prop-ship-tanker`); al cargar se ve mineral en sus cuatro bodegas, una más por cada cuarto. El mareógrafo y el reloj son una esfera en su pilar con la aguja en T (la cifra, al pasar el ratón); el cable cortado del mareógrafo es una línea roja con un rollo de cable al pie. Hasta v0.14.5: rectángulos, la T escrita encima y una barra que subía y bajaba ([arte.md](arte.md#atrezo-de-la-compañía-cuarta-pasada-19-dic-2026-claude)).
-- **Lo que dicen:** la volcadora, al pasar el ratón, lo que leen sus cables, si hay carbonero y cuánto lleva, lo tirado desde el último barco y cuántos van seguidos («2 of 3»); el mareógrafo y el reloj, su T. Sus descripciones dicen qué hace cada uno. Ningún texto dice qué cable hay que cambiar: m34 dice que se mire a qué está cableado el mareógrafo.
+- **Lo que dicen:** la volcadora, al pasar el ratón, lo que leen sus cables, si hay carbonero y cuánto lleva, lo tirado desde el último barco y cuántos van seguidos («2 of 3»); el mareógrafo y el reloj, su T. Sus descripciones dicen qué hace cada uno. Ningún texto dice qué cable hay que cambiar: m34 dice que se mire a qué está cableado el mareógrafo. El mareógrafo dice «Nothing is wired to it» («No tiene nada cableado»): es lo que se ve, no la solución, y se queda (**apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146)).
 - **Pistas m33 y m34** a los 10 y 20 min, como xW y xQ (no a los 20 y 40), con `lib.watch(..., after = {"orrin-quay"}, {needs = "circuit-network", held = acto cerrado o Halfway Loop dormida})`. La primera cartografía el cargadero.
 - **Despierto:** la llave Production science pack, las placas `engine-1` y `copper-2` (ya en `record-list.lua`), m35, las tolvas siguen abiertas y la volcadora sigue cargando carboneros (sumidero de mineral). La vía de la Compañía por la barra se tiende recta en x = 2091, de y 647 a 845 (100 tramos), sobre terraplén; el jugador la une a Halfway Loop con su propia curva.
 - **La puerta de Number One se abre** (`act4.open_gate()` en `scripts/act4/wall.lua`): la tapia del acto IV (x 2330–2490, y 290–550, 831 piezas de muro de piedra bloqueadas), su postigo abierto en (2330, 510) y la puerta se construyen ya en este tramo, para que se vea desde el final del cargadero. La puerta son 8 piezas de 1 × 1 (`toc-works-gate`), no 4 de 1 × 2. Al abrirse se quitan; la vía que entra por y = 528 llega con el acto IV.
@@ -199,6 +219,10 @@ Tramo 10 del orden de construcción ([prototipo.md](prototipo.md#pendiente)): el
 | Sprite del carbonero y del mareógrafo | Arte; el rectángulo y la barra bastan para el prototipo |
 | Pruebas 12 (los dos cables) y 14 (tolvas vacías) | La 11 y la 13 cubren las dos ramas del script; quedan para la partida a ciegas |
 | La vía de la Compañía por la puerta y el recinto por dentro | Son del acto IV |
+
+| <img src="../art/screens/act3-0.11.2/staithe-awake-tipple.png" width="300" alt="Cargadero despierto"> | <img src="../art/screens/act3-0.11.2/thornfell-causeway.png" width="300" alt="Calzada de Thornfell"> | <img src="../art/screens/act3-0.11.2/number-one-gate-open.png" width="300" alt="Puerta de Number One"> |
+|---|---|---|
+| _La cabeza del muelle del cargadero despierta: la volcadora, el mareógrafo y el carbonero en el atraque (v0.11.2)_ | _La calzada de Thornfell rehecha con vía hasta el islote despejado (v0.11.2)_ | _La puerta de Number One abierta en el muro: el paso hacia el acto IV (v0.11.2)_ |
 
 ### Tras la novena ronda (v0.11.3)
 
@@ -223,6 +247,15 @@ Código: `data-act3.lua` (la receta y la patente), `scripts/goals.lua` (`a3_curr
 ### Letreros (v0.14.5)
 
 **Apuesta (19 dic 2026, Claude).** Los nombres del acto III van en letreros de la Compañía, no en letras en el aire ([arte.md](arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)): el viaducto («The estuary viaduct (broken)» hasta que se rehace; luego, al despertar Halfway Loop, «The line runs on from the viaduct» junto al hueco), Saltmouth, los pozos de Ebbwater, el muelle, el aviso del tanque de pesado («Heavy oil (the tanker takes it)»; el crudo y el ligero ya llevan con Alt el icono de su fluido), el gas del muelle, el cargadero, los cobertizos, el telégrafo, Thornfell y Marrow Bank; la calzada de Thornfell, «(broken)» hasta que se rehace, junto a su tablón (segunda revisión: el primer corte la dejaba en el agua). El mareógrafo y el reloj del telégrafo llevan cada uno una esfera con aguja (0–100, marca roja en T 60), con la cifra al pasar el ratón (tercera pasada, 19 dic 2026; antes un letrero «T = 9»). El viaducto y la calzada dicen solo su nombre; «broken» o «rebuilt», al pasar el ratón. El carbonero y el petrolero se dibujan como barcos; el carbonero lleva una barra de carga en la cubierta en vez de «Collier 0/1000».
+
+| Escena | Antes (0.14.0) | Después (v0.14.5) |
+| --- | --- | --- |
+| Caseta de Halfway Loop: marco de palancas, lámpara y chapas con número | <img src="../art/screens/maptext/a3-halfway-loop-lever-tags-before.jpg" width="300" alt="Halfway Loop, antes"> | <img src="../art/screens/maptext/a3-halfway-loop-lever-tags-after.jpg" width="300" alt="Halfway Loop, después"> |
+| Tanques del muelle de Saint Orrin | <img src="../art/screens/maptext/a3-orrin-quay-tanks-before.jpg" width="300" alt="Muelle de Saint Orrin, antes"> | <img src="../art/screens/maptext/a3-orrin-quay-tanks-after.jpg" width="300" alt="Muelle de Saint Orrin, después"> |
+| El carbonero en el cargadero | <img src="../art/screens/maptext/a3-staithe-collier-before.jpg" width="300" alt="El carbonero, antes"> | <img src="../art/screens/maptext/a3-staithe-collier-after.jpg" width="300" alt="El carbonero, después"> |
+| La calzada rota de Thornfell | <img src="../art/screens/maptext/a3-thornfell-broken-causeway-before.jpg" width="300" alt="Calzada de Thornfell, antes"> | <img src="../art/screens/maptext/a3-thornfell-broken-causeway-after.jpg" width="300" alt="Calzada de Thornfell, después"> |
+
+_Antes: la partida de 0.14.0 a 960×600, letras en el aire. Después: la cuarta pasada a 1920×1080, zoom 1, con Alt (v0.14.5)._
 
 ## Recorrido y horas
 
@@ -401,7 +434,7 @@ Zarpan tres barcos seguidos con la bodega llena (1.000) y sin una sola unidad ti
 
 **Apuesta (17 dic 2026, Claude, acto3.md):**
 
-- **Dónde:** en la loma del islote frente a Saint Orrin, (2240, 1175). La Compañía cortó los trenes de carbón de la calzada «para dar ejemplo» (m31), y la calzada se hundió después.
+- **Dónde:** en la loma del islote frente a Saint Orrin, (2240, 1175). La Compañía cortó los trenes de carbón de la calzada «como escarmiento» (m31), y la calzada se hundió después.
 - **Cómo se abre:** m31 salta cuando el jugador está en Saltmouth a menos de 200 casillas de Thornfell (desde el muelle de Saint Orrin se ve). Cartografía el islote y el tablón. Desde ese momento la guía muestra la secundaria «Thornfell (optional)».
 - **La obra:** tablón de obras en (2096, 1126), «Thornfell causeway», **1.000 de Confianza** (6.000 desde v0.11.3), mismo código que el puente de Emsbach (`works.lua`). Rehace la calzada con vía recta de (2104, 1132) a (2206, 1132).
 - **El pueblo:** 4 filas de casas vacías con las ventanas oscuras (x 2215–2270, y 1150–1210), almacén y tablón como los demás.
@@ -632,4 +665,4 @@ Después, `e2e_playthrough` ampliado al acto III cuando el acto esté entero.
 - **m28 depende de la pregunta 1:** si el jugador nunca la oyó (Grindle Row sin visitar), sale la variante de silencio. Si Saint Orrin se abastece sin tren, sale con el respaldo de la etapa 2.
 - **Récords:** las tres placas y m32 están desde v0.11.1 (se destapan al despertar los pozos y el muelle).
 - **Ritmo de radio:** m27, m28, m31 y xW pueden caer en la misma media hora; con 10 min de hueco mínimo, m28 (urgente) adelanta a los demás. Hay que revisarlo en la partida completa.
-- **Mensajes nuevos sin revisar** (xW, xH, xQ, xTh): Jorge no los ha leído. Su español está en `locale/es-ES` (xTh desde v0.11.2: «Humo en una chimenea de Thornfell. Llevo doce años con un catalejo apuntando a esa loma, y es el primero. Que no se apague. Están contando los días.»).
+- **Mensajes nuevos** (xW, xH, xQ, xTh): Jorge no los ha leído; se quedan, **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146). Su español está en `locale/es-ES` (xTh desde v0.11.2: «Humo en una chimenea de Thornfell. Llevo doce años con un catalejo apuntando a esa loma, y es el primero. Que no se apague. Están contando los días.»).

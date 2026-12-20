@@ -12,6 +12,10 @@
 - **Formato:** se juega como escenario del mod; las partidas normales no se tocan ([prototipo.md](prototipo.md)).
 - **Ruinas de señales y árbol tecnológico:** áreas nuevas que el PRD solo apuntaba ([ruinas-senales.md](ruinas-senales.md), [arbol.md](arbol.md)).
 
+![El Valle en tres pasos](../art/docs/valle-evolucion.png)
+
+_Del valle de río dibujado que pedía el PRD (esquema del 15 dic, v0.7.4) al terreno de Nauvis con semilla fija (8960000, v0.8.0, el vigente), pasando por el Valle por islas. Las imágenes de esta copia no están en el PRD original: se añadieron para enseñar cómo ha quedado cada idea en el prototipo._
+
 ---
 
 ## Resumen
@@ -59,17 +63,33 @@ Cada ruina es una línea de producción fantasma: entidades en gris con huecos. 
 - Recompensa: una tecnología que no se puede investigar de otra forma, un mensaje de radio y a veces un tramo de vía restaurado.
 - Unas 20 ruinas diseñadas a mano. Ninguna procedural.
 
+<img src="../art/screens/playtest/guide-02-washery.png" width="480" alt="Lavadero dormido con el hueco marcado">
+
+_Así es hoy la primera ruina: el lavadero de carbón de Ermita, una línea en gris con el hueco marcado (el cuadro blanco), v0.9.6. La ventana es la guía de inicio, que se añadió después del PRD._
+
 ### 2. La radio
 
 Unos 40 mensajes de la Ingeniera, de 2 a 5 frases, en una ventana propia con sonido de estática. Se disparan por hitos, nunca por tiempo. En 6 momentos ofrece dos respuestas que cambian su tono y pesan en el final.
+
+<img src="../art/screens/radio-left/radio-panel.png" width="260" alt="Ventana de la radio">
+
+_La radio en el prototipo: el relé 7 de Morwen Hale con los tres primeros mensajes, en español, v0.5.10._
 
 ### 3. Pueblos que piden
 
 Cinco asentamientos fijos en el mapa, cada uno con una estación y una lista de demanda que cambia por etapas (carbón, luego ladrillo, luego conservas, luego piezas). Si los abasteces, crecen y te dan Confianza, el recurso que pagan las reparaciones grandes. Cada pueblo emite su demanda como señal de circuito, para automatizar el reparto con trenes.
 
+<img src="../art/screens/act2-guide/grindle-bricks-goal-goals.png" width="260" alt="Ventana de metas con la demanda de Grindle Row">
+
+_Grindle Row en la etapa 2: pide ladrillos además de carbón y lleva 114 de Confianza (ventana de metas del acto II, v0.9.7)._
+
 ### 4. Los récords de la Compañía
 
 La Compañía dejó sus cifras de producción en placas de bronce: «900 placas de hierro por minuto en el año 31». Superar cada récord da una mejora permanente pequeña (+5 % de velocidad en esa cadena, por ejemplo). Es la capa acumulativa: siempre hay un número que batir, sin reinicios obligatorios.
+
+<img src="../art/screens/records/records-halt-wall.png" width="480" alt="Muro de placas de récords">
+
+_Las placas en el prototipo: muro de Ermita iron works, con la placa de hierro de la Compañía (60/min, año 12) ya batida y la de cobre contando, v0.10.0. La mejora final no es la del PRD (ver arriba)._
 
 ## Bucle principal
 

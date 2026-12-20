@@ -25,7 +25,7 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 | # | Momento | Mensaje |
 | --- | --- | --- |
 | 11 | Pista: 40 min en el lavadero | Tomos never wired the washery to the mains. Said a machine that needs the engines to start can't be the thing that starts the engines. He was talking about the Company. He was also talking about the washery. |
-| 12 | Primer récord de la Compañía batido | There's a bronze plate on that wall with a number on it. The Company put it there so the men would chase it. You just did, without anyone telling you to. I'm not sure if that's good news. |
+| 12 | Primer récord de la Compañía batido | That bronze plate with a number on it: the Company put it there so the men would chase the number. You just did, without anyone telling you to. I'm not sure if that's good news. |
 | 13 | Pista: 20 min en el plano inclinado | The incline never had an engine. Full wagons went down, empties came up, and the rope did the rest. My mother called it the only honest machine in the Valley: nothing in, nothing out, just weight. |
 | 14 | Pista: 40 min en el plano inclinado | If the empties won't climb, look at what's coming down. The Company ran it heavy at the top and light at the bottom, always. Load the top. |
 | 15 | Se despierta el plano inclinado | That's the gorge open. First time anything's gone down that rope in thirty years. The three basins are past it. Mind the weather; it rains down there like it's being paid. |
@@ -38,6 +38,10 @@ Cierra con el plano inclinado de Ermita, que abre la garganta al tren.
 | xP2 | Pista: 40 min en la casa de bombas | There's still a gap by the flooded shaft where the old pump stood. Put a pump back in it, and keep that boiler's bunker full of washed coal from the washery. Nothing else will light it. |
 | xL1 | Pista: 20 min en las caleras | The limekilns up by the quarry: three kilns and one drill. The Company always counted the kilns and never the hands digging for them. My grandmother said a kiln that goes cold is a day's work lost. |
 | xL2 | Pista: 40 min en las caleras | One drill can't keep three kilns lit. Put more drills on the limestone up the belt, until the last kiln in the row never goes cold. |
+
+<img src="../art/screens/jugable/radio-xP1.png" width="560" alt="La radio con xP1 en español junto a la cápsula">
+
+_xP1 en el juego, en español («La bomba de desagüe del Ermita se vendió como chatarra…»), junto a la cápsula, v0.9.4._
 
 **Apuesta (17 dic 2026, Claude, tras la segunda ronda de partidas a ciegas):** un hito en la hora de investigación que pide la casa de bombas. Sale al terminar Steel processing si la casa de bombas ya está en el mapa y no ha despertado.
 
@@ -79,6 +83,10 @@ Los mensajes 8 a 10 abren el acto. Desde v0.10.0, m12 (primera placa del acto I 
 | 25 | Pista: 40 min en el pozo Maestro | The winder at the Maestro reads the cage. Send it something it recognises and it'll pull. Send it anything else and it waits, the way it waited the night of the fall. |
 | 26 | Se despierta el pozo Maestro | The Maestro's turning. That wheel's the last thing half this Valley saw of their fathers, and now it's working for you. Make it worth something. The coast is open. |
 
+<img src="../art/screens/act2-close/maestro-awake.png" width="560" alt="Pozo Maestro despierto con m26 en la radio">
+
+_m26 en el juego: el pozo Maestro despierto, con la jaula y la máquina, v0.9.9. El cuadrado negro arriba a la izquierda es un fallo de dibujo, no parte del pozo._
+
 **Apuesta (17 dic 2026, Claude, tras la tercera ronda de partidas a ciegas, v0.9.7):** las dos partidas pasaron más de una hora sin oír nada después de la etapa 2 de Grindle Row. Frases nuevas fuera del guion aprobado, en el tramo largo de los pueblos (`scripts/act2/init.lua`, `M.beats`; texto en `locale/*/act2.cfg` y `act2-south.cfg`):
 
 | Id | Momento | Texto |
@@ -90,6 +98,10 @@ Los mensajes 8 a 10 abren el acto. Desde v0.10.0, m12 (primera placa del acto I 
 | xT | Los pueblos tienen la Confianza del puente de Emsbach y sigue roto (lo marca en el mapa, y desde v0.9.8 pone una marca en el tablón hasta que se rehace) | The villages have been counting what they owe you. The Emsbach bridge has been down since the winter the piers went; they reckon they could put it back now, if you asked them at the Company notice board, at the west end of the bridge over the Kessick channel. It's marked on your map. |
 | xR1 | El primer tren descargado en el apeadero de un pueblo (apuesta, 17 dic 2026, Claude, v0.9.9, [pueblos.md](pueblos.md)) | A train at the halt, and the whole terrace out to unload it. My grandfather used to say you could tell a village was alive by how fast the wagons emptied. That one's alive. |
 
+<img src="../art/screens/act2-close/halt-train.png" width="560" alt="Tren parado en Grindle Row Halt con xR1 en la radio">
+
+_xR1 en el juego: el primer tren parado en Grindle Row Halt, con la ventana de metas al lado, v0.9.9._
+
 Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle Row ya está en la etapa 3, xK1 si ya se ha pisado Low Kessick, xT si el puente ya está rehecho. Una partida de antes de v0.9.7 que ya pasó esos momentos no las oye tarde.
 
 **Apuesta (18 dic 2026, Claude, v0.9.10, [records-impl.md](records-impl.md#tallymans-crossing-en-emsbach)):** pistas de atasco de Tallyman's Crossing, fuera del guion (en `locale/*/signals.cfg`). Su reloj empieza cuando el jugador la encuentra o, si no la ha encontrado, cuando despierta Hollow Cross, y no corre hasta que Automated rail transportation está investigada; si Tallyman's despierta antes, no suenan. m18 (al entrar en Emsbach) y xB (puente rehecho) la marcan también en el mapa.
@@ -100,6 +112,10 @@ Una frase que sigue en la cola cuando ya no toca no suena: xG2 y xBk si Grindle 
 | xT2 | 20 min | Rees never let the second coal train up to the crossing until the first was off the weighbridge. A train held at his signal cost the Company a minute. A train stood across the through line cost it a great deal more. |
 
 **Arreglo (17 dic 2026, Claude, v0.9.7):** la reacción a la pregunta 1 (mensaje 10) llegaba «en la siguiente entrega que usa Grindle Row», y el pueblo usa carbón cada segundo: los botones desaparecían un segundo después de salir y la respuesta quedaba en silencio sin que el jugador pudiera elegir (las dos partidas de la tercera ronda). Ahora llega con el siguiente carbón usado después de contestar, o a los 5 min si el jugador calla.
+
+<img src="../art/screens/act2-guide/grindle-coal-goal-radio.png" width="300" alt="Pregunta 1 de Morwen con dos botones">
+
+_La pregunta 1 en el juego, con sus dos respuestas como botones y «Or say nothing» debajo, v0.9.7 (ya con el arreglo)._
 
 **Apuesta (18 dic 2026, Claude, v0.10.1, tras la octava ronda de partidas a ciegas):** el veterano no vio la pregunta 2 (tenía la radio cerrada) y se decidió por silencio sin que nada lo dijera. Ahora, al preguntar, la ventana de la radio sale delante y una línea en el chat dice que la respuesta son los dos botones bajo sus palabras y que callar también es responder; el botón de la radio queda pulsado mientras la pregunta sigue abierta. Si la radio pasa un minuto cerrada con la pregunta abierta, se abre otra vez (una vez por pregunta) con otra línea. Si la pregunta se decide por silencio, una nota lo dice. Código: `scripts/act2/ask.lua`; textos: `locale/*/act2.cfg` (`ask-where`, `ask-waiting`, `ask-decided-silence`).
 
@@ -147,7 +163,7 @@ En el juego desde v0.11.2 (m31, m33–m35; m32 desde v0.11.1). **Apuesta (18 dic
 
 | # | Español |
 | --- | --- |
-| 31 | Thornfell, allá arriba en la loma. Vacío desde el invierno en que la Compañía cortó los trenes de carbón para dar ejemplo. Si alguna vez te apetece demostrar que la Compañía se equivocaba, yo empezaría por ahí. |
+| 31 | Thornfell, allá arriba en la loma. Vacío desde el invierno en que la Compañía cortó los trenes de carbón como escarmiento. Si alguna vez te apetece demostrar que la Compañía se equivocaba, yo empezaría por ahí. |
 | 33 | El cargadero de mineral volcaba directamente en las bodegas de los barcos. El horario lo ponía la marea, no la Compañía, y eso los volvía locos. |
 | 34 | En el cargadero no se carga nada hasta que lo dice el agua. Fíjate en qué tiene cableado el mareógrafo. La Compañía intentó pelearse con el mar a golpe de reloj y perdió todas las veces. |
 | 35 | Mineral saliendo otra vez por encima del agua. Desde el final del cargadero se ve Number One Works. La puerta está abierta. Yo iría con cuidado; la Compañía guardaba sus mejores secretos detrás de esa tapia. |
@@ -160,7 +176,7 @@ Fuera del guion aprobado ([acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion)).
 
 | Id | Inglés | Español |
 | --- | --- | --- |
-| xH1 | The coast line was single track, with a loop halfway for two trains to pass. The drivers carried a brass token, and whoever held it owned the line. The question was always where you waited for it. | La línea de la costa era de vía única, con un apartadero a medio camino para que se cruzaran dos trenes. Los maquinistas llevaban un bastón de latón, y quien lo tenía era el dueño de la línea. La cuestión era siempre dónde esperabas a que te lo dieran. |
+| xH1 | The coast line was single track, with a loop halfway for two trains to pass. The drivers carried a brass token, and whoever held it owned the line. The question was always where you waited for it. | La línea de la costa era de vía única, con un apartadero a medio camino para que se cruzaran dos trenes. Los maquinistas llevaban un bastón piloto de latón, y quien lo tenía era el dueño de la línea. La cuestión era siempre dónde esperabas a que te lo dieran. |
 | xH2 | Nobody waited in the middle of the single line at Halfway. You waited at the ends of the loop, where there was room. The Company put its signals where the line was cheapest. | En Halfway nadie esperaba en mitad de la vía única. Se esperaba en los extremos del apartadero, donde había sitio. La Compañía puso sus señales donde la línea salía más barata. |
 
 m27–m30 y la respuesta a la pregunta 3 están en el juego desde v0.11.0, con su español en `locale/es-ES/act3.cfg`.
@@ -177,7 +193,7 @@ xW2 cambia respecto a [acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion): dec�
 | xW2 | The still never ran on three wells. The fourth footing in the reeds is still empty, and whatever stands on it needs its own power; the Company's poles out there have been dead for years. | El alambique nunca anduvo con tres pozos. La cuarta base entre los juncos sigue vacía, y lo que se ponga encima necesita su propia corriente; los postes de la Compañía por allí llevan años muertos. |
 | xW | That's the still breathing again. Ebbwater used to say you could read by its flare at midnight. Don't let them read by it. Just let them cook. | Eso es el alambique respirando otra vez. En Ebbwater decían que a medianoche se podía leer a la luz de su llama. Que no lean con ella. Que cocinen, y ya está. |
 | xQ1 | Saint Orrin's refinery made three things out of every barrel and sold one of them. The harbourmaster said the other two were the Company's problem, until the day they weren't. | La refinería de Saint Orrin sacaba tres cosas de cada barril y vendía una. El capitán del puerto decía que las otras dos eran problema de la Compañía, hasta el día en que dejaron de serlo. |
-| xQ2 | The light oil tank on the quay has been full since the Company left, and the refinery won't turn while one of its tanks has nowhere to go. The empty footing beside it is where the Company meant to use it up. | El tanque de aceite ligero del muelle está lleno desde que se fue la Compañía, y la refinería no gira mientras uno de sus tanques no tenga adónde ir. La base vacía de al lado es donde la Compañía pensaba gastarlo. |
+| xQ2 | The light oil tank on the quay has been full since the Company left, and the refinery won't turn while one of its tanks has nowhere to go. The empty footing beside it is where the Company meant to use it up. | El tanque de petróleo ligero del muelle está lleno desde que se fue la Compañía, y la refinería no gira mientras uno de sus tanques no tenga adónde ir. La base vacía de al lado es donde la Compañía pensaba gastarlo. |
 | xQ | Tankers at Saint Orrin again, or near enough. The quay men called the tank wagons "the black train". You've just given it back to them. | Petroleros en Saint Orrin otra vez, o casi. Los del muelle llamaban a los vagones cisterna «el tren negro». Se lo acabas de devolver. |
 | 32 | The oil plate. They hit that number the month before the marsh caught fire. Nobody put up a plate for that. | La placa del petróleo. Llegaron a esa cifra el mes antes de que ardiera la marisma. Para eso nadie puso placa. |
 
@@ -203,7 +219,7 @@ En el juego desde v0.12.0 (m36–m41 y xN1). **Apuesta (19 dic 2026, Claude, v0.
 | m43b | Puede ser. Un trabajo también es una promesa, si lo miras de reojo. La mano en la palanca es la tuya, no la mía. |
 | m43c | Sin decir nada hasta el final. La mano en la palanca es la tuya, no la mía. |
 
-m42 y m43 están en el juego desde v0.12.2 (**apuesta, 19 dic 2026, Claude, tramo 12**): m42 al llegar al mando con el horno encendido, m43 al contestar o a los 90 s; las dos urgentes. Respuestas de la pregunta 5 en español: «Todo.» y «Nada. Era un trabajo.». El español de m42 y m43 es nuevo y Jorge no lo ha revisado.
+m42 y m43 están en el juego desde v0.12.2 (**apuesta, 19 dic 2026, Claude, tramo 12**): m42 al llegar al mando con el horno encendido, m43 al contestar o a los 90 s; las dos urgentes. Respuestas de la pregunta 5 en español: «Todo.» y «Nada. Era un trabajo.». El español de m42 y m43 es nuevo y Jorge no lo ha revisado; se queda, pasado a castellano: **apuesta (19 dic 2026, Claude; Jorge delegó)**, [decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146).
 
 | # | Momento | Mensaje |
 | --- | --- | --- |

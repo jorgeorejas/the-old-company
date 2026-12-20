@@ -474,6 +474,10 @@ do
   local function company_sign(name, w, face_y, sprite_layers, sel)
     local sign = deepcopy(base)
     sign.name = name
+    -- every width and kind is the one "Company sign" on hover (the generated names had no locale
+    -- key: the hover's title read "Unknown key")
+    sign.localised_name = {"entity-name.toc-sign"}
+    sign.localised_description = nil
     sign.icon = nil
     sign.icons = {{icon = G .. "icons/icon-company-sign.png", icon_size = 64}}
     sign.flags = {"placeable-off-grid", "not-blueprintable", "not-deconstructable", "not-flammable",

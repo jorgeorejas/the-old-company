@@ -3719,7 +3719,10 @@ local function view(p)
             for _, q in pairs(vis) do if q.index == p.index then vis_ok = true end end
           end
         end)
-        if o.valid and vis_ok and o.type ~= "text" and o.surface == s and o.render_mode == "game"
+        -- hidden objects (a Halt zone's ring until a stop is pointed at) are not on the screen
+        local shown = true
+        pcall(function() shown = o.visible ~= false end)
+        if o.valid and vis_ok and shown and o.type ~= "text" and o.surface == s and o.render_mode == "game"
           and not (o.type == "sprite" and o.sprite == "utility/indication_arrow") then
           local m = {type = o.type}
           pcall(function()
@@ -3732,6 +3735,10 @@ local function view(p)
               m.pos = t.position and rpos(t.position) or (t.entity and t.entity.valid and rpos(t.entity.position))
               if o.type == "circle" then m.radius = o.radius end
               if o.type == "sprite" or o.type == "animation" then m.sprite = o.sprite or o.animation end
+              if o.type == "sprite" and o.sprite == "toc-prop-glow" then
+                local c = o.color
+                if c then m.tint = {c.r or c[1] or 0, c.g or c[2] or 0, c.b or c[3] or 0} end
+              end
             end
           end)
           local c = m.pos or m.from
@@ -3745,7 +3752,7 @@ local function view(p)
           if tp and math.abs(tp.x - pos.x) <= VIEW_W and math.abs(tp.y - pos.y) <= VIEW_H then
             local vis = o.players
             if not vis or #vis == 0 or (function() for _, q in pairs(vis) do if q.index == p.index then return true end end end)() then
-              V.texts[#V.texts + 1] = {text = o.text, pos = rpos(tp)}
+              V.texts[#V.texts + 1] = {text = o.text, pos = rpos(tp), alt = o.only_in_alt_mode or nil}
             end
           end
         end
