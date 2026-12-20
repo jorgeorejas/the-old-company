@@ -61,9 +61,9 @@ Prueba: el paso 5 de `e2e_vanilla` (una partida de v0.14.7 sin Space Age cargada
 
 **Los sitios que nombra la caseta, a nivel.** El ramal está a 4 casillas de la principal hacia el sur y a 8 de la principal hacia el norte, y la caseta nombra el sitio más cercano de su lista. Con un punto cada 10 casillas solo en el ramal (primera versión de la rama), un tren parado en la principal hacia el norte al norte del empalme, o la señal de salida de la solución en (2,5; −45,5), salían «en el ramal». Ahora cada vía tiene sus puntos cada 4 casillas, sobre la vía: el ramal (x = −7), las principales al sur del empalme (x = −3 y x = 1), y al norte del empalme las dos principales y el último tramo de la vuelta son del empalme.
 
-<img src="../art/screens/hollowcross/hollowcross-ground.png" width="720" alt="Hollow Cross a nivel, sin Space Age">
+<img src="../art/screens/hollowcross/hollowcross-ground.jpg" width="720" alt="Hollow Cross a nivel, sin Space Age">
 
-_Hollow Cross a nivel, sin Space Age, en una prueba con las señales de la Compañía: el ramal a la izquierda con sus dos señales, las dos principales y, a la derecha, la vuelta desde el este que se une a la principal hacia el norte; los trenes fantasma chocan en el empalme y parpadean (cliente sin sonido, 1920 × 1080, Alt; v0.14.9)._
+_Hollow Cross a nivel, sin Space Age, en reposo antes de la primera prueba: el ramal a la izquierda con las dos señales de la Compañía, las dos principales y, a la derecha, la vuelta desde el este que se une a la principal hacia el norte en el empalme; arriba, la caseta con su letrero y el vagón volcado (cliente sin sonido, 1920 × 1080, Alt; v0.14.9)._
 
 ## Ruina 2: Tallyman's Crossing (acto II)
 
