@@ -371,8 +371,24 @@ lib.add_el = add_el
 -- The radio's header: "RELAY 7 · recording" until m28, then "RELAY 7 · LIVE" with a red dot,
 -- and never back (act III's turn, docs/acto3.md).
 function lib.radio_title()
+  -- aboard Upcast (the epilogue, v0.13.0): "RELAY 7 · LIVE · Upcast Station"
+  if storage.radio and storage.radio.where == "upcast" then return {"toc-ui.radio-title-upcast"} end
+  -- Morwen gone down to Saint Orrin ("Give it to the villages", v0.13.1)
+  if storage.radio and storage.radio.where == "orrin" then return {"toc-ui.radio-title-orrin"} end
   if storage.radio and storage.radio.live then return {"toc-ui.radio-title-live"} end
   return {"toc-ui.radio-title"}
+end
+
+-- Where Morwen speaks from, once it is said (the epilogue: "upcast"); the open windows' headers too.
+function lib.set_where(where)
+  local R = storage.radio
+  if not R then return end
+  R.live = true
+  R.where = where
+  for _, player in pairs(game.players) do
+    local f = player.gui.screen.toc_radio
+    if f and f.valid and f.head and f.head.ch then pcall(function() f.head.ch.caption = lib.radio_title() end) end
+  end
 end
 
 function lib.set_live()
@@ -393,7 +409,7 @@ function lib.radio_frame(player)
   local f = screen.toc_radio
   local was_visible
   if f and f.valid then
-    if f.inner and f.inner.hhead and f.head.toc_radio_map and f.head.toc_radio_ledger then return f end
+    if f.inner and f.inner.hhead and f.inner.card and f.head.toc_radio_map and f.head.toc_radio_ledger then return f end
     -- A window from an older version of the mod (saved in the game): rebuild it.
     was_visible = f.visible
     f.destroy()
@@ -427,6 +443,10 @@ function lib.radio_frame(player)
     body.style.maximal_width = 380
     body.style.width = 380
   end)
+  -- a postcard's picture, under its line (the three after the end, v0.13.1)
+  local card = add_el(inner, {type = "sprite", name = "card"})
+  card.visible = false
+  pcall(function() card.style.top_margin = 6 end)
   -- The history sits under the current message, behind its own rule and title,
   -- so the two never read as one text.
   local hhead = add_el(inner, {type = "flow", name = "hhead", direction = "vertical"})
@@ -565,6 +585,20 @@ local function place_area(id)
     return {{x1 - 64, y1 - 64}, {x2 + 64, y2 + 64}}
   end
   if L4 and id == "gate" then return around(L4.gate.x, (L4.gate.y1 + L4.gate.y2) / 2, 32) end
+  -- act IV (slice 11, v0.12.0): the furnace from afar, the compound, the offices, the launch pad
+  if L4 and id == "furnace-landmark" then return around(L4.furnace.x, L4.furnace.y, 48) end
+  if L4 and id == "furnace" then
+    local w = L4.wall
+    return {{w.left_top.x - 8, w.left_top.y - 8}, {w.right_bottom.x + 8, w.right_bottom.y + 8}}
+  end
+  if L4 then
+    for _, st in ipairs(L4.sites or {}) do
+      if st.id == id and st.land then
+        local b = st.land
+        return {{b.left_top.x - 16, b.left_top.y - 16}, {b.right_bottom.x + 16, b.right_bottom.y + 16}}
+      end
+    end
+  end
   if L3.halfway and id == L3.halfway.id then
     local o = L3.halfway.origin
     return {{o.x - 210, o.y - 40}, {o.x + 210, o.y + 40}}
@@ -616,6 +650,8 @@ end
 function lib.enqueue(id)
   local R = storage.radio
   if not MESSAGES[id] or R.sent[id] or R.queued[id] then return end
+  -- after the victory (v0.13.1) the radio says only the postcards: everything else is dropped
+  if storage.epilogue and storage.epilogue.won and not MESSAGES[id].after_end then return end
   R.queued[id] = true
   R.queue[#R.queue + 1] = id
 end
@@ -643,6 +679,10 @@ local function deliver(id)
     local f = lib.radio_frame(player)
     f.visible = true
     f.inner.body.caption = words
+    pcall(function()
+      f.inner.card.visible = msg.postcard ~= nil
+      if msg.postcard then f.inner.card.sprite = msg.postcard end
+    end)
     if f.inner.hist.visible then lib.fill_history(player) end
     lib.print(player, {"", "[color=1,0.72,0.66]", {"toc-ui.speaker"}, ":[/color] ", words})
     lib.sound(player, {"utility/new_objective", "utility/scenario_message", "utility/console_message"})
@@ -683,7 +723,7 @@ end
 -- playtests gave up about 12 min after the start guide ended).
 lib.HINT1_MINUTES, lib.HINT2_MINUTES = 10, 20
 -- opts (act III, since 0.11.1; docs/acto3.md «La pista no llega antes de tiempo»):
---   opts.needs  a technology: the clock only runs once it is researched (investigating is not
+--   opts.needs  a technology (or a list: any one): the clock only runs once it is researched (investigating is not
 --               being stuck), counting from when it was;
 --   opts.held   a function: while it returns true the clock does not run (a coast ruin before
 --               the act opens).
@@ -711,8 +751,13 @@ function lib.watch(id, centre, study_msg, hint1, hint2, after, opts)
   if opts then
     local ok = not (opts.held and opts.held())
     if ok and opts.needs then
-      local t = game.forces["player"].technologies[opts.needs]
-      ok = t ~= nil and t.researched
+      -- one technology, or a list of them: any one researched will do (since 0.11.3)
+      local list = type(opts.needs) == "table" and opts.needs or {opts.needs}
+      ok = false
+      for _, n in ipairs(list) do
+        local t = game.forces["player"].technologies[n]
+        if t ~= nil and t.researched then ok = true end
+      end
     end
     if not ok then
       R.solvable_tick = nil

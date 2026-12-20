@@ -46,18 +46,23 @@ local STAGES = {
    -- veteran had 14,000 Trust by 3:33 and the 1,500 bridge felt cheap). Stage 3 pays half per
    -- unit of every good, so a stocked village pays about twice what it paid at stage 2 a minute
    -- (140, or 210 by rail), not seven times.
-   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3},
+   -- Ebbwater's solid fuel too, at half (since 0.11.3, round 9: it burnt three times as much
+   -- from stage 3 and was paid in full)
+   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3, ["solid-fuel"] = 1.5},
    grow = {good = "toc-bread", used = 600, coast = true}},
   -- stage 4: parts (gears and engines), the last stage; stage 3's goods at stage 3's use and
   -- Trust, the parts at their own
   {goods = {"coal", "stone-brick", "toc-bread", "toc-tins", "iron-gear-wheel", "engine-unit"},
    rates = {coal = 60, ["stone-brick"] = 40, ["toc-bread"] = 20, ["toc-tins"] = 10,
      ["iron-gear-wheel"] = 20, ["engine-unit"] = 2},
-   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3}},
+   trust = {coal = 0.5, ["stone-brick"] = 1, ["toc-bread"] = 2, ["toc-tins"] = 3, ["solid-fuel"] = 1.5}},
 }
 -- Is the coast open (act III)? Stage 4 waits for it, and the coast's villages sleep until then.
 function V.coast_open() return storage.act3 ~= nil and storage.act3.opened ~= nil end
-local function can_grow(gr) return gr and (not gr.coast or V.coast_open()) end
+-- "Finish the work" at Number One's furnace (act IV, v0.12.2): the villages stay at their stage,
+-- still asking and paying Trust (storage.villages_frozen, scripts/act4/decision.lua)
+function V.frozen() return storage.villages_frozen ~= nil end
+local function can_grow(gr) return gr and not V.frozen() and (not gr.coast or V.coast_open()) end
 -- Trust one unit of good g pays at this stage (before freshness and the rail bonus).
 local function unit_trust(stage, g)
   local st = STAGES[stage]
@@ -99,8 +104,9 @@ for _, d in ipairs(DEFS) do BY_ID[d.id] = d end
 V.ID = L.village.id
 
 -- A village's own view of a stage (slice 9, v0.11.1; apuesta, 18 Dec 2026, Claude): a village
--- with `fuel` (Ebbwater) wants that instead of coal at every stage, `fuel_rate` a minute (three
--- times as much from stage 3, like coal) and grows to stage 2 after `fuel_grow` of it.
+-- with `fuel` (Ebbwater) wants that instead of coal at every stage, `fuel_rate` a minute (twice
+-- as much from stage 3, like coal, at half the Trust; three times and full Trust before 0.11.3)
+-- and grows to stage 2 after `fuel_grow` of it.
 -- Thornfell (slice 10, v0.11.2): `coal_rate` is its coal a minute where the stage sets none
 -- (stages 1 and 2).
 local OWN = {}
@@ -121,7 +127,7 @@ local function stage_of(id, n)
   end
   for _, g in ipairs(st.goods) do o.goods[#o.goods + 1] = (g == "coal") and d.fuel or g end
   for g, r in pairs(st.rates or {}) do if g ~= "coal" then o.rates[g] = r end end
-  o.rates[d.fuel] = (d.fuel_rate or GOODS[d.fuel].rate) * (n >= 3 and 3 or 1)
+  o.rates[d.fuel] = (d.fuel_rate or GOODS[d.fuel].rate) * (n >= 3 and 2 or 1)
   if st.grow then
     o.grow = {good = st.grow.good, used = st.grow.used, coast = st.grow.coast}
     if st.grow.good == "coal" then o.grow.good, o.grow.used = d.fuel, d.fuel_grow or st.grow.used end
@@ -460,9 +466,11 @@ function V.grow_text(id)
   local d = BY_ID[id or V.ID]
   if d and d.keep_min then
     local v = S(d.id)
+    if V.frozen() then return {"toc-village.grow-frozen", v.stage} end
     if v.stage >= #STAGES then return {"toc-village.grow-last"} end
     return {"toc-village.grow-keep", v.stage + 1, d.keep_min}
   end
+  if V.frozen() then return {"toc-village.grow-frozen", S(id).stage} end
   local g = V.growth(id)
   if not g then return {"toc-village.grow-last"} end
   return {"toc-village.grow-next", g.next, g.need, V.item_name(g.good), g.used, V.rates_text(g.next)}
@@ -1251,6 +1259,63 @@ local function tick_one(d)
   update_hover(v)
   warn_early(d, v, i)
   V.refresh_status(d.id)
+end
+
+-- "Give it to the villages" at Number One's furnace (act IV, v0.12.2; docs/acto4.md): every village
+-- that is lived in goes up a stage now; one already at its last stage gets `top` Trust instead.
+-- A village nobody lives in yet (Thornfell before its causeway) is left as it is. Returns how
+-- many went up and how many were paid.
+function V.raise_all(top)
+  local up, paid = 0, 0
+  for _, d in ipairs(DEFS) do
+    local v = S(d.id)
+    if v.built and not asleep(d) then
+      if v.stage < #STAGES then
+        v.kept = 0
+        grow(d, v)
+        up = up + 1
+      else
+        add_trust(top or 0)
+        paid = paid + 1
+        lib.note({"toc-msg.village-top-trust", {PLACE[d.id]}, top or 0})
+      end
+      V.refresh_status(d.id)
+    end
+  end
+  return {up = up, paid = paid}
+end
+
+-- The epilogue's pods ("Give it to the villages", slice 14, v0.13.1; docs/epilogo-impl.md «Paso
+-- 6b»): is a village lived in (built, and not asleep), and one village up a stage (or `top` Trust
+-- at its last). Returns "up", "paid" or nil.
+function V.lived(id)
+  local d = BY_ID[id]
+  local v = d and S(id)
+  return v ~= nil and v.built == true and not asleep(d)
+end
+function V.raise_one(id, top)
+  local d = BY_ID[id]
+  if not (d and V.lived(id)) then return nil end
+  local v = S(id)
+  local r
+  if v.stage < #STAGES then
+    v.kept = 0
+    grow(d, v)
+    r = "up"
+  else
+    add_trust(top or 0)
+    lib.note({"toc-msg.village-top-trust", {PLACE[d.id]}, top or 0})
+    r = "paid"
+  end
+  V.refresh_status(d.id)
+  return r
+end
+-- Everything a village has used (its deliveries), for the second postcard
+function V.used_total(id)
+  local v = BY_ID[id] and S(id)
+  local n = 0
+  for _, k in pairs(v and v.used or {}) do n = n + k end
+  return n
 end
 
 -- Every second: each village uses what it has, at its stage's rate.

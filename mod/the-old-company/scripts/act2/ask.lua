@@ -11,6 +11,12 @@ local KEYS = {
   [2] = {a = "toc-ui.ask-2-a", b = "toc-ui.ask-2-b"},
   -- act III: Saint Orrin's harbourmaster (m29)
   [3] = {a = "toc-ui.ask-3-a", b = "toc-ui.ask-3-b"},
+  -- act IV: the furnace ledger (m37)
+  [4] = {a = "toc-ui.ask-4-a", b = "toc-ui.ask-4-b"},
+  -- act IV: the furnace control, before the decision (m42)
+  [5] = {a = "toc-ui.ask-5-a", b = "toc-ui.ask-5-b"},
+  -- the epilogue: Morwen aboard Upcast (E5)
+  [6] = {a = "toc-ui.ask-6-a", b = "toc-ui.ask-6-b"},
 }
 
 local function answers()
@@ -92,6 +98,9 @@ end
 function A.reaction(q, base)
   local a = answers()[q]
   A.close(q)
+  -- after the first ship reached Nauvis (v0.13.1) the radio says only the postcards: a question
+  -- still open closes without a word (its reaction would never play)
+  if storage.epilogue and storage.epilogue.won then return end
   if not a then lib.note({"toc-ui.ask-decided-silence"}) end
   lib.enqueue(base .. (a or "c"))
 end

@@ -32,9 +32,11 @@ return {
   bar = {{2084, 842}, {2102, 800}, {2106, 700}, {2100, 645}},
 
   -- The Thornfell causeway: sunk, a shoal you can wade; the villages rebuild it with their
-  -- Trust (works board on the Saint Orrin side).
+  -- Trust (works board on the Saint Orrin side). 6,000 since 0.11.3 (apuesta, 19 Dec 2026, Claude:
+  -- round 9 reached the coast with 4,815 Trust and found the 1,000 trivial; the Emsbach bridge
+  -- costs 4,000 since round 8, and this one should take the coast's villages a while).
   thornfell_causeway = {id = "thornfell-causeway", from = {x = 2104, y = 1132}, to = {x = 2206, y = 1132},
-    band = 6, cost = 1000, board = {x = 2096, y = 1126}},
+    band = 6, cost = 6000, board = {x = 2096, y = 1126}},
 
   -- The Ebbwater marsh: the low lobe north-west of Saltmouth. Pumpjacks cannot stand on
   -- shallow water or mud in Factorio 2.1, so the marsh is wet ground with pools (apuesta,
@@ -133,7 +135,8 @@ return {
       fleet = {every_min = 40, stay_min = 10, factor = 3}},
     -- Ebbwater, on the marsh by the wells (slice 9, v0.11.1). Its habit: it won't burn Company
     -- coal, not since the marsh fire. `fuel` takes the place of coal at every stage: solid fuel,
-    -- 10 a minute (30 from stage 3), 3 Trust each; it grows to stage 2 after `fuel_grow` of it.
+    -- 10 a minute, 3 Trust each (20 a minute at 1.5 from stage 3, as coal; since 0.11.3); it grows
+    -- to stage 2 after `fuel_grow` of it.
     {id = "ebbwater", act = 3, x = 1830, y = 830,
       halt = {x = 1830, y = 858},
       depot = {x = 1864, y = 839},

@@ -102,6 +102,115 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge: las de `poli
 | **Apuesta (Claude, v0.9.10):** Tallyman's es una meta del acto II, después del puente y antes del pozo Maestro (10 metas); una partida vieja que no pudo colocarla (había algo del jugador en sus pasillos) la da por hecha | Rama `tallymans` | [prototipo.md](prototipo.md) |
 | **Apuesta (Claude, v0.10.0):** al juntar `records` con `tallymans`, Tallyman's ya está en el Valle: la placa de Emsbach (`coal-2`) y `rail-1` esperan a que despierte, como pedía el plan; solo una partida vieja que no pudo colocar la ruina las destapa al oír m18 | Integración de `polish7`, `records` y `tallymans` | [records-impl.md](records-impl.md#la-placa-de-emsbach-m23) |
 
+## 19 dic 2026 (apuestas delegadas, v0.14.0)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 15 del orden de construcción de [prototipo.md](prototipo.md), el arco entero en `e2e_playthrough` y `e2e_soak`. Rama `act4`. Jorge dijo en el chat que no hace falta la repetición (la grabación con el sistema de repeticiones de Factorio), y no se hizo.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** con «Give it to the villages», si las tres escotillas del hub están ocupadas, la cápsula de un pueblo se acepta y espera escotilla con sus dos piezas apartadas («Waiting for a hatch»); baja sola en cuanto llega otra, la más antigua primero | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0140) |
+| **Apuesta:** `e2e_playthrough` juega el arco dos veces, una por final, en dos escenarios del mod de pruebas con el mismo mapa (`playthrough` y `playthrough-villages`), en vez de una partida que se bifurque en la decisión (una prueba con `--test-scenario` no puede guardar y cargar) | Rama `act4` | [herramientas.md](herramientas.md) |
+| **Apuesta:** `e2e_soak` pide 2.000 UPS (antes 120) con todo el arco despierto y en el escenario real | Rama `act4` | [herramientas.md](herramientas.md) |
+| **Apuesta:** la migración se prueba con partidas de verdad de 0.10.0, 0.11.2 y 0.12.1, jugadas y guardadas con el mod de entonces sacado de git (`e2e_migrate`) | Rama `act4` | [herramientas.md](herramientas.md) |
+
+## 19 dic 2026 (apuestas delegadas, v0.13.1)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 14 del orden de construcción de [prototipo.md](prototipo.md), los dos finales en órbita, el vuelo, la victoria y las postales. Rama `act4`. Jorge decidió en el chat que no hace falta la grabación de la partida (la repetición).
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** el agua y la mena de la Compañía en Upcast se rellenan hasta Nauvis (no solo hasta despertar), porque sigue sin cinta de la trituradora | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** el plano de la Compañía con 12 paneles en dos columnas por ala (±21,5 y ±24,5) y 4 torretas en (±25, ±3); los armazones de ala en x = ±13 y ±18 (las posiciones del plano se pisaban) | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** la Compañía tiene las 4 torretas de su plano con cargadores hasta Nauvis, como las rompe-rocas: las puntas de las alas quedan fuera de su alcance | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** con «Give it to the villages», tantas cápsulas como pueblos con gente (hasta 5), en el orden que quiera el jugador; la de Morwen baja sola tras la última | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** una partida sin final (e1s) va por los pueblos en órbita | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** antes de acabar, Upcast en pausa y, si el horario ya la sacó, de vuelta en la órbita del Valle | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** la pantalla de victoria 3 s después de E9; los armazones se pueden desmontar tras la victoria en los dos finales | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** las postales con imagen en la ventana de la radio, compuestas de capturas del juego por `tools/factorio/postcards.py` | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** Nauvis tranquilo y sin enemigos desde `epilogue.start`; los planetas nuevos nacen tranquilos | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** la ruta del Valle a Nauvis de 6.000 km, rocas medianas solo a mitad de camino y a la mitad del pico de Nauvis–Vulcanus (en la revisión, una de cada cuatro pruebas perdió un panel del plano por el camino; a un cuarto del pico hubo vuelos sin una roca para las rompe-rocas, así que se queda en la mitad y las pruebas admiten perder un panel o una torreta) | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+| **Apuesta:** capítulo `epilogue` del arnés (sobre los actos III y IV del guion, Upcast despierta con su planta de oxidante en el hueco, el cohete listo y las piezas del plano en los bolsillos) | Rama `act4` | [herramientas.md](herramientas.md) |
+| **Apuesta (revisión de v0.13.1):** al llegar a Nauvis, una pregunta de Morwen aún abierta (o una reacción pendiente de otro acto) se cierra sin reacción y sin la línea «You didn't answer Morwen…», porque la radio ya solo dice postales; para e9q cuenta como silencio | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0131) |
+
+## 19 dic 2026 (apuestas delegadas, v0.13.0)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 13 del orden de construcción de [prototipo.md](prototipo.md), la vieja plataforma de lanzamiento y el paso a Upcast. Rama `act4`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** el epílogo solo existe con Space Age; sin él la plataforma no se construye, sus metas cuentan como hechas y el acto acaba en la decisión | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** la plataforma lleva su propia corriente de la Compañía (2 MW, sin combustible), encendida desde la decisión, para que la máquina del hueco no pida tender corriente detrás de la casa del horno | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** el silo hace sus piezas con una copia oculta de la receta, activada por el escenario: el cohete de la Compañía no espera a la llave Rocket silo | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** la plataforma despierta con un minuto de la máquina del hueco trabajando y su combustible llegando (a la tolva, o una pieza de cohete en los últimos 30 s) | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** E2 y xE2 a los 10 y 20 min de atasco (no 20 y 40), como el resto del juego desde v0.12.0 | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** `/toc-board` en todos los escenarios, para subir si montar con Intro no lleva al jugador; la meta lo nombra a los 10 s junto al cohete listo | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** E3 en `on_rocket_launch_ordered` con un jugador o un pasajero en la cápsula; E6 la primera vez que se pasa el ratón por un propulsor tras E5, o a los 3 min | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** e1s, una E1 para la partida vieja sin horno («Number One's done with, one way or another.») | Rama `act4` | [radio-guion.md](radio-guion.md) |
+| **Apuesta:** Upcast con 930 baldosas y sin cinta de la trituradora, rompe-rocas ni armazones de ala hasta el tramo 14; la tolva de mena se sigue rellenando hasta entonces | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** la meta del oxidante dice que en una plataforma el hub construye con lo que tiene dentro, y a los 5 min de E6 señala el hueco; sin la línea de pedir cosas desde el hub | Rama `act4` | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta:** las metas del epílogo siguen en el capítulo del acto IV (cinco más tras `a4-control`), con flecha y marca en la superficie de Upcast | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta:** `setup` del acto IV versión 3 construye la plataforma salvo con cosas del jugador en su caja, y el del epílogo arranca el epílogo en las partidas decididas con 0.12.2 | Rama `act4` | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** un cohete que sube vacío antes de que nadie haya subido se rellena con los dos finales | Rama `act4`, revisión de v0.13.0 | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** sin plataforma (sin Space Age, o una partida vieja con cosas del jugador en su caja) no hay epílogo, sus metas no salen en la lista y la ventana acaba diciendo que lo de después necesita Space Age | Rama `act4`, revisión de v0.13.0 | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** la meta de subir avisa de que se sube con lo que se lleva encima, sin decir qué | Rama `act4`, revisión de v0.13.0 | [acto4.md](acto4.md#la-última-ruina-en-el-juego-v0130) |
+| **Apuesta (revisión):** la llegada a Upcast es la del personaje (`physical_surface`), no la vista remota; el recolector con su fila delantera sobre el vacío | Rama `act4`, revisión de v0.13.0 | [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130) |
+| **Apuesta (revisión):** capítulo `act4-pad` del arnés y `ride` sobre un silo con el cohete listo | Rama `act4`, revisión de v0.13.0 | [herramientas.md](herramientas.md) |
+
+## 19 dic 2026 (apuestas delegadas, v0.12.2)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 12 del orden de construcción de [prototipo.md](prototipo.md), la decisión del acto IV.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la ventana del mando se abre sola a 8 casillas con el horno encendido, como el tablón de obras, y m42 llega la primera vez que alguien está ahí; el mando dice «Cold», «Lit» o lo decidido al pasar el ratón | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122) |
+| **Apuesta:** la ventana dice más que el plan: con «Finish the work» los pueblos siguen pidiendo y pagando Confianza; con «Give it to the villages», los 500 de Confianza del que está en la última etapa y que el horno de coque, el convertidor y el molino se quedan; y en los dos, que vuelve la llave Quality module | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122) |
+| **Apuesta:** con «Give it to the villages» solo suben los pueblos con gente; uno vacío (Thornfell antes de su calzada) se queda como está. Quedan escombros y la escoria del horno en el suelo; las lámparas del horno y las estufas pasan a rojo y el mando dice «Out» | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122), [pueblos.md](pueblos.md) |
+| **Apuesta:** la decisión no encola E1 (e1f/e1v) hasta que exista la plataforma (tramo 13), porque E1 la nombra; la partida guarda `ending` para que el tramo 13 arranque el epílogo al cargar | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122), [epilogo-impl.md](epilogo-impl.md) |
+| **Apuesta:** español de m42 y m43a/b/c y de las respuestas de la pregunta 5 («Todo.», «Nada. Era un trabajo.») | Rama `act4` | [radio-guion.md](radio-guion.md) |
+| **Apuesta (revisión):** con «Finish the work», las metas opcionales del acto III que piden que crezca un pueblo dejan de contar en «Act III: N optional goals still open (they tick off here too).», porque ya no se pueden cumplir; una partida vieja sin horno (`skipped`) recibe al abrirse la puerta la llave Quality module y las placas de la decisión, sin decisión; la línea de la meta mientras Morwen pregunta dice que hay que contestarle o callar | Rama `act4` | [acto4.md](acto4.md#la-decisión-en-el-juego-v0122) |
+| Pruebas a ciegas de la decisión: capítulo `act4-control` del arnés (el horno encendido con `furnace.force_wake`, atajo declarado) | Rama `act4` | [herramientas.md](herramientas.md) |
+| Depuración: `/toc-decide finish|villages`; pruebas: la decisión en `e2e_act4` (dos copias, una por final) y en `e2e_playthrough` («Finish the work» con la ventana de verdad) | Rama `act4` | [herramientas.md](herramientas.md) |
+
+## 19 dic 2026 (apuestas delegadas, v0.12.1)
+
+De Claude, al juntar `polish9` (v0.11.3) con `act4` (v0.12.0).
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la regla de orden de la novena ronda vale también en el capítulo del acto IV: la meta obligatoria del acto IV va primero y las opcionales del acto III que queden abiertas salen en una línea debajo; sin «Next goal >», porque cada meta del acto IV pide la anterior. La meta de los apartaderos enseña la cadena de investigación que le falta, como la de los pozos | Rama `act4` | [acto4.md](acto4.md), [prototipo.md](prototipo.md) |
+| Arnés: el capítulo `act4` parte de la base del acto III de `polish9` (ciencia roja y verde automática y mena) y solo le añade la ciencia azul | Rama `act4` | [herramientas.md](herramientas.md) |
+
+## 19 dic 2026 (apuestas delegadas, v0.12.0)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 11 del orden de construcción de [prototipo.md](prototipo.md), el recinto y el horno del acto IV.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la línea del horno en una sola fila entre la vía y la casa del horno, con un horno de coque y un convertidor (no tres y dos); el coque a 5 de carbón lavado → 4 en 8 s, lo que come el horno; el script le pone coque al horno de coque | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** los apartaderos (vía, explanada y parada) se ponen al abrirse la puerta; la parada se llama «Number One», el nombre de la obra, igual en los dos idiomas, porque el nombre de una parada no se traduce | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** una estación también cuenta como trabajando si espera con la salida llena después de haber trabajado (va por delante del horno); el horno alto, no: eso es el atasco | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** el reloj de atasco arranca con 2 de escoria en la salida llena (no 10: la salida se llena con 6); m40 y m41 a los 10 y 20 min, como las demás pistas | Rama `act4` | [acto4.md](acto4.md#pistas) |
+| **Apuesta:** un cofre u otra máquina en el hueco se lleva la escoria y quita el atasco, pero no enciende la lámpara del hueco ni despierta el horno; el insertador del hueco espera a que haya algo puesto | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** la calzada de Number One cuesta 6.000 de Confianza (antes 2.500): con seis pueblos 2.500 se juntaba sin notarlo | Rama `act4` | [acto4.md](acto4.md#obra-de-confianza-la-calzada-de-number-one), [pueblos.md](pueblos.md) |
+| **Apuesta:** partidas viejas: el recinto no se construye si el jugador tiene algo suyo dentro de la tapia; entonces el horno cuenta como despierto al abrirse la puerta | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta:** la meta `a4-supply` marca la parada, los campos de hierro del acto II y el pozo de gas de Ebbwater, y lista Fluid wagon y Number One drawings; `a4-wake` dice los segundos seguidos y las recetas del horno | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| **Apuesta (revisión):** las tolvas de la Compañía llevan su objeto dibujado en la tapa y lo dicen al pasar el ratón; un fantasma, un cadáver o una cinta en el hueco no cuentan como algo puesto | Rama `act4` | [acto4.md](acto4.md#el-recinto-y-el-horno-en-el-juego-v0120) |
+| Arnés: capítulo `act4` (el acto III hecho por guion, campos solares del jugador para la bomba de crudo y el craqueo, ciencia roja, verde y azul junto a la Cápsula, el jugador a la puerta); en `e2e_playthrough`, el gas del tanque del horno como segundo atajo declarado | Rama `act4` | [herramientas.md](herramientas.md) |
+
+## 19 dic 2026 (apuestas delegadas, v0.11.3)
+
+Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la novena ronda de partidas a ciegas (un veterano desde el inicio del capítulo del acto III, v0.11.2: 5 de 10 metas en unos 70 min, diversión 6/10). Rama `polish9`.
+
+| Decisión | Dónde | Página |
+| --- | --- | --- |
+| **Apuesta:** la patente Marsh wells (pozos de Ebbwater) trae el craqueo de aceite ligero de la Compañía; el muelle de Saint Orrin se despierta con Oil processing y la patente, sin Advanced oil processing (que sigue valiendo). La meta lo dice antes y la de los pozos enseña la cadena de investigación. Descartado: oficina de dibujo que abarate la escalada, receta barata sin historia | Rama `polish9` | [acto3.md](acto3.md#tras-la-novena-ronda-v0113) |
+| **Apuesta:** al despertar Halfway Loop, cada señal fija de un sentido de sus extremos recibe otra para el sentido contrario: el viaducto va en los dos sentidos. Descartado: explicarlo con texto | Rama `polish9` | [acto3.md](acto3.md#tras-la-novena-ronda-v0113) |
+| **Apuesta:** la prueba de Halfway Loop pide 3 cruces este-oeste en la vía doble; las palancas llevan su número en el suelo y la caseta dice dónde están; las señales fijas no cuentan nunca | Rama `polish9` | [ruinas-senales.md](ruinas-senales.md) |
+| **Apuesta:** una meta opcional no ocupa la ventana mientras haya una obligatoria abierta; botón «Next goal >» para ver otra meta abierta | Rama `polish9` | [acto3.md](acto3.md#tras-la-novena-ronda-v0113) |
+| **Apuesta:** Ebbwater desde la etapa 3 a 20/min y 1,5 de Confianza (como el carbón); calzada de Thornfell a 6.000; la calzada de Number One, por revisar con el acto IV (revisada: 6.000 desde v0.12.0, se queda al juntar en v0.12.1) | Rama `polish9` | [pueblos.md](pueblos.md#tras-la-novena-ronda-ebbwater-y-la-calzada-apuesta-19-dic-2026-claude-v0113) |
+| **Apuesta:** aviso de laboratorios sin packs en «Reminders» (2 min sin los packs, una vez, como mucho cada 10 min); la marca de la costa se quita al cruzar | Rama `polish9` | [prototipo.md](prototipo.md) |
+| Arnés: base del capítulo del acto III con ciencia roja y verde automática y mena; paradas y señales con el giro pedido y el porqué de verdad; planificador con desvío desde o hasta el medio de una vía y aviso si no empalma; radio solo con lo nuevo; `e2e_harness` | Rama `polish9` | [herramientas.md](herramientas.md) |
+
 ## 18 dic 2026 (apuestas delegadas, v0.11.2)
 
 Todas de Claude, con las decisiones de diseño delegadas por Jorge: tramo 10 del orden de construcción de [prototipo.md](prototipo.md), el cierre del acto III.
@@ -191,6 +300,8 @@ Todas de Claude, con las decisiones de diseño delegadas por Jorge, tras la octa
 - Ruinas de señales 3 y 4 (Longwall Crossing, Halfway Loop): están en el mod como apuestas; Jorge no contestó sus preguntas ([ruinas-senales.md](ruinas-senales.md)).
 - Detalles del acto II (sitio de Samar, Emsbach y Low Kessick, precio del puente, manías de los pueblos, receta del pan y las conservas, sitio de Grindle Row, cifras de carbón y ladrillo, preguntas como botones, pozo Maestro como acertijo de circuitos) ([prototipo.md](prototipo.md)).
 - Mensajes de radio inventados fuera del guion: xL, xP, xS2–xS4 ([radio.md](radio.md)), y las pistas de atasco xP1–xP2 (casa de bombas) y xL1–xL2 (caleras), 16 dic ([radio-guion.md](radio-guion.md)); y que la primera pista de una ruina aún no encontrada la marque en el mapa ([prototipo.md](prototipo.md)); estanque junto a la Cápsula para la primera máquina de vapor ([mapa.md](mapa.md)).
+- La decisión del acto IV en el juego (19 dic, v0.12.2, Claude): la ventana por cercanía, lo que dice de más, que suban solo los pueblos con gente, E1 aplazado al tramo 13 y el español de m42–m43 ([acto4.md](acto4.md#la-decisión-en-el-juego-v0122)).
+- Tras la novena ronda (19 dic, v0.11.3, Claude): el craqueo de la Compañía con la patente Marsh wells en vez de la ciencia azul para el muelle, las señales del viaducto en los dos sentidos, los 3 cruces de Halfway Loop, la calzada de Thornfell a 6.000 ([acto3.md](acto3.md#tras-la-novena-ronda-v0113)).
 - Cierre del acto III en el juego (18 dic, v0.11.2, Claude): el cargadero sin cinta, el cable del reloj por postes con el último quitable, la puerta de Number One abierta ya con el acto IV sin construir, la manía de Thornfell, el paso al acto IV en la ventana de metas, el español de m31, m33–m35 y xTh ([acto3.md](acto3.md#el-cierre-en-el-juego-v0112)).
 - Petróleo del acto III en el juego (18 dic, v0.11.1, Claude): recetas propias de la Compañía, el anillo de tubo, el gas que quema Ebbwater, el muelle recolocado, xW2 sin nombrar la pieza, el combustible sólido de Ebbwater ([acto3.md](acto3.md#el-petróleo-en-el-juego-v0111)).
 - Mensajes nuevos de radio de las páginas del 17 dic: xW1, xW2, xW, xH1, xH2, xQ1, xQ2, xQ, xTh ([acto3.md](acto3.md)), xT1, xT2 ([records-impl.md](records-impl.md)), xN1 ([acto4.md](acto4.md)), xE2, xU1, xU2 ([epilogo-impl.md](epilogo-impl.md)); y el texto en español de m12, m23, m32 y m39.

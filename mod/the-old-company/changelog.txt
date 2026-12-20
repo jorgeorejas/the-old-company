@@ -1,4 +1,96 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.0
+Date: 2026-12-19
+  Changes:
+    - "Give it to the villages": the hub drops three pods at a time. With every hatch busy, a village's pod now
+      waits for one and goes down by itself ("Waiting for a hatch"), instead of saying there is nothing to drop.
+  Bugfixes:
+    - Rebuilding the Number One causeway no longer stops a game started with 0.10.1 or older.
+  Info:
+    - The whole story, act I to the victory, is played through by a scripted player with both endings.
+    - Saves from 0.10.0, 0.11.2 and 0.12.1 load and play on to the end.
+---------------------------------------------------------------------------------------------------
+Version: 0.13.1
+Date: 2026-12-19
+  Features:
+    - The endings in orbit. "Finish the work": build Upcast Station as the Company drew it, from what you put
+      into the hub. "Give it to the villages": take the wings down and drop them to the villages in cargo pods.
+    - Upcast's rock-breakers keep the path clear. Give it a schedule to Nauvis once its work is done.
+    - First ship to Nauvis: the Planets key, a plate by the hub, a line in the Ledger and the victory screen.
+      You can keep playing.
+    - After the end, Morwen sends three postcards, with pictures.
+    - Nauvis and the other planets are peaceful.
+---------------------------------------------------------------------------------------------------
+Version: 0.13.0
+Date: 2026-12-19
+  Features:
+    - The old launch pad behind the furnace house, Number One's last ruin: a Company rocket half built, 30 of its
+      50 parts in, and its fuel house empty. It stirs once the furnace is decided. Hover its pieces.
+    - Wake it and the Rocket silo key comes back, and the rocket takes you up. If getting in doesn't take you,
+      /toc-board by the ready rocket does.
+    - Upcast Station, the Company's half-built ship in orbit over the Valley. Morwen is aboard, and she has one more
+      question. The thrusters have fuel, and nothing to burn it with.
+    - Radio: the epilogue's first messages, E1 to E6, and new hints at the pad and aboard the station.
+    - The act IV goals go on to the launch pad and Upcast Station.
+    - Needs Space Age. Without it the act ends at the decision, as before.
+  Changes:
+    - With "Finish the work" the Company refills the pad's bays after each launch, up to six rockets.
+    - A save decided with 0.12.2 starts the epilogue when it loads.
+    - A rocket sent up from the pad with nobody in it, before anyone has ridden one, is refilled with either ending.
+    - The goal to ride the rocket up says you go up with what you carry.
+    - Without Space Age the epilogue's goals are not listed.
+---------------------------------------------------------------------------------------------------
+Version: 0.12.2
+Date: 2026-12-19
+  Features:
+    - The furnace control: with the furnace lit, walk up to it. Morwen asks one more question, and then the control
+      decides what the furnace is for, once: "Finish the work" or "Give it to the villages". Its window says what
+      each one does before you confirm.
+    - Finish the work: the furnace burns on at full, and the villages stay at their stage (they still ask for goods
+      and pay Trust).
+    - Give it to the villages: every village grows a stage at once (one already at its last stage gets 500 Trust),
+      and a crew takes the furnace and its stoves down in a minute.
+    - Either way the Quality module key comes back, and the last plates on Number One's wall start counting,
+      the six covered ones among them.
+  Changes:
+    - Act IV's goals go on to the furnace control.
+    - With "Finish the work", act III's optional goals that need a village to grow no longer count as still open.
+    - An older save whose furnace never came (things of yours inside the wall) gets the Quality module key and the
+      last plates once the gate is open.
+---------------------------------------------------------------------------------------------------
+Version: 0.12.1
+Date: 2026-12-19
+  Features:
+    - The Marsh wells patent from the Ebbwater Wells now brings back the Company's own light oil cracking: Saint Orrin
+      quay wakes with Oil processing and the wells, without Advanced oil processing (which still does it). The quay's
+      goal says so from the start.
+    - Labs reminder: a note and an alert when labs that were researching have run out of science packs, saying where.
+    - The act III goals window has a "Next goal >" button to read any open goal, with its arrow and its pin.
+  Changes:
+    - Merged with act IV: the act IV goals keep the same order (the required act IV goal first, act III's
+      optional goals as a line below it) and their research shows what it still waits on.
+    - Halfway Loop: the test only passes if trains pass each other in the loop; each signal holding a lever has its
+      number beside it, and the signal box says where they are. Once awake, the Company's one-way end signals get a
+      partner for the other way, so trains can come back west over the viaduct.
+    - Required act III goals come before optional ones in the goals window.
+    - Ebbwater from stage 3 burns 20 solid fuel a minute (was 30) at 1.5 Trust each, like coal at stage 3.
+    - The Thornfell causeway costs 6,000 Trust (was 1,000).
+    - The "To the coast" map pin goes away once you cross to Saltmouth.
+---------------------------------------------------------------------------------------------------
+Version: 0.12.0
+Date: 2026-12-19
+  Features:
+    - Act IV opens: Number One Works, behind its wall. Once the gate is open, the Company's sidings are laid, and its
+      blast furnace line stirs: a coke oven, two hot blast stoves, the furnace and a converter, with a board of lamps
+      by the furnace control that lights station by station. Bring it washed coal, iron ore and petroleum gas.
+    - The furnace makes slag as well as iron, and the slag has nowhere to go. Find out what the Company left undone.
+    - The furnace offices and their ledger: a patent of the Company's drawings, and a question from Morwen.
+    - The villages can rebuild the old causeway to Number One for 6,000 Trust, track included.
+    - Act IV's goals in the goals window, up to the furnace lit. Six new messages from Morwen and one more.
+  Changes:
+    - Older saves get the works inside the wall, except where you have built inside it.
+    - The Quality module key now says it comes from deciding at the blast furnace.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.2
 Date: 2026-12-18
   Features:

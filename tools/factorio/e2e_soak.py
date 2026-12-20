@@ -6,20 +6,27 @@
    act I and act II is ticking at once; since 0.11.0 also act III's entry (open, Halfway Loop
    awake, the coast's villages and their habits), since 0.11.1 the Ebbwater Wells and Saint
    Orrin quay awake (the tanker, the gas burnt), since 0.11.2 the ore staithe awake (its tide,
-   clock and colliers), Number One's gate open and the Thornfell causeway rebuilt; 30 more
-   minutes, then UPS again.
+   clock and colliers), Number One's gate open and the Thornfell causeway rebuilt, since 0.12.0
+   Number One's blast furnace awake and its bunkers and gas tank full (/toc-feed act4), the
+   Number One causeway rebuilt, since 0.13.0 the decision, the old launch pad and Upcast Station
+   awake; 30 more minutes, then UPS again (2,000 or more since 0.14.0).
 3. Save, stop, load the save, 10 more minutes: ruin states, radio and villages survive,
    and still no errors (catches state kept outside `storage`).
 
     python -m tools.factorio.e2e_soak
 """
+import re
 import sys
 import time
 
 from .server import Factorio, FactorioError
 
 MINUTE = 3600
-MIN_UPS = 120  # twice real time on the test machine, with the whole of acts I and II running
+# 0.14.0 (slice 15): the whole arc awake (acts I to IV, the decision, the old launch pad and
+# Upcast Station) must keep 2,000 UPS on the test machine, measured at full speed with nothing
+# else running; the untouched real scenario too. It was 120 (twice real time) until 0.13.1, when
+# everything awake ran at about 2,600.
+MIN_UPS = 2000
 
 SNAP = """
 local t = {}
@@ -44,8 +51,20 @@ local st = storage.ruins['staithe']
 local cw = storage.act2 and storage.act2.works and storage.act2.works['thornfell-causeway']
 t[#t + 1] = 'staithe=' .. (st and st.state or 'nil') .. ' gate=' .. tostring(storage.act4 and storage.act4.gate_open ~= nil and storage.act4.gate_open ~= false)
   .. ' causeway=' .. (cw and cw.state or 'nil')
+-- 0.12.0: Number One's furnace
+local fu = storage.ruins['furnace']
+local nc = storage.act2 and storage.act2.works and storage.act2.works['number-one-causeway']
+t[#t + 1] = 'furnace=' .. (fu and fu.state or 'nil') .. ' nocauseway=' .. (nc and nc.state or 'nil')
+-- 0.13.0: the old launch pad and Upcast Station (with Space Age)
+local lp, up = storage.ruins['launchpad'], storage.ruins['upcast']
+t[#t + 1] = 'launchpad=' .. (lp and lp.state or 'nil') .. ' upcast=' .. (up and up.state or 'nil')
 rcon.print(table.concat(t, ' '))
 """
+
+
+def grindle(snap):
+    m = re.search(r"grindle=(\d+)", snap)
+    return int(m.group(1)) if m else 0
 
 
 def ups(f, ticks):
@@ -78,14 +97,23 @@ def main(argv):
         f.command("/toc-wake quay")
         f.command("/toc-wake staithe")
         f.command("/toc-wake causeway")
+        f.command("/toc-wake furnace")
+        f.command("/toc-wake nocauseway")
+        # 0.13.0: the decision taken, the old launch pad and Upcast Station awake. "Give it to the
+        # villages", so the villages still grow (with "Finish the work" they stay at their stage)
+        f.command("/toc-decide villages")
+        f.command("/toc-wake launchpad")
+        f.command("/toc-wake upcast")
         f.run_ticks(5 * MINUTE)
         f.command("/toc-feed 2000")
+        f.command("/toc-feed act4")
         u = ups(f, 30 * MINUTE)
         before = f.lua(SNAP, mod=True)
         errs = f.errors()
-        row("acts I and II and the act III entry awake: 30 min", not errs.strip() and "maestro=awake" in before and "grindle=2" in before
+        row("acts I-III, the act IV furnace, the old launch pad and Upcast awake: 30 min", not errs.strip() and "maestro=awake" in before and grindle(before) >= 2
             and "act3=true" in before and "halfway=awake" in before and "wells=awake quay=awake" in before
-            and "staithe=awake gate=true causeway=done" in before,
+            and "staithe=awake gate=true causeway=done" in before and "furnace=awake nocauseway=done" in before
+            and "launchpad=awake upcast=awake" in before,
             (errs.strip()[:300] or before))
         row("all awake: speed", u >= MIN_UPS, f"{u:.0f} UPS")
         path, _ = f.save("soak")

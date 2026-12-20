@@ -1,4 +1,104 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.0
+Date: 2026-12-19
+  Changes:
+    - «Dárselo a los pueblos»: el centro suelta tres cápsulas a la vez. Si todas las escotillas están ocupadas, la
+      cápsula de un pueblo espera a que quede una libre y baja sola («Esperando escotilla»), en vez de decir que no
+      hay nada que bajar.
+  Bugfixes:
+    - Rehacer la calzada de Number One ya no para una partida empezada con la 0.10.1 o anterior.
+  Info:
+    - Un jugador automático juega la historia entera, del acto I a la victoria, con los dos finales.
+    - Las partidas de la 0.10.0, la 0.11.2 y la 0.12.1 cargan y se pueden jugar hasta el final.
+---------------------------------------------------------------------------------------------------
+Version: 0.13.1
+Date: 2026-12-19
+  Features:
+    - Los finales en órbita. «Terminar la obra»: construye Upcast Station como la dibujó la Compañía, con lo que
+      metas en el centro. «Dárselo a los pueblos»: desmonta las alas y bájaselas a los pueblos en cápsulas.
+    - Las rompe-rocas de Upcast mantienen el camino despejado. Dale un horario a Nauvis cuando acabe su trabajo.
+    - Primera nave a Nauvis: la llave de los planetas, una placa junto al centro, una línea en el libro de cuentas
+      y la pantalla de victoria. Puedes seguir jugando.
+    - Después del final, Morwen manda tres postales, con imagen.
+    - Nauvis y los demás planetas son tranquilos.
+---------------------------------------------------------------------------------------------------
+Version: 0.13.0
+Date: 2026-12-19
+  Features:
+    - La vieja plataforma de lanzamiento, detrás de la casa del horno, la última ruina de Number One: un cohete de la
+      Compañía a medio hacer, con 30 de sus 50 piezas, y la casa del combustible vacía. Despierta cuando se decide
+      el horno. Pasa el ratón por sus piezas.
+    - Al despertarla vuelve la llave del silo de cohetes y el cohete te sube. Si al subirte no despega, /toc-board
+      junto al cohete listo lo hace.
+    - Upcast Station, la nave a medio hacer de la Compañía, en órbita sobre el valle. Morwen está a bordo y tiene una
+      pregunta más. Los propulsores tienen combustible y nada con qué quemarlo.
+    - Radio: los primeros mensajes del epílogo, de E1 a E6, y pistas nuevas en la plataforma y en la estación.
+    - Las metas del acto IV siguen hasta la plataforma y Upcast Station.
+    - Hace falta Space Age. Sin él el acto acaba en la decisión, como antes.
+  Changes:
+    - Con «Terminar la obra», la Compañía rellena los depósitos de la plataforma tras cada lanzamiento, hasta seis
+      cohetes.
+    - Una partida decidida con la 0.12.2 empieza el epílogo al cargarla.
+    - Un cohete que sale de la plataforma sin nadie dentro, antes de que nadie haya subido, se rellena con los dos finales.
+    - La meta de subir en el cohete avisa de que subes con lo que lleves encima.
+    - Sin Space Age, las metas del epílogo no salen en la lista.
+---------------------------------------------------------------------------------------------------
+Version: 0.12.2
+Date: 2026-12-19
+  Features:
+    - El mando del horno: con el horno encendido, acércate. Morwen hace una pregunta más y después el mando decide,
+      una sola vez, para qué es el horno: «Terminar la obra» o «Dárselo a los pueblos». Su ventana dice qué hace cada
+      uno antes de confirmar.
+    - Terminar la obra: el horno sigue ardiendo a pleno ritmo y los pueblos se quedan en su etapa (siguen pidiendo
+      mercancías y dando Confianza).
+    - Dárselo a los pueblos: cada pueblo sube una etapa al momento (el que ya está en la última recibe 500 de
+      Confianza) y una cuadrilla desmonta el horno y sus estufas en un minuto.
+    - Elijas lo que elijas vuelve la llave Quality module, y las últimas placas del muro de Number One empiezan a
+      contar, entre ellas las seis tapadas.
+  Changes:
+    - Las metas del acto IV siguen hasta el mando del horno.
+    - Con «Terminar la obra», las metas opcionales del acto III que piden que crezca un pueblo ya no cuentan como
+      pendientes.
+    - Una partida vieja sin horno (con cosas tuyas dentro de la tapia) recibe la llave Quality module y las últimas
+      placas al abrirse la puerta.
+---------------------------------------------------------------------------------------------------
+Version: 0.12.1
+Date: 2026-12-19
+  Features:
+    - La patente Pozos de la marisma, de los pozos de Ebbwater, trae ahora el craqueo de aceite ligero de la propia
+      Compañía: el muelle de Saint Orrin despierta con Oil processing y los pozos, sin Advanced oil processing (que
+      también vale). La meta del muelle lo dice desde el principio.
+    - Aviso de laboratorios: una nota y una alerta cuando laboratorios que estaban investigando se quedan sin packs de
+      ciencia, diciendo dónde.
+    - La ventana de metas del acto III tiene un botón «Otra meta >» para leer cualquier meta abierta, con su flecha y
+      su marca.
+  Changes:
+    - Junto con el acto IV: las metas del acto IV siguen el mismo orden (la meta obligatoria del acto IV primero, las
+      opcionales del acto III en una línea debajo) y su investigación dice lo que aún le falta antes.
+    - Halfway Loop: la prueba solo pasa si los trenes se cruzan en el apartadero; cada señal que ocupa una palanca
+      lleva su número al lado y la caseta dice dónde están. Al despertar, las señales de un solo sentido de los
+      extremos reciben otra para el sentido contrario, y los trenes pueden volver al oeste por el viaducto.
+    - Las metas obligatorias del acto III van antes que las opcionales en la ventana de metas.
+    - Ebbwater desde la etapa 3 quema 20 de combustible sólido por minuto (eran 30) a 1,5 de Confianza cada uno, como el
+      carbón en la etapa 3.
+    - La calzada de Thornfell cuesta 6.000 de Confianza (eran 1.000).
+    - La marca del mapa «To the coast» se quita al cruzar a Saltmouth.
+---------------------------------------------------------------------------------------------------
+Version: 0.12.0
+Date: 2026-12-19
+  Features:
+    - Empieza el acto IV: Number One Works, tras su tapia. Con la puerta abierta se ponen los apartaderos de la
+      Compañía y su línea del horno alto se remueve: un horno de coque, dos estufas de viento caliente, el horno y un
+      convertidor, con un tablero de lámparas junto al mando del horno que se enciende estación a estación. Tráele
+      carbón lavado, mineral de hierro y gas de petróleo.
+    - El horno saca escoria además de hierro, y la escoria no tiene adónde ir. Averigua qué dejó a medias la Compañía.
+    - Las oficinas del horno y su libro de cuentas: una patente con los planos de la Compañía y una pregunta de Morwen.
+    - Los pueblos pueden rehacer la vieja calzada de Number One por 6.000 de Confianza, con su vía.
+    - Las metas del acto IV en la ventana de metas, hasta el horno encendido. Seis mensajes nuevos de Morwen y uno más.
+  Changes:
+    - Las partidas viejas reciben el recinto, salvo si has construido dentro de la tapia.
+    - La llave Quality module dice ahora que llega al decidir en el horno alto.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.2
 Date: 2026-12-18
   Features:

@@ -185,6 +185,26 @@ xW2 cambia respecto a [acto3.md](acto3.md#mensajes-nuevos-fuera-del-guion): dec�
 
 Cierra con la decisión del horno alto. Morwen nunca dice qué elegir.
 
+En el juego desde v0.12.0 (m36–m41 y xN1). **Apuesta (19 dic 2026, Claude, v0.12.0):** m40 y m41 salen a los 10 y 20 min de atasco, como las demás pistas, no a los 20 y 40 de la tabla. m39 se oye al batir la placa `iron-2`. Español en `locale/es-ES/act4.cfg`:
+
+| # | Español |
+| --- | --- |
+| m36 | Number One Works. En los libros de la Compañía todo lo de aquí dentro es «la obra», como si nunca hubiera habido otra. Casi nada de lo que hay en estas naves se hizo pensando en el Valle. |
+| m37 | El libro de cuentas del horno dice que su acero era para «la obra de arriba». Sé lo que quiere decir. ¿Quieres que te lo cuente, o prefieres descubrirlo tú? |
+| m38a | Una estación. En órbita, encima del Valle. La Compañía estaba construyendo una salida para la gente que le importaba, y la pagaba con carbón. Para eso era todo esto. |
+| m38b | Entonces mira hacia arriba por las noches. No se esconde; es que nunca le hizo falta que la vieran desde aquí abajo. |
+| m38c | Lo tomaré como un «todavía no». Ha esperado treinta años. Puede esperarte a ti. |
+| m39 | Esa era la cifra del horno. Novecientas placas por minuto, año treinta y uno. La última placa que llegaron a poner. Le has ganado a la Compañía en su propio juego; aún estoy decidiendo qué me parece. |
+| m40 | Mi padre decía que el horno se lo comía todo menos su propia escoria, y que era lo único con lo que se atragantaba. Busca adónde va la escoria. |
+| m41 | El horno no aguanta el calor mientras sus desechos no tengan adónde ir. La Compañía los tiraba al río. Tendrás que hacerlo mejor, o por lo menos en otro sitio. |
+| xN1 | Los pueblos han pagado esa calzada con pan y ladrillos, y quieren que lo sepas. Grindle Row mandó a un hombre a contar las piedras. Dice que están todas. |
+| m42 | Estás en el horno. No voy a decirte qué hacer; este Valle no es más mío que tuyo. Pero dime una cosa. ¿Qué le debía la Compañía a esta gente? |
+| m43a | Entonces ya sabes lo que pienso. La mano en la palanca es la tuya, no la mía. |
+| m43b | Puede ser. Un trabajo también es una promesa, si lo miras de reojo. La mano en la palanca es la tuya, no la mía. |
+| m43c | Sin decir nada hasta el final. La mano en la palanca es la tuya, no la mía. |
+
+m42 y m43 están en el juego desde v0.12.2 (**apuesta, 19 dic 2026, Claude, tramo 12**): m42 al llegar al mando con el horno encendido, m43 al contestar o a los 90 s; las dos urgentes. Respuestas de la pregunta 5 en español: «Todo.» y «Nada. Era un trabajo.». El español de m42 y m43 es nuevo y Jorge no lo ha revisado.
+
 | # | Momento | Mensaje |
 | --- | --- | --- |
 | 36 | Cruzas la tapia de Number One Works | Number One Works. The Company's ledgers call everything in here "the work", as if there was only ever one. Most of what's on these floors was never meant for the Valley. |
@@ -234,6 +254,8 @@ Nueve mensajes, de la hora 32 a la 36. Donde hay dos textos, el primero es para 
 | E3 | 32:30, despega el cohete | That's you going up. Don't look down; it's only the Valley, and it'll still be there. | (igual) |
 | E4 | 33:00, entras en Upcast. Morwen aparece en el hub | I told you I wasn't a recording. I never told you where I was. Relay seven is this station. Welcome upstairs. | (igual) |
 | E5 | 33:10, en el hub (pregunta 6 de 6) | Twelve years up here on my own. Do you want to know why I stayed? | (igual) |
+
+**En el juego desde v0.13.0 (apuesta, 19 dic 2026, Claude):** E2 llega a los **10** min de atasco en la plataforma (no a los 20), con la pista nueva **xE2** a los 20 ([epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130)). Una partida vieja sin horno, que no tiene decisión, oye **e1s** en lugar de E1: «Number One's done with, one way or another. The launch pad's behind the furnace house.» Las pistas xU1 y xU2 llegan a los 10 y 20 min de E6. La versión española de E1–E6 está en `locale/es-ES/epilogue.cfg`.
 
 **Respuestas a la pregunta 6:**
 

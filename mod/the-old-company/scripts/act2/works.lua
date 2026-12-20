@@ -6,18 +6,24 @@
 -- Act II has one work: the old line's bridge across the Kessick channel to Emsbach. Act III adds
 -- the Thornfell causeway (slice 10, v0.11.2; apuesta, 18 Dec 2026, Claude, docs/acto3.md): 1,000
 -- Trust, its board on the Saint Orrin side, asked only once the coast is open (`coast`); rebuilt,
--- Thornfell can be lived in again.
+-- Thornfell can be lived in again. Act IV adds the Number One causeway (slice 11, v0.12.0;
+-- apuesta, 19 Dec 2026, Claude, docs/acto4.md): 6,000 Trust, its board on the islet, asked only
+-- once Number One's gate is open (`gate`); rebuilt, an embankment on both legs and the Company's
+-- track on the straight one into the sidings, and xN1.
 local lib = require("scripts.lib")
 local L = require("layout-act2")
 local L3 = require("layout-act3")
 local terrain = require("scripts.act2.terrain")
 local terrain3 = require("scripts.act3.terrain")
 local village = require("scripts.act2.village")
+local L4 = require("layout-act4")
+local terrain4 = require("scripts.act4.terrain")
 
 local W = {}
 
 local BR = L.south.bridge
 local TC = L3.thornfell_causeway
+local NC = L4.causeway
 local WORKS = {
   {id = BR.id, cost = BR.cost, board = BR.board, label = BR.label, seconds = 60,
     name = "toc-works.emsbach-bridge", text = "toc-works.emsbach-bridge-text",
@@ -25,7 +31,19 @@ local WORKS = {
   {id = TC.id, cost = TC.cost, board = TC.board, label = {x = (TC.from.x + TC.to.x) / 2, y = TC.from.y - 8}, seconds = 60,
     name = "toc-works.thornfell-causeway", text = "toc-works.thornfell-causeway-text",
     from = TC.from, to = TC.to, restore = terrain3.restore_causeway, coast = true},
+  {id = NC.id, cost = NC.cost, board = NC.board, label = {x = 2250, y = 518}, seconds = 60,
+    name = "toc-works.number-one-causeway", text = "toc-works.number-one-causeway-text",
+    from = {x = NC.line[1][1], y = NC.line[1][2]}, to = {x = NC.line[#NC.line][1], y = NC.line[#NC.line][2]},
+    restore = terrain4.restore_causeway, lay = terrain4.lay_causeway_rails, gate = true, done_msg = "xN1"},
 }
+-- Is Number One's gate open (act IV)? Its causeway waits for it.
+local function gate_open() return storage.act4 ~= nil and storage.act4.gate_open ~= nil and storage.act4.gate_open ~= false end
+W.gate_open = gate_open
+local function waiting(w)
+  if w.coast and not village.coast_open() then return "toc-works.waiting-line" end
+  if w.gate and not gate_open() then return "toc-works.waiting-gate" end
+end
+W.waiting = waiting
 W.WORKS = WORKS
 local BY_ID = {}
 for _, w in ipairs(WORKS) do BY_ID[w.id] = w end
@@ -90,8 +108,8 @@ local function open(player, w)
   local trust = village.trust()
   local price = f.toc_works_price
   local btn = f.toc_works_ask
-  if st.state == "broken" and w.coast and not village.coast_open() then
-    price.caption = {"toc-works.waiting-line"}
+  if st.state == "broken" and waiting(w) then
+    price.caption = {waiting(w)}
     btn.visible = false
   elseif st.state == "broken" then
     price.caption = {"toc-works.price", w.cost, trust}
@@ -116,7 +134,7 @@ function W.ask(id)
   local w = BY_ID[id]
   local st = w and state(id)
   if not st or st.state ~= "broken" then return false end
-  if w.coast and not village.coast_open() then return false end
+  if waiting(w) then return false end
   if village.trust() < w.cost then return false end
   village.add_trust(-w.cost)
   st.state = "building"
@@ -142,7 +160,7 @@ end
 local function finish(w, st)
   local surface = lib.surface()
   st.tiles = w.restore(surface)
-  st.rails = lay_rails(surface, w)
+  st.rails = w.lay and w.lay(surface) or lay_rails(surface, w)
   st.state = "done"
   st.done_at = game.tick
   if st.text then pcall(function() st.text.text = {w.name} end) end
@@ -189,7 +207,7 @@ function W.pin_boards()
   local force = game.forces["player"]
   for _, w in ipairs(WORKS) do
     local st = state(w.id)
-    if st.state == "broken" and village.trust() >= w.cost and not (w.coast and not village.coast_open()) then
+    if st.state == "broken" and village.trust() >= w.cost and not waiting(w) then
       if not (st.pin and st.pin.valid) then
         local at = {w.board.x + 0.5, w.board.y + 0.5}
         pcall(force.chart, surface, {{at[1] - 16, at[2] - 16}, {at[1] + 16, at[2] + 16}})

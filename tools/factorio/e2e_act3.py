@@ -39,8 +39,9 @@ Oil section (slice 9, v0.11.1): the Ebbwater Wells, Ebbwater, Saint Orrin quay, 
   * built asleep with the coast (setup version 2): the still runs at 82 % on the Company's three
     wells and says so, the empty footing is marked, the street's lamps are dead; the quay's
     refinery stands "Output full" with its light oil tank full; Ebbwater's shed waits;
-  * the act III goals: wells and quay grey with "Needs research" until Oil gathering and Advanced
-    oil processing; Ebbwater (optional) until Oil processing;
+  * the act III goals: wells grey with "Needs research" until Oil gathering, the quay until the
+    Ebbwater Wells wake (v0.11.3: the Marsh wells patent brings the Company's light oil cracking,
+    no Advanced oil processing); Ebbwater (optional) until Oil processing;
   * the stuck hints xW1/xW2 and xQ1/xQ2 at 10 and 20 min, the clock only running with the research;
   * a pumpjack of the player's on the footing, on its own power, wakes the wells within 3 min:
     patent Marsh wells, xW, gas lamps lit, the oil plate uncovered, Oil processing researched by
@@ -61,7 +62,7 @@ Close section (slice 10, v0.11.2): the ore staithe, Thornfell, Number One Works 
   * the gauge wired to the tipple and the last pole taken down: three colliers sail full with
     nothing spilled and the staithe wakes (15 min at least): the key back, m35, the bar line
     laid, the engine and copper plates, Number One's gate open;
-  * m31 near Thornfell; its causeway costs 1,000 Trust and is rebuilt in a minute; then coal,
+  * m31 near Thornfell; its causeway costs 6,000 Trust (1,000 before v0.11.3) and is rebuilt in a minute; then coal,
     xTh, the kept clock (board signal K), back to zero when the shed runs out, 30 min grows it;
   * act III ends when its required goals are done, and a minute later the goals turn to act IV;
   * /toc-goto staithe, tipple, thornfell, causeway and number-one.
@@ -512,7 +513,10 @@ local walls = 0
 for _, w in pairs(a.buffer or {}) do if w.valid then walls = walls + 1 end end
 local ex = s.count_entities_filtered{name = 'stone-wall', area = {{1688, 851}, {1691, 856}}}
 rcon.print('state=' .. HL.state .. ' locked rails=' .. locked .. ' gap rails=' .. gap .. ' buffer=' .. ex
-  .. ' xS4=' .. tostring(has('xS4')) .. ' orrin goal blocked=' .. tostring(GO.ACT3[3].blocked() ~= nil))
+  .. ' xS4=' .. tostring(has('xS4')) .. ' orrin goal blocked=' .. tostring(GO.ACT3[3].blocked() ~= nil)
+  .. ' paired=' .. tostring(a.paired) .. ' west_back=' .. s.count_entities_filtered{type = 'rail-signal', position = {1729.5, 851.5}, radius = 0.3, force = 'player'}
+  .. ' east_back=' .. s.count_entities_filtered{type = 'rail-signal', position = {2059.5, 850.5}, radius = 0.3, force = 'player'}
+  .. ' coast_pin_done=' .. tostring(GO.PINS.coast.done()))
 """
 
 HINTS = MOD + """
@@ -678,7 +682,7 @@ def entry(f, row):
     f.lua("storage.sig.always_run = true", mod=True)
     f.run_ticks(120 * 60)
     out = f.lua(ASLEEP_AFTER, mod=True)
-    row("entry: before the Maestro, act III sleeps", "act3 v3" in out and "opened=nil" in out and "held=true" in out
+    row("entry: before the Maestro, act III sleeps", "act3 v4" in out and "opened=nil" in out and "held=true" in out
         and "runs=0" in out and "orrin used=0" in out and "orrin shed=toc-village.shed-asleep" in out
         and "board=toc-village.waiting-line" in out and "marrow shed=toc-village.shed-asleep" in out
         and "grindle stage=3" in out and "oil=false" in out and "box=toc-sig.hover-held" in out, out)
@@ -734,6 +738,8 @@ def entry(f, row):
         placed == "true" and "state=awake" in out and "locked rails=0" in out and "gap rails=3" in out
         and "buffer=0" in out and "xS4=true" in out and "orrin goal blocked=false" in out,
         f"solution attached={placed}; {used // 60} s; {out}")
+    row("entry: awake, the one-way end signals get a partner the other way (the viaduct runs both ways, v0.11.3)",
+        "paired=2" in out and "west_back=1" in out and "east_back=1" in out, out)
     f.lua("storage.sig.always_run = nil", mod=True)
 
     out = f.lua(ORRIN_LINE, mod=True)
@@ -826,7 +832,6 @@ rcon.print('xW1=' .. tostring(has('xW1')) .. ' xW2=' .. tostring(has('xW2')) .. 
 """
 OIL_RESEARCH = OIL_MOD + """
 f.technologies['oil-gathering'].researched = true
-f.technologies['advanced-oil-processing'].researched = true
 rcon.print('ok')
 """
 OIL_HINTS_AGE = OIL_MOD + """
@@ -884,7 +889,7 @@ QUAY_TANKER_AFTER = OIL_MOD + "rcon.print('took=' .. math.floor(Q.tanker_took or
 CRACK = OIL_MOD + """
 local g = L3.quay.gap
 local cp = s.create_entity{name = 'chemical-plant', position = {g.x, g.y}, direction = defines.direction.south, force = 'player', raise_built = true}
-local ok = cp and pcall(cp.set_recipe, 'light-oil-cracking')
+local ok = cp and pcall(cp.set_recipe, 'toc-company-light-oil-cracking')
 local ei = s.create_entity{name = 'electric-energy-interface', position = {g.x - 6, g.y}, force = 'player'}
 local pole = s.create_entity{name = 'medium-electric-pole', position = {g.x - 3, g.y}, force = 'player'}
 rcon.print('placed=' .. tostring(cp ~= nil and ok and ei ~= nil and pole ~= nil))
@@ -910,13 +915,13 @@ def oil(f, row):
     f.run_ticks(90 * 60)
     out = f.lua(OIL_ASLEEP, mod=True)
     row("oil: built with the coast, asleep: the still at 82 %, the quay's refinery 'Output full', Ebbwater waiting",
-        "act3 v3" in out and "wells=dormant" in out and "still=toc-act3.still-status" in out
+        "act3 v4" in out and "wells=dormant" in out and "still=toc-act3.still-status" in out
         and any(f"pct={n}" in out for n in (81, 82, 83)) and "gap=toc-gap-well" in out and "decor=3" in out
         and "dead=3" in out and "holder=true" in out and "quay=dormant" in out
         and "refinery=toc-act3.refinery-stopped" in out and "full=true" in out and "light=2" in out
         and "qgap=toc-gap-quay" in out and "ebb=true" in out and "ebbstage=1" in out, out)
-    row("oil: goals grey with 'Needs research' (Oil gathering, Advanced oil processing, Oil processing)",
-        "g_wells=toc-goals.a3-blocked-tech/false" in out and "g_quay=toc-goals.a3-blocked-tech/false" in out
+    row("oil: goals grey: the wells and Ebbwater with 'Needs research' (Oil gathering, Oil processing), the quay until the Ebbwater Wells wake",
+        "g_wells=toc-goals.a3-blocked-tech/false" in out and "g_quay=toc-goals.a3-blocked-wells/false" in out
         and "g_ebb=toc-goals.a3-blocked-tech/false" in out and "oilproc=false" in out, out)
 
     f.lua(OIL_HINTS_SET, mod=True)
@@ -928,9 +933,9 @@ def oil(f, row):
     shown = f.lua(OIL_HINTS_AGE, mod=True)
     f.run_ticks(120)
     hints = f.lua(OIL_HINTS, mod=True)
-    row("oil: stuck hints xW1/xW2 and xQ1/xQ2 at 10 and 20 min, the clock running only with the research",
+    row("oil: stuck hints xW1/xW2 at 10 and 20 min, the clock running only with the research; the quay's (xQ1/xQ2) waits for the Marsh wells patent",
         "xW1=false xW2=false xQ1=false xQ2=false" in before and "xW1=false xW2=false xQ1=false xQ2=false" in just
-        and "xW1=true xW2=true xQ1=true xQ2=true" in hints,
+        and "xW1=true xW2=true xQ1=false xQ2=false" in hints,
         f"unresearched: {before}; just researched: {just}; 21 min later: {hints}")
     row("oil: the quay found, the Fluid wagon key shows", shown == "true", shown)
 
@@ -950,6 +955,9 @@ def oil(f, row):
     awake = f.lua(WELLS_AWAKE, mod=True)
     row("oil: the oil plate uncovered, Oil processing researched by the pumpjack's own crude",
         "plastic=true" in awake and "oilproc=true" in awake and "g_ebb=open/false" in awake, awake)
+    out = f.lua(OIL_MOD + "rcon.print('crack=' .. tostring(f.recipes['toc-company-light-oil-cracking'].enabled) .. ' aop=' .. tostring(tech('advanced-oil-processing')) .. ' g_quay=' .. key3('a3-quay'))", mod=True)
+    row("oil: the Marsh wells patent brings the Company's light oil cracking; the quay's goal opens without Advanced oil processing",
+        "crack=true" in out and "aop=false" in out and "g_quay=open/false" in out, out)
 
     f.lua(EBB_FEED, mod=True)
     f.run_ticks(61 * 60)
@@ -976,7 +984,7 @@ def oil(f, row):
         used += 600
         st = f.lua(QUAY_STATE, mod=True)
     awake = f.lua(QUAY_AWAKE, mod=True)
-    row("oil: light oil cracking on the quay's footing wakes it: the Fluid wagon key back, xQ",
+    row("oil: the Company's light oil cracking on the quay's footing wakes it: the Fluid wagon key back, xQ",
         "placed=true" in out and st == "awake" and "key=true" in awake and "wagon=true" in awake and "xQ=true" in awake
         and "g_quay=open/true" in awake, f"{out}; {used // 60} s; {awake}")
 
@@ -1084,9 +1092,9 @@ rcon.print('far=' .. tostring(far) .. ' near=' .. tostring(near))
 CLOSE_SEEN = CLOSE_MOD + "rcon.print('m31=' .. tostring(has('m31')) .. ' seen=' .. tostring(storage.act3.thornfell_seen ~= nil) .. ' g_th=' .. key3('a3-thornfell'))"
 
 CLOSE_ASK = CLOSE_MOD + """
-storage.act2.trust = 999
+storage.act2.trust = 5999
 local short = WK.ask('thornfell-causeway')
-storage.act2.trust = 1200
+storage.act2.trust = 6200
 local ok = WK.ask('thornfell-causeway')
 rcon.print('short=' .. tostring(short) .. ' ok=' .. tostring(ok) .. ' trust=' .. V.trust() .. ' state=' .. WK.state('thornfell-causeway').state)
 """
@@ -1154,7 +1162,7 @@ def close(f, row):
     f.run_ticks(120)
     opened = f.lua(CLOSE_MOD + "rcon.print('g_staithe=' .. key3('a3-staithe') .. ' ended=' .. tostring(storage.goals.a3_ended ~= nil))", mod=True)
     row("close: built asleep with the coast: the staithe's tipple on the Company clock's red wire, the gauge unwired",
-        "act3 v3" in out and "staithe=dormant" in out and "bunkers=2" in out and "oreonly=true" in out
+        "act3 v4" in out and "staithe=dormant" in out and "bunkers=2" in out and "oreonly=true" in out
         and "+1 " in out and "tipple_red=true" in out and "same=true" in out and "gauge_wired=false" in out
         and "tipple=toc-act3.tipple-status" in out, out)
     row("close: Thornfell built dark and empty (all four rows), its causeway broken; Number One's wall and shut gate",
@@ -1209,7 +1217,7 @@ def close(f, row):
     out = f.lua(CLOSE_ASK, mod=True)
     f.run_ticks(62 * 60)
     built = f.lua(CLOSE_BUILT, mod=True)
-    row("close: the causeway costs 1,000 Trust and is rebuilt in a minute, track across",
+    row("close: the causeway costs 6,000 Trust and is rebuilt in a minute, track across",
         "short=false" in out and "ok=true" in out and "trust=200" in out and "state=done" in built
         and "rails=0" not in built and "shoal=0" in built and "thboard=toc-village.empty" not in built, f"{out}; {built}")
     f.lua(CLOSE_TH_FEED, mod=True)
@@ -1232,7 +1240,7 @@ def close(f, row):
     out = f.lua(CLOSE_END, mod=True)
     row("close: act III ends with the staithe (its required goals done); a minute later the goals turn to act IV",
         "ended=true" in mid and "required=true" in mid and "act4=true" in out
-        and "a4goals=1" in out and "a4=a4-cross" in out and "a4done=false" in out and "a4target=2326,527" in out, f"{mid}; {out}")
+        and "a4goals=15" in out and "a4=a4-cross" in out and "a4done=false" in out and "a4target=2326,527" in out, f"{mid}; {out}")
     out = f.lua(CLOSE_GOTO, mod=True)
     row("close: /toc-goto staithe, tipple, thornfell, causeway and number-one", "nil" not in out, out)
 

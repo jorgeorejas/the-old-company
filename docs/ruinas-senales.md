@@ -54,6 +54,8 @@ Cruce más cargadero con trenes de 8 vagones. La Compañía siguió «chain in, 
 
 Vía única con apartadero. La Compañía partió la vía única con señales en mitad y los trenes se bloquean frente a frente. 4 palancas. Solución: mover las 2 señales del medio a la entrada del apartadero. Si se detecta el bloqueo, los fantasmas se desvanecen. Referencias: bastón (token) y el accidente de Abermule (1921).
 
+- **Apuesta (19 dic 2026, Claude, tras la novena ronda, v0.11.3):** la prueba de Halfway Loop solo pasa si los trenes se cruzan de verdad: al menos 3 parejas este-oeste se adelantan donde la vía es doble (entre el desvío del apartadero y su salida, `must_pass` en `geo.halfway_loop_spec`). Un veterano quitó las tres señales del medio y la prueba pasó sin poner una: las señales fijas de los extremos hacían de bastón y corría un tren cada vez. Si no se cruzan, la caseta dice «Last test: no two trains passed each other in the loop» y su relato, que cada tren tuvo la línea para él solo. Además, cada señal que ocupa una palanca lleva su número en el suelo mientras la ruina duerme («Lever 2») y la caseta dice dónde está cada una; las señales fijas de la Compañía no cuentan nunca (antes contaban si caían fuera del pasillo). Al despertar, las dos señales fijas de los extremos llevan al lado otra para el sentido contrario: eran de un solo sentido y el viaducto quedaba de ida ([acto3.md](acto3.md#tras-la-novena-ronda-v0113)).
+
 ## En el código
 
 - Motor sin mapa en `scripts/signals/engine.lua`: `engine.place(surface, spec, origin)` con **origen par**. Especificaciones en `ruins.lua`, `geo.lua` y `hollow_cross_layout.lua`, cada una con su `solution` para las pruebas.

@@ -62,6 +62,108 @@ Comprobado en el terreno: todo lo que va dentro de la tapia queda en tierra; la 
 
 **Apuesta (18 dic 2026, Claude, tramo 10 de [prototipo.md](prototipo.md)).** La tapia, el postigo y la puerta se construyen con el cierre del acto III, para que Number One Works se vea desde el final del cargadero (`scripts/act4/wall.lua`; ver [acto3.md](acto3.md#el-cierre-en-el-juego-v0112)): 831 piezas de muro de piedra bloqueadas en el anillo x 2330–2490, y 290–550, el postigo abierto en (2330, 510) y la puerta como 8 piezas de 1 × 1 (`toc-works-gate`, «Worked from the ore staithe.»), no 4 de 1 × 2. El cargadero, al despertar, llama a `act4.open_gate()`: se quitan las piezas y queda `storage.act4.gate_open`. La vía que entra por y = 528, el horno, las oficinas y la plataforma llegan con el tramo 11. La ventana de metas pasa al acto IV un minuto después del final del acto III, con solo `a4-cross` («Go into Number One Works»), que se cumple al entrar en el recinto con la puerta abierta (`storage.act4.entered`) y deja dicho que hasta ahí llega esta versión. Partidas viejas: no se pone donde el jugador tenga algo suyo en la línea de la tapia.
 
+### El recinto y el horno en el juego (v0.12.0)
+
+**Apuesta (19 dic 2026, Claude, tramo 11 de [prototipo.md](prototipo.md)).** Lo que hay en el juego desde v0.12.0. Donde no coincide con el plan de más abajo, manda esta sección; lo sustituido está en [Histórico](#histórico).
+
+- **Cuándo se construye:** al crear el mundo, dormido (`scripts/act4/init.lua`, `setup` versión 1; el horno en `scripts/act4/furnace.lua`). Al crear el mundo se cartografía `furnace-landmark`. Partidas viejas: se construye al actualizar el mod, salvo que el jugador tenga algo suyo (que se pueda minar) dentro de la tapia. En ese caso no se construye (`storage.act4.skipped`, con una línea en el log) y, al abrirse la puerta, el horno cuenta como despierto para que las metas no se queden colgadas.
+- **Plano real.** Con una sola fila de piezas, la línea cabe entre la vía y la casa del horno sin cruzar cintas:
+
+  | Pieza | Dónde | Notas |
+  | --- | --- | --- |
+  | Vía de los apartaderos | y = 527, x 2331–2441, tope de muro en 2442,5 | Se pone al abrirse la puerta, sobre una explanada de piedra (x 2331–2446, y 522–532). Bloqueada |
+  | Parada | (2437, 529) | Se llama «Number One»: el nombre de una parada no se puede traducir, y el nombre de la obra es el mismo en los dos idiomas |
+  | Tolvas | mineral (2418, 524), carbón lavado (2422, 524) | Con filtro, abiertas al jugador. Llevan su objeto dibujado en la tapa y lo dicen al pasar el ratón («Takes [mineral] Iron ore only.», `toc-hover.n1-bunker`), igual que la tolva del acero: en una partida a ciegas no se distinguía la de mineral de la de carbón, porque el filtro solo se ve en la ventana de la tolva |
+  | Tanque de gas | (2397,5; 522,5) | Con filtro de gas de petróleo, cuatro bocas. Las bombas desde el vagón las pone el jugador |
+  | Horno de coque | **uno**, (2421,5; 520,5) | Encima de la tolva de carbón; su coque sube por una cinta en x 2421,5 |
+  | Estufas | (2394,5; 515,5) y (2400,5; 515,5) | Gas del tanque por y 517,5; el viento caliente sube por x 2397,5 hasta y 436,5 y entra por la cara oeste del horno |
+  | Horno alto | F (2420,5; 440,5) | Mineral y coque por la cara sur; fundente y escoria por la cara oeste; arrabio por la cara este. La Compañía dejó **50** de piedra de fundente |
+  | Hueco | (2408,5; 440,5), 3 × 3 | Entra escoria por el este (cinta y 440,5) y sale piedra por el sur, que vuelve por y 443,5 al horno. El insertador que lo alimenta espera a que haya algo en el hueco |
+  | Convertidor | **uno**, (2428,5; 440,5) | Su acero va a una tolva abierta en (2433, 441) |
+  | Cinta vieja y vertedero | y 440,5 al oeste hasta la tapia, falta una pieza de cada tres; vertedero en (2300, 440) | |
+  | Mando y tablero | mando (2433, 451); tablero en (2433, 447,5) | Cinco lámparas: cuatro estaciones y el hueco |
+  | Oficinas y libro | muros x 2344–2359, y 494–505, puerta al sur; libro (2352,5; 500,5) | |
+  | Muro de placas | x 2402–2437, y 414,5, con su nombre en el suelo | Las placas son las de [records-impl.md](records-impl.md) (y = 416) |
+
+- **Recetas:** las de [Recetas y ritmos](#recetas-y-ritmos), salvo el coque: **5 de carbón lavado → 4 de coque en 8 s** (30 por minuto, lo que come el horno). Con un solo horno de coque y la receta del plan, el horno alto se paraba cada pocos ciclos. El script le pone coque al horno de coque cuando le queda poco: el jugador le trae carbón lavado, nunca combustible.
+- **Estados:**
+  - Dormida: insertadores parados, máquinas en gris con su nota al pasar el ratón (`toc-hover.n1-*`). Aunque las tolvas estén llenas, no se mueve nada.
+  - Removiéndose: desde que se abre la puerta. Se ponen los apartaderos y las máquinas funcionan con lo que les llega.
+  - Una estación se enciende tras 10 s trabajando. Cuenta como trabajando la que terminó una receta en los últimos 12 s. El horno de coque, las estufas y el convertidor cuentan también si esperan con la salida llena después de haber trabajado: van por delante del horno, no están parados. El horno alto con la salida llena no cuenta: eso es el atasco.
+  - Despierta: 60 s seguidos con las cuatro estaciones y el molino trabajando y 6 recetas del horno en ese minuto. Al despertar, todas las lámparas en verde, «Lit» sobre el mando, y las máquinas pasan a ser del jugador sin poder minarse.
+- **Atasco y pistas:** el reloj cuenta los segundos con al menos **2** de escoria en la salida del horno y la salida llena (o el horno sin trabajar). La salida del horno se llena con 6 de escoria, así que con 10, como decía el plan, el reloj no arrancaba nunca. A los 8 min la meta señala el hueco. **m40 a los 10 min y m41 a los 20**, los tiempos de las demás pistas del juego (`lib.HINT1_MINUTES`, `HINT2_MINUTES`), con `drop_if_awake`.
+- **El hueco:** solo cuenta un `toc-slag-mill` a menos de 0,6 casillas del centro. Un fantasma (el molino solo planeado), un cadáver o una cinta que lo cruce no cuentan como nada puesto. Con un cofre o con otra máquina, el insertador saca la escoria y el horno deja de ahogarse, pero la lámpara del hueco sigue apagada y el horno no despierta. Si se quita el molino, la cuenta vuelve a 0.
+- **Con la puerta cerrada:** se entra a pie por el postigo y se ve todo, pero el libro dice «The offices are shut until the gate is worked.», no hay m36 y el tablón de la calzada dice que espera a la puerta.
+- **El libro:** al abrirlo, la patente «Number One drawings» (las tres recetas), m37 con la pregunta 4 y sus botones. m38 (a, b o c) llega con la primera estación encendida, con el horno despierto o a los 20 min.
+- **Metas (capítulo del acto IV):** `a4-cross`, `a4-ledger`, `a4-supply` (estaciones N de 4; pide Fluid wagon y Number One drawings; marcas en la parada, en los campos de hierro del acto II y en el pozo de gas de Ebbwater; la línea del tablero), `a4-choke` (el horno; a los 8 min, el hueco y el empujón) y `a4-wake` (la línea entera: segundos seguidos de 60 y recetas de 6). Con todo hecho, en v0.12.0, la ventana decía que el mando llegaba en la versión siguiente; desde v0.12.2 sigue `a4-control` ([La decisión en el juego](#la-decisión-en-el-juego-v0122)). **Apuesta (19 dic 2026, Claude, v0.12.1):** la regla de orden de la novena ronda ([acto3.md](acto3.md#tras-la-novena-ronda-v0113)) vale también aquí: la meta obligatoria del acto IV es siempre la actual y las opcionales del acto III que queden abiertas salen en una línea debajo («Act III: N optional goals still open (they tick off here too).»); no hay botón «Next goal >», porque cada meta del acto IV pide la anterior. `a4-supply` enseña la cadena de investigación que aún le falta (lo que piden Fluid wagon y Number One drawings antes), como la meta de los pozos.
+- **Calzada de Number One:** **6.000 de Confianza** ([Obra de Confianza](#obra-de-confianza-la-calzada-de-number-one)), un minuto de obra, terraplén en toda la línea y vía en el tramo recto (y = 527, x 2187–2329, que sigue en los apartaderos). Llega xN1.
+- **Radio:** m36–m41 y xN1 con los textos del guion. m36 destapa las placas del acto IV.
+- **Llave:** `quality-module` pasa a `ruin = "furnace"` (se muestra al entrar con la puerta abierta) y su texto dice «Decide at the blast furnace». La concesión llega con la decisión (hecho en v0.12.2).
+- **Depuración:** `/toc-goto works|sidings|furnace|offices|ledger|gap|control|nocauseway|plates-n1`, `/toc-wake gate|furnace|nocauseway`, `/toc-feed act4` (tolvas y tanque llenos) y `/toc-status`.
+- **Pruebas:** `e2e_act4` (26 comprobaciones; ver [Pruebas](#pruebas)), el horno en `e2e_playthrough` y el capítulo `act4` del arnés de partidas a ciegas ([herramientas.md](herramientas.md)).
+- **Sin hacer en este tramo:** la decisión y la llave Quality module (hechas en v0.12.2), la plataforma, la activación de las placas tapadas, los sprites (las máquinas usan dibujos vainilla teñidos), las lámparas muertas y la penumbra, la prohibición de planos en la caja de la ruina, `test/act4_test.lua` y la ampliación de `e2e_progress`. `e2e_soak` ya tiene el horno despierto y sus tolvas llenas en la media hora con todo despierto.
+
+### La decisión en el juego (v0.12.2)
+
+**Apuesta (19 dic 2026, Claude, tramo 12 de [prototipo.md](prototipo.md)).** Lo que hay en el juego desde v0.12.2 (`scripts/act4/decision.lua`). Donde no coincide con [El mando del horno](#el-mando-del-horno-pregunta-5-y-la-decisión), manda esta sección.
+
+- **El mando al pasar el ratón:** «Cold until the furnace is lit.» con el horno sin despertar; «Lit. Stand at the desk: what the furnace is for is decided here.» con el horno encendido; «Decided: Finish the work.» (o el otro final) después. Partidas viejas: `setup` versión 2 del acto IV se lo pone al cargar.
+- **Pregunta 5:** con el horno despierto, el primer jugador a 8 casillas del mando oye **m42** (urgente, `ask = 5`, botones «Everything.» y «Nothing. It was a job.»). **m43a/b/c** (urgentes) llegan justo después de contestar o a los 90 s de m42 sin respuesta; el silencio lo dice una nota, como las demás preguntas.
+- **La ventana del mando** se abre sola a 8 casillas del mando con el horno despierto, como la del tablón de obras, y se cierra al alejarse. Título «Number One furnace»; dice «What the furnace is for is decided here, once.» y, debajo de cada botón, lo que hace:
+  - **Finish the work.** «The furnace burns at full. Its steel finishes the station upstairs. The villages stay at their stage: they still ask for goods and pay Trust, but they no longer grow.»
+  - **Give it to the villages.** «The furnace is put out and taken down. Every village grows by one stage, and one already at its last stage gets 500 Trust. The coke oven, the converter and your slag mill stay.»
+  - Una línea más: «Either way, the Company's [Quality module] key comes back.» El jugador no pierde la llave por elegir.
+  - Los dos botones están en gris, con «Morwen is still on the line.», hasta que suena m43. La meta lo dice también («Morwen asks you something first, in the radio window. Answer her, or say nothing: the choice opens once she has replied.»; en la revisión de v0.12.2 decía «Morwen is on the radio first: the choice opens once she has finished.», y al jugarlo a ciegas parecía que había que esperar a que acabara de hablar, cuando lo que espera es una respuesta).
+  - Al pulsar uno: «This can't be undone.», con «Confirm» y «Back». No se puede decidir dos veces.
+- **Lo que hace** (`storage.act4.ending`, `"finish"` o `"villages"`):
+  - En los dos: la llave **Quality module** (`lib.grant_tech`) y la marca `furnace-decision` de los récords, que pone a contar `adv-2`, `lds-2` y las 6 placas tapadas del muro de Number One ([Récords](#récords)). La meta `a4-control` queda hecha y la ventana de metas dice lo decidido.
+  - **Finish the work:** el horno y las estufas siguen ardiendo; los pueblos quedan congelados (`storage.villages_frozen`): siguen pidiendo y dando Confianza, pero no suben de etapa, y su almacén dice por qué («It stays at stage N: the furnace's steel went to the work upstairs.»).
+  - **Give it to the villages:** cada pueblo con gente sube una etapa al momento (el que ya está en la 4 recibe 500 de Confianza; un pueblo vacío, como Thornfell antes de su calzada, se queda como está). Una cuadrilla apaga el horno y las estufas: humo un minuto y luego desaparecen. Quedan escombros (`big-remnants`, `medium-remnants`) y la escoria que tenía el horno, en el suelo. El horno de coque, el convertidor, el molino, las tolvas y las cintas se quedan. En el tablero, las lámparas del horno y las estufas pasan a rojo apagado y el rótulo del mando dice «Out». La ventana cuenta los segundos de la cuadrilla y luego dice «The furnace and its stoves are down.».
+  - **Las metas opcionales del acto III que piden que crezca un pueblo** (Marrow Bank, Ebbwater, Thornfell, piezas para los pueblos) dejan de contar en la línea «Act III: N optional goals still open (they tick off here too).» con «Finish the work»: con los pueblos congelados ya no se pueden cumplir, y la línea no puede prometer que se marcarán.
+  - **Una partida vieja sin horno** (el jugador había construido dentro de la tapia: `skipped`) no tiene decisión, pero recibe lo que dan los dos finales al abrirse la puerta: la llave Quality module y la marca `furnace-decision` de las placas. Sin esto su árbol se quedaba cerrado para siempre. No se guarda ningún `ending`.
+- **Lo que no llegaba aún en v0.12.2:** E1 (e1f/e1v), la plataforma de lanzamiento y el epílogo. Desde v0.13.0 la decisión llama a `epilogue.start(ending)` y la partida decidida con 0.12.2 lo arranca al cargar ([La última ruina en el juego](#la-última-ruina-en-el-juego-v0130)).
+- **Depuración:** `/toc-decide finish|villages` (enciende el horno si hace falta y decide sin ventana ni pregunta 5); `/toc-status` añade la decisión.
+- **Pruebas:** `e2e_act4` (sección de la decisión, en dos copias de la partida con el horno despierto: una contesta y elige «Finish the work», la otra calla y elige «Give it to the villages»; ver [Pruebas](#pruebas)) y `e2e_playthrough`, donde el jugador va al mando, contesta con el botón de la radio y confirma «Finish the work» en la ventana. A ciegas, con el capítulo `act4-control` ([herramientas.md](herramientas.md)): dos partidas, una contesta «Nothing. It was a job.» y elige «Give it to the villages», la otra calla y elige «Finish the work»; las dos llegan al mando por la flecha de la meta, sin más ayuda. Capturas en `art/screens/act4-0.12.2/` (la pregunta con los botones en gris, la confirmación, el horno desmontado con sus escombros).
+
+### La última ruina en el juego (v0.13.0)
+
+**Apuesta (19 dic 2026, Claude, tramo 13 de [prototipo.md](prototipo.md)).** Lo que hay en el juego desde v0.13.0 (`scripts/act4/pad.lua`, `layout-epilogue.lua`, `data-epilogue.lua`). Donde no coincide con [Última ruina](#última-ruina-la-vieja-plataforma-de-lanzamiento), manda esta sección. El paso a Upcast que viene después está en [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130).
+
+- **Solo con Space Age.** El silo, la estación y el viaje son de Space Age. Sin él, `data-epilogue.lua` no hace nada, la plataforma no se construye, las metas del epílogo cuentan como hechas y el acto acaba en la decisión, como en v0.12.2.
+- **Dónde y qué** (casillas del Valle; las tuberías y los insertadores, leídos de las conexiones reales de cada prototipo en 2.1):
+
+| Pieza | Sitio | Estado inicial |
+| --- | --- | --- |
+| `toc-old-launch-pad`, copia del silo de Space Age (50 piezas, sin minar, sin corriente: `void`) con la receta fija `toc-pad-rocket-part`, una copia oculta de `rocket-part` que el escenario activa (en 2.1 una máquina no hace una receta sin investigar, y la llave Rocket silo no tiene que hacer falta para acabar el cohete de la Compañía) | (2420,5; 330,5) | 30 de 50 piezas |
+| Tolva de estructuras de baja densidad (`toc-company-bunker`, filtrada) + insertador de la Compañía al silo | (2414, 328), (2415,5; 328,5) | 20 |
+| Tolva de unidades de procesamiento + insertador | (2414, 333), (2415,5; 332,5) | 20 |
+| Tolva de combustible + insertador al silo | (2427, 331), (2425,5; 330,5) | Vacía |
+| Casa del combustible: hueco `toc-gap-fuel` | (2430,5; 330,5) | La máquina que falta |
+| Insertador del hueco a la tolva de combustible | (2428,5; 330,5) | Dormido |
+| Tolva de combustible sólido + insertador al hueco | (2434, 331), (2432,5; 330,5) | 500; se rellena mientras duerme |
+| Tanque de aceite ligero + 3 tubos al lado norte del hueco | (2430,5; 325,5) | 10.000; se rellena mientras duerme |
+| La corriente de la plataforma (`toc-pad-power`, una interfaz eléctrica de 2 MW) + poste mediano sobre la casa del combustible | (2437, 326), (2433,5; 327,5) | Apagada hasta la decisión |
+| Tres lámparas muertas y el rótulo «Old launch pad» | Alrededor | Gris |
+
+- **La corriente propia** es nueva (no estaba en el plan): sin ella el jugador tenía que tender corriente hasta detrás de la casa del horno solo para la máquina del hueco. La Compañía movía la plataforma con su corriente, y vuelve con la decisión. La grúa decorativa y la bodega de carga del plan no están.
+- **Al pasar el ratón:** el silo dice «Dormant. Rocket parts 30 of 50.» (y «Stirring.» después de la decisión, con la cuenta al día); cada tolva y tubo dice lo suyo («The fuel bay. Empty. An inserter feeds the silo from it.»); el hueco, «Missing piece (3 × 3)» con «Something stood here. In: light oil (pipe, north), solid fuel (inserter, east). Out: to the fuel bay (inserter, west).». Sin Rocket fuel investigado, debajo del hueco: «Rocket fuel: not researched yet».
+- **Estados:** dormida hasta la decisión (una máquina en el hueco antes no hace nada). La decisión la remueve: la corriente se enciende y las tolvas, el silo y la casa del combustible trabajan con lo que les llegue.
+- **Despierta** tras **60 s seguidos** en los que la máquina del hueco terminó algo en los últimos 30 s y su combustible llegó a la plataforma: combustible de cohete en la tolva o una pieza de cohete hecha en los últimos 30 s (el silo se lleva cada combustible en cuanto llega, así que la tolva casi nunca tiene nada). Con una máquina 2 son unos 90 s desde que se pone.
+- **Al despertar:** sirena y color; las tolvas y el tanque dejan de rellenarse; vuelven la llave **Rocket silo** y el permiso oculto `toc-upcast-boarding` (`unlock-travel-to-space-platforms`); una nota lo dice. El silo acaba el cohete con las tolvas y el combustible del jugador: unos 6 min con una máquina 2.
+- **Subir:** junto al silo con el cohete listo, Intro y el envío a Upcast Station desde la ventana del silo, como en Space Age (sin probar con un jugador de verdad: un jugador de prueba sin ventana no abre la ventana del silo, y `e2e_playthrough` sube con `/toc-board`). Si eso no sube al jugador, `/toc-board` (en todos los escenarios) lo hace: con la plataforma despierta, el cohete listo y el jugador a 12 casillas del silo con su personaje, `launch_rocket` al centro de Upcast con el personaje dentro. La meta lo dice a los 10 s de estar junto al cohete listo. Lo de después está en [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130).
+- **Con «Finish the work»** la Compañía rellena las tolvas de estructuras y procesadores hasta 50 tras cada lanzamiento, hasta 6 cohetes; con «Give it to the villages», no. **Apuesta (19 dic 2026, Claude, revisión de v0.13.0, rama `act4`):** un cohete que sube vacío antes de que nadie haya subido en uno (el botón Launch de la ventana del silo pulsado sin montar) se rellena con los dos finales: el último cohete de la Compañía era para llevar a alguien, y el jugador de «Give it to the villages» no debe quedarse con 50 piezas que hacer para subir.
+- **La investigación Space platform** se completa sola al despertar la plataforma, no al llegar a Upcast: es su disparador de Space Age (la plataforma hecha en la decisión), que espera a su prerrequisito Rocket silo. A bordo se da igual (ya está).
+- **La meta `ep-rocket`** avisa antes de subir: «You go up with what you carry, and nothing up there is built from anything else.» Es lo nuevo (arriba no hay suelo que picar ni base) y por qué importa, sin decir qué llevar.
+- **Pistas:** el reloj de atasco empieza con la decisión y solo corre con Rocket fuel investigado (`lib.watch` con `needs`). La meta señala el hueco a los 8 min, **E2** a los **10** y **xE2** a los **20** (los tiempos del resto del juego desde v0.12.0; el plan decía 20 y 40).
+- **Metas:** el capítulo del acto IV sigue tras la decisión: `ep-pad` («Go to the old launch pad», hecha al acercarse a 30 casillas después de la decisión), `ep-fuel` («Fuel the Company's last rocket», con la cadena de Rocket fuel y «Rocket parts: N of 50»), `ep-rocket` («Ride the rocket up»), y en Upcast `ep-thrusters` y `ep-oxidiser` ([epilogo-impl.md](epilogo-impl.md#en-el-juego-v0130)). Ninguna nombra la máquina de un hueco. Al acabar, la ventana dice lo decidido y que Upcast está despierta.
+- **Partidas viejas:** `setup` versión 3 del acto IV construye la plataforma (salvo con cosas del jugador que se puedan quitar dentro de su caja: `skipped`), y el `setup` del epílogo (versión 1) arranca el epílogo en una partida ya decidida con 0.12.2, con su final; una partida sin horno (`skipped`) lo arranca sin final (E1 es `e1s`). Probado en la revisión con dos partidas de verdad hechas con 0.12.2 (el capítulo `act4-control` y la misma decidida con «Give it to the villages»), cargadas con 0.13.0: sin errores, la plataforma dormida o removida, e1v, Upcast en órbita, la meta `ep-pad`. **Apuesta (revisión de v0.13.0):** si la caja tenía cosas del jugador, la decisión vuelve a probar a construirla; si sigue sin poder, no hay epílogo (E1 nombraría una plataforma que no está), las metas del epílogo no salen en la lista y la ventana acaba como sin Space Age.
+- **Sin Space Age** las cinco metas del epílogo no salen en la lista del capítulo (antes salían como hechas), y al acabar la ventana dice lo decidido y que lo que viene después necesita Space Age (`a4-end-*-ground`).
+- **La llegada es la del personaje:** `on_player_changed_surface` mira `physical_surface`, porque mirar Upcast desde el mapa (vista remota) también cambia la superficie del jugador y daba E4 y las patentes sin subir. `/toc-board` mira igual dónde está el personaje.
+- **Llaves:** `rocket-silo` pasa a `ruin = "launchpad"` (se muestra al empezar el epílogo, que la nombra) y vuelve al despertar; `planets` pasa a `ruin = "upcast"` (se muestra a bordo; se da en Nauvis, tramo 14).
+- **Depuración:** `/toc-epilogue [finish|villages]` (decide si hace falta y arranca el epílogo), `/toc-wake launchpad|upcast`, `/toc-goto launchpad|padgap|upcast`, `/toc-status` con la línea del epílogo.
+- **Pruebas:** `e2e_epilogue` (22 comprobaciones) y el epílogo en `e2e_playthrough` ([Pruebas](#pruebas)).
+- **Sin hacer en este tramo:** los sprites propios (el silo es el de Space Age teñido), la grúa y la bodega de decorado, la prohibición de planos en la caja de la plataforma (sí la hay en Upcast). Las tres lámparas, al despertar, son lámparas de verdad sin corriente (ninguna está al alcance del poste de la plataforma): se ven «no power».
+
 ## El recorrido
 
 **Apuesta (17 dic 2026, Claude, acto4.md).**
@@ -215,9 +317,9 @@ Si algo falla un segundo, la cuenta vuelve a 0. Al despertar vuelve el color, su
 
 ### Pistas
 
-- El **reloj de atasco** del horno empieza la primera vez que se ahoga en escoria: estado `full_output` con al menos 10 de escoria en su salida. Cuenta los segundos acumulados en ese estado, no el tiempo desde que se encontró el horno.
+- El **reloj de atasco** del horno empieza la primera vez que se ahoga en escoria: estado `full_output` con al menos 2 de escoria en su salida (10 en el plan; ver [Histórico](#histórico)). Cuenta los segundos acumulados en ese estado, no el tiempo desde que se encontró el horno.
 - A los **8 min** de atasco, la guía señala el hueco (meta 4).
-- A los **20 min**, **m40**. A los **40 min**, **m41**. Las dos llevan `drop_if_awake = "furnace"`.
+- A los **10 min**, **m40**. A los **20 min**, **m41** (cambiado en v0.12.0; antes 20 y 40, ver [Histórico](#histórico)). Las dos llevan `drop_if_awake = "furnace"`.
 - No hay pistas por falta de suministro. Traer las mercancías no es el acertijo, y eso ya lo cubren el tablero y la guía.
 
 ### Recompensas
@@ -291,7 +393,7 @@ E1 y lo que viene después son del epílogo ([epilogo.md](epilogo.md)); este act
 - **Al despertar:** vuelve el color, suena la sirena, la plataforma pasa al jugador y las tolvas y el tanque dejan de rellenarse. Se devuelve la llave **Rocket silo** (`lib.grant_tech("rocket-silo")`) y se marca la tecnología oculta `toc-upcast-boarding` (el permiso para subir, [epilogo-impl.md](epilogo-impl.md)). El silo monta las 20 piezas que faltan con las tolvas de la Compañía y el combustible del jugador: unos 7 min con una máquina 2.
 - **Subir:** no hay consola. El jugador sube al cohete con el mecanismo vainilla de Space Age; Upcast, creada en la decisión, es el único destino. Lo cuenta [epilogo-impl.md](epilogo-impl.md#paso-3-el-lanzamiento).
 - **Con «Finish the work»** la Compañía rellena las tolvas de estructuras y procesadores tras cada lanzamiento, hasta 6 cohetes; con «Give it to the villages», no.
-- **Pistas:** el reloj de atasco empieza con la decisión y solo corre con Rocket fuel investigado (regla de [acto3.md](acto3.md#lecciones-de-la-prueba-de-juego-que-aplica-esta-página)). A los 8 min la guía señala el hueco; **E2** a los 20 min (guion aprobado) y **xE2** a los 40 (nuevo, texto en [epilogo-impl.md](epilogo-impl.md#paso-2-la-vieja-plataforma-de-lanzamiento-old-launch-pad)).
+- **Pistas:** el reloj de atasco empieza con la decisión y solo corre con Rocket fuel investigado (regla de [acto3.md](acto3.md#lecciones-de-la-prueba-de-juego-que-aplica-esta-página)). A los 8 min la guía señala el hueco; **E2** y **xE2** a los 10 y 20 min desde v0.13.0 (ver [Histórico](#histórico)).
 
 ## Récords
 
@@ -306,6 +408,8 @@ E1 y lo que viene después son del epílogo ([epilogo.md](epilogo.md)); este act
   - Se ven desde que se entra en el recinto, con el nombre «Covered plate».
   - Se activan con la decisión, en los dos finales. En «Give it to the villages» se desmonta el horno, pero la casa y sus placas se quedan.
   - La cifra se destapa cuando el jugador llega a la mitad, y batirla da la receta legendaria.
+
+  **En el juego (v0.12.2):** las ocho placas de m36 cuentan desde v0.12.0, y las tapadas están en el muro desde m36. La decisión pone la marca `furnace-decision` (`records.set_flag`), y con ella empiezan a contar `adv-2`, `lds-2` y las 6 tapadas, en los dos finales. La cifra de una tapada sigue saliendo al llegar a la mitad.
 
   Cifras propuestas, 4 veces el mejor año:
 
@@ -328,8 +432,8 @@ E1 y lo que viene después son del epílogo ([epilogo.md](epilogo.md)); este act
 | m37 | Al abrir el libro de cuentas | `ask = 4`, `reveal = {"furnace"}` |
 | m38a/b/c | Primera estación encendida tras m37, o 20 min después | — |
 | m39 | Se bate `iron-2` (mejor año del hierro, 900/min), ver [Récords](#récords) | — |
-| m40 | 20 min de atasco por escoria | `drop_if_awake = "furnace"` |
-| m41 | 40 min de atasco por escoria | `drop_if_awake = "furnace"` |
+| m40 | 10 min de atasco por escoria | `reveal = {"furnace"}`, `drop_if_awake = "furnace"` |
+| m41 | 20 min de atasco por escoria | `drop_if_awake = "furnace"` |
 | m42 | Horno despierto y jugador a menos de 8 casillas del mando | `ask = 5`, `urgent = true` |
 | m43a/b/c | Al contestar la pregunta 5, o a los 90 s | `urgent = true` |
 | e1f/e1v | Al confirmar la decisión (f = Finish, v = Villages); lo encola `epilogue.start` | `urgent = true`, `reveal = {"launchpad"}` |
@@ -363,7 +467,7 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
   - `furnace`: se cumple al cruzar la tapia con la puerta ya abierta (m36; `discovered_tick` del horno). Entrar antes por el postigo no cuenta.
   - `launchpad`: se cumple al tomar la decisión.
 - Quality module se concede en la decisión (`lib.grant_tech("quality-module")`). Rocket silo se concede al completar el cohete.
-- **Pendiente (cambio de texto, PR del acto IV):** el texto del disparador de Quality module dice «Wake the blast furnace». Hay que cambiarlo a «Decide at the blast furnace» para que no mienta.
+- **Hecho en v0.12.0 (cambio de texto):** el texto del disparador de Quality module decía «Wake the blast furnace»; ahora dice «Decide at the blast furnace» («Decide en el horno alto»), para que no mienta.
 - Patente nueva: `toc-number-one-drawings`, al leer el libro.
 
 ## Obra de Confianza: la calzada de Number One
@@ -371,9 +475,10 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
 **Apuesta (17 dic 2026, Claude, acto4.md).** Es una obra más del tablón de obras ([pueblos.md](pueblos.md)), con el mismo código: `scripts/act2/works.lua`, lista `WORKS`.
 
 - El tablón está en el islote, en (2172, 560).
-- Cuesta **2.500 de Confianza**.
+- Cuesta **6.000 de Confianza** (**apuesta, 19 dic 2026, Claude, v0.12.0**). Un pueblo en la etapa 3 da unos 140 por minuto (210 en tren) y la etapa 4 unos 40 más; en el acto IV hay seis pueblos que dan entre todos varios cientos por minuto, y 2.500 se juntaban sin notarlo. Con 6.000 es una obra, como el puente de Emsbach en el acto II. Sigue siendo opcional: el estrecho se vadea y el relleno está abierto para la vía propia.
 - Al rehacerla queda terraplén y vía en los dos tramos (de (2100, 645) a (2186, 528) y de (2186, 528) a (2330, 528)), y llega xN1.
 - Es el atajo de la vía vieja. Sin ella, el estrecho se vadea a pie y el jugador puede tender su vía con relleno propio.
+- **Partidas viejas (v0.14.0):** en una partida de 0.10.0 o anterior los chunks de la calzada no se habían hecho nunca, y rehacerla paraba el juego (una baldosa de un chunk sin hacer no se puede leer). Ahora se hacen antes los chunks a lo largo de los dos tramos. Lo encontró `e2e_migrate`.
 
 ## Lo que necesita del acto III
 
@@ -432,6 +537,12 @@ El `works-gate` de [acto3.md](acto3.md), en el extremo de la barra, sigue siendo
 
 **Apuesta (17 dic 2026, Claude, acto4.md).**
 
+**Hecho en v0.12.0 (tramo 11):** `python3 -m tools.factorio.e2e_act4` cubre los puntos 1–6 y 12 (24 comprobaciones), con m40 y m41 a los 10 y 20 min; el horno está en `e2e_playthrough`. Lo demás llega con los tramos siguientes.
+
+**Hecho en v0.12.2 (tramo 12):** `e2e_act4` cubre también los puntos 7, 8, 9 y 11 (la decisión, 17 comprobaciones más; la 17, de la revisión, que con «Finish the work» las metas opcionales del acto III que piden crecer ya no cuentan como abiertas), con dos diferencias: en el punto 8 no llega e1f ni se remueve la plataforma, y en el 9 tampoco e1v (tramo 13). Sin jugador en el servidor, «llegar al mando» es la misma llamada que hace el mando con un jugador a 8 casillas, y los clics van al mismo manejador; la ventana de verdad la usa el jugador de `e2e_playthrough`.
+
+**Hecho en v0.13.0 (tramo 13):** `python3 -m tools.factorio.e2e_epilogue` cubre el punto 10 y lo que faltaba del 8 y el 9 (e1f, e1v, la plataforma que se remueve), con E2 y xE2 a los 10 y 20 min, más una partida vieja (setup v2) con y sin cosas del jugador en la caja, una partida decidida con 0.12.2, el lanzamiento con un personaje dentro (E3) y el relleno de las tolvas con «Finish the work» (22 comprobaciones). `e2e_playthrough` juega la plataforma con un jugador de verdad: investiga la cadena de Rocket fuel en sus laboratorios, fabrica la máquina 2, la pone en el hueco, espera el cohete, sube con `/toc-board` y sigue en Upcast. `e2e_act4` espera ahora que la meta tras la decisión sea `ep-pad` y la versión 3 del `setup`.
+
 Una prueba nueva, `python3 -m tools.factorio.e2e_act4`, en el escenario `act-1-debug`, como `e2e_act2`. Comprueba:
 
 1. Todas las entidades del recinto existen (cuenta por nombre, porque `create_entity` falla en silencio sobre agua) y todo está en tierra.
@@ -468,8 +579,7 @@ Además:
 - **Casado con el acto III, pero sin probar juntos:** el acto III es una apuesta del mismo día. Si su barra, su islote o `works-gate` se mueven, hay que mover la calzada.
 - **Mapa guardado y plano del Valle:** **resuelto en v0.10.2**: un solo horneado con los actos III y IV (8,6 MB por escenario) y el plano redibujado hasta x 2800, con la costa sin nombres ([mapa.md](mapa.md)).
 - **m39 y las cifras:** resuelto al integrar: `iron-2` (900/min, año 31) pasa a este acto y m39 se ata a ella. Queda que el sistema de récords no existe todavía: sin él, m39 no sale.
-- **Llave Quality module:** el árbol dice «tras la decisión final» y el texto del disparador dice «Wake the blast furnace». Esta página la concede en la decisión, y falta cambiar el texto.
-- **La plataforma como copia del silo:** hay que comprobar en 2.1 que `rocket_parts` se puede escribir y que la receta fija `rocket-part` de una copia del silo trabaja con la llave Rocket silo recién devuelta. Puede parecer «un silo normal», que el epílogo descartó; lo que la distingue es que es una ruina con hueco, a medio hacer, y que no se puede fabricar.
+- **Llave Quality module:** resuelto: el texto del disparador dice «Decide at the blast furnace» desde v0.12.0 y la llave llega con la decisión desde v0.12.2.
 - **Investigación del hueco:** comprobado en `data/base/prototypes/technology.lua` de 2.1.25: Rocket fuel pide Flammables y Advanced oil processing, con roja, verde y azul, y no depende de Rocket silo. Con Space Age la receta del combustible de cohete admite también la categoría `organic`; en la máquina de ensamblaje sigue saliendo.
 - **Ritmo del acto:** traer tres suministros por tren desde 1.600–2.000 casillas puede alargar el acto más de las 7 h previstas, o volverse rutina. Hay que ajustarlo con el diario de sesión.
 - **De escoria a piedra:** es una ficción cómoda, porque la escoria real no sirve de fundente. Además, el acero de la Compañía sale barato (2 de mineral por placa, frente a 5 en vainilla): hay que comprobar que no rompe los récords de acero.
@@ -478,7 +588,22 @@ Además:
 - **Guía por capítulos:** `scripts/guide.lua` solo sabe hacer la guía del acto I. Esta página, [acto3.md](acto3.md) y la línea de metas del epílogo piden capítulos, con el ajuste común «Act goals». El acto II todavía no tiene capítulo.
 - **La marca del hueco como entidad:** hay que comprobar en 2.1 que se puede seleccionar y construir encima, y que las descripciones con iconos (`[item=…]`, `[technology=…]`) salen en la ventana que aparece al pasar el ratón.
 - **Prohibir planos dentro de las ruinas:** no consta que esté hecho en el mod. Esta página solo marca la caja.
+- **Epílogo pendiente de la decisión:** resuelto en v0.13.0: el `setup` del epílogo arranca el epílogo (y encola E1) en las partidas decididas con 0.12.2.
+- **La plataforma como copia del silo:** resuelto en v0.13.0: `rocket_parts` se escribe, y la receta fija es una copia oculta que el escenario activa, así que no espera a la llave Rocket silo.
 - **Cola de la radio:** m42, m43 y e1f/e1v van como urgentes. Si coinciden con otros urgentes (xN1, mensajes del acto III), el orden puede liarse.
+
+## Histórico
+
+- **E2 a los 20 min y xE2 a los 40 de atasco en la plataforma** (17 dic 2026): sustituido en v0.13.0 por 10 y 20, los tiempos del resto del juego desde v0.12.0.
+- **Sin Space Age, las metas del epílogo en la lista como hechas** (v0.13.0 antes de su revisión): sustituido en la revisión por no listarlas y acabar diciendo que lo de después necesita Space Age.
+- **Un cohete vacío no se rellena con «Give it to the villages»** (v0.13.0 antes de su revisión): sustituido por rellenarlo con los dos finales mientras nadie haya subido.
+- **La ventana de metas tras la decisión** (v0.12.2): decía lo decidido y que la plataforma y lo de después eran la próxima versión. Sustituido en v0.13.0 por las metas del epílogo y, al despertar Upcast, lo decidido y que lo que hace la estación después es la próxima versión.
+
+- **La ventana de metas al final del horno** (v0.12.0): con el horno despierto decía «The furnace is lit. The furnace control and what it decides come in the next version of the prototype.». Sustituido en v0.12.2 por la meta `a4-control` y, tras decidir, un texto con lo decidido.
+- **Calzada de Number One a 2.500 de Confianza** (17 dic 2026): sustituido en v0.12.0 por 6.000 (ver [Obra de Confianza](#obra-de-confianza-la-calzada-de-number-one)).
+- **m40 a los 20 min y m41 a los 40 de atasco** (17 dic 2026): sustituido en v0.12.0 por 10 y 20, los tiempos del resto del juego.
+- **Reloj de atasco desde 10 de escoria en la salida** (17 dic 2026): la salida del horno se llena con 6, así que el reloj nunca arrancaba; desde v0.12.0, 2.
+- **Tres hornos de coque y dos convertidores, con la receta de 10 carbón lavado → 8 coque** (plano del 17 dic 2026): en el juego hay uno de cada, y el coque sale a 5 → 4 en 8 s ([El recinto y el horno en el juego](#el-recinto-y-el-horno-en-el-juego-v0120)). Las posiciones del plano también cambiaron: manda la tabla de esa sección.
 
 ## Descartado
 

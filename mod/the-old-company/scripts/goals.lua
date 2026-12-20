@@ -20,6 +20,7 @@ local sig = require("scripts.signals.engine")
 local maestro = require("scripts.act2.maestro")
 local L3 = require("layout-act3")
 local L4 = require("layout-act4")
+local LE = require("layout-epilogue")
 
 local GO = {}
 
@@ -254,9 +255,11 @@ GO.PINS = {
     at = function() local r = ruin_at("maestro") return {x = r.x, y = r.y} end,
     done = function() return lib.is_awake("maestro") end},
   -- "The coast is open" (m26): the end of Tallyman's line, signed "To the coast"
+  -- gone once its goal is: the player has crossed to Saltmouth (since 0.11.3; round 9 still had
+  -- it on the map at the end of act III)
   coast = {icon = {type = "item", name = "rail"},
     at = function() local o = L.tallymans.origin return {x = o.x + 97, y = o.y - 3} end,
-    done = function() return false end},
+    done = function() return storage.act3 ~= nil and storage.act3.entered ~= nil end},
 }
 
 -- Called after a radio message is delivered (control.lua, lib.on_deliver).
@@ -323,7 +326,7 @@ local function frame(player)
   local f = screen.toc_goals
   local at
   if f and f.valid then
-    if f.inner and f.inner.news then return f end
+    if f.inner and f.inner.news and f.head and f.head.toc_goals_next then return f end
     -- a window from before v0.9.8's news line: rebuild it where it was
     at = f.location
     f.destroy()
@@ -339,6 +342,10 @@ local function frame(player)
     drag.drag_target = f
   end)
   lib.add_el(head, {type = "label", name = "count", caption = ""})
+  -- act III: show another open goal (since 0.11.3: every open goal's words can be read)
+  local nxt = lib.add_el(head, {type = "button", name = "toc_goals_next", caption = {"toc-goals.next"},
+    tooltip = {"toc-goals.next-tip"}})
+  pcall(function() nxt.visible = false nxt.style.left_margin = 8 nxt.style.height = 24 nxt.style.top_margin = 0 nxt.style.padding = {0, 8} end)
   local inner = lib.add_el(f, {type = "frame", name = "inner", direction = "vertical", style = "inside_shallow_frame_with_padding"})
   -- what the incline gave back, for a while after it wakes (the start guide closes then)
   local news = lib.add_el(inner, {type = "label", name = "news", caption = ""})
@@ -488,12 +495,21 @@ GO.ACT3 = {
   -- the wells and the quay: done when awake, or never built (an older save had built there)
   {id = "a3-wells", reveal = {"ebbwater-wells"}, nudge = "toc-goals.a3-nudge-gap",
    blocked = function() return needs("oil-gathering") end,
-   techs = {"oil-gathering"},
+   techs = {"oil-gathering"}, chain = true,
    target = gap_target(L3.wells),
    done = function() return ruin_awake(L3.wells.id) or not ruin_built(L3.wells.id) end},
+  -- since 0.11.3 (apuesta, 19 Dec 2026, Claude, docs/acto3.md «Tras la novena ronda»): the quay
+  -- needs the Ebbwater Wells' drawing (the Marsh wells patent brings back the Company's light oil
+  -- cracking) and Oil processing, not Advanced oil processing (all of blue science: round 9 met
+  -- it as a cliff, only visible on hover). Advanced oil processing still does it too.
   {id = "a3-quay", reveal = {"orrin-quay"}, nudge = "toc-goals.a3-nudge-gap",
-   blocked = function() return needs("advanced-oil-processing") end,
-   techs = {"advanced-oil-processing"},
+   blocked = function()
+     if not (researched("toc-patent-marsh-wells") or researched("advanced-oil-processing")) then
+       return {"toc-goals.a3-blocked-wells"}
+     end
+     return needs("oil-processing")
+   end,
+   techs = {"oil-processing", "toc-patent-marsh-wells"},
    target = gap_target(L3.quay),
    done = function() return ruin_awake(L3.quay.id) or not ruin_built(L3.quay.id) end},
   -- the act's close: three colliers loaded full at the ore staithe (the tide, not the clock)
@@ -513,19 +529,19 @@ GO.ACT3 = {
      return {{"toc-goals.staithe-line", S.streak or 0, SL.wake_ships, ore, 2 * SL.hold, math.floor(S.spilled_total or 0)}}
    end,
    done = function() return ruin_awake(SL.id) or not ruin_built(SL.id) end},
-  {id = "a3-marrow", optional = true, reveal = {"marrow"},
+  {id = "a3-marrow", optional = true, grows = true, reveal = {"marrow"},
    params = function() return {MARROW.books.every_min, math.floor(MARROW.books.bonus * 100 + 0.5)} end,
    target = function() return shed(MARROW) end,
    lines = function() return a3_village_lines(MARROW) end,
    done = function() return vstate(MARROW.id).stage >= 2 end},
-  {id = "a3-ebbwater", optional = true, reveal = {"ebbwater"},
+  {id = "a3-ebbwater", optional = true, grows = true, reveal = {"ebbwater"},
    params = function() return {EBB.fuel_rate, EBB.fuel_grow} end,
    blocked = function() return needs("oil-processing") end,
    target = function() return shed(EBB) end,
    lines = function() return a3_village_lines(EBB) end,
    done = function() return vstate(EBB.id).stage >= 2 or not vstate(EBB.id).built end},
   -- Thornfell (optional): the causeway, then a reserve kept 30 minutes at a time, to stage 4
-  {id = "a3-thornfell", optional = true, reveal = {"thornfell", "thornfell-causeway"},
+  {id = "a3-thornfell", optional = true, grows = true, reveal = {"thornfell", "thornfell-causeway"},
    params = function() return {TC.cost, THORN.keep_min} end,
    blocked = function() if not heard("m31") then return {"toc-goals.a3-blocked-m31"} end end,
    target = function()
@@ -537,12 +553,33 @@ GO.ACT3 = {
      return a3_village_lines(THORN)
    end,
    done = function() return vstate(THORN.id).stage >= 4 or not vstate(THORN.id).built end},
-  {id = "a3-parts", optional = true, params = function() return {grow_need(3)} end,
+  {id = "a3-parts", optional = true, grows = true, params = function() return {grow_need(3)} end,
    blocked = function() if not any_stage(3) then return {"toc-goals.a3-blocked-stage3"} end end,
    done = function() return any_stage(4) end},
 }
 
 local function a3_name(g) return {"toc-goals." .. g.id .. "-name"} end
+
+-- A goal's research with what it still needs first (the research chain to aim for, since 0.11.3):
+-- each technology after the ones it waits on, the researched prerequisites dropped, at most 8.
+function GO.chain(names)
+  local force = game.forces["player"]
+  local out, seen = {}, {}
+  local main = {}
+  for _, n in ipairs(names) do main[n] = true end
+  local function add(name)
+    if seen[name] or #out >= 8 then return end
+    seen[name] = true
+    local t = force.technologies[name]
+    if not t then return end
+    if not t.researched then
+      for pn in pairs(t.prerequisites) do add(pn) end
+    end
+    if not t.researched or main[name] then out[#out + 1] = name end
+  end
+  for _, n in ipairs(names) do add(n) end
+  return out
+end
 
 local function a3_blocked(g)
   if not g.blocked then return nil end
@@ -555,11 +592,21 @@ local function a3_done(g)
   return ok and d
 end
 
+local function a3_open(g) return not a3_done(g) and not a3_blocked(g) end
+local function a3_required_open()
+  for _, g in ipairs(GO.ACT3) do if not g.optional and a3_open(g) then return true end end
+  return false
+end
+
 -- The player's current act III goal: kept while it is open; otherwise the nearest open one,
--- required goals before optional ones. nil once every goal is done or blocked.
+-- required goals before optional ones. nil once every goal is done or blocked. An optional goal
+-- is only kept while no required goal is open (since 0.11.3: round 9 had Marrow Bank hold the
+-- window while "Wake the Ebbwater Wells" stood open), unless the player picked it with the
+-- window's "Next goal" button.
 local function a3_current(player, P)
   local keep = P.a3 and GO.ACT3[P.a3]
-  if keep and not a3_done(keep) and not a3_blocked(keep) then return P.a3, keep end
+  if keep and a3_open(keep) and (P.a3_chosen or not keep.optional or not a3_required_open()) then return P.a3, keep end
+  P.a3_chosen = nil
   local best, bd, bopt
   for i, g in ipairs(GO.ACT3) do
     if not a3_done(g) and not a3_blocked(g) then
@@ -608,47 +655,340 @@ local function a3_required_done()
 end
 GO.a3_required_done = a3_required_done
 
+-- (a goal that needs a village to grow no longer counts once "Finish the work" has frozen the
+-- villages, act IV, v0.12.2: it could never tick off)
 local function a3_optional_open()
   local n = 0
-  for _, g in ipairs(GO.ACT3) do if g.optional and not a3_done(g) then n = n + 1 end end
+  for _, g in ipairs(GO.ACT3) do
+    if g.optional and not a3_done(g) and not (g.grows and village.frozen()) then n = n + 1 end
+  end
   return n
 end
+GO.a3_optional_open = a3_optional_open
 
 ---------------------------------------------------------------------------
--- Act IV, seen from afar (slice 10, v0.11.2; apuesta, 18 Dec 2026, Claude, docs/acto3.md «El
--- cierre en el juego»): a minute after act III's end note the window turns to act IV. Its one goal
--- (a4-cross of docs/acto4.md) points at Number One's gate, opened by the ore staithe, across the
--- strait from the end of the bar; done on going in. What is inside comes with act IV: the window
--- then says so.
+-- Act IV (docs/acto4.md «La guía: capítulo del acto IV»). Slice 10 (v0.11.2) gave it its first
+-- goal, a4-cross: a minute after act III's end note the window turns to act IV and points at
+-- Number One's gate, opened by the ore staithe, across the strait from the end of the bar.
+-- Slice 11 (v0.12.0; apuesta, 19 Dec 2026, Claude): the compound and the furnace, one goal at a
+-- time as act II's chapter (a goal already done is skipped): cross, read the ledger, get the
+-- line running (stations lit: N of 4), the furnace choked (after 8 minutes choked the arrow goes
+-- to the gap and the window says so), keep the line running a minute. Every goal from the
+-- third on shows the station board's lamps. It never names the gap's machine. Once the furnace
+-- is lit the window goes to the furnace control (slice 12, v0.12.2: a4-control, done with the
+-- decision); then it says what was decided and that the old launch pad is the next version's.
 ---------------------------------------------------------------------------
+local W4 = L4.works
+local function a4() return storage.act4 or {} end
+local function fur() return storage.ruins and storage.ruins.furnace or {} end
+local function fur_awake() local R = fur() return R.state == "awake" end
+local BOARD = {"coke", "stoves", "furnace", "converter", "gap"}
+-- the station board, as a line: which lamps are lit now (a lit station stays lit)
+local function board_line()
+  local R = fur()
+  local out = {"", {"toc-goals.a4-board"}}
+  for _, id in ipairs(BOARD) do
+    local on
+    if id == "gap" then on = R.gap_on or fur_awake() else on = (R.lit and R.lit[id]) or fur_awake() end
+    out[#out + 1] = {on and "toc-goals.a4-lamp-on" or "toc-goals.a4-lamp-off", {"toc-act4.station-" .. id}}
+  end
+  return out
+end
+local function lit_count()
+  local R = fur()
+  local n = 0
+  for _, id in ipairs(W4.stations) do if R.lit and R.lit[id] then n = n + 1 end end
+  return n
+end
+local function choked() return fur().choke_start ~= nil end
+local function in_gap()
+  local R = fur()
+  return R.gap_machine == true
+end
+local function iron_pins()
+  local out = {{x = W4.stop.x, y = W4.stop.y, icon = RAIL}}
+  for _, r in ipairs(L.resources) do
+    if r.name == "iron-ore" then out[#out + 1] = {x = r.x, y = r.y, icon = {type = "item", name = "iron-ore"}} end
+  end
+  local w = L3.wells and L3.wells.gap
+  if w then out[#out + 1] = {x = w.x, y = w.y, icon = {type = "fluid", name = "petroleum-gas"}} end
+  return out
+end
+
 GO.ACT4 = {
   {id = "a4-cross", reveal = {"works-gate", "nocauseway", "gate"},
    target = function() return {x = L4.gate.x - 4, y = (L4.gate.y1 + L4.gate.y2) / 2, r = 10} end,
    pins = function()
      return {{x = 2100, y = 645, icon = RAIL}, {x = L4.postern.x - 1, y = L4.postern.y}}
    end,
-   done = function() return storage.act4 ~= nil and storage.act4.entered ~= nil end},
+   done = function() return a4().entered ~= nil end},
+  {id = "a4-ledger", reveal = {"offices"},
+   target = function() return {x = W4.ledger.x, y = W4.ledger.y, r = 4} end,
+   done = function() return a4().ledger_read ~= nil or a4().skipped ~= nil end},
+  {id = "a4-supply", reveal = {"furnace"},
+   params = function() return {lit_count(), #W4.stations} end,
+   techs = {"fluid-wagon", "toc-number-one-drawings"}, chain = true,
+   target = function() return {x = W4.stop.x - 8, y = W4.stop.y, r = 12} end,
+   pins = iron_pins,
+   lines = function() return {board_line()} end,
+   done = function() return lit_count() >= #W4.stations or choked() or fur_awake() or a4().skipped ~= nil end},
+  {id = "a4-choke", nudge = "toc-goals.a4-nudge-gap",
+   target = function()
+     if (fur().choke_s or 0) >= 8 * 60 then return {x = W4.gap.x, y = W4.gap.y, r = 3} end
+     return {x = L4.furnace.x, y = L4.furnace.y, r = 7}
+   end,
+   lines = function() return {board_line()} end,
+   done = function() return in_gap() or fur_awake() or a4().skipped ~= nil end},
+  {id = "a4-wake",
+   lines = function()
+     local R = fur()
+     return {board_line(), {"toc-goals.a4-wake-line", math.min(R.together or 0, 60), 60, R.crafts or 0, 6}}
+   end,
+   target = function() return {x = W4.board.x, y = W4.board.y, r = 6} end,
+   done = function() return fur_awake() or a4().skipped ~= nil end},
+  -- slice 12 (v0.12.2): the decision at the furnace control; done once it is taken
+  {id = "a4-control",
+   target = function() return {x = W4.control.x, y = W4.control.y, r = 5} end,
+   lines = function()
+     local D = storage.act4 or {}
+     if D.m42 and not (storage.radio and storage.radio.sent and (storage.radio.sent.m43a or storage.radio.sent.m43b
+       or storage.radio.sent.m43c)) then
+       return {{"toc-goals.a4-control-wait"}}
+     end
+     return {}
+   end,
+   done = function() return a4().ending ~= nil or a4().skipped ~= nil end},
 }
+
+---------------------------------------------------------------------------
+-- The epilogue's first goals (slice 13, v0.13.0; apuesta, 19 Dec 2026, Claude), after the
+-- decision in the same window: go to the old launch pad, give it its fuel (8 minutes stuck with
+-- Rocket fuel researched: the arrow goes to the gap and the window says so), wait for the rocket
+-- and ride it up (after 10 s by a ready rocket the window says how, and names /toc-board), find
+-- out why Upcast's thrusters are dead (E6), and give them what they're missing (5 minutes after
+-- E6 the arrow goes to the gap). Never the name of either gap's machine. Without Space Age they
+-- count as done: the act ends at the decision.
+---------------------------------------------------------------------------
+local function ep() return storage.epilogue or {} end
+local function pad_r() return storage.ruins and storage.ruins.launchpad or {} end
+-- no epilogue: without Space Age, or an older save whose pad could not be built (pad.lua)
+local function ep_off()
+  return not (script.active_mods["space-age"] and prototypes.entity["toc-old-launch-pad"])
+    or (pad_r().built == nil and (pad_r().skipped ~= nil or ep().blocked ~= nil))
+end
+GO.ep_off = ep_off
+local function up_r() return storage.ruins and storage.ruins.upcast or {} end
+local function pad_awake() return pad_r().state == "awake" end
+local function up_surface()
+  local p = ep().platform
+  local s = p and p.valid and p.surface
+  if s and s.valid then return s end
+end
+local function pad_parts()
+  local R = pad_r()
+  local silo = R.silo
+  if not (silo and silo.valid) then return 0, 50, false end
+  local need, ready = 50, false
+  pcall(function() need = silo.prototype.rocket_parts_required end)
+  pcall(function() ready = silo.rocket_silo_status == defines.rocket_silo_status.rocket_ready end)
+  return ready and need or (silo.rocket_parts or 0), need, ready
+end
+local function parts_line()
+  local have, need, ready = pad_parts()
+  if ready then return {"toc-goals.ep-rocket-ready"} end
+  return {"toc-goals.ep-parts", have, need}
+end
+local function stuck_s()
+  local R = pad_r()
+  if R.state ~= "stirring" or not R.solvable_tick then return 0 end
+  return math.floor((game.tick - math.max(R.discovered_tick or game.tick, R.solvable_tick)) / 60)
+end
+local PADL = LE.pad
+local UPL = LE.upcast
+local function on_upcast(t)
+  local s = up_surface()
+  if not s then return nil end
+  t.surface = s
+  return t
+end
+
+local EPILOGUE = {
+  {id = "ep-pad", reveal = {"launchpad"},
+   target = function() return {x = PADL.silo.x, y = PADL.silo.y, r = 10} end,
+   done = function() return ep_off() or pad_r().seen ~= nil or pad_awake() or ep().arrived ~= nil end},
+  {id = "ep-fuel", nudge = "toc-goals.a4-nudge-gap",
+   nudge_when = function() return stuck_s() >= 8 * 60 end,
+   techs = {"rocket-fuel"}, chain = true,
+   target = function()
+     if stuck_s() >= 8 * 60 then return {x = PADL.gap.x, y = PADL.gap.y, r = 3} end
+     return {x = PADL.silo.x, y = PADL.silo.y, r = 10}
+   end,
+   lines = function() return {parts_line()} end,
+   done = function() return ep_off() or pad_awake() or ep().arrived ~= nil end},
+  {id = "ep-rocket",
+   target = function() return {x = PADL.silo.x, y = PADL.silo.y, r = 8} end,
+   lines = function()
+     local out = {parts_line()}
+     if pad_r().board_help then out[#out + 1] = {"toc-goals.ep-board-help"} end
+     return out
+   end,
+   done = function() return ep_off() or ep().arrived ~= nil or up_r().state == "awake" end},
+  {id = "ep-thrusters",
+   target = function() return on_upcast({x = UPL.thrusters[1][1], y = UPL.thrusters[1][2], r = 4}) end,
+   done = function() return ep_off() or ep().e6_tick ~= nil or up_r().state == "awake" end},
+  {id = "ep-oxidiser", nudge = "toc-goals.a4-nudge-gap",
+   nudge_when = function() local t = ep().e6_tick return t ~= nil and game.tick - t >= 5 * 3600 end,
+   target = function()
+     local t = ep().e6_tick
+     if t and game.tick - t >= 5 * 3600 then return on_upcast({x = UPL.gap.x, y = UPL.gap.y, r = 3}) end
+     return on_upcast({x = UPL.gap.x, y = UPL.gap.y + 6, r = 8})
+   end,
+   lines = function()
+     local R = up_r()
+     if R.state ~= "stirring" then return {} end
+     local h = R.hist
+     local cycles = h and #h > 0 and ((h[#h].pf or 0) - (h[1].pf or 0)) or 0
+     return {{"toc-goals.ep-oxidiser-line", math.min(R.seconds or 0, 60), 60, cycles, 10}}
+   end,
+   done = function() return ep_off() or up_r().state == "awake" end},
+  -- slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): the ending's work in orbit (one of the two,
+  -- the other one not listed), the schedule to Nauvis and the flight
+  {id = "ep-finish", hide = function() return ep().ending ~= "finish" end,
+   target = function()
+     local s = up_surface()
+     if not s then return nil end
+     -- the wing tip with more still to lay
+     local function left(z)
+       local ok, c = pcall(s.count_tiles_filtered, {area = {{z[1], z[2]}, {z[3], z[4]}}, name = "space-platform-foundation"})
+       return (z[3] - z[1]) * (z[4] - z[2]) - (ok and c or 0)
+     end
+     local zs = UPL.drawing.zones
+     local x = left(zs[1]) >= left(zs[2]) and -23.5 or 23.5
+     return on_upcast({x = x, y = 0.5, r = 6})
+   end,
+   lines = function()
+     local EN = lib.epilogue and lib.epilogue.endings
+     if not EN then return {} end
+     local t, p, g = EN.drawing()
+     local out = {{"toc-goals.ep-drawing", t, EN.DRAW.tiles, p, EN.DRAW.panels, g, EN.DRAW.turrets}}
+     local held = ep().held
+     if held and game.tick - held < 30 * 60 then out[#out + 1] = {"toc-goals.ep-wont-leave"} end
+     return out
+   end,
+   done = function() return ep_off() or ep().work_done ~= nil or ep().won ~= nil end},
+  {id = "ep-villages", hide = function() return ep().ending == "finish" end,
+   target = function()
+     local R = up_r()
+     for _, f in pairs(R.frames or {}) do
+       if f.valid then return on_upcast({x = f.position.x, y = f.position.y, r = 3}) end
+     end
+     return on_upcast({x = 0, y = 0, r = 3})
+   end,
+   lines = function()
+     local EN = lib.epilogue and lib.epilogue.endings
+     if not EN then return {} end
+     local out = {{"toc-goals.ep-pods", EN.landed(), EN.pods_needed(), EN.sections()}}
+     local held = ep().held
+     if held and game.tick - held < 30 * 60 then out[#out + 1] = {"toc-goals.ep-wont-leave"} end
+     if ep().morwen and not ep().morwen.landed then out[#out + 1] = {"toc-goals.ep-morwen"} end
+     return out
+   end,
+   done = function() return ep_off() or ep().work_done ~= nil or ep().won ~= nil end},
+  {id = "ep-schedule",
+   target = function() return on_upcast({x = 0, y = 0, r = 3}) end,
+   done = function() return ep_off() or ep().departed ~= nil or ep().won ~= nil end},
+  {id = "ep-flight",
+   lines = function()
+     local EN = lib.epilogue and lib.epilogue.endings
+     local km = EN and EN.km_left()
+     if km then return {{"toc-goals.ep-km", km}} end
+     return {}
+   end,
+   done = function() return ep_off() or ep().won ~= nil end},
+}
+for _, g in ipairs(EPILOGUE) do g.epilogue = true; GO.ACT4[#GO.ACT4 + 1] = g end
+local function hidden(g, off)
+  if off and g.epilogue then return true end
+  if g.hide then
+    local ok, h = pcall(g.hide)
+    return ok and h
+  end
+  return false
+end
+GO.hidden = hidden
+
+local function a4_current()
+  for i, g in ipairs(GO.ACT4) do
+    if not (g.hide and hidden(g, false)) then
+      local ok, d = pcall(g.done)
+      if not (ok and d) then return i, g end
+    end
+  end
+end
+GO.a4_current = a4_current
 
 local function show4(player, P)
   local f = frame(player)
   f.inner.news.visible = false
-  local goal = GO.ACT4[1]
-  local done = goal.done()
-  f.head.count.caption = {"toc-goals.count-a4", done and 1 or 0, #GO.ACT4}
+  -- act IV's goals are one after another, each needing the last, so no "Next goal" button; the
+  -- polish9 order rule holds as it is: the required act IV goal first, the act III optional
+  -- goals still open only as a line below it (since 0.12.1)
+  f.head.toc_goals_next.visible = false
+  local idx, goal = a4_current()
+  -- without the epilogue (no Space Age) its goals are not listed: the act ends at the decision
+  local off = ep_off()
+  local n, before = 0, 0
+  for i, g in ipairs(GO.ACT4) do
+    if not hidden(g, off) then
+      n = n + 1
+      if idx and i < idx then before = before + 1 end
+    end
+  end
+  f.head.count.caption = {"toc-goals.count-a4", idx and before or n, n}
+  local list = {""}
+  for i, g in ipairs(GO.ACT4) do
+    if not hidden(g, off) then
+      -- each line with its newline in one piece: a localised string takes at most 20 parameters
+      local item = {(not idx or i < idx) and "toc-goals.a3-item-done" or (i == idx and "toc-goals.a3-item-now")
+        or "toc-goals.a3-item-open", {"toc-goals." .. g.id .. "-name"}}
+      list[#list + 1] = #list > 1 and {"", "\n", item} or item
+    end
+  end
   f.inner.list.visible = true
-  f.inner.list.caption = {"", {done and "toc-goals.a3-item-done" or "toc-goals.a3-item-now", {"toc-goals.a4-cross-name"}}}
-  f.inner.body.caption = {done and "toc-goals.a4-end" or "toc-goals.a4-cross"}
+  f.inner.list.caption = list
   local lines = {}
-  local n = a3_optional_open()
-  if n > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-open", n} end
+  if not goal then
+    local e = a4().ending
+    local tail = off and "-ground" or ""
+    if ep().won then
+      -- after Nauvis (v0.13.1): free play
+      f.inner.body.caption = {"toc-goals.ep-end"}
+    else
+      f.inner.body.caption = e and {"toc-goals.a4-end-" .. e .. tail} or {"toc-goals.a4-end" .. tail}
+    end
+  else
+    local body = {"toc-goals." .. goal.id}
+    for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
+    f.inner.body.caption = body
+    for _, l in ipairs(goal.lines and goal.lines() or {}) do lines[#lines + 1] = l end
+    if goal.techs then lines[#lines + 1] = G.tech_list(goal.chain and {techs = GO.chain(goal.techs)} or goal) end
+    local nudge
+    if goal.nudge_when then nudge = goal.nudge_when() else nudge = (fur().choke_s or 0) >= 8 * 60 end
+    if goal.nudge and nudge then lines[#lines + 1] = {goal.nudge} end
+  end
+  local open3 = a3_optional_open()
+  if open3 > 0 then lines[#lines + 1] = {"toc-goals.a4-act3-open", open3} end
   f.inner.lines.visible = #lines > 0
   if #lines > 0 then f.inner.lines.caption = nl(lines) end
-  if done then
+  if not goal or not goal.target then
     G.clear_marks(P)
     f.inner.where.caption = ""
     return
   end
+  -- a new goal: the old goal's arrow and pins go
+  if P.a4 ~= goal.id then G.clear_marks(P); P.a4 = goal.id end
+  local S = state()
+  if goal.reveal and not S.revealed[goal.id] then S.revealed[goal.id] = true; lib.reveal(goal.reveal) end
   local target = goal.target(player)
   local d, here = G.point(player, P, goal, target)
   if here then
@@ -660,10 +1000,17 @@ local function show4(player, P)
   end
 end
 
+local function a3_open_count()
+  local n = 0
+  for _, g in ipairs(GO.ACT3) do if a3_open(g) then n = n + 1 end end
+  return n
+end
+
 local function show3(player, P, act2_open)
   local f = frame(player)
   f.inner.news.visible = false
   local idx, goal = a3_current(player, P)
+  f.head.toc_goals_next.visible = a3_open_count() > 1 and not a3_required_done()
   f.head.count.caption = {"toc-goals.count-a3", a3_count(), #GO.ACT3}
   f.inner.list.visible = true
   f.inner.list.caption = a3_list(idx)
@@ -679,7 +1026,7 @@ local function show3(player, P, act2_open)
   for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
   f.inner.body.caption = body
   local lines = goal.lines and goal.lines() or {}
-  if goal.techs then lines[#lines + 1] = G.tech_list(goal) end
+  if goal.techs then lines[#lines + 1] = G.tech_list(goal.chain and {techs = GO.chain(goal.techs)} or goal) end
   local target = goal.target and goal.target(player)
   -- the 8-minute nudge: near the dormant ruin and nothing woke
   if goal.nudge and target then
@@ -717,6 +1064,7 @@ end
 
 local function show(player, P, idx)
   local f = frame(player)
+  f.head.toc_goals_next.visible = false
   local news = G.news and G.news()
   f.inner.news.visible = news ~= nil
   if news then f.inner.news.caption = news end
@@ -857,13 +1205,14 @@ function GO.tick()
       lib.note({"toc-msg.act3-end"})
     end
   end
+  S.act2_open = act2_open
   local act4 = coast and S.a3_ended ~= nil and game.tick - S.a3_ended > END_SECONDS * 60
   for _, player in pairs(game.players) do
     local P = S.players[player.index] or {}
     S.players[player.index] = P
     if not player.connected or not wanted(player) then
       hide(player, P)
-    elseif act4 and (over or player.position.x >= COAST_X) then
+    elseif act4 and (over or player.position.x >= COAST_X or player.surface.name ~= lib.SURFACE) then
       if P.chapter ~= 4 then
         G.clear_marks(P); P.chapter = 4
         if not S.revealed["a4-cross"] then S.revealed["a4-cross"] = true; lib.reveal(GO.ACT4[1].reveal) end
@@ -879,6 +1228,26 @@ function GO.tick()
       show(player, P, idx)
     end
   end
+end
+
+-- The window's "Next goal" button (act III): the next open goal in the list becomes the current
+-- one, with the arrow and the pin, and stays until it is done or the player picks another.
+function GO.on_gui_click(el, player)
+  if el.name ~= "toc_goals_next" then return false end
+  local S = state()
+  local P = S.players[player.index]
+  if not P or P.chapter ~= 3 then return true end
+  local n = #GO.ACT3
+  local from = P.a3 or 0
+  for k = 1, n do
+    local i = (from + k - 1) % n + 1
+    if i ~= from and a3_open(GO.ACT3[i]) then
+      P.a3, P.a3_chosen = i, true
+      break
+    end
+  end
+  show3(player, P, S.act2_open or 0)
+  return true
 end
 
 return GO

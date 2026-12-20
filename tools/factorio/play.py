@@ -3,6 +3,10 @@ what a player would see (an AI agent, usually).
 
     python3 -m tools.factorio.play new GAME            # a fresh game; prints the first observation
     python3 -m tools.factorio.play new GAME --chapter act3   # starts at act III (acts I-II done by script)
+    python3 -m tools.factorio.play new GAME --chapter act4   # starts at act IV (acts I-III done by script)
+    python3 -m tools.factorio.play new GAME --chapter act4-control   # at the furnace offices, the furnace lit
+    python3 -m tools.factorio.play new GAME --chapter act4-pad   # by the furnace control, decided: the old launch pad next
+    python3 -m tools.factorio.play new GAME --chapter epilogue   # by the ready rocket, Upcast awake: the endings in orbit next
     python3 -m tools.factorio.play act GAME 'ACTIONS'  # ACTIONS: a JSON list (see `help`)
     python3 -m tools.factorio.play look GAME           # the last observation again
     python3 -m tools.factorio.play undo GAME           # forget the last turn
@@ -99,7 +103,9 @@ stops after 10 minutes of game time.
        or train stop stands beside a rail, on the right-hand side of the way the trains it is for
        travel: its "dir" is that way of travel (dir north beside a north-south rail = on its east
        side); leave dir out and the game turns it to the side you put it on, and the build says
-       which way of travel it is for. If it doesn't fit you are told where it does.
+       which way of travel it is for. If it doesn't fit you are told why (what is in the way, or
+       the side it belongs on) and where it fits for that way of travel. A train stop's centre
+       stands 2 tiles from the rail's centre line, a signal's 1.5.
   {"do": "rail", "from": [x, y], "to": [x, y]}  drag the rail planner from one spot to another,
        as in the game: it plans the track (straight where it can, round bends with curved and
        half-diagonal pieces where it must, round water, cliffs and buildings), then you walk
@@ -107,7 +113,10 @@ stops after 10 minutes of game time.
        in real time. It takes the rail from your inventory (bends cost more: 3 a curve, 2 a
        half-diagonal), and is refused with the reason if you have too few, or if there is no way
        through. "from" by the free end of a track carries that track on ("from" left out: where
-       you stand); "to" by the free end of another joins them. Where "to" itself can't be reached
+       you stand); "to" by the free end of another joins them. "from" or "to" on the middle of a
+       track (within 3 tiles of it) branches off it or joins it there with a switch. If the track
+       laid does not join a track by "from" or "to", you are told so, with where it ends and
+       where the nearest rail of that track is. Where "to" itself can't be reached
        (water), the track goes as near as it can and says so. A long line: lay it in legs of a
        few hundred tiles (a turn is at most 10 minutes).
   {"do": "rotate", "at": [x, y]}               turn a building (add "reverse": true for the other way)
@@ -176,9 +185,12 @@ stops after 10 minutes of game time.
        locomotive's window (in reach). Wait types: time and inactivity ("seconds"), full, empty,
        item_count / fluid_count / circuit (with "signal", "op", "value"), passenger_present,
        passenger_not_present; "and": true joins a condition to the one before it.
+       "at" a space platform's hub: the platform's schedule, as its hub window sets it; the stops
+       are planets (e.g. {"station": "nauvis"}).
   {"do": "auto", "at": [x, y]} / {"do": "manual", "at": [x, y]}   set the train going on its
        schedule (it needs fuel in a locomotive: "insert" coal), or stop it taking orders.
-  {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger);
+  {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger; a rocket silo
+       with its rocket ready: you get in and press Launch in its window, to your space platform);
   {"do": "drive", "seconds": 5, "dir": "forward" | "reverse" | "brake", "turn": "left" | "right"}
        drive the train you are driving in manual mode; {"do": "leave"} get off. While you ride you
        can't walk; a train on its schedule takes you with it ("wait").
@@ -610,6 +622,19 @@ def _unchanged(out, prev, keep_research=False):
             res.append(l)
             i += 1
             continue
+        if (section == "On the screen:" and window and window.strip().startswith("(toc_radio,") and window in old_win
+                and l != window and l.startswith("    ") and "(button:" not in l):
+            # the radio window: only its new messages (round 9 read all twenty-odd on every
+            # screen with the window open); the ones from the last screen become one line
+            seen = set(old_win[window])
+            j = i
+            while j < len(lines) and lines[j].startswith("    ") and "(button:" not in lines[j] and lines[j] in seen:
+                j += 1
+            if j - i >= 2:
+                res.append(lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+                           + f"(… {j - i} lines of earlier messages, as on your last screen)")
+                i = j
+                continue
         if section == "On the screen:" and window and window in old_win and l != window:
             # the same line in the same place of the same window, line by line
             j = i
@@ -971,6 +996,8 @@ def _view(V, w, nm):
         w(f"  Trees: {t['n']}; nearest at " + ", ".join(_p(p) for p in t["nearest"]))
     if V.get("rocks"):
         w("  Rocks and the like: " + ", ".join(f"{nm('entity', r['name'])} {_p(r['pos'])}" for r in V["rocks"]))
+    if V.get("space"):
+        w(f"  Empty space around the platform's foundation: {V['space']} tiles (nothing stands there until foundation is laid)")
     if V.get("water"):
         x = V["water"]
         w(f"  Water: {x['tiles']} tiles, from {_p(x['from'])} to {_p(x['to'])}; nearest {_p(x['nearest'])}")

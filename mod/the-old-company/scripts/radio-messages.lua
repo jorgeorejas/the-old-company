@@ -90,6 +90,59 @@ return {
   m33 = {n = 33, reveal = {"staithe"}, drop_if_awake = "staithe"},
   m34 = {n = 34, reveal = {"staithe"}, drop_if_awake = "staithe"},
   m35 = {n = 35, urgent = true, reveal = {"works-gate", "nocauseway", "gate"}},
+  -- Act IV, Number One Works (slice 11, v0.12.0; scripts/act4/init.lua, furnace.lua): m36 on going
+  -- in with the gate open, m37 (question 4) on opening the furnace ledger, m38 at the next
+  -- milestone, m39 with the Number One iron plate (record iron-2, scripts/records.lua), the
+  -- furnace's stuck hints at 10 and 20 minutes choked on its slag
+  m36 = {n = 36, reveal = {"furnace", "offices"}},
+  m37 = {n = 37, ask = 4, reveal = {"furnace"}},
+  m38a = {n = 38},
+  m38b = {n = 38},
+  m38c = {n = 38},
+  m39 = {n = 39},
+  m40 = {n = 40, reveal = {"furnace"}, drop_if_awake = "furnace"},
+  m41 = {n = 41, drop_if_awake = "furnace"},
+  -- the decision (slice 12, v0.12.2; scripts/act4/decision.lua): m42 (question 5) at the furnace
+  -- control with the furnace lit, m43 right after the answer or 90 s later; both urgent, so the
+  -- radio's gap between messages never holds the decision up
+  m42 = {n = 42, ask = 5, urgent = true},
+  m43a = {n = 43, urgent = true},
+  m43b = {n = 43, urgent = true},
+  m43c = {n = 43, urgent = true},
+  -- the epilogue (slice 13, v0.13.0; scripts/epilogue/init.lua, scripts/act4/pad.lua): E1 when the
+  -- decision is taken (f = Finish the work, v = Give it to the villages), naming the launch pad;
+  -- E2 and xE2 at 10 and 20 minutes stuck at the pad with Rocket fuel researched; E3 when a rocket
+  -- goes up with the player; E4 aboard Upcast, E5 ten seconds later (question 6); E6 (its
+  -- reaction and the thrusters' hint) at the first hover of a thruster or 3 minutes after E5;
+  -- xU1 and xU2 at 10 and 20 minutes after E6
+  e1f = {n = "E1", urgent = true, reveal = {"launchpad"}},
+  e1v = {n = "E1", urgent = true, reveal = {"launchpad"}},
+  e1s = {n = "E1", urgent = true, reveal = {"launchpad"}}, -- a save whose furnace never came
+  e2 = {n = "E2", drop_if_awake = "launchpad"},
+  xE2 = {n = "new", drop_if_awake = "launchpad"},
+  e3 = {n = "E3", urgent = true},
+  e4 = {n = "E4", urgent = true},
+  e5 = {n = "E5", urgent = true, ask = 6},
+  e6a = {n = "E6", urgent = true},
+  e6b = {n = "E6", urgent = true},
+  e6c = {n = "E6", urgent = true},
+  xU1 = {n = "new", drop_if_awake = "upcast"},
+  xU2 = {n = "new", drop_if_awake = "upcast"},
+  -- slice 14 (v0.13.1): the endings in orbit, the flight and Nauvis (scripts/epilogue/endings.lua,
+  -- victory.lua); after the victory only the postcards (`after_end`), each with its picture
+  e7f = {n = "E7", urgent = true},
+  e7v = {n = "E7", urgent = true},
+  e8f = {n = "E8", urgent = true},
+  e8v = {n = "E8", urgent = true},
+  e9f = {n = "E9", urgent = true, after_end = true},
+  e9v = {n = "E9", urgent = true, after_end = true},
+  e9q = {n = "E9", urgent = true, after_end = true},
+  p1f = {n = "P1", after_end = true, postcard = "toc-postcard-1f"},
+  p1v = {n = "P1", after_end = true, postcard = "toc-postcard-1v"},
+  p2f = {n = "P2", after_end = true, postcard = "toc-postcard-2f"},
+  p2v = {n = "P2", after_end = true, postcard = "toc-postcard-2v"},
+  p3f = {n = "P3", after_end = true, postcard = "toc-postcard-3f"},
+  p3v = {n = "P3", after_end = true, postcard = "toc-postcard-3v"},
   -- New lines, not in the approved script yet (prototype proposals).
   xL = {
     reveal = {"limekilns"},
@@ -132,4 +185,6 @@ return {
   xQ = {n = "new"},
   -- Thornfell's first family back (slice 10, v0.11.2; scripts/act3/init.lua)
   xTh = {n = "new"},
+  -- the villages rebuild the Number One causeway (slice 11, v0.12.0; scripts/act2/works.lua)
+  xN1 = {n = "new", urgent = true},
 }
