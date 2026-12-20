@@ -68,7 +68,7 @@ _Los diecisiete iconos del mod y las dos tecnologías, v0.9.5. Los del acto II (
 
 Hasta v0.14.0, los nombres y avisos del mundo eran letras sueltas en el aire (`rendering.draw_text`). Ahora:
 
-1. **El texto va sobre un letrero que se ve como objeto.** Nada flota suelto. Los nombres siguen la convención del juego: con Alt, y los sitios principales también en el mapa (como el nombre de una parada de tren, que Factorio 2.1 enseña en el mapa y al pasar el ratón, no en el suelo).
+1. **El texto va sobre un letrero que se ve como objeto.** Nada flota suelto. Los nombres van pintados en la cara del letrero y se ven siempre, con Alt o sin él (desde v0.15.1; [abajo](#las-letras-siempre-v0151-20-dic-2026-claude)), y los sitios principales también en el mapa (como el nombre de una parada de tren, que Factorio 2.1 enseña en el mapa y al pasar el ratón, no en el suelo).
 2. **Un letrero lleva nombres y avisos fijos, nada más.** Ni cifras, ni recuentos, ni relojes, ni encendido/apagado. El estado va al pasar el ratón (`custom_status`), a las metas, al Ledger, o a un instrumento o icono:
 
 | Qué era texto | Dónde está ahora |
@@ -81,7 +81,7 @@ Hasta v0.14.0, los nombres y avisos del mundo eran letras sueltas en el aire (`r
 | «Day shift: 50 [coal]» en la pizarra del Maestro | Al pasar el ratón por la pizarra; con Alt, el icono de lo que pide encima, como el juego marca lo que hace una máquina |
 | Cadena y cifra sobre cada placa de récord («Company: 60/min · year 12») | La placa es una **placa de bronce** con el objeto de su cadena en la cara; la cadena, la cifra de la Compañía y la del jugador, al pasar el ratón y en el Ledger; un visto con Alt al batirla |
 | «cage» y «winder» del Maestro; «Crude oil» y «Light oil» del muelle | Fuera: la jaula y el torno se nombran al pasar el ratón como cualquier máquina; los tanques ya enseñan con Alt el icono de su fluido |
-| Las pistas de una historia («The 6:40 coal, stopped here the day the crossing jammed») | Una **placa de bronce** en un poste con su título con Alt («The 6:40 coal») y la pista entera al pasar el ratón |
+| Las pistas de una historia («The 6:40 coal, stopped here the day the crossing jammed») | Una **placa de bronce** en un poste con su título en la cara («The 6:40 coal») y la pista entera al pasar el ratón |
 | El círculo verde de la zona del apeadero, siempre en el suelo | En el suelo solo al señalar el letrero del apeadero o una parada cerca, o con una parada en la mano (como el alcance de un roboport); en el mapa, siempre |
 | Lo que pasa en un momento (palanca de más, una descarga, un plano rechazado) | Texto que sube y se va (`create_local_flying_text`), solo para ese jugador, como antes |
 
@@ -91,14 +91,35 @@ Hasta v0.14.0, los nombres y avisos del mundo eran letras sueltas en el aire (`r
    - `-i`: con un **disco crema** pintado a la izquierda de la cara, donde va el icono (el icono del juego sobre fondo oscuro se perdía).
    - **Placa de bronce** (`toc-sign-plaque-<W>`, de 2 a 10): bronce oscuro con borde verdín sobre dos postes, sin icono; su título en la cara. Las pistas de una historia. La placa de un poste (`toc-sign-plaque`) queda para las placas de récord.
    - Vista previa de todos: [`art/sign/preview.png`](../art/sign/preview.png). El dibujo en código del primer corte (`art/sprites/draw_sign.py`) queda solo para el `toc-sign` de las partidas viejas.
-4. **Las letras, con la letra del juego, en la cara del letrero** (`lib.world_text`: `default-game`, con contorno, pergamino, **solo con Alt**, del tamaño del mundo). **Un solo tamaño** en todos los letreros (`lib.LETTER_SCALE` = 1,25: unos 14 px de mayúscula a zoom 1 y 7 a zoom 0,5, lo mínimo que se lee de lejos). El rótulo propio del panel está apagado (6 px a cualquier zoom). Cada letrero es **tan ancho como sus palabras, con un 10 % de aire** (`lib.LETTER_ROOM`) y un margen a cada lado: `tools/signs/widths.py` mide cada texto del inglés y el español con la letra del juego (Titillium Web, de la instalación de Factorio) y escribe `scripts/sign_widths.lua`; en el juego se usa la palabra traducida para el primer jugador si ya la hay (cada letra con su ancho) y si no, la más ancha de los dos idiomas. Si no cabe ni en 10 casillas, la letra se achica (como mucho a 0,8 de su tamaño).
-5. **Las pistas son placas**: su título con Alt, la pista entera al pasar el ratón ([signs.lua](../mod/the-old-company/scripts/signs.lua): `title`).
+4. **Las letras, con la letra del juego, en la cara del letrero** (`lib.world_text`: `default-game`, con contorno, pergamino, **siempre, con Alt o sin él** desde v0.15.1 (hasta entonces, solo con Alt), del tamaño del mundo). **Un solo tamaño** en todos los letreros (`lib.LETTER_SCALE` = 1,25: unos 14 px de mayúscula a zoom 1 y 7 a zoom 0,5, lo mínimo que se lee de lejos). El rótulo propio del panel está apagado (6 px a cualquier zoom). Cada letrero es **tan ancho como sus palabras, con un 10 % de aire** (`lib.LETTER_ROOM`) y un margen a cada lado: `tools/signs/widths.py` mide cada texto del inglés y el español con la letra del juego (Titillium Web, de la instalación de Factorio) y escribe `scripts/sign_widths.lua`; en el juego se usa la palabra traducida para el primer jugador si ya la hay (cada letra con su ancho) y si no, la más ancha de los dos idiomas. Si no cabe ni en 10 casillas, la letra se achica (como mucho a 0,8 de su tamaño).
+5. **Las pistas son placas**: su título en la cara, la pista entera al pasar el ratón ([signs.lua](../mod/the-old-company/scripts/signs.lua): `title`).
 
 - **El letrero** es una copia del panel de texto de Factorio (`data.lua`), de la Compañía: no se mina, no se rompe, no se abre, no se copia ni va en planos, no lleva cables ni tiene receta. No choca con nada. Su icono va en la izquierda de la cara.
 - **Dónde se pone:** en tierra, junto a lo que nombra, con toda su planta seca y sin vías, edificios ni otros letreros: si el sitio pedido no vale, la casilla libre más cercana (hasta 14; si es agua abierta, la orilla más cercana, hasta 30). Quita las rocas de su planta y los árboles que lo taparían (dos casillas al sur). Un letrero no choca con nada, así que una vía que se tiende después (la de una obra que reconstruyen los pueblos) le pasaría por encima: al acabar una obra, y en cada actualización del mod, el letrero que tenga una vía debajo se vuelve a poner en la casilla libre más cercana (`lib.signs_off_rails`, v0.14.5; el de la puerta de Number One estaba sobre la vía de su calzada y ahora va al norte de ella). Si el suelo de alrededor aún no está hecho (una partida vieja, lejos de donde se ha ido), se pone donde se pidió y se vuelve a poner al hacerse el suelo. El estrecho («The Gorge») es agua de orilla a orilla: su letrero está en la orilla oeste, junto al extremo de la calzada (`at` en `signs.lua`).
 - **El texto del panel** (al pasar el ratón y en el mapa): el panel solo admite texto plano, no claves de idioma. El mod pide la traducción al primer jugador conectado (`request_translation`) y la escribe en los letreros; con ella, también ajusta el ancho del letrero. Al pasar el ratón sale el nombre (y el estado, «Number One gate: shut») en el idioma de cada jugador (`custom_status`).
 - **Los objetos de atrezo** ([abajo](#atrezo-de-la-compañía-cuarta-pasada-19-dic-2026-claude)): barcos, esferas, lámparas, marcos de palancas, el tablero de estaciones, la boca del pozo, las zapatas de los huecos.
 - **Partidas viejas:** las de antes de 0.14.5 pierden todas las letras del aire y ponen los letreros en el sitio de cada nombre; las del primer corte de los letreros (`cfd8e87`, `world_text` 1) quitan cada letrero y lo vuelven a poner como tablón, chapa o placa; las lecturas se van a su instrumento y los estados a su hover (`lib.migrate_signs`, `signs.lua` `v2`). Las de la tercera pasada (`31d203b`, `world_text` 2) cambian los dibujos planos (contornos, barras, círculos) por su objeto (`lib.migrate_props`) y cada letrero de otro ancho se vuelve a poner.
+
+### Las letras, siempre (v0.15.1, 20 dic 2026, Claude)
+
+**Apuesta (20 dic 2026, Claude, tras Jorge jugando: «los textos de las señales se ven solo con el alt»).** En su captura, el tablón «Ermita Coal Washery» estaba en blanco sin Alt: un tablón esmaltado vacío. Las letras pintadas en un letrero son parte del letrero, como su esmalte, así que **se ven siempre, con Alt o sin él**. El estilo no cambia (el que aprobó Jorge el 19 dic): la letra del juego con contorno, pergamino, del tamaño del mundo, en la cara.
+
+La regla para lo demás que se dibuja con Alt: **letras en un objeto (un tablón, una chapa, una placa, la franja del tablero de estaciones del horno) → siempre; iconos y marcas encima de algo → solo con Alt**, como los iconos de receta del juego, que llenarían la pantalla:
+
+| Qué | Con Alt o siempre |
+| --- | --- |
+| El nombre en cada letrero (`lib.world_text`, desde `paint` en `lib.lua`) y el título del tablero de estaciones del horno (`act4/furnace.lua`) | Siempre |
+| El visto sobre una placa de récord batida (`records.lua`) | Solo con Alt: una marca encima, no algo pintado en la placa |
+| Los iconos de lo que pide la pizarra del Maestro (`act2/maestro.lua`) | Solo con Alt: como el juego marca lo que hace una máquina |
+| El visto o la cruz de una parada de los pueblos (`act2/village.lua`) | Solo con Alt: del tamaño de los iconos de estado del juego |
+
+De lejos: las letras son del tamaño del mundo, así que menguan con el zoom como el tablón; a zoom 0,25 son unas rayas claras sobre el esmalte, igual que el resto del dibujo. `LuaRendering` de 2.1 no tiene un zoom mínimo ni máximo para un texto, así que no se esconden de lejos; tampoco hace falta. En el mapa siguen los nombres del panel, como antes.
+
+**Partidas viejas:** cada letrero se vuelve a pintar al cargar (`lib.signs_refresh`, como en cada actualización); lo demás pintado con Alt (el título del tablero del horno) se pasa a siempre con `lib.letters_always` (`storage.letters_always`). `e2e_act1` y `e2e_migrate` cuentan como letra suelta cualquier texto del mod que siga solo con Alt.
+
+Capturas sin Alt, 1920×1080, en inglés: [`art/screens/signs-always/`](../art/screens/signs-always/).
+
+**Histórico (v0.14.5 a v0.14.10, 19–20 dic 2026):** las letras de los letreros, solo con Alt, como las etiquetas del juego; sin Alt, cada letrero era un tablón en blanco.
 
 Ocho escenas, antes y después, en [`art/screens/maptext/`](../art/screens/maptext/): antes, la partida de 0.14.0 con su propio mod (960×600, letras en el aire); después, la cuarta pasada a 1920×1080, zoom 1, con Alt, en inglés, reducida a 1280 de ancho. Todas en JPG de menos de 300 KB.
 
@@ -197,6 +218,16 @@ Vista previa: [`art/props/tanker-jetty.jpg`](../art/props/tanker-jetty.jpg) (el 
 | La cubierta y el tubo (zoom 1) | — | ![La cubierta del petrolero con ramales, válvulas y colector contra incendios](../art/screens/tanker/orrin-quay-tanker-deck_z1.jpg) ![Las losas del tubo enterrado, del tanque de pesado al pantalán](../art/screens/tanker/orrin-quay-pipe_z1.jpg) |
 
 Las seis capturas (1920×1080, zoom 1 y 0,5, con Alt, en inglés; JPG de menos de 300 KB) están en [`art/screens/tanker/`](../art/screens/tanker/).
+
+### Imagen del escenario y miniatura del mod (v0.15.0, 20 dic 2026, Claude)
+
+**Apuesta.** Jorge vio borrosa la imagen del escenario en Nuevo juego: era de 480 × 270 y el panel la enseña a unos 1.630 px de ancho en su pantalla Retina (las del juego base miden 2048 × 1152). Ahora las dos imágenes salen de capturas reales del cliente (`game.take_screenshot`, sin interfaz, sin Alt), sin IA y sin ampliar nada:
+
+- **Imagen del escenario** (`scenarios/the-old-company/image.png`, 1920 × 1080, el tamaño nativo de la captura): el petrolero de la Compañía atracado en el pantalán de Saint Orrin (acto III, zoom 1), con el rótulo «THE OLD COMPANY» abajo a la derecha, sobre el agua. PNG de 256 colores, 0,8 MB.
+- **Miniatura** (`thumbnail.png`, 144 × 144): la proa del carbonero con la bodega llena de carbón, el mismo rótulo, más grande para que se lea a 144 (letras de unos 11 px), y el marco minio.
+- **El rótulo** sigue el estilo de los letreros ([arriba](#texto-en-el-mundo-letreros-de-la-compañía-v0145)): esmalte oscuro `#16191c`, borde minio `#d9472b` con pernos en las esquinas y letras de pergamino (`lib.LETTER`) en DIN Condensed Bold. No parece texto de depuración: es un letrero más de la Compañía.
+
+Las eligió un juez a ciegas entre cuatro imágenes y dos miniaturas (el cargadero con el carbonero, el lavadero de noche, la plataforma del cohete). Lo que dijo del petrolero: la única que hace parar la vista, una forma clara y el agua y la tierra a cada lado; lo flojo, que se lee más como «compañía industrial» que como «ruinas» y que el 40 % de la izquierda es tierra vacía. El lavadero de noche es el más fiel a la premisa («despiertas las ruinas»), pero el encuadre era flojo: queda para una toma más cerrada. Cómo se hacen y de qué capturas: [marketing/README.md](../marketing/README.md#imagen-del-escenario-y-miniatura); el antes y el después, en [proceso/arte.md](proceso/arte.md#imagen-del-escenario-y-cartel-v0150).
 
 ### Medidas a escala real (19 dic 2026, Claude)
 

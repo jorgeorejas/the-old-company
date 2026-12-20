@@ -1,9 +1,9 @@
 {
   "name": "the-old-company-tests",
-  "version": "0.1.0",
-  "title": "The Old Company: automatic tests",
+  "version": "0.2.0",
+  "title": "The Old Company: tests",
   "author": "Jorge",
   "factorio_version": "2.1",
-  "description": "Test-only scenarios for The Old Company (player-test, playthrough, playthrough-villages, signal-ruins, valley-bake, blind-play, epilogue-spike) and the blind-play driver (control.lua, blind_play.lua). The test tools in tools/factorio load it into their private Factorio folder; it is never installed for play.",
+  "description": "Test-only scenarios for The Old Company (act-1-debug, the one with the starting kit and the debug commands; player-test, playthrough, playthrough-villages, signal-ruins, valley-bake, blind-play, epilogue-spike) and the blind-play driver (control.lua, blind_play.lua). The test tools in tools/factorio load it into their private Factorio folder; it is never installed for play. To try act-1-debug in your own game, link this folder into your mods folder yourself.",
   "dependencies": ["the-old-company"]
 }

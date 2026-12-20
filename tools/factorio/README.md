@@ -5,7 +5,7 @@ Un Factorio sin ventana para probar el mod: arranca en su propia carpeta (`.fact
 ## Línea de órdenes
 
 ```sh
-python3 -m tools.factorio start            # escenario act-1-debug (o: act1, signals, mod/escenario, --save x.zip)
+python3 -m tools.factorio start            # escenario act-1-debug, del mod de pruebas (o: act1, signals, mod/escenario, --save x.zip)
 python3 -m tools.factorio status           # tick, estado de las ruinas, radio
 python3 -m tools.factorio mod-lua "=storage.ruins.washery.state"
 python3 -m tools.factorio lua "rcon.print(game.tick)"
@@ -75,7 +75,7 @@ Factorio puede cargar un escenario sin ventana **con un jugador** y correrlo has
 
 ## Escenarios que solo usan las pruebas
 
-En Jugar > Escenarios solo aparecen la partida (`the-old-company`) y el escenario de pruebas con órdenes (`act-1-debug`, que también tiene el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`). Los escenarios que solo usan las pruebas automáticas (`player-test`, `playthrough`, `blind-play`, `signal-ruins` y `valley-bake`, el de la herramienta del mapa) viven en un mod aparte, `test-mod/the-old-company-tests/`, que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. La base grande de `e2e_perf` la construye otro mod aparte, `test-mod/the-old-company-perf/` (solo depende de `base`, con su escenario `perf-vanilla` para medir sin el mod), que solo carga esa prueba. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio. El mod de pruebas tiene además su propio `control.lua`, que solo hace algo en `blind-play` (el conductor de la partida a ciegas).
+En Un jugador > Nuevo juego > Escenarios de mods el jugador solo ve la partida (`the-old-company`, «The Old Company»). Los escenarios de pruebas viven en un mod aparte, `test-mod/the-old-company-tests/`: el de las órdenes (`act-1-debug`, con kit, `/toc-wake`, `/toc-goto` y el patio de señales: `/toc-goto tallymans`, `longwall` o `halfway`; desde v0.15.0, antes estaba en el mod) y los que solo usan las pruebas automáticas (`player-test`, `playthrough`, `blind-play`, `signal-ruins` y `valley-bake`, el de la herramienta del mapa), que estas herramientas enlazan y activan solo en su carpeta privada (`.factorio-test/mods`). Nunca va a la carpeta de mods del jugador. La base grande de `e2e_perf` la construye otro mod aparte, `test-mod/the-old-company-perf/` (solo depende de `base`, con su escenario `perf-vanilla` para medir sin el mod), que solo carga esa prueba. El `control.lua` del mod funciona en los escenarios de los dos mods y en ningún otro sitio (en el modo libre solo deja un aviso en el chat, desde v0.15.0). Para usar `act-1-debug` en un Factorio propio, enlaza `test-mod/the-old-company-tests/` en su carpeta de mods a mano. El mod de pruebas tiene además su propio `control.lua`, que solo hace algo en `blind-play` (el conductor de la partida a ciegas).
 
 El escenario `epilogue-spike` necesita además prototipos de prueba (el planeta del Valle sin ocultar, la ruta a Nauvis, una copia del silo, recetas de calidad fija): están en un tercer mod, `test-mod/the-old-company-spike/`, que solo carga `e2e_epilogue_spike` en su propia carpeta (`.factorio-test/epilogue-spike/mods`), para que las demás pruebas no lo vean.
 
@@ -139,7 +139,7 @@ Cosas del Factorio de Steam en el Mac (para `--client`):
 
 ## Mapa guardado en los escenarios
 
-`python3 -m tools.factorio.bake` genera el terreno del Valle sin ruinas (escenario `valley-bake` del mod de pruebas), lo guarda y lo convierte con `--map2scenario`. Después guarda el `blueprint.zip` en `the-old-company`, la única copia en git, y lo reparte con `place_maps` (`server.py`): una copia a `act-1-debug` y un enlace a `player-test`, `playthrough`, `playthrough-villages` y `blind-play`, fuera de git. Cada prueba lo reparte también al arrancar; `python3 -m tools.factorio maps` lo hace solo. Con `--dry-run` lo deja solo en `.factorio-test`. Hay que rehacerlo tras cambiar el terreno o la colocación, y pasar después los e2e. Detalles en [docs/herramientas.md](../../docs/herramientas.md).
+`python3 -m tools.factorio.bake` genera el terreno del Valle sin ruinas (escenario `valley-bake` del mod de pruebas), lo guarda y lo convierte con `--map2scenario`. Después guarda el `blueprint.zip` en `the-old-company`, la única copia en git, y lo reparte con `place_maps` (`server.py`): un enlace a `act-1-debug`, `player-test`, `playthrough`, `playthrough-villages` y `blind-play`, fuera de git. Cada prueba lo reparte también al arrancar; `python3 -m tools.factorio maps` lo hace solo. Con `--dry-run` lo deja solo en `.factorio-test`. Hay que rehacerlo tras cambiar el terreno o la colocación, y pasar después los e2e. Detalles en [docs/herramientas.md](../../docs/herramientas.md).
 
 ## Semillas del mapa
 

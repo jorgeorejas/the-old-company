@@ -398,13 +398,14 @@ end
 ---------------------------------------------------------------------------
 -- Nothing floats loose. A name (a place, a halt, a street, a works) or a fixed Company notice is
 -- lettered on a sign the player sees as an object: a Company board (a site, on the map too), a
--- plate (a small name or a notice) or a bronze plaque (a story clue: its title in Alt, the clue
+-- plate (a small name or a notice) or a bronze plaque (a story clue: its title on it, the clue
 -- on hover). The board is as wide as its words: the widths come from the locale, measured with
 -- the game's font (scripts/sign_widths.lua, tools/signs/widths.py).
 --
 -- The lettering (lib.world_text) sits on the sign's face: the game's own outlined lettering,
--- parchment, Alt-mode only, world-sized (the size of the game's train stop names at zoom 1 on a
--- plate, a little larger on a board). The panel's own Alt caption is off: a few pixels at any zoom.
+-- parchment, shown with Alt and without (0.15.1), world-sized (the size of the game's train stop
+-- names at zoom 1 on a plate, a little larger on a board). The panel's own Alt caption is off: a
+-- few pixels at any zoom.
 --
 -- Signs carry names and fixed notices only: never a number, a count, a timer or on/off. A state
 -- (a gate shut, a works broken, a control lit) is on the sign's hover (opts.state); readings go
@@ -466,14 +467,17 @@ function lib.sign_translate(text)
 end
 
 -- The house style for words in the world (the only one): the game's outlined lettering
--- (default-game, as its own Alt-mode labels), parchment, Alt-mode only, never on the map.
+-- (default-game, as its own Alt-mode labels), parchment, never on the map. Always shown, Alt or
+-- not (apuesta, 20 dic 2026, Claude, after Jorge: «los textos de las señales se ven solo con el
+-- alt»): the words are painted on a sign's face, part of the board as its enamel is, so a board
+-- without Alt is not a blank board. Icons and checks over things stay Alt-only (docs/arte.md).
 -- target: a position or {entity = e, offset = ...}. args: scale (1), players, time_to_live,
 -- vertical_alignment.
 lib.LETTER = {0.85, 0.8, 0.7, 1}
 function lib.world_text(surface, text, target, args)
   args = args or {}
   return lib.draw("draw_text", {text = text, surface = surface, target = target, color = args.color or lib.LETTER,
-    scale = args.scale or 1, font = "default-game", only_in_alt_mode = true, alignment = "center",
+    scale = args.scale or 1, font = "default-game", only_in_alt_mode = false, alignment = "center",
     vertical_alignment = args.vertical_alignment or "bottom", players = args.players, time_to_live = args.time_to_live})
 end
 
@@ -1044,6 +1048,24 @@ function lib.migrate_world_text()
     end
   end
   return gone, signs
+end
+
+-- Saves from before 0.15.1 (storage.letters_always < 1): the lettering on signs and boards was
+-- Alt-only, and a render object keeps the flag it was drawn with. Every word of ours in the world
+-- (only lettering on a face is drawn as text there; the map's names are chart text) is shown always.
+-- Returns how many changed.
+lib.LETTERS_ALWAYS = 1
+function lib.letters_always()
+  local ok, objs = pcall(rendering.get_all_objects, script.mod_name)
+  if not ok then return 0 end
+  local n = 0
+  for _, o in pairs(objs) do
+    if o.valid and o.type == "text" and o.render_mode ~= "chart" and o.only_in_alt_mode then
+      o.only_in_alt_mode = false
+      n = n + 1
+    end
+  end
+  return n
 end
 
 -- Dormant ruins used to sit under a dark rectangle; its hard edges looked wrong

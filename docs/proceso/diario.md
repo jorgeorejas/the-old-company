@@ -841,6 +841,49 @@ Pruebas: la comprobación de enlaces de las docs sin enlaces rotos y `locale_che
 
 En la revisión se arreglaron dos concordancias que dejó el cambio de género («las 207 vías, ninguna sobre agua», «más perforadoras… cuántas») y seis sitios donde «del juego base» nombraba algo que solo trae Space Age (la calidad, el centro de mando, el mecanismo de subir al cohete, el disparador de `space-platform`, el ritmo de los propulsores): ahí dice «de Space Age».
 
+## 20 dic: la primera versión publicable (v0.15.0)
+
+Jorge abrió Nuevo juego y vio dos entradas bajo Escenarios de mods: «The Old Company/Acts I–II (prototype)» y «The Old Company/Testing: Acts I–II and signal ruins», esta con una descripción llena de órdenes (`/toc-wake`, `/toc-goto`). Preguntó: «qué modo tengo que escoger, me gustaría que fuese super claro, déjalo ya como si fuese de producción». La respuesta era la primera, y la primera ni siquiera lo decía: hablaba de un prototipo de dos actos cuando el juego ya tiene cuatro, los récords y el epílogo.
+
+- **Un solo escenario.** `act-1-debug` sale del mod y va al mod de pruebas (`tools/factorio/test-mod/the-old-company-tests/`), como ya pedía CLAUDE.md para los escenarios de pruebas. El que queda se llama «The Old Company», con una descripción corta: la primera línea, en negrita, «la historia completa, empieza aquí»; luego qué es, cuatro actos, sin enemigos, Space Age opcional para el epílogo, y que el mod no hace nada en otras partidas. Su imagen era un recorte del lavadero sobre marrón, igual en los dos escenarios; ahora es el cargadero con un carbonero y el título ([arte](arte.md#imagen-del-escenario-y-cartel-v0150)).
+- **Las herramientas.** `server.py` busca `debug` en el mod de pruebas (y en el mod para las versiones viejas de `e2e_migrate`), enlaza allí el mapa del Valle y activa el mod de pruebas cuando una prueba con su propia lista de mods (`e2e_vanilla`, `e2e_perf`) arranca `debug`.
+- **Las órdenes.** `/toc-goto`, `/toc-goto-washery` y `/toc-status` se registraban en la partida de verdad: salían en `/help` con «(testing)» y la última escribía una línea sin traducir. Ahora solo existen en los escenarios de pruebas; al jugador le quedan `/toc-map`, `/toc-radio`, `/toc-ledger` y `/toc-board`.
+- **El modo libre.** Quien elige el modo libre con el mod activo no veía nada. Ahora cada jugador recibe una línea en el chat, una sola vez, con el camino al escenario (apuesta: matiza «las partidas normales no se tocan»). `gate_freeplay_test` comprueba que no se registra nada más, y nada en otro escenario.
+- **Los textos.** Fuera «prototipo» de todo lo que ve el jugador: título y descripción del mod (`info.json` y locale), el final del acto I («Aquí termina el acto I»), los tres finales del acto IV con Space Age (decían que lo que sigue «llega en la próxima versión del prototipo»), el ajuste de metas («muestra el acto II») y el aviso de partida vieja. El camino al escenario va con los nombres del juego: «Un jugador > Nuevo juego > Escenarios de mods» en es-ES, «Single player > New game > Mod scenarios» en inglés. README (con «Cómo jugar» arriba), portal, FAQ, copy, posts y la línea de estado del cartel, al día. `info.json` pide `base >= 2.1.0`.
+
+Lo que verá Jorge: en Escenarios de mods, una sola entrada del mod, «The Old Company/The Old Company» (Factorio pone delante el nombre del mod), con la imagen nueva y la descripción. Si en su carpeta de escenarios de usuario sigue la copia vieja `the-old-company`, saldrá además bajo Escenarios del usuario, desactualizada: la tiene que borrar él.
+
+Pruebas, desde una carpeta de datos nueva y de una en una: `locale_check` sin problemas (1.080 claves); `data_test`, `control_test2`, `debug_test`, `gate_freeplay_test` y `keys_test` bien (`control_test` ya fallaba en `main`); `tools.signs.widths --check` al día; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 58/58, `e2e_act4` 48/48, `e2e_signals` 26/26 con y sin Space Age, `e2e_vanilla` 16/16, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 180/180 (las versiones viejas arrancan su `act-1-debug` del mod), `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6, `e2e_perf` 27/27; `play new` y `look` bien; enlaces de las docs sin rotos. A mano, en el juego sin ventana: en el modo libre el mod solo registra `on_player_created`, ni superficie, ni órdenes, ni errores; en «The Old Company» solo hay `/toc-board`, `/toc-ledger`, `/toc-map` y `/toc-radio`, y en `act-1-debug`, desde el mod de pruebas, todas las de depuración.
+
+No hay captura de la lista de Nuevo juego: Factorio no abre esa pantalla por línea de órdenes, y llegar a ella pide hacer clic en una ventana del juego en el escritorio de Jorge. La imagen que sale junto a la entrada es `mod/the-old-company/scenarios/the-old-company/image.png`.
+
+## 20 dic: la imagen del escenario, nítida (v0.15.0)
+
+Jorge vio la imagen nueva del escenario en Nuevo juego y la vio borrosa. Tenía razón: era de 480 × 270 y el panel la enseña a unos 1.630 px de ancho en su pantalla Retina, más de tres veces su tamaño. Las del juego base miden 2048 × 1152.
+
+Se sacaron capturas nuevas con el cliente, sin sonido y sin interfaz, de las ruinas despiertas del epílogo (el lavadero de noche, la plataforma del cohete, Grindle Row, el horno, el viaducto) y se juntaron con las de los barcos de los días anteriores. Un juez a ciegas eligió, mirando solo las imágenes, el petrolero en el pantalán de Saint Orrin: la única que hace parar la vista, con una forma clara y la tierra y el agua a cada lado. Para la miniatura, la proa del carbonero cargado de carbón, con un rótulo más grande para que el nombre se lea a 144 px. Las dos llevan el rótulo «THE OLD COMPANY» en el estilo de los letreros de la Compañía ([arte](../arte.md#imagen-del-escenario-y-miniatura-del-mod-v0150-20-dic-2026-claude)).
+
+La imagen va a 1920 × 1080, el tamaño de la captura, sin ampliar. Sin pérdida pesaba 3,4 MB; con 256 colores (octree con difuminado) se queda en 0,8 MB y el rojo minio y el agua no cambian; el corte por mediana volvía marrón el borde rojo. Lo hace `marketing/keyart/finalise.py`, y `make_visuals.py` lo llama, así que repetir el kit ya no vuelve a dejar la imagen de 480 × 270. La captura sin pérdida del petrolero (4,2 MB) no va en git: el script usa su copia en JPG del repo si no la encuentra, y lo avisa.
+
+Lo flojo, según el juez: la imagen dice más «compañía industrial» que «ruinas», y el lavadero de noche es más fiel a la premisa pero necesita una toma más cerrada. Queda para otra pasada.
+
+## 20 dic: las letras de los letreros, también sin Alt (v0.15.1)
+
+Jorge, jugando, mandó una captura: «los textos de las señales se ven solo con el alt». El tablón «Ermita Coal Washery» estaba en blanco: las letras de los letreros se pintaban solo con Alt (`only_in_alt_mode`), como las etiquetas del juego, y sin Alt quedaba un tablón esmaltado vacío. Claude decidió (apuesta, [decisiones.md](../decisiones.md#20-dic-2026-apuestas-delegadas-v0151-las-letras-de-los-letreros-siempre)) que lo pintado en un letrero es parte del letrero y se ve siempre; el estilo que aprobó Jorge no cambia. Con la misma regla se miraron los otros tres dibujos con Alt: el visto de una placa de récord batida, los iconos de la pizarra del Maestro y el visto o la cruz de una parada son marcas encima de algo y siguen con Alt ([arte.md](../arte.md#las-letras-siempre-v0151-20-dic-2026-claude)).
+
+- `lib.world_text` pinta sin `only_in_alt_mode`; vale para todos los letreros y para el título del tablero de estaciones del horno.
+- **Partidas viejas**: un objeto dibujado guarda su opción, así que al cargar se repinta cada letrero (`lib.signs_refresh`, que ya corría en cada actualización) y `lib.letters_always` pasa a siempre cualquier otro texto del mod en el mundo (`storage.letters_always`).
+- **De lejos**: las letras son del tamaño del mundo y menguan con el tablón; a zoom 0,25 son una raya clara sobre el esmalte. `LuaRendering` no tiene límite de zoom para un texto, y no hizo falta.
+- **El cuadrado rojo** de la misma captura, junto al jugador en el paso 3 de 11: no lo dibuja el mod. Ningún script dibuja allí un rectángulo ni un sprite rojo (el único dibujo cerca del lavadero es la zapata del hueco y el nombre del letrero), y no salió en las capturas del escenario real en ese mismo paso, con y sin Alt. Lo más probable es algo del propio juego que el cliente pinta junto al personaje (la vista previa en rojo de algo que no se puede poner, o el aviso de una máquina sin combustible), que `take_screenshot` no dibuja. Queda apuntado para que Jorge diga qué tenía en la mano o qué ve al pasar el ratón por encima.
+
+Pruebas: `locale_check` sin problemas; `data_test`, `control_test2`, `debug_test`, `gate_freeplay_test` y `keys_test` bien (`control_test` ya fallaba en `main`); `e2e_act1` 15/15 y `e2e_act3` 58/58, `e2e_harness` 22/22, `e2e_migrate` 180/180. `e2e_act1` y `e2e_migrate` cuentan ahora como letra suelta cualquier texto del mod que siga solo con Alt.
+
+Capturas sin Alt, 1920×1080, en inglés, en [`art/screens/signs-always/`](../../art/screens/signs-always/):
+
+| <img src="../../art/screens/signs-always/washery-sign-noalt_z1.jpg" width="360" alt="El tablón del lavadero sin Alt, a zoom 1"> | <img src="../../art/screens/signs-always/orrin-quay-noalt_z05.jpg" width="360" alt="El muelle de Saint Orrin sin Alt, a zoom 0,5"> |
+|---|---|
+| _«Ermita Coal Washery» sin Alt, zoom 1, recorte a tamaño real (v0.15.1)_ | _Saint Orrin sin Alt, zoom 0,5: el tablón del muelle y las chapas de los tanques y del gas (v0.15.1)_ |
+
 ## 20 dic: el plano del Valle cabe en la pantalla (v0.15.2)
 
 Jorge empezó una partida en su Mac (Retina, en español): «el mapa aparece demasiado grande al empezar una partida como si fueses a jugar normal». El plano se salía por la derecha y por abajo, y el texto de debajo iba en una sola línea.

@@ -13,6 +13,6 @@ art/icons/options/sheet-vs-official.png
 # Factorio de pruebas (tools/factorio)
 .factorio-test/
 
-# the Valley map (tools/factorio/bake.py): tracked once, in the real scenario. The tools copy it to
-# act-1-debug and link it into the test-mod scenarios (tools/factorio/server.py place_maps).
+# the Valley map (tools/factorio/bake.py): tracked once, in the real scenario. The tools link it into
+# the test-mod scenarios, act-1-debug among them (tools/factorio/server.py place_maps).
 !mod/the-old-company/scenarios/the-old-company/blueprint.zip

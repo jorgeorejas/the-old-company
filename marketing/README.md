@@ -22,6 +22,7 @@ Lo que no se ha confirmado va como **apuesta**, igual que en [docs/](../docs/REA
 | [key-art.jpg](key-art.jpg) | 1920 × 1080 | Cabecera, post, portada de vídeo |
 | [banner.jpg](banner.jpg) | 1280 × 720 (16:9) | Galería del portal de mods |
 | [mod/the-old-company/thumbnail.png](../mod/the-old-company/thumbnail.png) | 144 × 144 | Miniatura del mod: Factorio la enseña en la lista de mods y el portal en su ficha |
+| [scenarios/the-old-company/image.png](../mod/the-old-company/scenarios/the-old-company/image.png) | 1920 × 1080 | Imagen del escenario: Nuevo juego la enseña junto a «The Old Company» |
 
 ![banner](banner.jpg) ![thumbnail](../mod/the-old-company/thumbnail.png)
 
@@ -31,9 +32,9 @@ Lo que no se ha confirmado va como **apuesta**, igual que en [docs/](../docs/REA
 python3 marketing/make_visuals.py
 ```
 
-Regenera las tres imágenes en un par de segundos. Pide Pillow y las fuentes que trae macOS: DIN Condensed Bold (título, como un rótulo de la Compañía), Charter Italic (logline y cita) y Avenir Next Condensed (rótulos pequeños). Colores de los bocetos ([arte.md](../docs/arte.md)): panel `#16191c` y rojo minio `#d9472b`.
+Regenera las cuatro imágenes en unos segundos; la miniatura y la imagen del escenario las hace [keyart/finalise.py](keyart/finalise.py) ([abajo](#imagen-del-escenario-y-miniatura)). Pide Pillow y las fuentes que trae macOS: DIN Condensed Bold (título, como un rótulo de la Compañía), Charter Italic (logline y cita) y Avenir Next Condensed (rótulos pequeños). Colores de los bocetos ([arte.md](../docs/arte.md)): panel `#16191c` y rojo minio `#d9472b`.
 
-- **Nada generado por IA.** Jorge rechazó las imágenes isométricas generadas por IA para los sprites («espantosos», [arte.md](../docs/arte.md)); el kit sigue la misma regla. Fondo: capturas reales de la partida. Miniatura: nuestro sprite del lavadero (`graphics/entity/coal-washery.png`). Cita del banner: el icono `relay-radio.png` y la primera frase de la radio (m1).
+- **Nada generado por IA.** Jorge rechazó las imágenes isométricas generadas por IA para los sprites («espantosos», [arte.md](../docs/arte.md)); el kit sigue la misma regla. Fondos: capturas reales de la partida. Miniatura e imagen del escenario: capturas reales del cliente (hasta 0.15.0 la miniatura era nuestro sprite del lavadero). Cita del banner: el icono `relay-radio.png` y la primera frase de la radio (m1).
 - **Fondos** (`source/`, 1920 × 1200, JPG): ruinas del acto I despiertas, dibujadas sin ventana y sin sonido el 17 dic 2026 sobre v0.9.5:
 
   ```sh
@@ -45,6 +46,20 @@ Regenera las tres imágenes en un par de segundos. Pide Pillow y las fuentes que
   `kpA` es [source/pumphouse-awake.jpg](source/pumphouse-awake.jpg) (key art) y `klB`, [source/limekilns-awake.jpg](source/limekilns-awake.jpg) (banner). La cámara está desplazada para dejar sitio al texto a la izquierda. Las copias de 960 px que deja la herramienta en `art/screens/<rama>/` se borraron: no se usan.
 - El dibujo sin ventana no pinta luces, humo ni transiciones del suelo. Con un cliente quedaría mejor, pero abre una ventana y solo se puede si Jorge no está jugando ([herramientas.md](../docs/herramientas.md)).
 - Los gráficos de Factorio que aparecen dentro de una captura (suelo, postes, tuberías) son parte de una foto de la partida, igual que las de `art/screens/`; ningún archivo gráfico de Factorio entra en el repo.
+
+## Imagen del escenario y miniatura
+
+**Apuesta (20 dic 2026, Claude):** las dos salen de capturas reales del cliente de Factorio (`game.take_screenshot`, sin interfaz, sin Alt, sin sonido), con el rótulo «THE OLD COMPANY» en el estilo de los letreros de la Compañía. Las eligió un juez a ciegas; qué se probó y por qué: [arte.md](../docs/arte.md#imagen-del-escenario-y-miniatura-del-mod-v0150-20-dic-2026-claude).
+
+```sh
+python3 marketing/keyart/finalise.py                  # las dos
+python3 marketing/keyart/finalise.py --tanker RUTA    # la imagen desde otra captura de 1920 × 1080
+```
+
+- **Imagen del escenario**, 1920 × 1080: el petrolero en el pantalán de Saint Orrin (acto III, zoom 1), con color, viñeta y el rótulo abajo a la derecha. Se guarda con 256 colores (octree con difuminado): 0,8 MB en vez de 3,4 MB sin pérdida. Fuente: la captura sin pérdida del 20 dic 2026 (rama `tanker`, PR 59), de 4,2 MB, que no está en git. Si se deja en `keyart/src/orrin-quay-tanker_z1.png`, sale el mismo fichero byte a byte; si no, el script usa su copia en JPG, [art/screens/tanker/orrin-quay-tanker_z1.jpg](../art/screens/tanker/orrin-quay-tanker_z1.jpg), lo avisa, y la imagen solo cambia por el ruido del JPG.
+- **Miniatura**, 144 × 144: la proa del carbonero cargado de carbón, el rótulo y el marco minio, reducida desde 512 × 512. Fuente: [keyart/src/staithe-collier-loaded_z1-bow.png](keyart/src/staithe-collier-loaded_z1-bow.png), el recorte de 512 × 512 (caja 864,60,1376,572) de la captura sin pérdida del 19 dic 2026 (rama `ships`) cuya copia en JPG es `art/screens/ships/staithe-collier-loaded_z1.jpg`.
+- [keyart/compose.py](keyart/compose.py) tiene el color, la viñeta y el rótulo: esmalte `#16191c`, borde minio `#d9472b` con pernos, letras `#d9ccb3` (`lib.LETTER`) en DIN Condensed Bold, dibujado a 3× y reducido.
+- Las otras candidatas (el cargadero a zoom 0,5, el lavadero de noche, la plataforma del cohete, la miniatura del petrolero) y sus capturas en bruto (unos 200 MB) se quedaron fuera del repo. `make_visuals.py` ya no dibuja estas dos imágenes: llama a `finalise.py`.
 
 ## El changelog
 
@@ -58,7 +73,7 @@ Nada de los textos está inventado; si algo cambia en el juego, cambia aquí.
 
 | Dato | Fuente |
 | --- | --- |
-| Actos I y II jugables; III, IV, récords y epílogo sin construir | [prototipo.md](../docs/prototipo.md) («Pendiente»); PR 38 abierto con el diseño de III y IV |
+| Actos I a IV, récords y epílogo jugables; primera versión publicable, 0.15.0 | [prototipo.md](../docs/prototipo.md) |
 | «Treinta años» | Radio m4 y m15 (`locale/en/radio.cfg`) |
 | Ruinas: ratón, 60 s al ritmo, sin planos dentro, pistas a 10 y 20 min (desde v0.9.6) | [ruinas.md](../docs/ruinas.md), «Reglas comunes» |
 | Morwen Hale, relé siete, habla de gente y no de mecánicas | [radio.md](../docs/radio.md) |
@@ -76,7 +91,7 @@ Nada de los textos está inventado; si algo cambia en el juego, cambia aquí.
 ## Apuestas y pendientes
 
 - **Apuesta:** el texto evita los giros de la radio (el canal en directo, dónde está el relé 7): son la sorpresa del juego.
-- **Apuesta:** se presenta como «story scenario» / «escenario con historia», porque así se juega (Jugar > Escenarios).
+- **Apuesta:** se presenta como «story scenario» / «escenario con historia», porque así se juega (Un jugador > Nuevo juego > Escenarios de mods > The Old Company).
 - **Pendiente, decide Jorge:** si se publica en el portal (el PRD lo dejaba fuera de alcance) y si los posts cuentan que el código lo escribe Claude Code y que los sprites se repintan con Vertex AI ([social.md](social.md)).
 - **Pendiente:** capturas del acto II (Grindle Row, Low Kessick, pozo Maestro) para la galería y el tráiler.
-- **Pendiente:** el título de `info.json` dice «(Acts I–II prototype)»; si se publica, revisar título y descripción con estos textos.
+- **Hecho (0.15.0):** el título de `info.json` es «The Old Company» y su descripción dice qué elegir; ya no dice «prototype».

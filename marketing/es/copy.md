@@ -24,4 +24,4 @@ The Old Company es un escenario con historia para Factorio 2.1. Sus ruinas son a
 
 ## Línea de estado (para imágenes y cabeceras)
 
-Prototipo · Actos I a IV y epílogo jugables · Pacífico
+Cuatro actos y un epílogo · Sin enemigos · Space Age opcional
