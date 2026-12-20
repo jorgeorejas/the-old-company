@@ -157,8 +157,9 @@ python3 -m tools.factorio.lettering_ref    # referencia del juego base: art/scre
 ## Mapa guardado en los escenarios
 
 ```sh
-python3 -m tools.factorio.bake             # hornea y copia blueprint.zip a los escenarios
+python3 -m tools.factorio.bake             # hornea, guarda blueprint.zip en the-old-company y lo reparte
 python3 -m tools.factorio.bake --dry-run   # hornea solo en .factorio-test
+python3 -m tools.factorio maps             # solo reparte el mapa (un checkout donde no ha corrido ninguna prueba)
 ```
 
 `tools/factorio/bake.py` hace cuatro pasos, todos sin ventana:
@@ -166,7 +167,14 @@ python3 -m tools.factorio.bake --dry-run   # hornea solo en .factorio-test
 1. Carga el escenario `valley-bake` del mod de pruebas. En él el mod crea solo la superficie del Valle: ni ruinas, ni pueblo, ni jugador, y los temporizadores del mod no corren.
 2. Genera los chunks alrededor de lo que colocan `layout*.lua`, con 256 casillas de margen, y borra los de las demás superficies.
 3. Guarda la partida y la convierte en escenario con `factorio --map2scenario`.
-4. Copia el `blueprint.zip` resultante a `the-old-company`, `act-1-debug`, `player-test`, `playthrough` y `blind-play`. El `script.dat` de la conversión no se usa.
+4. Guarda el `blueprint.zip` resultante en `mod/the-old-company/scenarios/the-old-company/`, la única copia en git, y lo reparte (abajo). El `script.dat` de la conversión no se usa.
+
+**Una sola copia en git (desde v0.14.8).** Factorio solo lee el mapa de un escenario de su propia carpeta, así que cada escenario que se juega en el Valle necesita su `blueprint.zip`. Antes iban cinco copias iguales en git (más un enlace); ahora solo la de `the-old-company`, y las demás las pone `place_maps` (`tools/factorio/server.py`) antes de cada prueba (`_prepare` de `server.py`, `play.py` y `e2e_epilogue_spike.py`; `bake.py` al terminar):
+
+- `act-1-debug`, en el mod: una **copia de verdad**, porque el zip del mod para el portal necesita el fichero, no un enlace. Se vuelve a copiar cuando cambia la de `the-old-company`.
+- `player-test`, `playthrough`, `playthrough-villages` y `blind-play`, en el mod de pruebas: un **enlace simbólico** a la de `the-old-company`.
+
+Las cinco quedan fuera de git (`*.zip` en `.gitignore`, con la excepción solo de `the-old-company`). En un checkout donde aún no ha corrido ninguna prueba (por ejemplo, el de Jorge tras un `git pull`), `act-1-debug` no tiene mapa hasta `python3 -m tools.factorio maps`: sin él, Factorio genera el Valle con la misma semilla, pero sin la garantía de las mismas casillas. Si algún día se empaqueta el mod para el portal, el empaquetador tiene que llamar antes a `place_maps` (o copiar el fichero) para que `act-1-debug` lleve su mapa. `e2e_migrate` también lo hace con las versiones viejas que saca de git: `place_maps` mira `MOD_DIR` y `TEST_MOD_DIR` al llamarse y deja como están las copias que esas versiones aún tenían en git.
 
 Tarda menos de un minuto (desde v0.10.2 genera por columnas de 8 chunks, porque toda la zona de los actos I a IV de una vez pasaba del tiempo de espera de RCON). Después se pasan todos los e2e: se ejecutan sobre el mapa guardado. Ver [mapa.md](mapa.md).
 

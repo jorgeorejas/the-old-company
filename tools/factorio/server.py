@@ -5,13 +5,16 @@ or $TOC_FACTORIO_DATA), so it never touches the player's own saves, settings or
 mods, and it can run while the player has Factorio open. The mod is loaded from
 the repo through a symlink.
 """
+import filecmp
 import json
 import os
 import re
 import secrets
+import shutil
 import signal
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -32,6 +35,49 @@ SCENARIOS = {"debug": f"{MOD_NAME}/act-1-debug", "act1": f"{MOD_NAME}/{MOD_NAME}
 
 class FactorioError(Exception):
     pass
+
+
+# The Valley map (tools/factorio/bake.py) is tracked once, in the real scenario. Factorio reads a
+# scenario's map only from its own folder, so the other scenarios that play in the Valley get theirs
+# here, before any test (untracked: *.zip in .gitignore):
+#   * act-1-debug, in the mod: a real copy, because a mod zip for the portal needs a real file;
+#   * player-test, playthrough, playthrough-villages, blind-play, in the test mod: a symlink.
+MAP_SOURCE = ("scenarios", MOD_NAME, "blueprint.zip")
+MAP_COPIES = [("scenarios", "act-1-debug")]
+MAP_LINKS = [("scenarios", s) for s in ("player-test", "playthrough", "playthrough-villages", "blind-play")]
+
+
+def place_maps(mod_dir=None, test_mod_dir=None):
+    """Put the Valley map into every scenario that plays in the Valley; returns what changed.
+    Defaults to MOD_DIR and TEST_MOD_DIR at call time (e2e_migrate points them at an old version)."""
+    mod_dir = Path(mod_dir or MOD_DIR)
+    test_mod_dir = Path(test_mod_dir or TEST_MOD_DIR)
+    src = mod_dir.joinpath(*MAP_SOURCE)
+    if not src.is_file():  # only bake.py can start without it (its scenario makes the ground)
+        print(f"warning: no Valley map at {src} (python3 -m tools.factorio.bake makes it)", file=sys.stderr)
+        return []
+    done = []
+    for parts in MAP_COPIES:
+        dst = mod_dir.joinpath(*parts, "blueprint.zip")
+        if dst.is_symlink():
+            dst.unlink()
+        if not (dst.is_file() and filecmp.cmp(src, dst, shallow=True)):
+            shutil.copy2(src, dst)
+            done.append(dst)
+    for parts in MAP_LINKS:
+        folder = test_mod_dir.joinpath(*parts)
+        if not folder.is_dir():
+            continue  # an old test mod (e2e_migrate) may not have every scenario
+        dst = folder / "blueprint.zip"
+        if dst.is_symlink() and dst.resolve() == src.resolve():
+            continue
+        if dst.is_file() and not dst.is_symlink() and filecmp.cmp(src, dst, shallow=False):
+            continue  # an old version's own tracked copy
+        if dst.is_symlink() or dst.exists():
+            dst.unlink()
+        dst.symlink_to(os.path.relpath(src, folder))
+        done.append(dst)
+    return done
 
 
 def data_dir():
@@ -57,6 +103,7 @@ def _prepare(d, extra_mods=(), mods_on=None):
     mods_on: the mods to enable instead of MODS_ON (e2e_perf: vanilla, without Space Age)."""
     # saves/ too: /server-save fails on a fresh folder without it
     (d / "data" / "saves").mkdir(parents=True, exist_ok=True)
+    place_maps()
     mods = d / "mods"
     mods.mkdir(exist_ok=True)
     extra_mods = [(n, Path(p).resolve()) for n, p in extra_mods]

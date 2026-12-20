@@ -1,8 +1,8 @@
-"""CLI: python -m tools.factorio start|stop|lua|mod-lua|tick|status|save|log"""
+"""CLI: python -m tools.factorio start|stop|lua|mod-lua|tick|status|save|log|maps"""
 import json
 import sys
 
-from .server import Factorio, FactorioError
+from .server import REPO, Factorio, FactorioError, place_maps
 
 USAGE = """usage: python -m tools.factorio <command>
   start [debug|act1|signals|mod/scenario]   start the private headless server (default: debug)
@@ -15,6 +15,8 @@ USAGE = """usage: python -m tools.factorio <command>
   status                            tick, ruin states, radio
   save NAME                         save to the private saves folder
   log [N] [REGEX]                   last lines of the server logs
+  maps                              put the Valley map into act-1-debug and the test scenarios
+                                    (every test does it; this is for a checkout no test has run in)
   screens [SHOT...] [--at NAME=X,Y[@ZOOM]]... [--setup LUA] [--map] [--client] [--gui] [--branch B] [--save FILE] [--keep]
           [--res WxH] [--no-alt] [--locale L] [--full] [--no-aa]   (text judging: real client)
                                     pictures of the game: no shots = the whole Act I set
@@ -38,6 +40,11 @@ def main(argv):
             else:
                 f = Factorio.start(rest[0] if rest else "debug")
             print(json.dumps(f.status(), indent=1))
+        elif cmd == "maps":
+            done = place_maps()
+            for t in done:
+                print(t.relative_to(REPO), "(link)" if t.is_symlink() else "(copy)")
+            print(f"{len(done)} placed" if done else "all in place")
         elif cmd == "stop":
             f = Factorio.running()
             if f:

@@ -33,7 +33,7 @@ import time
 import zlib
 from pathlib import Path
 
-from .server import MOD_DIR, MOD_NAME, MODS_ON, TEST_MOD_DIR, TEST_MOD_NAME, binary, data_dir
+from .server import MOD_DIR, MOD_NAME, MODS_ON, TEST_MOD_DIR, TEST_MOD_NAME, binary, data_dir, place_maps
 
 SCENARIO = f"{TEST_MOD_NAME}/blind-play"
 CAP_SECONDS = 600          # one turn: at most 10 minutes of game time
@@ -1212,6 +1212,7 @@ def game_dir(name):
 
 
 def _prepare_game(g):
+    place_maps()
     (g / "data").mkdir(parents=True, exist_ok=True)
     (g / "turns").mkdir(exist_ok=True)
     mods = g / "mods"
