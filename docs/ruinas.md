@@ -23,6 +23,10 @@ Cada ruina es una línea de producción fantasma: máquinas en gris con huecos. 
 | Fallar | La máquina equivocada se para con su icono de estado y se quita sin perder nada |
 | Planos | Prohibidos dentro de la ruina, libres fuera |
 
+| <img src="../art/screens/factorio-screens/pumphouse-before.png" width="440" alt="Casa de bombas dormida"> | <img src="../art/screens/factorio-screens/pumphouse-after.png" width="440" alt="Casa de bombas despierta"> |
+|---|---|
+| _Casa de bombas de Ermita dormida (v0.5.9, terreno anterior a Nauvis)_ | _La misma, despierta: aparece la veta profunda de Ermita (v0.5.9)_ |
+
 ## Primera ruina: el lavadero del Pozo Ermita
 
 | Tema | Decisión |
@@ -32,6 +36,14 @@ Cada ruina es una línea de producción fantasma: máquinas en gris con huecos. 
 | Receta del lavadero | 10 carbón bruto + 20 agua en 2 s → 7 carbón lavado + 3 piedra; carbón lavado a 6 MJ (normal: 4 MJ) |
 
 En el prototipo el hueco es de 3×3 y el lavadero se fabrica con horno + 5 engranajes + 5 tubos (apuesta de v0.2, aceptada en tarjeta el 15 dic).
+
+| <img src="../art/screens/act1-ruins/washery-boiler-close.png" width="300" alt="Hueco marcado del lavadero"> | <img src="../art/screens/playtest/guide-02-washery.png" width="300" alt="Guía en el lavadero"> | <img src="../art/screens/playtest/guide-06-washery-woke-news.png" width="300" alt="Lavadero despierto"> |
+|---|---|---|
+| _El hueco de 3×3 marcado entre la cinta de la bocamina y la caldera (v0.5.11, terreno anterior a Nauvis)_ | _La guía de inicio en el lavadero, paso 2 de 11: pasa el ratón por las máquinas grises (v0.9.6)_ | _Lavadero despierto: la guía y Morwen lo cuentan (v0.9.6)_ |
+
+![Tomas del sprite del lavadero](../art/docs/tomas-lavadero.png)
+
+_Sprite del lavadero: maqueta de Blender y las seis tomas; en rojo, la 4, la que lleva el mod (v0.5.0). Ninguna captura del juego lo enseña aún puesto en la ruina._
 
 **Apuesta (16 dic 2026, Claude):** la guía de inicio ([prototipo.md](prototipo.md)) acompaña al jugador hasta el lavadero y le dice que pase el ratón por las máquinas y que fabrique lo que falta, pero no nombra la pieza: el acertijo sigue siendo suyo.
 
@@ -47,6 +59,10 @@ En el prototipo el hueco es de 3×3 y el lavadero se fabrica con horno + 5 engra
 
 - **Plano inclinado:** las dos vagonetas dicen la regla del cable y lo que lleva cada una mientras la ruina duerme: «A loaded tub at the top runs down and hauls the other one up; the top must be heavier. Top 0 · foot 600 · runs 0 of 3» (en marcha: «On the rope: the heavier tub is going down»). No dice cuánto cargar ni con qué. Los dos jugadores lo resolvieron probando; uno cargó primero la de abajo. **Apuesta (18 dic 2026, Claude, tras la sexta y la séptima ronda):** dice además que el peso es el número de objetos, sean los que sean, y que lo que lleva una vagoneta se queda en ella (un veterano lo encontró arbitrario y otro preguntó si había perdido 730 placas de cobre). Se eligió decirlo y no pasar a un peso por objeto: el acertijo es de contar, y con pesos haría falta una tabla que el jugador no ve. Código: `scripts/incline.lua`.
 - **Caleras:** el taladro de la Compañía dice «The Company's only drill here, and one drill can't keep three kilns lit», como la pista clara xL2. La pieza que falta en las caleras es precisamente más taladros, así que la frase no dice cuántos ni dónde.
+
+| <img src="../art/screens/act1-ruins/incline-tub-close.png" width="440" alt="Vagoneta arriba del plano inclinado"> | <img src="../art/screens/playtest/guide-09-limekilns.png" width="440" alt="Las caleras"> |
+|---|---|
+| _Vagoneta «arriba» del plano inclinado (v0.5.11, terreno anterior a Nauvis)_ | _Las caleras: los tres hornos y la cinta, con la guía, paso 9 de 11 (v0.9.6)_ |
 
 **Apuesta (17 dic 2026, Claude, mismo motivo):** la pista velada sale a los **10 min** de atasco y la clara a los **20** (antes 20 y 40, la fila de arriba). Ver [radio.md](radio.md).
 

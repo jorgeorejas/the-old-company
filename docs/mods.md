@@ -30,6 +30,13 @@ Jorge propuso no hacerlo todo nosotros. Conclusión: lo central (ruinas-acertijo
 - Dectorio 2.1 (fork, GPLv3): nuestro arte ya cubre las ruinas.
 - **Idea para el acto III:** Cargo Ships (GPLv3, 2.1) para el puerto de Saint Orrin; los barcos romperían el mar como barrera del acto I.
 
+| | | |
+| --- | --- | --- |
+| <img src="../art/screens/mods-trial/ruins-turbo-furnaces.png" width="260" alt="Ruina de Abandoned Ruins con hornos eléctricos"> | <img src="../art/screens/mods-trial/ruins-turrets.png" width="260" alt="Ruina de Abandoned Ruins con torretas"> | <img src="../art/screens/mods-trial/ships-port-client.png" width="260" alt="Barco de Cargo Ships en el mar"> |
+| _Abandoned Ruins: hornos eléctricos y cintas turbo, fuera de época para el acto I (v0.9.0)._ | _Abandoned Ruins: dos torretas enemigas (las cajas amarillas; el dibujo sin ventana no pinta torretas) (v0.9.0)._ | _Cargo Ships: un barco en su vía de agua (v0.9.0)._ |
+
+Más capturas y detalles en [mods-prueba.md](mods-prueba.md).
+
 ## Reglas
 
 - Un pack es un mod que declara dependencias; la licencia solo importa si copiamos código o gráficos (MIT y Apache, con crédito; GPLv3 contagia; Limited Distribution no se puede copiar).

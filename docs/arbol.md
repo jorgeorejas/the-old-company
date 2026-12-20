@@ -45,6 +45,14 @@ El laboratorio sigue siendo el de Factorio y Space Age; la Compañía guarda och
 | Epílogo | Upcast Station | Space Age | Space platform, space science | Disparadores normales |
 | Epílogo | Llegada a Nauvis (cierre) | Llave | Vulcanus, Fulgora, Gleba | Luego Space Age normal |
 
+<table>
+<tr>
+<td><img src="../art/icons/tech-coal-washing.png" width="128" alt="Icono de la patente Coal washing"><br><em>Patente Coal washing (lavadero), icono del mod, v0.3.1.</em></td>
+<td><img src="../art/icons/tech-company-brickwork.png" width="128" alt="Icono de la patente Company brickwork"><br><em>Patente Company brickwork (caleras), icono del mod, v0.3.1.</em></td>
+<td><img src="../art/screens/act2-trains/act-goals-incline-window.png" width="240" alt="Ventana de metas: el plano inclinado devuelve Railway"><br><em>Una llave devuelta: al despertar el plano inclinado, la ventana de metas dice que ha devuelto Railway, v0.9.8.</em></td>
+</tr>
+</table>
+
 ## Implementación (v0.9.1, PR 29)
 
 Las llaves solo existen en el escenario: las partidas normales de Jorge no cambian.

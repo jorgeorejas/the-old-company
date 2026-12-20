@@ -127,6 +127,10 @@ Estados: `absent` (aún no está en el mundo), `covered` (está, tapada, no cuen
 
 **Muro de placas de Ermita Halt.** El apeadero (−970, −236) es solo un nombre en el bosque (las dos partidas de prueba lo notaron). Se construye con el mundo: 6 trozos de `stone-wall` en y = −247,5, de x = −975 a −965 (bloqueados con `lib.lock`, como las ruinas menores), y las dos placas delante, tapadas. Rótulo «Ermita iron works · Low Furnaces» (los dos sitios de la tabla de [records.md](records.md), que no existen en el mapa: ahora son las dos placas del muro). La vía vieja pasa 8 casillas al sur.
 
+<img src="../art/screens/records/records-halt-wall.png" width="640" alt="Muro de placas de Ermita Halt con las placas de hierro y cobre">
+
+_El muro de placas de Ermita Halt en el juego, v0.10.0: rótulo «Ermita iron works · Low Furnaces», la placa del hierro batida (63/min, en dorado) y la del cobre contando (41/min frente a 45)._
+
 ### Acto II (las tres cuencas)
 
 | Placa | Cadena | Cifra | Año | Sitio | `pos` | Aparece |
@@ -242,6 +246,10 @@ Se cuentan 24 placas de cadena (12 × 2) y 6 ocultas: las 30 de [records.md](rec
 - Botón «Show on map» por fila (comprobación E).
 - Se refresca cada 10 s mientras esté abierta.
 - **Nombres de elementos:** todos con prefijo `toc_ledger_`; ninguno igual a una propiedad de `LuaGuiElement` (`text`, `caption`, `value`…): la lección del tablón de obras en 0.9.3.
+
+<img src="../art/screens/records/records-ledger.png" width="640" alt="The Company Ledger abierto delante del muro de Ermita Halt">
+
+_The Company Ledger en el juego, v0.10.0: «Plates found 3 of 30 · Beaten 1», las tres placas del acto I con su barra y «Show on map», y bajo el hierro batido la línea gris del mejor año._
 
 ## 6. Radio
 

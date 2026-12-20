@@ -82,6 +82,19 @@ Estado a 19 dic 2026: **v0.14.5** en la rama `signs`, sobre `polish12`: los nomb
   - Arnés y capítulo del acto III: ver [herramientas.md](herramientas.md).
 - Órdenes: `/toc-goto <ruina|gorge>`, `/toc-goto-washery`, `/toc-status`, `/toc-radio`, `/toc-wake`, `/toc-feed`; señales: `/toc-sig-goto`, `/toc-sig-status`, `/toc-sig-wake`.
 
+<table>
+<tr>
+<td><img src="../art/screens/guia-inicio/guide-start.png" width="300" alt="Guía de inicio, paso 1 de 8"><br><em>Guía de inicio, paso 1 de 8, en español: flecha amarilla hacia el lavadero desde la cápsula. v0.9.5 (histórico: hoy son 11 pasos).</em></td>
+<td><img src="../art/screens/playtest/guide-06-washery-woke-news.png" width="300" alt="Guía 6 de 11 con lo que devolvió el lavadero"><br><em>Guía 6 de 11: lo que devolvió el lavadero, en verde, y «steps 3, 4, 5 done earlier» en el contador. v0.9.6.</em></td>
+<td><img src="../art/screens/playtest/guide-08-next-ruins.png" width="300" alt="Guía 8 de 11: dos ruinas más"><br><em>Guía 8 de 11: dos ruinas más en el mapa; la flecha lleva primero a las caleras. v0.9.6.</em></td>
+</tr>
+<tr>
+<td><img src="../art/screens/playtest/guide-10-pumphouse.png" width="300" alt="Guía 10 de 11 en la casa de bombas"><br><em>Guía 10 de 11: la casa de bombas nombra la investigación que falta, con su lista y marcas. v0.9.6.</em></td>
+<td><img src="../art/screens/act2-trains/act-goals-incline-window.png" width="240" alt="Metas del acto II, 1 de 8"><br><em>Metas del acto: se abren al despertar el plano inclinado, con lo que devolvió en verde. v0.9.8 (entonces 8 metas).</em></td>
+<td><img src="../art/screens/act2-guide/grindle-bricks-goal-goals.png" width="240" alt="Meta de los ladrillos con progreso en vivo"><br><em>Meta de los ladrillos con progreso en vivo: etapa, lo que falta en el almacén, Confianza y la patente de la panadería en lista. v0.9.7.</em></td>
+</tr>
+</table>
+
 ## Textos
 
 **Decidido (15 dic 2026):** todo el texto en `locale/` (radio.cfg, ui.cfg, act2.cfg, signals.cfg, the-old-company.cfg, records.cfg…), en inglés (`en`) y español (`es-ES`) siempre en paralelo. Nunca cadenas en Lua. `python3 test/locale_check.py` falla si falta una clave en algún idioma (desde v0.10.0 comprueba también una cadena y un sitio por cada placa de `record-list.lua`). Los idiomas principales de Factorio se añaden al final.
@@ -89,6 +102,10 @@ Estado a 19 dic 2026: **v0.14.5** en la rama `signs`, sobre `polish12`: los nomb
 ## Acto I: Ermita Head (completo)
 
 Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pacífico, menas finitas.
+
+<img src="../art/docs/valle-plano.png" width="640" alt="Plano del Valle con las ruinas de los actos I y II">
+
+_Plano del Valle (Nauvis, semilla 8960000) con las ruinas del acto I en rojo, las del acto II en azul, los pueblos, la vía vieja y la cápsula. v0.10.0._
 
 | Ruina | Qué hay que hacer | Recompensa |
 | --- | --- | --- |
@@ -103,6 +120,18 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 - Lámparas muertas (`toc-dead-lamp`) que pasan a lámparas normales al despertar.
 - Sprites propios: lavadero, horno de cal, caldera de la Compañía, pozo inundado, bocamina, vagoneta, escombrera ([arte.md](arte.md)).
 - Radio arriba a la izquierda con historial ([radio.md](radio.md)).
+
+<img src="../art/proceso/sprites-sheet.png" width="640" alt="Los siete sprites del acto I">
+
+_Los siete sprites propios del acto I a tamaño de archivo: lavadero, horno de cal, caldera, pozo inundado, bocamina, vagoneta y escombrera. v0.9.5._
+
+<table>
+<tr>
+<td><img src="../art/screens/factorio-screens/pumphouse-before.png" width="300" alt="Casa de bombas dormida"><br><em>Casa de bombas dormida. v0.5.9, terreno viejo (histórico).</em></td>
+<td><img src="../art/screens/factorio-screens/pumphouse-after.png" width="300" alt="Casa de bombas despierta con la veta profunda"><br><em>La misma, despierta: aparece la veta profunda de Ermita. v0.5.9, terreno viejo (histórico).</em></td>
+<td><img src="../art/screens/playtest/guide-09-limekilns.png" width="300" alt="Las caleras con la guía"><br><em>Las caleras: tres hornos y la cinta, con la guía 9 de 11. v0.9.6.</em></td>
+</tr>
+</table>
 
 ## Récords de la Compañía (v0.10.0)
 
@@ -120,6 +149,13 @@ Diseño en [records.md](records.md); plan en [records-impl.md](records-impl.md).
 - **Partidas viejas:** `records.setup()` en `on_configuration_changed` crea `storage.records` (versión 1), levanta el muro de Ermita Halt si no hay nada del jugador en (−978, −252)–(−962, −242) (si lo hay, las dos placas van al libre más cercano en 20 casillas), y destapa sin radio las placas cuya ruina ya despertó, con un solo aviso. Si una placa encontrada ya no está en el mundo (borrada en el editor), la vuelve a poner. Comprobado con una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas): sin errores, muro de 12 trozos, `coal-1`, `iron-1`, `copper-1`, `brick-1` y `steel-1` contando; con un cofre del jugador en el sitio del muro, sin muro y las dos placas al lado. La ventana de la radio se rehace para tener el botón «Ledger».
 - Depuración: `/toc-record <placa> beat|uncover`, `/toc-goto plate-<placa>`; `/toc-status` dice las placas encontradas y batidas.
 - Código: `record-list.lua`, `scripts/records.lua`, `data-final-fixes.lua` (tecnologías, recetas, categoría, placas); textos en `locale/*/records.cfg` (`[toc-records]`, `[toc-record-chain]`, `[toc-record-site]`) y m12/m23 en `radio.cfg`.
+
+<table>
+<tr>
+<td><img src="../art/screens/records/records-halt-wall.png" width="420" alt="Muro de placas de Ermita Halt"><br><em>Muro de placas de Ermita Halt: hierro batido (63/min, en dorado) y cobre contando (41/min). v0.10.0.</em></td>
+<td><img src="../art/screens/records/records-ledger.png" width="420" alt="The Company Ledger"><br><em>The Company Ledger: «Plates found 3 of 30 · Beaten 1», filas del acto I con barra y «Show on map». v0.10.0.</em></td>
+</tr>
+</table>
 
 **Apuesta (18 dic 2026, Claude, rama `records`; Jorge delegó las decisiones de diseño):**
 
@@ -142,11 +178,28 @@ Diseño en [records.md](records.md); plan en [records-impl.md](records-impl.md).
 - Hollow Cross en el Valle (origen (1070, 500)); ver [ruinas-senales.md](ruinas-senales.md).
 - **Tallyman's Crossing en Emsbach (apuesta, 18 dic 2026, Claude, v0.9.10):** ruina de señales 2, origen (1520, 900), junto al final de la vía vieja; la caseta en (1500, 878), a 20 casillas de donde suena m18. Pasillos `dry` en el motor, pistas xT1 y xT2, la caseta dice qué señales admite, recompensa del tramo al sur y las dos líneas para el jugador, meta del acto II entre el puente y el Maestro. Acto II versión 5: las partidas viejas la reciben al cargar si no hay nada suyo en sus pasillos. Detalle en [ruinas-senales.md](ruinas-senales.md).
 
+<table>
+<tr>
+<td><img src="../art/screens/polish7/halt-ring.png" width="300" alt="Zona del apeadero, círculo de 30 casillas"><br><em>La zona del apeadero: el círculo de 30 casillas en el suelo, con un tren en un lazo corto. v0.9.10.</em></td>
+<td><img src="../art/screens/polish7/halt-stops.png" width="300" alt="Dos paradas, fuera y dentro del círculo"><br><em>Dos paradas: la de fuera dice que está a 41 casillas del cartel; la de dentro, que es el apeadero de Grindle Row. v0.9.10.</em></td>
+<td><img src="../art/screens/act2-close/halt-train.png" width="300" alt="Tren en Grindle Row Halt"><br><em>Un tren descargado en Grindle Row Halt (xR1 en la radio), metas 7 de 9. v0.9.9.</em></td>
+</tr>
+<tr>
+<td><img src="../art/screens/act2-close/act2-end-goals.png" width="300" alt="Fin del acto II, todas las metas hechas"><br><em>Fin del acto II: «Act II · all 9 done» y la frase de Morwen sobre la línea de Emsbach. v0.9.9.</em></td>
+<td></td>
+<td></td>
+</tr>
+</table>
+
 ### Samar, Emsbach y Low Kessick (v0.9.0, hilo «Completar el acto II»)
 
 Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` (parte sur, con su propia memoria de chunks), `scripts/act2/village.lua` (ya sirve para varios pueblos), `scripts/act2/works.lua` (tablón de obras), `data-act2.lua` (grano, pan, conservas, huerto, patentes), `locale/*/act2-south.cfg`. Versión del acto II en partida: 5 desde v0.9.10 (4: el sur; 5: Tallyman's Crossing); las partidas viejas reciben lo que les falta al cargar.
 
 **Decidido (16 dic 2026, Jorge en tarjeta):** la Confianza se gasta en un **tablón de obras con botón** junto a cada obra rota de la Compañía. Te acercas, una ventana dice qué es, cuánto cuesta y cuánta Confianza tienen los pueblos; «Ask the villages» la gasta y una cuadrilla la rehace en un minuto. Nunca se cambia por objetos.
+
+<img src="../art/screens/jugable/works-board.png" width="560" alt="Tablón de obras del puente de Emsbach">
+
+_Tablón de obras del puente de Emsbach, en español: qué es, «Precio: 1500 de Confianza · Los pueblos tienen 1600» y el botón «Pedírselo a los pueblos». v0.9.4._
 
 **Apuestas sin confirmar:**
 

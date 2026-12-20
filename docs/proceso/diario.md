@@ -35,6 +35,10 @@ El flujo que quedó: Claude modela el edificio en Blender con la cámara de Fact
 
 Todas las tomas, con la primera maqueta: [making-of del arte](arte.md#lavadero).
 
+<img src="../../art/docs/tomas-lavadero.png" width="720" alt="Lavadero: maqueta y tomas 1 a 6">
+
+_El lavadero de la maqueta a la toma 6; en rojo la toma 4, la que lleva el mod (15 dic, v0.5.0)._
+
 Los iconos siguieron el mismo camino: diez de objetos y dos de tecnología con el estilo de los de Factorio, más un estudio de los iconos vainilla de edificios y cofres para elegir los del lavadero (opción a) y la bocamina (opción c).
 
 ### El mod entra en el repo (v0.3 → v0.5)
@@ -56,11 +60,15 @@ El PR 13 añade capturas: un cliente con ventana entra en el servidor y hace fot
 
 ![Lavadero de Ermita despierto](../../art/screens/factorio-screens/washery-after.png)
 
-*El lavadero de Ermita despierto, con el cliente en español (`art/screens/factorio-screens/`).*
+*El lavadero de Ermita despierto, con el cliente en español (`art/screens/factorio-screens/`), sobre el terreno de desierto de antes de Nauvis (v0.5.9). El edificio del lavadero aún no sale en esta captura.*
 
 ![Radio arriba a la izquierda](../../art/screens/radio-left/radio.png)
 
 *La radio en su sitio nuevo, v0.5.10 (PR 14).*
+
+<img src="../../art/docs/radio-antes-despues.png" width="480" alt="La radio antes y después del PR 14">
+
+_La radio antes, arriba a la derecha y con todos los mensajes a 0:00 (v0.5.9), y después, arriba a la izquierda y con la hora de cada mensaje (v0.5.10)._
 
 ### Sprites propios para todo el acto I
 
@@ -69,6 +77,10 @@ Horno de cal redondo (PR 12; Blender + toma 4 de Vertex, con luz cálida al arde
 ![Caldera del lavadero de cerca](../../art/screens/act1-ruins/washery-boiler-close.png)
 
 *La caldera de la Compañía en el lavadero (PR 17).*
+
+<img src="../../art/docs/de-maqueta-a-partida.png" width="400" alt="Caldera, pozo, bocamina y vagoneta: maqueta, toma elegida y partida">
+
+_Cuatro sprites del PR 17 de la maqueta de Blender a la partida: maqueta, toma elegida (en rojo) y recorte de una captura del juego (v0.5.11)._
 
 ### Acto II y ruinas de señales
 
@@ -180,11 +192,19 @@ Para ver si alguien que no conoce el diseño sabe jugar, Claude lanzó partidas 
 
 **PR 42 (v0.9.8): el acto II se lee hasta el final.** Ronda 5: un veterano ciego **acabó los actos I y II** en 3:56 de juego, unos 330 turnos, sin poner una vía. El novato se quedó en el paso 5 por un fallo del arnés (marcas del mapa con icono de objeto), arreglado en el mismo PR. Cambios: las pruebas fallidas de Hollow Cross ya no salen como errores y la caseta de señales dice qué trenes se encontraron y dónde; las metas se abren en cuanto despierta el plano inclinado (antes había 20 min sin nada en pantalla); la primera meta propone el tren por la vieja explanación, con marcas; marcas de cobre y de las menas de Cwm Doran; avisos de perforadoras sin mena, almacenes vacíos e investigación parada. El arnés aprendió cables, combinadores, vías, paradas y horarios.
 
+<img src="../../art/screens/act2-trains/act-goals-incline.png" width="560" alt="Las metas del acto II se abren al despertar el plano inclinado">
+
+_Las metas se abren en cuanto despierta el plano inclinado: acto II, 1 de 8, con flecha (v0.9.8, PR 42)._
+
 **PR 43 (v0.9.9): el acto II cierra una vez y los trenes pagan.** Lo que dejó la ronda 5: el pozo Maestro despertaba con solo la pizarra cableada (la máquina sumaba sus dos cables; la revisión probó 13 cableados en el juego real), el Maestro decía «fin del acto II» con las metas en 4 de 8, y nadie necesitó un tren. Ahora el acto acaba desde las metas, la etapa 3 gasta casi una mochila cada media hora, y un tren parado en el apeadero de un pueblo se descarga solo en el almacén con la mitad más de Confianza; meta nueva de 500 mercancías en un apeadero. Las patentes de ruina ya no salen en gris hasta que se dan, y Railway dice qué ruina la devuelve. Partida completa 117/117.
 
 ![Un tren en el apeadero](../../art/screens/act2-close/halt-train.png)
 
 *El primer tren descargado en el apeadero de Grindle Row (PR 43).*
+
+<img src="../../art/screens/act2-close/act2-end-goals.png" width="560" alt="Fin del acto II desde las metas">
+
+_El acto II acaba desde las metas, «all 9 done», y Morwen habla de la línea de Emsbach (v0.9.9, PR 43)._
 
 **Ronda 6 (v0.9.9).** Los dos tendieron vía y descargaron un tren en Grindle Row. El veterano acabó el acto I a la 1:23 y su primer tren llegó a las 2:20 («SURPRISE/DELIGHT moment», apuntó); el novato acabó el acto I a la 1:56, tendió 300 casillas de vía con el planificador y su tren llegó a las 2:54. Los dos pararon porque el arnés, con dos partidas a la vez y más de tres horas de juego, tardaba 15–20 min por turno. Quedaron pendientes: la meta no decía que el apeadero necesita una parada ni que la parada pide Automated rail transportation; la frase de la calle nueva sonaba sin ladrillos; «run out of Coal» en una perforadora de combustión parecía falta de combustible; un tren de 1.000 de carbón «descargó 200» y volvió vacío; y el arnés escondió los botones de la primera pregunta al resumir la radio.
 
@@ -197,6 +217,11 @@ Las lecciones se aplicaron también al diseño de los actos III y IV que Jorge d
 **Ronda 7 (v0.9.9, un veterano al que le gustan los trenes).** Acabó el acto I a la 1:29 y llegó a la meta 6 de 9 del acto II, la del tren. Tendió un lazo de unas 170 vías junto a Grindle Row, una parada de carga «Doran pickup» con una cinta y una parada junto al cartel del apeadero, la renombró «Grindle Row Halt» y la movió hasta que el vagón quedó sobre el cartel. El tren llegó con 1.200 ladrillos y 30 conservas y no se descargó nada: contador 0 de 500, ningún aviso. Era la regla de v0.9.9 contra vagones llenados a mano, que pedía haber visto el tren a 100 casillas del cartel; un lazo local nunca llega. Se quedó ahí.
 
 La prueba del acto II reproduce ahora ese lazo (mismas paradas, la del apeadero en (681, −49)), y la regla es otra: un tren se descarga si ha parado en otra parada desde su última visita al apeadero. Cuenta cualquier línea honrada y sigue sin contar un vagón aparcado y llenado a mano. Las paradas cerca del cartel dicen si son el apeadero, un tren que no se descarga dice por qué, el círculo del apeadero se ve en el suelo, y la nota del primer tren dice el total (el «200» de la sexta ronda era solo el primer segundo; los 1.000 habían entrado en el almacén). Con lo que quedaba de la sexta ronda: la meta del tren nombra Automated rail transportation, la frase de la calle nueva espera a los ladrillos, las metas de carbón y ladrillos dicen cuánto falta y qué hacer mientras, el aviso de mena dice que es la mena y hay otro de perforadoras sin combustible, y el plano inclinado dice que cuenta objetos (se decidió decirlo y no pasar a pesos). En el arnés, `research` acepta el nombre que enseña el juego y `research-list` da la lista entera; el texto roto de las llaves («when you scripted») y el ratón que solo encontraba el almacén cerca de su centro están arreglados. Todo como apuesta ([prototipo.md](../prototipo.md), [pueblos.md](../pueblos.md)). Pruebas: acto II 27/27 (con el lazo), partida completa 120/120, acto I 14/14.
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish7/halt-ring.png" width="400" alt="El círculo del apeadero en el suelo"> | <img src="../../art/screens/polish7/halt-stops.png" width="400" alt="Una parada fuera del círculo y otra dentro"> |
+| _El círculo del apeadero en el suelo, con un tren en un lazo local (v0.9.10)._ | _Las paradas dicen si son el apeadero: la de arriba está a 41 casillas del cartel y no lo es (v0.9.10)._ |
 
 La revisión de la misma versión encontró tres cosas. El nombre del almacén en el juego se había cambiado por su descripción entera (la descripción nueva iba en la línea del nombre); vuelve a llamarse «Goods shed» y la descripción va donde toca. Un tren con horario que esperaba ante una señal cerca del apeadero contaba como parado en él, y al llegar luego a la parada ya no se descargaba; ahora un tren con horario solo está en una parada cuando la parada lo retiene, y la búsqueda por cercanía queda para los trenes en manual. Y la primera parada puesta junto a un cartel se rotulaba dos veces. Una partida guardada con v0.9.9 (un tren aparcado con el registro viejo de «visto lejos») carga sin errores y el tren se descarga.
 
@@ -211,6 +236,11 @@ Líneas 5 y 6 del orden de construcción ([prototipo.md](../prototipo.md)), en l
 - **Pruebas:** prueba nueva `e2e_records` (9/9), el libro en `e2e_gui` (22/22), las placas del acto I en la partida completa automática (118/118), y `e2e_act1` 14/14, `e2e_act2` 24/24, `e2e_progress` 39/39, `e2e_soak` 6/6.
 - **Revisión antes del commit** (otro agente, mismo día): una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas) cargada con el mod nuevo, sin errores, con y sin un cofre del jugador en el sitio del muro. Cambios: el libro abierto ya no se rehacía cada 10 s volviendo arriba la lista (ahora cambia las cifras en su sitio y solo se rehace cuando una placa cambia de estado); `setup()` vuelve a poner una placa que falte en el mundo; la primera captura con un cliente de verdad ([art/screens/records/](../../art/screens/records/)) enseñó que los textos de las dos placas del muro se pisaban, así que ahora son tres líneas cortas y las placas están a 6 casillas; el libro sale delante de la guía de inicio; en español, «Receta de la Compañía» en vez de «Company grade», «tras 1:23:45 de partida» en vez de «a las 1:23:45» (es tiempo de partida, no la hora) y «Tapada hasta que vuelva a funcionar: …».
 - **Pendiente de mirar jugando:** m12 dice «There's a bronze plate on that wall», pero suena con la primera placa del acto I batida, que puede ser la del lavadero o la de las caleras, que no están en el muro. Y si el texto al pasar el ratón y «Ver en el mapa» se ven bien en una partida con ventana.
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/records/records-halt-wall.png" width="400" alt="El muro de placas de Ermita Halt"> | <img src="../../art/screens/records/records-ledger.png" width="400" alt="The Company Ledger abierto"> |
+| _El muro de placas en Ermita Halt: el hierro batido (63/min) y el cobre contando (v0.10.0)._ | _El libro de cuentas de la Compañía: 3 de 30 placas encontradas, 1 batida (v0.10.0)._ |
 
 ## 18 dic: Tallyman's Crossing en Emsbach
 
@@ -350,6 +380,16 @@ Revisión (otro agente, mismo día). Lo que se arregló:
 Pruebas tras la revisión: `locale_check` sin problemas (696 claves); `control_test2`, `data_test`, `keys_test` bien; `e2e_act1` 14/14, `e2e_act2` 33/33, `e2e_act3` 54/54, `e2e_signals` 23/23, `e2e_progress` 39/39, `e2e_records` 9/9, `e2e_playthrough` 154/154, `e2e_gui` 24/24, `e2e_soak` 6/6 (9.121 UPS en el escenario real, 3.808 con todo despierto, también el cargadero y la calzada). Tres capturas con cliente en [`art/screens/act3-0.11.2/`](../../art/screens/act3-0.11.2/): la cabeza del muelle con la volcadora, el mareógrafo y el carbonero; la puerta de Number One abierta; la calzada de Thornfell rehecha hasta el islote despejado.
 
 No lo jugué a ciegas con `tools.factorio.play` por lo mismo que arriba. Leído como jugador: la meta manda pasar el ratón por la volcadora, el mareógrafo y el reloj; la volcadora dice que suma rojo y verde y que vuelca con T ≥ 60; el mareógrafo, que no tiene cable (como pedía el diseño, «Wire: cut»); el reloj, que su cable va por los postes; el último poste es el único que se puede quitar. Ningún texto nombra qué cable cambiar.
+
+## 18 dic: docs con imágenes
+
+Las páginas de `docs/` llevan ahora imágenes de `art/` junto al texto que explican: cada ruina con sus capturas, la evolución de cada sprite en [arte.md](../arte.md), el plano del Valle en [mapa.md](../mapa.md) y en el [README](../README.md), la guía, las metas, la radio, el libro de cuentas y los apeaderos en [prototipo.md](../prototipo.md), y capturas de cada ronda en [pruebas-a-ciegas.md](pruebas-a-ciegas.md). Cada imagen lleva un pie que dice qué enseña y de qué versión es; las galerías van en tablas de miniaturas. El texto de diseño no cambia: solo se añaden bloques entre párrafos.
+
+Las imágenes compuestas (plano del Valle rotulado, el Valle en tres pasos, maqueta y tomas de cada sprite, de la maqueta a la partida, la radio antes y después) salen de `python3 art/docs/make.py`, con Pillow y solo con lo que ya había en `art/`. No se movió ni renombró nada de `art/`, y no hay imágenes nuevas generadas por IA.
+
+Se arreglaron dos pies que engañaban: en [arte.md](arte.md) los pares `act1-ruins/*-before` y `*-after` no eran «sprites vainilla / sprites propios» sino la misma ruina dormida y despierta, y la captura del lavadero de este diario es del terreno de antes de Nauvis y no enseña aún el edificio. Se dejaron fuera las capturas con fallos de dibujo (el cuadrado negro sobre el pozo Maestro, salvo en el guion de la radio, donde se avisa) y la imagen de IA rechazada fuera de su sitio en [arte.md](arte.md).
+
+Al juntar `docs-visual` con los actos III y IV (rama `play-full`), [acto3.md](../acto3.md) recibe las capturas de `art/screens/act3-*` al final de cada tramo en el juego (terreno, entrada, petróleo y cierre), y [acto4.md](../acto4.md) las dos que ya enseñan Number One Works desde el acto III (la barra y la puerta abierta). Del acto IV y del epílogo aún no hay capturas.
 
 ## Lo que se tiró
 
@@ -706,3 +746,7 @@ Jorge preguntó «a nivel rendimiento qué tal funcionará?». `e2e_soak` medía
 
 Pruebas: `locale_check` sin problemas (1.073 claves); `tools.signs.widths --check` al día; `control_test2`, `data_test`, `keys_test`, `debug_test` y `gate_freeplay_test` bien; `e2e_act1` 15/15, `e2e_act2` 33/33, `e2e_act3` 56/56, `e2e_act4` 48/48, `e2e_signals` 24/24, `e2e_progress` 39/39, `e2e_records` 12/12, `e2e_gui` 27/27, `e2e_harness` 22/22, `e2e_epilogue` 49/49, `e2e_migrate` 111/111, `e2e_playthrough` 417/417 con los dos finales, `e2e_soak` 6/6 a solas (8.501 UPS el escenario real, 5.858 todo despierto: el doble que antes, por la guía y los avisos), `e2e_perf` 27/27.
 
+
+### Las docs con imágenes, al día, el mismo día
+
+La rama de las docs con imágenes ([18 dic](#18-dic-docs-con-imágenes)) pasa a ir encima de `signs`, con las mismas resoluciones que ya tenía `play-full` y sus tablas de los actos III y IV y del epílogo. Se añaden las capturas de después del acto IV, con el mismo estilo de tabla y un pie con la versión: las de `polish10`, `polish11` y `polish12` en [acto4.md](../acto4.md), [epilogo.md](../epilogo.md) y cada ronda de [pruebas-a-ciegas.md](pruebas-a-ciegas.md); los antes y después de los letreros (`art/screens/maptext/`) en [acto3.md](../acto3.md), [acto4.md](../acto4.md) y [pueblos.md](../pueblos.md); y las de la rama `signs` y las ventanas de los pueblos en [arte.md](../arte.md). No cambia el texto de diseño, el mod ni las herramientas; todas las imágenes enlazadas existen.
