@@ -1,6 +1,6 @@
 # Prototipo jugable: estado
 
-Estado a 19 dic 2026: **v0.14.6** en la rama `castellano`, sobre `signs`: todo el español en castellano peninsular, con los términos del es-ES oficial de Factorio ([README.md](README.md#idioma)), y las decisiones que quedaban abiertas para Jorge, tomadas por Claude como apuestas ([decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146)). Antes:
+Estado a 19 dic 2026: **v0.14.6** en la rama `castellano`, sobre `signs` y `docs-visual` (las docs con imágenes, la revisión de v0.14.5 y el rendimiento en una base grande, [rendimiento.md](rendimiento.md)): todo el español en castellano peninsular, con los términos del es-ES oficial de Factorio ([README.md](README.md#idioma)), y las decisiones que quedaban abiertas para Jorge, tomadas por Claude como apuestas ([decisiones.md](decisiones.md#19-dic-2026-castellano-y-decisiones-abiertas-v0146)). Antes:
 
 **v0.14.5** en la rama `signs`, sobre `polish12`: los nombres del mundo en letreros de la Compañía en vez de letras en el aire, el estado al pasar el ratón o con iconos y el atrezo de la Compañía hecho en Blender (ver [arte.md](arte.md#texto-en-el-mundo-letreros-de-la-compañía-v0145)); el trabajo de la rama `maptext` (numerado allí v0.14.2, sobre v0.14.0) en un solo commit. Antes:
 
@@ -27,7 +27,7 @@ Estado a 19 dic 2026: **v0.14.6** en la rama `castellano`, sobre `signs`: todo e
   - **Una ruina cada vez.** Al llegar a «dos ruinas más», la flecha y la marca van a las caleras (se pueden despertar ya) y la casa de bombas lleva una segunda marca, sin flecha. El paso se da por hecho al llegar a las caleras, no al ver las dos: el novato fue a las caleras, anduvo 850 casillas hasta la casa de bombas y la guía lo mandó de vuelta. El paso de las caleras ya no dice «empieza por las caleras» y la casa de bombas mantiene su marca hasta que llega su paso.
   - **La casa de bombas nombra la investigación**: Fluid handling, después de Steel processing, Automation 2 y Engine, y dice que su pieza lleva motores, que solo hace una máquina de ensamblaje. Nombra la investigación y los ingredientes, no la máquina: la regla de no nombrar la pieza ([ruinas.md](ruinas.md)) sigue en pie, y la radio ya la nombra a los 20 min (xP2). Los dos jugadores adivinaron esa ruta de memoria de Factorio vainilla; un jugador nuevo no la sabría. Debajo, una lista de esas investigaciones (más la ciencia logística) con una marca verde en cada una que termina, para que la hora de investigación tenga hitos. Y una frase de Morwen al terminar Steel processing con la casa de bombas ya en el mapa (xPs, [radio-guion.md](radio-guion.md)). Sustituye a «sale de la investigación, después de la ciencia logística, sin nombrarla» (arriba, mismo día).
   - **Carbón lavado**: el paso de la casa de bombas dice que se guarde para su carbonera y no se gaste en las máquinas propias, porque una máquina con carbón lavado no acepta carbón normal encima (el veterano se atascó así). Sin cambiar la mecánica.
-  - **El vapor se da por hecho cuando una máquina de vapor del jugador da corriente** (no las de las ruinas), no al ponerla: los dos jugadores vieron avanzar el paso con la caldera aún sin agua. El texto dice que le dé algo que mover (un poste hasta una lámpara o el laboratorio).
+  - **El vapor se da por hecho cuando un motor de vapor del jugador da corriente** (no las de las ruinas), no al ponerla: los dos jugadores vieron avanzar el paso con la caldera aún sin agua. El texto dice que le dé algo que mover (un poste hasta una lámpara o el laboratorio). Desde v0.14.5 se mira cada 5 s, no cada segundo (una búsqueda en toda la superficie; apuesta, 19 dic 2026, Claude, [rendimiento.md](rendimiento.md)).
   - **«Ya estás» solo cerca de verdad**: a menos de 12 casillas del sitio, o de la mitad del tamaño de la ruina si es mayor; más lejos, la distancia y la flecha (antes «ya estás» salía a 40 casillas, con la orilla del estanque a 33 tras unos acantilados).
   - **Lo que devuelve una ruina se dice**: al despertar cada ruina del acto I, la ventana de la guía lo dice en verde durante 20 s, y queda en el chat («Las caleras han despertado. Te devuelven Ladrillería de la Compañía: tus hornos sacan una décima parte más de ladrillos de la misma piedra»). El veterano no supo qué le habían dado las caleras.
   - **Pasos hechos antes**: si varios pasos se cumplen a la vez, el contador lo dice («11 de 11 · paso 10 ya hecho») en vez de saltar sin explicación (el veterano vio pasar del 8 al 10).
@@ -70,7 +70,7 @@ Estado a 19 dic 2026: **v0.14.6** en la rama `castellano`, sobre `signs`: todo e
   - **Ladrillos de Low Kessick:** la nota de la piedra más cercana salía «the nearest is at  (pinned…)» donde no se dibuja el enlace del mapa; ahora dice distancia, dirección y coordenadas («the nearest is 256 tiles south-west of the village, at 930, 990»), con el enlace detrás.
   - **Huerto de la Compañía:** su descripción dice que ocupa 3 × 3, que necesita electricidad y una tubería de agua, y que no se puede poner sobre árboles, rocas, agua u otros edificios.
 - **Apuesta (18 dic 2026, Claude, a partir de la octava ronda de partidas a ciegas, un veterano en v0.10.0 que acabó los actos I y II en 3:33; Jorge delegó en Claude las decisiones de diseño):** en v0.10.1:
-  - **Aviso de corriente** (ajuste «Reminders»): una nota con alerta cuando las calderas del jugador se quedan sin combustible o sin agua, o sus máquinas de vapor (que ya funcionaron) sin vapor, diciendo dónde; y otra cuando al menos 3 máquinas (laboratorios, ensambladoras, perforadoras, insertadores, hornos eléctricos, bombas, radares) van cortas de corriente. Una vez por caída, hasta que vuelve. Se mira cada minuto. El veterano se quedó sin corriente en la base sin saberlo.
+  - **Aviso de corriente** (ajuste «Reminders»): una nota con alerta cuando las calderas del jugador se quedan sin combustible o sin agua, o sus motores de vapor (que ya funcionaron) sin vapor, diciendo dónde; y otra cuando al menos 3 máquinas (laboratorios, ensambladoras, perforadoras, insertadores, hornos eléctricos, bombas, radares) van cortas de corriente. Una vez por caída, hasta que vuelve. Se mira cada minuto. El veterano se quedó sin corriente en la base sin saberlo. **Apuesta (19 dic 2026, Claude), v0.14.5:** los insertadores ya no cuentan y las máquinas cortas de corriente solo se buscan mientras algún generador del jugador da todo lo que puede; la búsqueda del minuto se hace por franjas del mapa, una cada 10 s, para que no haya un tirón de 120 ms una vez por minuto en una base grande ([rendimiento.md](rendimiento.md)).
   - **Preguntas de Morwen:** al preguntar, la ventana de la radio se abre delante y una línea en el chat dice que la respuesta está bajo sus palabras, dos botones, y que callar también es responder; el botón de la radio queda pulsado mientras la pregunta sigue abierta. Si la radio está cerrada un minuto con la pregunta abierta, se abre otra vez, una vez, con otra línea. Si la pregunta se decide por silencio, una nota lo dice («No le contestaste a Morwen, así que tomó tu silencio como respuesta»). El veterano no vio la pregunta 2 y se decidió sola sin aviso.
   - **«Mientras tanto» al día:** la línea de espera de la meta del carbón ya no pide investigar Automated rail transportation si ya está investigada (pide la línea), y con la línea descargando pasa a los rompecabezas; la de los ladrillos nombra solo los que siguen dormidos (pozo Maestro, Hollow Cross) y desaparece si están los dos.
   - **Etapa 3 más suave y anunciada:** 60 de carbón y 40 ladrillos por minuto (eran 90 y 60; pan 20 y conservas 10 igual). El veterano pasó de 30 a 90 de carbón de golpe y su línea no daba abasto. El almacén, al pasar el ratón, dice lo que gastará la etapa siguiente antes de llegar («Desde la etapa 3 gasta, por minuto: 60 carbón, 40 ladrillos, 20 pan, 10 conservas»), y la nota de la etapa 3 y la meta del tren dicen «buena parte de la mochila cada media hora». Ver [pueblos.md](pueblos.md).
@@ -84,6 +84,19 @@ Estado a 19 dic 2026: **v0.14.6** en la rama `castellano`, sobre `signs`: todo e
   - Arnés y capítulo del acto III: ver [herramientas.md](herramientas.md).
 - Órdenes: `/toc-goto <ruina|gorge>`, `/toc-goto-washery`, `/toc-status`, `/toc-radio`, `/toc-wake`, `/toc-feed`; señales: `/toc-sig-goto`, `/toc-sig-status`, `/toc-sig-wake`.
 
+<table>
+<tr>
+<td><img src="../art/screens/guia-inicio/guide-start.png" width="300" alt="Guía de inicio, paso 1 de 8"><br><em>Guía de inicio, paso 1 de 8, en español: flecha amarilla hacia el lavadero desde la cápsula. v0.9.5 (histórico: hoy son 11 pasos).</em></td>
+<td><img src="../art/screens/playtest/guide-06-washery-woke-news.png" width="300" alt="Guía 6 de 11 con lo que devolvió el lavadero"><br><em>Guía 6 de 11: lo que devolvió el lavadero, en verde, y «steps 3, 4, 5 done earlier» en el contador. v0.9.6.</em></td>
+<td><img src="../art/screens/playtest/guide-08-next-ruins.png" width="300" alt="Guía 8 de 11: dos ruinas más"><br><em>Guía 8 de 11: dos ruinas más en el mapa; la flecha lleva primero a las caleras. v0.9.6.</em></td>
+</tr>
+<tr>
+<td><img src="../art/screens/playtest/guide-10-pumphouse.png" width="300" alt="Guía 10 de 11 en la casa de bombas"><br><em>Guía 10 de 11: la casa de bombas nombra la investigación que falta, con su lista y marcas. v0.9.6.</em></td>
+<td><img src="../art/screens/act2-trains/act-goals-incline-window.png" width="240" alt="Metas del acto II, 1 de 8"><br><em>Metas del acto: se abren al despertar el plano inclinado, con lo que devolvió en verde. v0.9.8 (entonces 8 metas).</em></td>
+<td><img src="../art/screens/act2-guide/grindle-bricks-goal-goals.png" width="240" alt="Meta de los ladrillos con progreso en directo"><br><em>Meta de los ladrillos con progreso en directo: etapa, lo que falta en el almacén, Confianza y la patente de la panadería en lista. v0.9.7.</em></td>
+</tr>
+</table>
+
 ## Textos
 
 **Decidido (15 dic 2026):** todo el texto en `locale/` (radio.cfg, ui.cfg, act2.cfg, signals.cfg, the-old-company.cfg, records.cfg…), en inglés (`en`) y español (`es-ES`) siempre en paralelo. Nunca cadenas en Lua. `python3 test/locale_check.py` falla si falta una clave en algún idioma (desde v0.10.0 comprueba también una cadena y un sitio por cada placa de `record-list.lua`). Los idiomas principales de Factorio se añaden al final.
@@ -91,6 +104,10 @@ Estado a 19 dic 2026: **v0.14.6** en la rama `castellano`, sobre `signs`: todo e
 ## Acto I: Ermita Head (completo)
 
 Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pacífico, menas finitas.
+
+<img src="../art/docs/valle-plano.png" width="640" alt="Plano del Valle con las ruinas de los actos I y II">
+
+_Plano del Valle (Nauvis, semilla 8960000) con las ruinas del acto I en rojo, las del acto II en azul, los pueblos, la vía vieja y la cápsula. v0.10.0._
 
 | Ruina | Qué hay que hacer | Recompensa |
 | --- | --- | --- |
@@ -105,6 +122,18 @@ Mapa: ver [mapa.md](mapa.md). Inicio en la Cápsula (−910, −310), modo pací
 - Lámparas muertas (`toc-dead-lamp`) que pasan a lámparas normales al despertar.
 - Sprites propios: lavadero, horno de cal, caldera de la Compañía, pozo inundado, bocamina, vagoneta, escombrera ([arte.md](arte.md)).
 - Radio arriba a la izquierda con historial ([radio.md](radio.md)).
+
+<img src="../art/proceso/sprites-sheet.png" width="640" alt="Los siete sprites del acto I">
+
+_Los siete sprites propios del acto I a tamaño de archivo: lavadero, horno de cal, caldera, pozo inundado, bocamina, vagoneta y escombrera. v0.9.5._
+
+<table>
+<tr>
+<td><img src="../art/screens/factorio-screens/pumphouse-before.png" width="300" alt="Casa de bombas dormida"><br><em>Casa de bombas dormida. v0.5.9, terreno viejo (histórico).</em></td>
+<td><img src="../art/screens/factorio-screens/pumphouse-after.png" width="300" alt="Casa de bombas despierta con la veta profunda"><br><em>La misma, despierta: aparece la veta profunda de Ermita. v0.5.9, terreno viejo (histórico).</em></td>
+<td><img src="../art/screens/playtest/guide-09-limekilns.png" width="300" alt="Las caleras con la guía"><br><em>Las caleras: tres hornos y la cinta, con la guía 9 de 11. v0.9.6.</em></td>
+</tr>
+</table>
 
 ## Récords de la Compañía (v0.10.0)
 
@@ -122,6 +151,13 @@ Diseño en [records.md](records.md); plan en [records-impl.md](records-impl.md).
 - **Partidas viejas:** `records.setup()` en `on_configuration_changed` crea `storage.records` (versión 1), levanta el muro de Ermita Halt si no hay nada del jugador en (−978, −252)–(−962, −242) (si lo hay, las dos placas van al libre más cercano en 20 casillas), y destapa sin radio las placas cuya ruina ya despertó, con un solo aviso. Si una placa encontrada ya no está en el mundo (borrada en el editor), la vuelve a poner. Comprobado con una partida real de v0.9.9 (`origin/act2-close`, cinco ruinas despiertas): sin errores, muro de 12 trozos, `coal-1`, `iron-1`, `copper-1`, `brick-1` y `steel-1` contando; con un cofre del jugador en el sitio del muro, sin muro y las dos placas al lado. La ventana de la radio se rehace para tener el botón «Ledger».
 - Depuración: `/toc-record <placa> beat|uncover`, `/toc-goto plate-<placa>`; `/toc-status` dice las placas encontradas y batidas.
 - Código: `record-list.lua`, `scripts/records.lua`, `data-final-fixes.lua` (tecnologías, recetas, categoría, placas); textos en `locale/*/records.cfg` (`[toc-records]`, `[toc-record-chain]`, `[toc-record-site]`) y m12/m23 en `radio.cfg`.
+
+<table>
+<tr>
+<td><img src="../art/screens/records/records-halt-wall.png" width="420" alt="Muro de placas de Ermita Halt"><br><em>Muro de placas de Ermita Halt: hierro batido (63/min, en dorado) y cobre contando (41/min). v0.10.0.</em></td>
+<td><img src="../art/screens/records/records-ledger.png" width="420" alt="The Company Ledger"><br><em>The Company Ledger: «Plates found 3 of 30 · Beaten 1», filas del acto I con barra y «Show on map». v0.10.0.</em></td>
+</tr>
+</table>
 
 **Apuesta (18 dic 2026, Claude, rama `records`; Jorge delegó las decisiones de diseño):**
 
@@ -144,11 +180,28 @@ Diseño en [records.md](records.md); plan en [records-impl.md](records-impl.md).
 - Hollow Cross en el Valle (origen (1070, 500)); ver [ruinas-senales.md](ruinas-senales.md).
 - **Tallyman's Crossing en Emsbach (apuesta, 18 dic 2026, Claude, v0.9.10):** ruina de señales 2, origen (1520, 900), junto al final de la vía vieja; la caseta en (1500, 878), a 20 casillas de donde suena m18. Pasillos `dry` en el motor, pistas xT1 y xT2, la caseta dice qué señales admite, recompensa del tramo al sur y las dos líneas para el jugador, meta del acto II entre el puente y el Maestro. Acto II versión 5: las partidas viejas la reciben al cargar si no hay nada suyo en sus pasillos. Detalle en [ruinas-senales.md](ruinas-senales.md).
 
+<table>
+<tr>
+<td><img src="../art/screens/polish7/halt-ring.png" width="300" alt="Zona del apeadero, círculo de 30 casillas"><br><em>La zona del apeadero: el círculo de 30 casillas en el suelo, con un tren en un lazo corto. v0.9.10.</em></td>
+<td><img src="../art/screens/polish7/halt-stops.png" width="300" alt="Dos paradas, fuera y dentro del círculo"><br><em>Dos paradas: la de fuera dice que está a 41 casillas del cartel; la de dentro, que es el apeadero de Grindle Row. v0.9.10.</em></td>
+<td><img src="../art/screens/act2-close/halt-train.png" width="300" alt="Tren en Grindle Row Halt"><br><em>Un tren descargado en Grindle Row Halt (xR1 en la radio), metas 7 de 9. v0.9.9.</em></td>
+</tr>
+<tr>
+<td><img src="../art/screens/act2-close/act2-end-goals.png" width="300" alt="Fin del acto II, todas las metas hechas"><br><em>Fin del acto II: «Act II · all 9 done» y la frase de Morwen sobre la línea de Emsbach. v0.9.9.</em></td>
+<td></td>
+<td></td>
+</tr>
+</table>
+
 ### Samar, Emsbach y Low Kessick (v0.9.0, hilo «Completar el acto II»)
 
 Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` (parte sur, con su propia memoria de chunks), `scripts/act2/village.lua` (ya sirve para varios pueblos), `scripts/act2/works.lua` (tablón de obras), `data-act2.lua` (grano, pan, conservas, huerto, patentes), `locale/*/act2-south.cfg`. Versión del acto II en partida: 5 desde v0.9.10 (4: el sur; 5: Tallyman's Crossing); las partidas viejas reciben lo que les falta al cargar.
 
 **Decidido (16 dic 2026, Jorge en tarjeta):** la Confianza se gasta en un **tablón de obras con botón** junto a cada obra rota de la Compañía. Te acercas, una ventana dice qué es, cuánto cuesta y cuánta Confianza tienen los pueblos; «Ask the villages» la gasta y una cuadrilla la rehace en un minuto. Nunca se cambia por objetos.
+
+<img src="../art/screens/jugable/works-board.png" width="560" alt="Tablón de obras del puente de Emsbach">
+
+_Tablón de obras del puente de Emsbach, en español: qué es, «Precio: 1500 de Confianza · Los pueblos tienen 1600» y el botón «Pedírselo a los pueblos». v0.9.4._
 
 **Apuestas sin confirmar:**
 
@@ -192,6 +245,7 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 
 ## Pendiente
 
+- **Hollow Cross sin Space Age:** sin el DLC no hay vías elevadas y Hollow Cross no puede montar su viaducto (`could not place rail-ramp`); lo encontró `e2e_perf` (las demás pruebas corren siempre con Space Age). O el mod pide Space Age, o Hollow Cross tiene un trazado sin vías elevadas ([rendimiento.md](rendimiento.md#pendiente)).
 - Terreno como barrera, pantalla de inicio con mapa, mapa guardado en el escenario — hilo en curso.
 - Acto II: sprite propio del huerto y del tablón de obras (Tallyman's Crossing está en Emsbach y la placa de Emsbach, m23, espera a que despierte, v0.10.0). Plan, encargo de sprites y pruebas en [records-impl.md](records-impl.md#10-restos-del-acto-ii). Falta un capítulo de metas para el acto II (las partidas de prueba se perdieron al acabar la guía de inicio).
 - Récords: hecha la base (v0.10.0, ver arriba). Falta: sprites de la placa, la placa tapada, el icono de placa y el botón del libro ([records-impl.md](records-impl.md#sprites-para-arte)); `records_test.lua` aparte (hoy la máquina de estados se prueba en `control_test2.lua`); placas de los actos III y IV con sus ruinas; ajustar cifras y años al jugar el arco.
@@ -260,5 +314,5 @@ Código: `layout-act2.lua` (`south`, `low_kessick`), `scripts/act2/terrain.lua` 
 | 0.14.1 (`polish10`) | 19 dic | Arreglos de la décima ronda de partidas a ciegas. Con «Finish the work», la vieja plataforma sube el cimiento del plano en cohetes de la Compañía (50 baldosas cada 2 min, sin nadie abajo); `ep-fuel` y `ep-rocket` dicen antes qué pide el plano; `ep-finish` dice cuándo llega el siguiente y cómo bajar («Drop to a planet»); la plataforma rellena tolvas, tanque y depósito hasta 6 cohetes con los dos finales. Al morir, línea en el chat con la causa y el sitio, y chincheta con calavera en el cadáver (`scripts/death.lua`). La cadena de Rocket fuel en las metas desde `a4-wake`; el aviso de investigación parada dice dónde están los laboratorios. Los huecos del combustible y del oxidante dicen qué salía. Las tolvas de Number One y la meta del suministro dicen qué vagón queda junto a ellas (el segundo). La Confianza de las cuentas de Marrow Bank cuenta para las obras. El bajío de la calzada tiene nombre. Arnés: `land`, la muerte y los cadáveres, `drive` con delante y detrás, picar sin sitio, tope por paseo, la casilla bajo un vehículo |
 | 0.14.3 (`polish11`) | 19 dic | Arreglos de la undécima ronda de partidas a ciegas. La decisión del horno abre la oficina de dibujo de la vieja plataforma (`toc-pad-office`, sin corriente) con la patente «Company rocket fuel» (`toc-company-rocket-fuel`, 50 × 15 s, roja y verde); Rocket fuel de vainilla sigue valiendo y las metas dicen dónde está la patente. `ask.ready`: ninguna reacción antes de un minuto de pregunta abierta; m36 y m37 urgentes; e9q cuenta solo preguntas hechas. `ep-packing` antes de subir. La victoria con `game.tick`. E7f con 170 baldosas. Placas destapadas con su marca; línea de las metas del acto III cerradas. Arnés: espera en la cápsula de carga, una pregunta para el turno, `build` con `recipe` y giro |
 | 0.14.4 (`polish12`) | 19 dic | Arreglos de la duodécima ronda de partidas a ciegas. `lib.gap_wrong`: una máquina en el hueco de la plataforma o de Upcast que no puede hacer el producto se pone en rojo y lista dónde se hace la receta (`toc-hover.gap-wrong`). Ventana del horno con `rocket-both`. `victory.last_word`: e9q o e9r. E6 con el ratón desde la llegada (`e6_due`). Placas: una marca y un rótulo por sitio (`records.sites`, `sites_migrate`), la marca fuera a 40 casillas, la de la meta encima (`pin_serial`). La pantalla de victoria guarda sus textos (`screen_info`, `screen_ok`). Arnés: la pantalla de victoria, posiciones de grupos pequeños, la segunda caja del mismo edificio solo con lo que cambió; el mapa dibujado con marcas y rótulos |
-| 0.14.5 (`signs`) | 19 dic | La rama `maptext` (allí 0.14.2) encima de 0.14.4. Letreros de la Compañía (`toc-sign`, una copia del panel de texto de Factorio que no se mina, no se abre ni lleva cables; idea de Jorge a partir del mod sign-post de Quezler): los nombres de sitios y los avisos fijos, en vez de letras en el aire; los principales, también en el mapa. Su nombre pintado encima con Alt, en el estilo de la casa; el estado que pinta la Compañía o lee un instrumento también en el letrero (puerta, obras, viaducto, mando del horno, «T =», palancas, Rocket fuel); las cifras del jugador, al pasar el ratón. Barcos dibujados como barcos, el tablero del horno como un panel. Las partidas viejas cambian solas al cargar. `e2e_migrate` también con 0.14.0. **Tercera pasada:** los letreros son objetos de Blender (tablón, chapa, placa de bronce) tan anchos como su nombre, con las letras en la cara; ni cifras ni estados en ellos (al pasar el ratón, esferas, lámparas, iconos); `e2e_migrate` también con `cfd8e87`; **cuarta pasada:** el atrezo de la Compañía en Blender (barcos, esferas, lámparas, marcos de palancas, el tablero del horno, la boca del pozo, las zapatas), `e2e_migrate` también con `31d203b`. Al juntarla encima de 0.14.4: el rótulo de las placas en el mapa, uno por sitio, solo con el nombre y apartado de los otros nombres (`records.label_at`); la oficina de dibujo de la plataforma, en una chapa; el aviso del hueco del combustible, el icono tachado y la patente al pasar el ratón; `e2e_migrate` también con 0.14.3, 0.14.4 y `515b97a`. |
+| 0.14.5 (`signs`) | 19 dic | La rama `maptext` (allí 0.14.2) encima de 0.14.4. Letreros de la Compañía (`toc-sign`, una copia del panel de texto de Factorio que no se mina, no se abre ni lleva cables; idea de Jorge a partir del mod sign-post de Quezler): los nombres de sitios y los avisos fijos, en vez de letras en el aire; los principales, también en el mapa. Su nombre pintado encima con Alt, en el estilo de la casa; el estado que pinta la Compañía o lee un instrumento también en el letrero (puerta, obras, viaducto, mando del horno, «T =», palancas, Rocket fuel); las cifras del jugador, al pasar el ratón. Barcos dibujados como barcos, el tablero del horno como un panel. Las partidas viejas cambian solas al cargar. `e2e_migrate` también con 0.14.0. **Tercera pasada:** los letreros son objetos de Blender (tablón, chapa, placa de bronce) tan anchos como su nombre, con las letras en la cara; ni cifras ni estados en ellos (al pasar el ratón, esferas, lámparas, iconos); `e2e_migrate` también con `cfd8e87`; **cuarta pasada:** el atrezo de la Compañía en Blender (barcos, esferas, lámparas, marcos de palancas, el tablero del horno, la boca del pozo, las zapatas), `e2e_migrate` también con `31d203b`. Al juntarla encima de 0.14.4: el rótulo de las placas en el mapa, uno por sitio, solo con el nombre y apartado de los otros nombres (`records.label_at`); la oficina de dibujo de la plataforma, en una chapa; el aviso del hueco del combustible, el icono tachado y la patente al pasar el ratón; `e2e_migrate` también con 0.14.3, 0.14.4 y `515b97a`. **Rendimiento** ([rendimiento.md](rendimiento.md)): medido encima de una base grande (24.000 máquinas, 50 trenes, 500 robots; `e2e_perf`), los scripts del mod cuestan 0,02–0,03 ms por tick; arreglados el tirón de los avisos (una búsqueda por franjas, cada 10 s, en vez de cinco en el mismo tick una vez por minuto: el peor tick de 123 a 8 ms) y la búsqueda de la guía de inicio cada segundo (ahora cada 5 s). |
 | 0.14.6 (`castellano`) | 19 dic | Castellano: el español del juego, de la radio y de `marketing/es/` pasa a castellano peninsular con los términos del es-ES de Factorio (petróleo pesado y ligero, motor de vapor, bomba costera, paquetes de ciencia, torreta ametralladora, Configuración de mods, pretérito perfecto para lo reciente); `marketing/es/` dice ya que se juegan los actos III y IV y el epílogo. Decisiones abiertas tomadas por Claude: m12 ya no dice «en esa pared»; la llave Trenes visible, los textos al pasar el ratón, el mareógrafo y los mensajes nuevos de la radio se quedan como están. El estilo de los letreros, confirmado por Jorge |

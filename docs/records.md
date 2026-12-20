@@ -18,6 +18,13 @@
 | Dónde se ven | Placa de bronce en la ruina de cada cadena (aparece al despertarla), el libro «The Company Ledger» y un comentario de Morwen en el primer récord de cada acto |
 | Pueblos | Ningún récord mide entregas; los pueblos ya tienen su Confianza |
 
+<table>
+<tr>
+<td><img src="../art/screens/records/records-halt-wall.png" width="420" alt="Muro de placas de Ermita Halt"><br><em>Las placas del muro de Ermita Halt, v0.10.0: hierro batido (63/min frente a 60), cobre contando.</em></td>
+<td><img src="../art/screens/records/records-ledger.png" width="420" alt="The Company Ledger"><br><em>The Company Ledger, v0.10.0: 3 de 30 placas encontradas, 1 batida, con tu media de 10 min en barra.</em></td>
+</tr>
+</table>
+
 ## Coste de las recetas de calidad
 
 | Calidad | Cuándo | Coste frente a la receta normal |

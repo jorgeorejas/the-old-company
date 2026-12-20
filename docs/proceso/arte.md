@@ -74,6 +74,10 @@ Caldera, pozo inundado, bocamina, vagoneta y escombrera: primero entraron las ma
 
 ![Ruinas pequeñas: vagoneta y escombrera](../../art/proceso/ruins-small-takes.png)
 
+<img src="../../art/docs/de-maqueta-a-partida.png" width="420" alt="Caldera, pozo, bocamina y vagoneta: maqueta, toma elegida y captura">
+
+_De la maqueta a la partida: caldera, pozo inundado, bocamina y vagoneta como maqueta de Blender, toma elegida (en rojo) y recorte de una captura real a zoom 3 (v0.5.11). En el pozo, el icono de fluido del juego tapa el centro. La hace `python3 art/docs/make.py`._
+
 Fallo conocido: Vertex convirtió el tablón de la escombrera en rocas en todas las tomas.
 
 ### Iconos: opciones de edificio y contenedor
@@ -96,13 +100,15 @@ El prototipo v0.3 (5cc5efd, PR 1) traía otro arte. El sprite del lavadero era l
 
 ![Antes y después](../../art/proceso/before-after.png)
 
-En la partida, con capturas de un cliente real (468e2bd):
+En la partida, con capturas de un cliente real, la casa de bombas de Ermita antes y después de los sprites propios:
 
-| | Antes (sprites vainilla) | Después (sprites propios) |
-| --- | --- | --- |
-| Lavadero | ![](../../art/screens/act1-ruins/washery-before.png) | ![](../../art/screens/act1-ruins/washery-after.png) |
-| Casa de bombas | ![](../../art/screens/act1-ruins/pumphouse-before.png) | ![](../../art/screens/act1-ruins/pumphouse-after.png) |
-| Plano inclinado | ![](../../art/screens/act1-ruins/incline-before.png) | ![](../../art/screens/act1-ruins/incline-after.png) |
+| Antes: piezas de Factorio (v0.5.9, 8c88d7b) | Después: sprites propios (v0.5.11, 468e2bd) |
+| --- | --- |
+| <img src="../../art/screens/factorio-screens/pumphouse-before.png" width="400" alt="Casa de bombas con la caldera y el depósito de Factorio"> | <img src="../../art/screens/act1-ruins/pumphouse-before.png" width="400" alt="Casa de bombas con la caldera de la Compañía y el pozo inundado"> |
+
+_La caldera y el depósito de Factorio pasan a ser la caldera de la Compañía y el pozo inundado. Las dos capturas son del terreno de desierto anterior a Nauvis. La veta profunda que se ve a la derecha no tiene que ver con el arte: en la captura de la v0.5.11 ya está en el mapa._
+
+Nota (18 dic 2026): esta tabla enseñaba antes los pares `act1-ruins/*-before` y `*-after` como «sprites vainilla / sprites propios». No lo son: son la misma ruina dormida y despierta, con los mismos sprites, y en el lavadero y el plano inclinado se ven iguales. En esas capturas el hueco 3×3 del lavadero está vacío, así que su sprite no sale.
 
 Primeros planos: [caldera del lavadero](../../art/screens/act1-ruins/washery-boiler-close.png), [bocamina](../../art/screens/act1-ruins/washery-pithead-close.png), [pozo inundado](../../art/screens/act1-ruins/pumphouse-shaft-close.png), [vagoneta](../../art/screens/act1-ruins/incline-tub-close.png).
 

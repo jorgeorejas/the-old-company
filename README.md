@@ -10,7 +10,7 @@ Design docs are in Spanish: start at [`docs/README.md`](docs/README.md). Player-
 
 ## Status
 
-Prototype, **v0.14.0** ([changelog](mod/the-old-company/changelog.txt)): **the whole story is playable**, from the landing to the victory.
+Prototype, **v0.14.5** ([changelog](mod/the-old-company/changelog.txt)): **the whole story is playable**, from the landing to the victory.
 
 - **Act I**, Ermita Head: the washery, pumphouse, limekilns and incline, plus two minor ruins. A start guide walks you through the first steps.
 - **Act II**, the three valleys: Cwm Doran, Grindle Row, the Maestro Pit, Samar, Emsbach, Low Kessick, the signal ruins and Tallyman's Crossing.
@@ -18,7 +18,8 @@ Prototype, **v0.14.0** ([changelog](mod/the-old-company/changelog.txt)): **the w
 - **Act IV**, Number One Works: the wall and its gate, the blast furnace, the decision at the furnace control and the old launch pad.
 - **Epilogue** (needs Space Age): Upcast Station in orbit, either ending ("Finish the work" or "Give it to the villages"), the flight to Nauvis, the victory and Morwen's postcards.
 - The Company records: plates to beat on the old works, and The Company Ledger.
-- A scripted player plays the whole arc with both endings in the automatic tests, and saves from 0.10.0 on load and play on. Not published on the mod portal yet. The full state is in [`docs/prototipo.md`](docs/prototipo.md).
+- The Company's signs: place names on boards, plates and bronze plaques modelled in Blender, the main ones also on the map; figures and states on hover.
+- A scripted player plays the whole arc with both endings in the automatic tests, and saves from 0.10.0 on load and play on. AI players have played it blind in twelve rounds, and on a big base (24,000 machines) the mod's scripts cost about 0.03 ms per tick ([`docs/rendimiento.md`](docs/rendimiento.md)). Not published on the mod portal yet. The full state is in [`docs/prototipo.md`](docs/prototipo.md).
 
 ## Screenshots
 
@@ -41,7 +42,7 @@ The mod only acts inside its own scenario: freeplay and other games are left alo
 
 ## How it's made
 
-Jorge Orejas is the creative director and makes every decision; Claude (Claude Code) writes the code, the design docs and the art pipeline, and its proposals stay marked as «apuesta» until Jorge confirms them. Each design area opens with a playable sketch in claude.ai and closes with a list of decisions. Sprites are our own: Blender blockouts with Factorio's camera, repainted with Vertex AI and clipped to the blockout's silhouette; AI-generated isometric images were rejected. Claude also plays the game: a muted, headless Factorio runs the end-to-end tests and draws the screenshots, and AI players have tried the start guide blind (that harness is on a branch, not merged yet). The whole story, with dates and screenshots, is in [`docs/proceso/`](docs/proceso/README.md).
+Jorge Orejas is the creative director and makes every decision; Claude (Claude Code) writes the code, the design docs and the art pipeline, and its proposals stay marked as «apuesta» until Jorge confirms them. Each design area opens with a playable sketch in claude.ai and closes with a list of decisions. Sprites are our own: Blender blockouts with Factorio's camera, repainted with Vertex AI and clipped to the blockout's silhouette; AI-generated isometric images were rejected. Claude also plays the game: a muted, headless Factorio runs the end-to-end tests and draws the screenshots, and AI players play it blind, turn by turn (`tools/factorio/play.py`, [blind playtests](docs/proceso/pruebas-a-ciegas.md)). The whole story, with dates and screenshots, is in [`docs/proceso/`](docs/proceso/README.md).
 
 ## Repository
 

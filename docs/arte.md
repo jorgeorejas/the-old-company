@@ -8,6 +8,10 @@
 2. **Vertex AI** (Gemini imagen, en el Mac de Jorge) para repintar o texturas: `gemini-3-pro-image` para piezas finales, `gemini-3.1-flash-image` para iterar. Sin fondo transparente: se pide fondo liso y se recorta con la máscara alfa de Blender (`art/blender/repaint.py`; deja un borde magenta de 1 px que hay que limpiar). Configuración y uso de `vertex-gen.sh`: [más abajo](#vertex-ai).
 3. Iconos dibujados en código en `art/sprites/` y `art/icons/`.
 
+<img src="../art/docs/de-maqueta-a-partida.png" width="420" alt="Caldera, pozo, bocamina y vagoneta: maqueta, toma elegida y captura">
+
+_El flujo en cuatro piezas del acto I: maqueta de Blender, toma de Vertex elegida (en rojo) y cómo se ve en la partida (recorte de una captura real a zoom 3, v0.5.11). El lavadero y el horno de cal no salen enteros en ninguna captura, así que no están._
+
 Los gráficos de Factorio solo se usan como referencia de estilo y escala y **nunca se suben** (`referencias/` está en `.gitignore`).
 
 ## Hecho
@@ -16,6 +20,47 @@ Galería de todo lo hecho, con las tomas descartadas y el antes y después: [pro
 
 
 Lavadero (variante 2 elegida por Jorge), horno de cal redondo, caldera de la Compañía (solo mirando al norte), pozo inundado, bocamina, vagoneta, escombrera, chimenea de hierro, iconos de la radio y de las tecnologías.
+
+![Sprites del mapa que lleva el mod](../art/proceso/sprites-sheet.png)
+
+_Los siete sprites del mapa que lleva el mod, con su sombra y a tamaño del archivo (64 px por casilla), v0.9.5._
+
+### Cómo cambió cada sprite
+
+Cada hoja enseña la maqueta de Blender y las tomas de Vertex en el orden en que se hicieron; la que lleva el mod va en rojo. Las saca `python3 art/docs/make.py`.
+
+![Lavadero: maqueta y tomas](../art/docs/tomas-lavadero.png)
+
+_Lavadero de carbón: tomas 1–3 sobre la 1.ª maqueta (remate redondo) y 4–6 sobre la 2.ª (olla de hierro); en el mod, la 4 (v0.5.0). La 2 fue la primera que entró (v0.3.1)._
+
+![Horno de cal: maqueta y tomas](../art/docs/tomas-horno-cal.png)
+
+_Horno de cal: las tomas 1 y 3 convirtieron la base cuadrada en torre; con la base rehecha redonda entró la 4 (v0.5.9)._
+
+![Caldera de la Compañía: maqueta y tomas](../art/docs/tomas-caldera.png)
+
+_Caldera de la Compañía: tres tomas, en el mod la 1 (v0.5.11). Solo hay imagen mirando al norte._
+
+![Pozo inundado: maqueta y tomas](../art/docs/tomas-pozo.png)
+
+_Pozo inundado: en el mod la 1 (v0.5.11); la 2 y la 3 cambiaron la forma y dejaron borde magenta._
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="../art/docs/tomas-bocamina.png" alt="Bocamina: maqueta y tomas"><br><i>Bocamina: en el mod la 2, la única que conserva el montículo de tierra (v0.5.11).</i></td>
+<td width="50%" valign="top"><img src="../art/docs/tomas-vagoneta.png" alt="Vagoneta: maqueta y tomas"><br><i>Vagoneta, a 2×: en el mod la 2; la 3 la giró y dejó borde magenta (v0.5.11).</i></td>
+</tr>
+</table>
+
+![Escombrera: maqueta y tomas](../art/docs/tomas-escombrera.png)
+
+_Escombrera, a 2×: cinco tomas y en todas Vertex convirtió el tablón en rocas (ver «Fallos conocidos»); en el mod la 2 (v0.5.11)._
+
+### Iconos
+
+![Iconos del mod](../art/proceso/icons-sheet.png)
+
+_Los diecisiete iconos del mod y las dos tecnologías, v0.9.5. Los del acto II (tablón de obras, huerto, grano, pan, conservas) son planos: aún no han pasado por el mismo flujo que los del acto I._
 
 ## Texto en el mundo: letreros de la Compañía (v0.14.5)
 
@@ -70,6 +115,12 @@ Ocho escenas, antes y después, en [`art/screens/maptext/`](../art/screens/mapte
 
 Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt: `maptext-before`, `maptext-after`, `maptext-v1`, `maptext-v2`, unos 160 MB) se quedaron en la historia de la rama `maptext` (`515b97a`) y no entran en `main`: se rehacen con `screens --res 1920x1080 --full` ([herramientas.md](herramientas.md#capturas)). Tras llevarla encima de v0.14.4, la oficina de dibujo y el hueco de la plataforma y las placas de Number One, en [`art/screens/signs/`](../art/screens/signs/).
 
+En la partida de v0.14.5, ya encima de v0.14.4 (1920×1080 con Alt, en inglés, reducidas a 1280):
+
+| <img src="../art/screens/signs/signs-pad.jpg" width="300" alt="La vieja plataforma con sus letreros"> | <img src="../art/screens/signs/signs-pad-office-gap.jpg" width="300" alt="El hueco tachado y la chapa de la oficina de dibujo"> | <img src="../art/screens/signs/signs-number-one-plates.jpg" width="300" alt="Las placas de Number One y su letrero"> |
+|---|---|---|
+| _La vieja plataforma removida, a zoom 0,5: tablones «Old launch pad» y «Drawing office» (v0.14.5)_ | _El icono de Rocket fuel tachado sobre el hueco y la chapa de la oficina de dibujo, con el icono del laboratorio (v0.14.5)_ | _Las quince placas de bronce de Number One, su letrero y, 3 casillas más abajo, el de «Number One Works» (v0.14.5)_ |
+
 ### Atrezo de la Compañía (cuarta pasada, 19 dic 2026, Claude)
 
 **Apuesta.** El juez a ciegas de las capturas de `31d203b` vio aún dibujos de depuración donde la tercera pasada había quitado el texto: contornos y barras de colores para los barcos, una barra de carga, cajas blancas en los huecos, un rectángulo negro por pozo, cinco puntos por tablero, círculos por lámparas. Cada uno es ahora un **objeto renderizado en Blender** con la misma luz y vista que los letreros (`art/blender/props.py`, `art/blender/make_props.py`; vista previa [`art/props/preview.png`](../art/props/preview.png)). `make_props.py` escribe los PNG en `graphics/entity/props/` y `prototypes/props_list.lua` (tamaño, desplazamiento y puntos de anclaje: el cristal de la lámpara, las bocas de carga); `data.lua` hace con cada uno un sprite `toc-prop-<nombre>` que el script dibuja con `lib.prop`.
@@ -84,10 +135,16 @@ Las tandas completas (21 encuadres a 1920×1080, zoom 1 y 0,5, con Alt y sin Alt
 | Cinco puntos verdes del tablero de estaciones | Un **tablero** de esmalte con cinco cristales (`stationboard`); el título en su franja de arriba |
 | Raya del cable cortado | Un **rollo de cable** al pie (`coil`) |
 | Tren fantasma transparente | El tren parado de la historia, **oxidado y opaco** |
+| Cuadrado naranja de la ventana de cada casa encendida (Grindle Row, Low Kessick) | El **brillo del cristal** de las lámparas (`glow`), redondo y suave (revisión de v0.14.5) |
 
 - **Avisos que vuelven, sin cifras**: las chapas «Crude oil» y «Light oil» de los tanques del muelle (el juez no veía qué era cada tanque); el icono de Rocket fuel tachado sobre su hueco, ahora **también sin Alt** (es un aviso, como el de sin corriente del juego); la pista del aparato de testigo dice «averiado» en el título.
 - **Frases largas al hover**: «Line open to the viaduct» y el aviso del telégrafo pasan a un título corto («To the viaduct», «Company telegraph») y la frase entera al pasar el ratón.
 - **Iconos**: los letreros con icono tienen un disco crema para él; la puerta lleva el icono de la puerta, el telégrafo un poste.
+- **Al pasar el ratón** (revisión de v0.14.5): todo letrero, del ancho y la clase que sea, se llama «Company sign» («Letrero de la Compañía») en el título de la caja; los prototipos generados (`toc-sign-board-6-i`…) no tenían nombre y la caja decía «Unknown key».
+
+| <img src="../art/screens/signs-review/village-windows-before.png" width="440" alt="Ventanas como cuadrados naranjas"> | <img src="../art/screens/signs-review/village-windows-after.png" width="440" alt="Ventanas con el brillo de las lámparas"> |
+|---|---|
+| _Grindle Row antes de la revisión: un cuadrado naranja plano en cada ventana (`c68a1c0`)_ | _El brillo redondo del cristal (`glow`), en una partida de 0.14.4 cargada con la revisión de v0.14.5_ |
 
 **Histórico (tercera pasada, `31d203b`, 19 dic 2026, sustituida el mismo día):** dos tamaños de letra (1 en chapa, 1,2 en tablón), letreros con 0,9 casillas de margen; los barcos, lámparas, barras de carga y huecos dibujados con primitivas (`draw_rectangle`, `draw_polygon`, `draw_circle`); el icono de Rocket fuel solo con Alt; las chapas de los tanques quitadas.
 

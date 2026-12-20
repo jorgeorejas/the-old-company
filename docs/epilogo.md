@@ -45,6 +45,22 @@ Los pasos 2, 3, 4 y 6 son iguales en los dos finales. Mensajes: E1–E9 y postal
 
 **Apuesta (19 dic 2026, Claude, v0.14.1, tras la décima ronda):** con «Finish the work», el acero del horno sube a la estación de verdad: la vieja plataforma manda el cimiento del plano en cohetes de la Compañía mientras el jugador está arriba, y la tabla de arriba se lee así («su acero completa la estación»). El jugador sube los paneles y las torretas, y las metas se lo dicen antes de subir. Se puede bajar al Valle y volver: [epilogo-impl.md](epilogo-impl.md#en-el-juego-v0141).
 
+## En el juego
+
+Capturas de la partida de prueba con «Finish the work» (arnés de [herramientas.md](herramientas.md)); lo que hay en el juego y cómo se hizo está en [epilogo-impl.md](epilogo-impl.md).
+
+| <img src="../art/screens/act4-0.13.0/upcast.png" width="300" alt="Upcast Station en órbita"> | <img src="../art/screens/act4-0.13.0/upcast-radio.png" width="300" alt="Morwen en Upcast"> | <img src="../art/screens/act4-0.13.1/upcast-drawing-done.png" width="300" alt="El plano de la Compañía terminado"> |
+|---|---|---|
+| _Upcast Station dormida sobre el Valle: el centro de mando, los paneles, los propulsores y, marcado, el hueco de la planta de oxidante (v0.13.0)_ | _Paso 3, a bordo: E3 en directo desde Upcast, «I told you I wasn't a recording. I never told you where I was.» (v0.13.0)_ | _Paso 5, el plano de la Compañía terminado: metas del acto IV en 12 de 14, falta fijar el rumbo a Nauvis; Morwen pregunta si quieres saber por qué se quedó (v0.13.1)_ |
+
+| <img src="../art/screens/act4-0.13.1/victory-screen.png" width="400" alt="Pantalla de victoria"> | <img src="../art/screens/act4-0.13.1/radio-postcard.png" width="400" alt="Primera postal de Morwen"> |
+|---|---|
+| _Paso 7, en órbita de Nauvis: «First ship to Nauvis» con las cifras de la partida (2:25, 14 de 14 ruinas, 1 de 30 récords) y «Continue» para seguir jugando (v0.13.1)_ | _Después: una postal de Morwen en la radio, con su dibujo de la estación: «Another planet. I've written it in the ledger under "assets".» (v0.13.1)_ |
+
+| <img src="../art/screens/polish10/upcast-goal-way-down.png" width="400" alt="La meta del plano con el camino de bajada"> | <img src="../art/screens/polish10/drop-lands-by-pad.png" width="400" alt="Recién bajado junto a la vieja plataforma"> |
+|---|---|
+| _Bajar y volver con «Finish the work»: la meta del plano dice que se baja con «Descender a un planeta» y que la vieja plataforma guarda un cohete para volver a subir (v0.14.1)_ | _La cápsula del jugador baja junto a la vieja plataforma, no entre árboles a 250 casillas (v0.14.1)_ |
+
 ## Descartado
 
 - Un mismo epílogo para los dos finales; que solo un final llegue a la órbita.

@@ -33,9 +33,15 @@ Date: 2026-12-19
     - The old launch pad's drawing office has its name on a Company plate. While rocket fuel is not known, its gap
       shows rocket fuel crossed out, and hovering over the gap names the research it needs (the Company's patent
       once the pad stirs).
+  Optimizations:
+    - No more stutter once a minute in a big base: the reminders look over the map a strip at a time, every 10
+      seconds, instead of all of it five times in one tick. The start guide looks for your first working steam
+      engine every 5 seconds instead of every second.
   Bugfixes:
     - A Company sign no longer stands on track laid after it (the Number One gate's sign was on its causeway's track):
       it moves to the nearest free spot.
+    - Hovering over a Company sign shows "Company sign" as its name, not an unknown key.
+    - The lit windows of the village houses glow like the Company's lamps instead of showing a flat orange square.
   Info:
     - Saves from older versions switch to the signs when loaded.
 ---------------------------------------------------------------------------------------------------

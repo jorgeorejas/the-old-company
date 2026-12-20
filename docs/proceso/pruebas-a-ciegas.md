@@ -12,6 +12,8 @@ Lo técnico (las acciones, la observación, el conductor) va en [herramientas.md
 
 ![La guía de inicio de v0.9.5 en el lavadero, la versión que probó la ronda 1](../../art/screens/guia-inicio/guide-washery.png)
 
+_Guía de inicio, paso 4 de 8, en el lavadero, con la radio de Morwen al lado (v0.9.5, la que probó la ronda 1)._
+
 ## Por qué así
 
 Antes de la primera ronda se leyó lo publicado sobre tutoriales y pruebas con jugadores. Las notas son de esta sesión: **[leído]** es que se leyó la página o el PDF; **[fragmento]**, que solo se vio el texto del buscador.
@@ -123,6 +125,22 @@ Con `set-recipe` y las conexiones de fluidos en el arnés. Los dos acabaron el a
 | Las perforadoras del borde de la mena se agotaron sin aviso; los cofres llevaban 20 min vacíos. | Novato | Avisos de menas agotadas (v0.9.8). |
 | «[machine only]» en la receta del pan sin decir qué máquina. | Novato | El arnés dice en qué máquinas se hace. |
 
+La guía de 11 pasos que jugó esta ronda:
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/playtest/guide-06-washery-woke-news.png" width="400" alt="Paso 6 de 11: el lavadero ha despertado"> | <img src="../../art/screens/playtest/guide-08-next-ruins.png" width="400" alt="Paso 8 de 11: dos ruinas nuevas"> |
+| _Paso 6: el lavadero ha despertado y la guía dice lo que devolvió; los pasos 3 a 5 ya estaban hechos (v0.9.6)._ | _Paso 8: dos ruinas nuevas en el mapa, flecha a las caleras y la casa de bombas para luego (v0.9.6)._ |
+| <img src="../../art/screens/playtest/guide-09-limekilns.png" width="400" alt="Paso 9 de 11: las caleras"> | <img src="../../art/screens/playtest/guide-10-pumphouse.png" width="400" alt="Paso 10 de 11: la casa de bombas"> |
+| _Paso 9: las caleras, tres hornos y la cinta (v0.9.6)._ | _Paso 10: la casa de bombas, con las investigaciones que faltan marcadas en verde al acabar (v0.9.6)._ |
+
+Y lo que entró en v0.9.7 por esta ronda:
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/act2-guide/grindle-coal-goal-radio.png" width="300" alt="Primera pregunta de Morwen con sus dos botones"> | <img src="../../art/screens/act2-guide/grindle-coal-goal-goals.png" width="260" alt="Ventana de metas: Grindle Row quiere carbón"> |
+| _La primera pregunta de Morwen, ya con sus dos botones (v0.9.7)._ | _Ventana de metas del acto II, 2 de 8: qué quiere Grindle Row, cuánto falta y la Confianza (v0.9.7)._ |
+
 ## Ronda 4: metas del acto II (v0.9.7)
 
 El veterano acabó el acto I a la 1:20:55 y las metas 1 a 7 del acto II; se paró en el pozo Maestro porque el arnés no sabía unir cables. El novato llegó a la meta 4 de 8 a las 4:07 y apuntó que llevar a pie lo de tres pueblos no se sostenía.
@@ -135,6 +153,10 @@ El veterano acabó el acto I a la 1:20:55 y las metas 1 a 7 del acto II; se par�
 | Recuadro del almacén de 2 × 2 al pasar el ratón. | Veterano | Visto otra vez en la ronda 7: era el arnés (v0.9.10). |
 | Sin acciones de cable, tren ni horario en el arnés. | Los dos | `wire`, `set-condition`, combinadores, `rail`, `schedule`, `drive` (v0.9.8). |
 
+<img src="../../art/screens/act2-trains/act-goals-incline.png" width="560" alt="Las metas del acto II se abren al despertar el plano inclinado">
+
+_Las metas del acto II se abren en cuanto despierta el plano inclinado, con su flecha y su marca en el mapa: acto II, 1 de 8 (v0.9.8)._
+
 ## Ronda 5: el acto II se lee (v0.9.8)
 
 El veterano **acabó los actos I y II** en 3:56 de juego, unos 333 turnos, sin poner una vía. El novato se quedó en el paso 5 de la guía por un fallo del arnés a las 0:05:27 (una marca del mapa con icono de objeto), arreglado en el mismo PR.
@@ -146,6 +168,11 @@ El veterano **acabó los actos I y II** en 3:56 de juego, unos 333 turnos, sin p
 | Nada del acto II pedía un tren: andar era más rápido en turnos que tender 1.700 casillas. | Veterano | Etapa 3 más golosa, apeaderos que descargan solos, Confianza ×1,5 y meta del tren (v0.9.9). |
 | «A mining drill has run out of ore near .», con el sitio vacío. | Veterano | Dice la mena y dónde desde el jugador (v0.9.9). |
 | El lavadero con «salida llena» antes de despertar parecía una avería. | Novato | Cuenta como trabajo seguido y lo dice (v0.9.9). |
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/act2-close/halt-train.png" width="400" alt="Un tren parado en Grindle Row Halt"> | <img src="../../art/screens/act2-close/act2-end-goals.png" width="400" alt="Fin del acto II desde las metas"> |
+| _Un tren en el apeadero de Grindle Row, que se descarga solo en el almacén (v0.9.9)._ | _El acto II acaba una sola vez, desde las metas: «all 9 done» (v0.9.9)._ |
 
 ## Ronda 6: el tren cuenta (v0.9.9)
 
@@ -176,6 +203,11 @@ Una sola partida, para no compartir la máquina. Acabó el acto I a la 1:29:48 y
 | El huerto no se podía poner y solo decía «the game won't let you place it there». | La descripción dice 3 × 3, electricidad, agua y dónde no cabe. |
 | ¿Se han perdido las 730 placas de cobre de las vagonetas? | El texto de las vagonetas dice que guardan lo que llevan y que el peso es el número de objetos. |
 | Una línea cambiada de la ventana de metas salió resumida como «igual que antes». | El arnés nunca resume la guía ni las metas. |
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish7/halt-ring.png" width="400" alt="El círculo del apeadero en el suelo"> | <img src="../../art/screens/polish7/halt-stops.png" width="400" alt="Una parada fuera del círculo y otra dentro"> |
+| _El círculo del apeadero en el suelo, con un tren en un lazo local como el de esta ronda (v0.9.10)._ | _Cada parada dice si es el apeadero: la de arriba, a 41 casillas del cartel, no; la de abajo, dentro del círculo, sí (v0.9.10)._ |
 
 ## Una observación de verdad
 
@@ -283,6 +315,11 @@ Una sola partida, `vet10`, desde la puerta de Number One con el capítulo `act4`
 | Cada turno en la plataforma tardaba de 3 a 10 min de tiempo real. | Ver [herramientas.md](../herramientas.md): medido y recortado en v0.14.1. |
 | Ebbwater pedía combustible sólido y Thornfell estaba vacío: viajes en balde. | Sin cambio: el almacén de cada pueblo ya dice lo que pide, y Thornfell vacío es su historia hasta la calzada. |
 
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish10/death-corpse-alert.png" width="400" alt="El aviso de muerte y la alerta del cadáver"> | <img src="../../art/screens/polish10/drop-lands-by-pad.png" width="400" alt="Recién bajado junto a la vieja plataforma"> |
+| _Al morir: el aviso del juego y, arriba a la derecha, la alerta del cadáver; el chat con la causa no sale en la captura (v0.14.1)._ | _Bajar de Upcast con «Descender a un planeta»: la cápsula llega junto a la vieja plataforma (v0.14.1)._ |
+
 ## Ronda 11: un veterano desde el mando del horno hasta Nauvis (v0.14.1)
 
 Una sola partida, `vet11`, con el capítulo `act4-control` (el horno encendido, la decisión por tomar). Un veterano de cohetes y construcciones grandes, nuevo en el mod. Ganó: 14 de 14 metas del acto IV en unos 90 turnos, Nauvis a las 3:08:45 de juego, con «Finish the work» (diversión 7/10; seguiría jugando). Usó deshacer una vez, para salir de un fallo del arnés. Lo mejor para él: la secuencia del final (elegir el horno, el hueco de la plataforma, subir, Morwen en el relé 7, el oxidante, el vuelo). Lo que le bajó la nota: la investigación de combustible de cohete.
@@ -302,6 +339,11 @@ Una sola partida, `vet11`, con el capítulo `act4-control` (el horno encendido, 
 | «Act III: 4 optional goals still open» desapareció tras la decisión. | Es lo decidido en la revisión de v0.12.2 (con «Finish the work» los pueblos no crecen); ahora la ventana lo dice con una línea. |
 | Arnés: las cajas del ratón y la lista «Around you» salían dos veces en la plataforma. | No se reprodujo: en el diario de la partida ningún turno tiene dos «Around you» ni dos cajas iguales. Lo que más se le parece: dos `hover` en un turno dan dos cajas (una por acción), y el hueco del oxidante sale en la lista junto a la planta química que el jugador puso encima, en la misma casilla. Sin cambiar. |
 
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish11/pad-office-patent-goal.png" width="400" alt="La oficina de dibujo y la meta de la patente"> | <img src="../../art/screens/polish11/pad-goal-packing.png" width="400" alt="La meta de subir con qué llevar"> |
+| _El muro de Rocket fuel: la oficina de dibujo de la plataforma con la patente de la Compañía, y la meta que dice dónde está (v0.14.3)._ | _El cohete de una sola ida: la meta dice qué llevar sin nombrar la máquina (v0.14.3)._ |
+
 ### Revisión de v0.14.3 (19 dic, Claude)
 
 Dos partidas cortas a ciegas con el arnés ya arreglado, para comprobar lo que cambió, y partidas reales de 0.14.1 cargadas con la 0.14.3.
@@ -311,6 +353,10 @@ Dos partidas cortas a ciegas con el arnés ya arreglado, para comprobar lo que c
 - **Partidas de 0.14.1** (d63d316, `act-1-debug` con todo despierto): antes de la decisión, en la plataforma ya removida y a bordo de Upcast. Las tres cargan sin errores y siguen 15 min hasta Upcast despierta. Antes de la decisión no hay oficina ni patente, y decidir después de cargar las abre. A bordo (plataforma despierta) no se pone oficina ni sale la lista de qué llevar. **En la plataforma removida, el letrero del hueco seguía diciendo «Rocket fuel: not researched yet»** (el de vainilla, dibujado por la 0.14.1) aunque la meta hablaba de la patente: ahora se vuelve a dibujar con la patente (`e2e_migrate` lo comprueba). Captura: `art/screens/polish11/migrated-0141-pad-patent.png`.
 - **Revisado en el código y arreglado:** si no hubiera sitio libre a 10 casillas de la casa del combustible, la oficina se ponía igual en su sitio, encima de lo que hubiera (`create_entity` no mira colisiones); ahora no se pone y vale cualquier laboratorio.
 - **Visto y no cambiado:** en el capítulo `epilogue` Upcast ya está despierta cuando suena E6 («The thrusters have fuel. What they haven't had in twelve years is something to burn it with»): es del capítulo (lo despierta el guion antes de subir), no de una partida jugada. La línea «Act III: 4 village goals closed» sigue en la ventana también en el juego libre tras la victoria.
+
+<img src="../../art/screens/polish11/migrated-0141-pad-patent.png" width="460" alt="Una partida de 0.14.1 cargada con la 0.14.3">
+
+_Una partida de 0.14.1 ya decidida, cargada con la 0.14.3: la oficina de dibujo y el letrero del hueco que nombra la patente (v0.14.3)._
 
 ## Ronda 12: un jugador típico desde el mando del horno hasta Nauvis (v0.14.3)
 
@@ -326,6 +372,11 @@ Una sola partida, `typical12`, con el capítulo `act4-control` (el horno encendi
 | Más de 30 marcas de placas alrededor de Number One Works tapaban la marca de la meta. | Una marca y un rótulo por sitio («Company plates: 15 (0 beaten)»), que se quita cuando el jugador ha estado a 40 casillas; la marca de la meta se vuelve a poner encima. Las partidas viejas se pasan al cargar. |
 | Arnés: «9 × Wing frame from [-18,-6] to [18,6]» no decía dónde estaba cada uno; tuvo que adivinar coordenadas para quitarlos. | Arnés: un grupo de 16 o menos lista cada posición, de la más cercana a la más lejana. |
 | Arnés: en la plataforma, la caja del ratón salió dos veces. | Reproducido: eran dos `hover` del mismo propulsor en un turno, dos cajas casi iguales. Ahora la segunda dice «the same … again, and only this changed:» y solo las líneas que cambiaron. |
+
+| | |
+| --- | --- |
+| <img src="../../art/screens/polish12/furnace-window-rocket-both.png" width="400" alt="La ventana del horno con la línea nueva"> | <img src="../../art/screens/polish12/map-number-one-plates-one-pin.png" width="400" alt="Una marca para las placas de Number One"> |
+| _La ventana del horno dice que con las dos elecciones el cohete y Upcast siguen siendo tuyos (v0.14.4)._ | _Una marca y un rótulo por sitio de placas en Number One, en vez de treinta (v0.14.4)._ |
 
 ## Límites
 
