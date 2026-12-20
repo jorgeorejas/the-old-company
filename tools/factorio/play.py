@@ -192,8 +192,13 @@ stops after 10 minutes of game time.
   {"do": "ride", "at": [x, y]}  get on (a locomotive: you drive; a wagon: a passenger; a rocket silo
        with its rocket ready: you get in and press Launch in its window, to your space platform);
   {"do": "drive", "seconds": 5, "dir": "forward" | "reverse" | "brake", "turn": "left" | "right"}
-       drive the train you are driving in manual mode; {"do": "leave"} get off. While you ride you
-       can't walk; a train on its schedule takes you with it ("wait").
+       drive the train you are driving in manual mode ("forward" is the way the locomotive you sit
+       in faces, as W in the game; "reverse" backwards from it); {"do": "leave"} get off. While you
+       ride you can't walk; a train on its schedule takes you with it ("wait").
+  {"do": "land"}   aboard a space platform in orbit: Drop to a planet (the game's button in the
+       remote view's surfaces list); a pod takes you down to the planet below (the Valley: beside the
+       old launch pad). Back up is a rocket:
+       "ride" by a silo with its rocket ready.
        The screen lists the trains in view: what each is doing, its schedule, cargo and fuel.
 
   {"do": "map"}                                look at the map (M): named places, ore fields,
@@ -287,6 +292,8 @@ def _rich(text):
     text = re.sub(r"\[(item|entity|technology|recipe|fluid|tile)=([^\],]+)[^\]]*\]",
                   lambda m: _name_of(m.group(1), m.group(2)), text)
     text = re.sub(r"\[/?(color|font)[^\]]*\]", "", text)
+    # a map link (a gps tag, clicked in the chat): its place, as the game's tooltip shows it (v0.14.1)
+    text = re.sub(r"\[gps=(-?[\d.]+),(-?[\d.]+)(?:,[^\]]*)?\]", lambda m: f"[{m.group(1)}, {m.group(2)}]", text)
     text = re.sub(r"\[(img|virtual-signal|special-item|gps)=[^\]]*\]", "", text)
     return text
 
@@ -406,9 +413,15 @@ def render(o, prev=None, full_research=False):
     pl = o.get("player") or {}
     if pl:
         w("")
-        w(f"You are at {_p(pl['pos'])}" + (f", standing on {nm('tile', o['view']['tile'])}" if (o.get("view") or {}).get("tile") else "")
-          + (f", riding the {nm('entity', pl['riding'])}" if pl.get("riding") else "")
-          + f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g}).")
+        tile = (o.get("view") or {}).get("tile")
+        # riding, the tile is the one under the vehicle (a train on the viaduct is over water): v0.14.1
+        if pl.get("riding"):
+            where = f", riding the {nm('entity', pl['riding'])}" + (f" (over {nm('tile', tile)})" if tile else "")
+        else:
+            where = f", standing on {nm('tile', tile)}" if tile else ""
+        # aboard a platform (no character, the hub's view) the game's reach is unbounded: v0.14.1
+        reach = "" if pl['reach'] > 1e6 else f". Reach {pl['reach']:g} tiles (ore {pl['resource_reach']:g})"
+        w(f"You are at {_p(pl['pos'])}" + where + reach + ".")
     said = set()  # what the chat said this turn: the radio window shows the same words again
 
     def chat():
@@ -531,6 +544,13 @@ def render(o, prev=None, full_research=False):
                 icon = f" icon {t['icon']}" if t.get("icon") else ""
                 text = f" \"{t['text']}\"" if t.get("text") else ""
                 w(f"  at {_p(t['pos'])}{text}{icon}: {t['distance']} tiles {t['compass']} of you")
+        if o.get("corpses"):
+            w("")
+            w("Your corpses (what you carried when you died; open one to take it back):")
+            for c in o["corpses"]:
+                where = (f"{c['distance']} tiles {c['compass']} of you" if c.get("distance") is not None
+                         else f"on {c['surface']}")
+                w(f"  at {_p(c['pos'])}: {c['items']} items, {where}")
         if o.get("alerts"):
             w("")
             w("Alerts:")
@@ -1239,7 +1259,11 @@ def play_turn(name, actions, fresh=False, kit=None, chapter=None):
             ch = json.loads((g / "chapter.json").read_text()).get("chapter")
             text = (f"(This game starts at chapter \"{ch}\": the acts before it were played by a script, as"
                     " a player would play them. Your character stands where that player left off, with what"
-                    " they carried; the radio's history (right-click its button) says what was heard.)\n\n" + text)
+                    " they carried; the radio's history (right-click its button) says what was heard."
+                    + (" The script did not lay act III's own rail joins: the coast's lines (Marrow Bank Halt,"
+                       " the coal line's \"To the coast\", the Emsbach line) stand apart as the Company left them,"
+                       " and joining them with the rail planner is yours; Halfway Loop runs both ways."
+                       if ch and (ch.startswith("act4") or ch == "epilogue") else "") + ")\n\n" + text)
         turns[-1]["text"] = text
         turns[-1]["full"] = full
         turns[-1]["wall_seconds"] = o["_wall_seconds"]

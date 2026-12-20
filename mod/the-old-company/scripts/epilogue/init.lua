@@ -114,6 +114,7 @@ function E.on_player_changed_surface(event)
   local player = game.get_player(event.player_index)
   if not (player and player.valid) then return end
   postcards.on_player_changed_surface(player)
+  endings.steer_pod(player)
   local ok, here = pcall(function() return player.physical_surface end)
   if not ok then here = player.surface end
   local s = upcast.surface()

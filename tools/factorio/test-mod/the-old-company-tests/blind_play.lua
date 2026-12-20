@@ -44,6 +44,7 @@ local task               -- the current action
 local turn_start = nil   -- tick the current turn started
 local results = {}       -- results of the actions of the current turn
 local stopped            -- why the current turn stopped early
+local death              -- v0.14.1: the player died this turn (where, by what); the turn stops at respawn
 local fps = {}           -- one fingerprint per finished turn (for the replay check)
 local events = {}        -- what the game told the player during the current turn
 local paths = {}         -- pathfinder answers, by request id
@@ -339,6 +340,16 @@ local function walker(goal, radius)
     if not p.character then return "you have no body to walk with" end
     local pos = p.position
     if dist(pos, W.goal) <= W.radius then stop(p) return true end
+    -- a time budget (v0.14.1, round 10: a walk round water "took 527 s" and pipes among trees ate a
+    -- whole turn): five times the straight way at a run, and a minute more; then it stops and says so
+    if not W.t0 then
+      W.t0, W.d0 = game.tick, dist(pos, W.goal)
+      W.budget = math.floor((W.d0 / 8.9 * 5 + 60) * 60)
+    elseif game.tick - W.t0 > W.budget then
+      stop(p)
+      return string.format("after %d s of walking you are still %.0f tiles from %s (you started %.0f tiles away): the way round is long (water, trees or buildings); try a nearer spot, or another way",
+        math.floor((game.tick - W.t0) / 60), dist(pos, W.goal), fmt(W.goal), W.d0)
+    end
     if W.phase == "walk" or W.phase == "back" then
       local last = W.crumbs[#W.crumbs]
       if W.phase == "walk" and (not last or dist(last, pos) >= 0.7) then
@@ -628,6 +639,30 @@ function ACT.mine(a)
   if not e then return nil, nothing_there(pos) end
   if not e.minable then return nil, "you can't mine the " .. e.name .. " at " .. fmt(e.position) end
   local is_res = e.type == "resource"
+  -- what a box holds comes with it: if it can't all go into your inventory the game won't mine it
+  -- (v0.14.1: round 10's chest of 373 coal with a full inventory hung a whole turn)
+  if not is_res then
+    local okc, contents = pcall(function()
+      local out = {}
+      for _, k in pairs({defines.inventory.chest, defines.inventory.cargo_wagon, defines.inventory.car_trunk}) do
+        local i = e.get_inventory(k)
+        if i then for _, it in pairs(i.get_contents()) do out[#out + 1] = it end end
+      end
+      return out
+    end)
+    if okc and #contents > 0 then
+      local mine = inv()
+      local short = {}
+      for _, it in pairs(contents) do
+        local fits = mine and mine.get_insertable_count({name = it.name, quality = it.quality}) or 0
+        if fits < it.count then short[#short + 1] = (it.count - fits) .. " " .. it.name end
+      end
+      if #short > 0 then
+        return nil, "your inventory can't hold what is in the " .. e.name .. " (no room for " .. table.concat(short, ", ")
+          .. "): take some out first, or make room"
+      end
+    end
+  end
   local secs = tonumber(a.seconds)
   local want = tonumber(a.count)
   if is_res and not secs and not want then secs = 10 end
@@ -674,6 +709,10 @@ function ACT.mine(a)
       pcall(function() p.selected = e end)
     end
     p.mining_state = {mining = true, position = e.position}
+    -- a building that keeps starting and never comes up (v0.14.1): say so instead of using the turn
+    if not is_res and gained() == 0 and game.tick - t0 > 30 * 60 then
+      return finish("it doesn't come up after 30 s of mining")
+    end
     if (p.character_mining_progress or 0) == 0 and gained() == 0 then
       idle = idle + 1
       if idle > 180 then
@@ -2019,6 +2058,14 @@ for k, v in pairs(defines.train_state) do TRAIN_STATE[v] = k end
 local function train_of(a)
   local e, why = target_entity(a, "at")
   if not e then return nil, why end
+  if e.type == "space-platform-hub" then
+    -- v0.14.1 (round 10): a platform has no manual or automatic mode; say what it has
+    local paused = false
+    pcall(function() paused = e.surface.platform.paused end)
+    return nil, "a space platform has no automatic mode: it flies its hub's schedule (\"schedule\" with planets)"
+      .. (paused and "; this one is paused, and the game says why in its goals" or "")
+      .. "; to go down to the planet it orbits yourself, \"land\""
+  end
   if not ROLLING[e.type] then return nil, "the " .. e.name .. " at " .. fmt(e.position) .. " is not a locomotive or a wagon" end
   return e
 end
@@ -2158,6 +2205,40 @@ ACT.leave = function()
   return {step = function() return true end}
 end
 
+-- Down from a space platform to the planet it orbits (v0.14.1, round 10 was stuck aboard Upcast):
+-- the game's own "Drop to a planet" in the remote view's list of surfaces (LuaPlayer.land_on_planet).
+-- The character rides a cargo pod down; the action waits until it stands on the ground. Back up is
+-- the game's own way too: a rocket ("ride" by a silo with its rocket ready).
+ACT.land = function()
+  local p = player()
+  local here = p.surface
+  pcall(function() here = p.physical_surface end)
+  local plat = here and here.platform
+  if not plat then return nil, "you are not aboard a space platform" end
+  local at
+  pcall(function() at = plat.space_location and plat.space_location.name end)
+  if not at then return nil, "the platform is not in orbit over a planet (it is travelling): Drop to a planet waits for an orbit" end
+  local okl, went = pcall(p.land_on_planet)
+  if not okl or went == false then
+    return nil, "Drop to a planet isn't offered now" .. (okl and "" or (": " .. tostring(went)))
+  end
+  local t0 = game.tick
+  ok("you pressed Drop to a planet (remote view, surfaces list): a pod takes you down to " .. at)
+  return {step = function()
+    local q = player()
+    local s2 = q.surface
+    pcall(function() s2 = q.physical_surface end)
+    -- on the ground: out of the pod (while it comes down the character is already on the planet)
+    local inpod = false
+    pcall(function() inpod = q.cargo_pod ~= nil and q.cargo_pod.valid end)
+    if q.character and s2 and not s2.platform and not inpod then
+      ok(string.format("you landed on %s at %s (%d s)", s2.name, fmt(q.position), math.floor((game.tick - t0) / 60)))
+      return true
+    end
+    if game.tick - t0 > 120 * 60 then return "the pod hasn't landed after 2 minutes" end
+  end}
+end
+
 -- Drive what you sit in as the driver (a train in manual mode): W/S and A/D held for some seconds.
 ACT.drive = function(a)
   local p = player()
@@ -2175,7 +2256,11 @@ ACT.drive = function(a)
     if not (v.valid and p.vehicle == v) then return "you are no longer in it" end
     if game.tick >= untl then
       p.riding_state = {acceleration = defines.riding.acceleration.nothing, direction = defines.riding.direction.straight}
-      ok(string.format("drove %g s: the %s went from %s to %s, now at %.0f km/h", secs, v.name, fmt(from), fmt(v.position), math.abs(v.speed) * 216))
+      local facing = ""
+      pcall(function() facing = compass(math.sin(v.orientation * 2 * math.pi), -math.cos(v.orientation * 2 * math.pi)) end)
+      ok(string.format("drove %g s %s: the %s went from %s to %s, now at %.0f km/h (\"forward\" is the way the %s you sit in faces, now %s; \"reverse\" is backwards from it)",
+        secs, a.dir == "reverse" and "in reverse" or (a.dir == "brake" and "braking" or "forward"), v.name, fmt(from), fmt(v.position),
+        math.abs(v.speed) * 216, v.name, facing))
       return true
     end
     p.riding_state = {acceleration = acc, direction = turn}
@@ -3875,6 +3960,24 @@ local function observe()
       O.tags[#O.tags + 1] = tag
     end
   end)
+  -- your corpses, with what is in them (v0.14.1): where to go back for your things
+  section("your corpses", function()
+    O.corpses = {}
+    for _, sf in pairs(game.surfaces) do
+      for _, c in pairs(sf.find_entities_filtered{type = "character-corpse"}) do
+        local mine = false
+        pcall(function() mine = c.character_corpse_player_index == p.index end)
+        if mine then
+          local n = 0
+          pcall(function() for _, it in pairs(c.get_inventory(defines.inventory.character_corpse).get_contents()) do n = n + it.count end end)
+          O.corpses[#O.corpses + 1] = {pos = rpos(c.position), surface = sf.name, items = n,
+            distance = sf == p.surface and math.floor(dist(p.position, c.position)) or nil,
+            compass = sf == p.surface and compass(c.position.x - p.position.x, c.position.y - p.position.y) or nil}
+        end
+      end
+    end
+    if #O.corpses == 0 then O.corpses = nil end
+  end)
   section("the alerts", function()
     O.alerts = {}
     for _, by_type in pairs(p.get_alerts{}) do
@@ -3963,7 +4066,32 @@ local function failed(a, msg)
   return true
 end
 
+-- A death stops the turn (v0.14.1, round 10: a death went unnoticed and the walk went on from where
+-- the player came back to life, 527 s later). Said as a player would see it: what, where, the corpse.
+script.on_event(defines.events.on_pre_player_died, function(e)
+  local p = game.get_player(e.player_index)
+  if not (p and p.index == 1 and p.character) then return end
+  local by
+  pcall(function() if e.cause and e.cause.valid then by = e.cause.name; lname("entity", e.cause.name) end end)
+  death = {tick = game.tick, pos = {x = p.character.position.x, y = p.character.position.y}, by = by,
+    surface = p.character.surface.name}
+end)
+
+local function report_death()
+  local d = death
+  death = nil
+  task = nil
+  local p = player()
+  local why = d.by and ((d.by == "locomotive" or d.by:find("wagon")) and ("hit by a train (a " .. d.by .. ")") or ("killed by the " .. d.by))
+    or "killed"
+  fail(string.format("you died at %s, %s. Everything you carried is in your corpse there; you came back at %s, %d s later",
+    fmt(d.pos), why, fmt(p.position), math.floor((game.tick - d.tick) / 60)))
+  stopped = "you died" .. ((#(turns[T] or {}) > A) and "; the rest of the turn was not played" or "")
+  return end_turn()
+end
+
 local function step_turn()
+  if death then return report_death() end
   local actions = turns[T] or {}
   -- at most a few actions start per tick (instant ones run back to back)
   for _ = 1, 20 do
@@ -4061,6 +4189,10 @@ end
 script.on_event(defines.events.on_tick, function()
   if done then return end
   local p = player()
+  -- dead: the game brings the player back after its respawn time (at most 30 s here)
+  if death and p and p.valid and not p.character and game.tick - death.tick > 30 * 60 then
+    pcall(function() p.ticks_to_respawn = nil end)
+  end
   if not (p and p.valid and p.connected and p.character) then return end
   if not payload then
     local okp, err = pcall(function()

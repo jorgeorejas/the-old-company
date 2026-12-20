@@ -14,6 +14,12 @@
 --     goes up a stage (500 Trust at its last). After the last, Morwen goes down in a pod of her own to
 --     Saint Orrin: Relay 7 is an empty desk, and the radio says "LIVE · Saint Orrin harbour".
 --
+-- Supply rockets (v0.14.1, after the tenth blind round; apuesta, 19 Dec 2026, Claude): with "Finish
+-- the work" the furnace's steel goes to the station, so the old pad sends the drawing's foundation up
+-- on the Company's own rockets, SUPPLY_N tiles every SUPPLY_S seconds from the moment the drawing is
+-- out, until what is laid and what is in the hub covers it. Nobody has to be on the ground. The
+-- solar panels and the gun turrets stay the player's to bring (the goals say so before the launch).
+--
 -- Upcast won't leave until its work is done: it stays paused, and a schedule set before that
 -- brings it back to the Valley's orbit with a word in the goal. Done, it is unpaused, and the goal
 -- asks for a schedule to Nauvis; E8 (e8f or e8v) when it sets off. The arrival is victory.lua's.
@@ -31,6 +37,10 @@ N.TOP_TRUST = 500
 N.DRAW = {tiles = 0, panels = #D.panels, turrets = #D.turrets}
 for _, z in ipairs(D.zones) do N.DRAW.tiles = N.DRAW.tiles + (z[3] - z[1]) * (z[4] - z[2]) end
 N.PODS_MAX = math.floor(#L.frames / L.sections_per_pod)
+N.SUPPLY_N = 50
+N.SUPPLY_S = 120
+N.SUPPLY_FIRST_S = 60
+N.FOUNDATION = "space-platform-foundation"
 -- the villages in the order Morwen would have them ("Saint Orrin first"), then the rest
 N.ORDER = {"orrin", "grindle", "lowkessick", "marrow", "ebbwater", "thornfell"}
 
@@ -110,6 +120,61 @@ function N.place_drawing()
   for _, p in ipairs(D.panels) do ghost("solar-panel", "panel", p, 1.5) end
   for _, p in ipairs(D.turrets) do ghost("gun-turret", "turret", p, 1) end
   return made
+end
+
+-- The Company's supply rockets: how many foundation tiles the drawing still lacks, counting what
+-- is laid and what is in the hub.
+local function hub_count(item)
+  local p = upcast.platform()
+  local h = p and p.hub
+  if not (h and h.valid) then return 0 end
+  local ok, n = pcall(h.get_item_count, item)
+  return ok and n or 0
+end
+
+function N.foundation_short()
+  local t = N.drawing()
+  return math.max(0, N.DRAW.tiles - t - hub_count(N.FOUNDATION))
+end
+
+local function supply()
+  local s = E()
+  s.supply = s.supply or {sent = 0, next = (s.work_tick or game.tick) + N.SUPPLY_FIRST_S * 60}
+  return s.supply
+end
+N.supply = supply
+
+-- From N.tick, while the drawing is open.
+local function send_supply()
+  local S = supply()
+  -- a save from 0.14.0 already at work on the drawing hears the plan once, before the first rocket
+  if not S.told then
+    S.told = game.tick
+    lib.note({"toc-msg.supply-plan", N.SUPPLY_N, N.SUPPLY_S, N.DRAW.panels, N.DRAW.turrets})
+  end
+  if game.tick < S.next then return end
+  local short = N.foundation_short()
+  if short <= 0 then S.next = game.tick + N.SUPPLY_S * 60 return end
+  local p = upcast.platform()
+  local h = p and p.hub
+  if not (h and h.valid) then return end
+  local n = math.min(N.SUPPLY_N, short)
+  local ok, moved = pcall(h.insert, {name = N.FOUNDATION, count = n})
+  moved = ok and moved or 0
+  S.next = game.tick + N.SUPPLY_S * 60
+  if moved > 0 then
+    S.sent = S.sent + moved
+    S.last = game.tick
+    lib.note({"toc-msg.supply-up", moved, S.sent})
+  end
+end
+N.send_supply = send_supply
+
+-- For the goal: seconds to the next supply rocket, or nil when none is due.
+function N.supply_next_s()
+  local s = E()
+  if N.ending() ~= "finish" or s.phase ~= "work" or N.foundation_short() <= 0 then return nil end
+  return math.max(0, math.ceil((supply().next - game.tick) / 60))
 end
 
 ---------------------------------------------------------------------------
@@ -253,6 +318,37 @@ local function send_morwen()
 end
 N.send_morwen = send_morwen
 
+-- v0.14.1 (round 10; apuesta, 19 Dec 2026, Claude): a player who drops from Upcast to the Valley
+-- (the game's "Drop to a planet") comes down beside the old launch pad, where a rocket waits to take
+-- them back up, not hundreds of tiles off. The game raises no cargo pod event for that pod, so the
+-- player's own pod is steered when they change surface and every second after: only a pod bound
+-- for the Valley that the script has not steered yet.
+N.PAD_LANDING = {x = LE.pad.silo.x, y = LE.pad.box.right_bottom.y - 3}
+function N.steer_pod(player)
+  local ok, pod = pcall(function() return player.cargo_pod end)
+  if not (ok and pod and pod.valid) then return end
+  local s = E()
+  s.steered = s.steered or {}
+  if s.steered[pod.unit_number] then return end
+  local ok2, d = pcall(function() return pod.cargo_pod_destination end)
+  if not (ok2 and d and d.type == defines.cargo_destination.surface and d.surface) then return end
+  if d.surface.name ~= lib.SURFACE then return end
+  s.steered[pod.unit_number] = game.tick
+  -- exactly there (the game's "nearby" can be a few hundred tiles), on a clear spot
+  local at = d.surface.find_non_colliding_position("character", N.PAD_LANDING, 12, 0.5) or N.PAD_LANDING
+  pcall(function()
+    pod.cargo_pod_destination = {type = defines.cargo_destination.surface, surface = d.surface, position = at,
+      land_at_exact_position = true}
+  end)
+end
+function N.steer_pods()
+  for _, p in pairs(game.connected_players) do N.steer_pod(p) end
+  local s = E()
+  if s.steered then
+    for k, t in pairs(s.steered) do if game.tick - t > 60 * 60 then s.steered[k] = nil end end
+  end
+end
+
 -- A pod delivered (on_cargo_pod_delivered_cargo): a village's, or Morwen's.
 function N.on_delivered(event)
   local pod = event.cargo_pod
@@ -364,7 +460,9 @@ function N.begin()
   lib.enqueue(tag("e7"))
   if N.ending() == "finish" then
     N.place_drawing()
+    supply().told = game.tick
     lib.note({"toc-msg.drawing-out", N.DRAW.tiles, N.DRAW.panels, N.DRAW.turrets})
+    lib.note({"toc-msg.supply-plan", N.SUPPLY_N, N.SUPPLY_S, N.DRAW.panels, N.DRAW.turrets})
   else
     frames_minable(true)
     lib.note({"toc-msg.frames-free", #L.frames})
@@ -397,7 +495,7 @@ function N.tick()
     return
   end
   if s.phase == "work" then
-    if N.ending() == "villages" then launch_queued() end
+    if N.ending() == "villages" then launch_queued() else send_supply() end
     if N.ending() == "villages" and N.landed() >= N.pods_needed() and not s.morwen then send_morwen() end
     if N.work_done() then
       s.work_done = game.tick
@@ -472,8 +570,8 @@ end
 function N.status()
   local s = E()
   local t, p, g = N.drawing()
-  return {"toc-epilogue.status-endings", s.phase or "-", N.ending(), t, p, g, N.landed(), N.pods_needed(),
-    tostring(s.departed ~= nil), tostring(s.won ~= nil)}
+  return {"", {"toc-epilogue.status-endings", s.phase or "-", N.ending(), t, p, g, N.landed(), N.pods_needed(),
+    tostring(s.departed ~= nil), tostring(s.won ~= nil)}, " · ", {"toc-epilogue.status-supply", s.supply and s.supply.sent or 0}}
 end
 
 return N

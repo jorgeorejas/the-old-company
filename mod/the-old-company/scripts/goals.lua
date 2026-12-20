@@ -739,7 +739,7 @@ GO.ACT4 = {
    end,
    lines = function() return {board_line()} end,
    done = function() return in_gap() or fur_awake() or a4().skipped ~= nil end},
-  {id = "a4-wake",
+  {id = "a4-wake", ahead = true,
    lines = function()
      local R = fur()
      return {board_line(), {"toc-goals.a4-wake-line", math.min(R.together or 0, 60), 60, R.crafts or 0, 6}}
@@ -747,7 +747,7 @@ GO.ACT4 = {
    target = function() return {x = W4.board.x, y = W4.board.y, r = 6} end,
    done = function() return fur_awake() or a4().skipped ~= nil end},
   -- slice 12 (v0.12.2): the decision at the furnace control; done once it is taken
-  {id = "a4-control",
+  {id = "a4-control", ahead = true,
    target = function() return {x = W4.control.x, y = W4.control.y, r = 5} end,
    lines = function()
      local D = storage.act4 or {}
@@ -805,6 +805,23 @@ local function stuck_s()
 end
 local PADL = LE.pad
 local UPL = LE.upcast
+-- v0.14.1 (tenth blind round): before the launch, what "Finish the work" asks upstairs, so nobody
+-- goes up without it. The Company sends the foundation by its own rockets; panels and turrets are
+-- the player's to bring.
+local function drawing_cost()
+  if ep().ending ~= "finish" then return nil end
+  local D = UPL.drawing
+  local tiles = 0
+  for _, z in ipairs(D.zones) do tiles = tiles + (z[3] - z[1]) * (z[4] - z[2]) end
+  return {"toc-goals.ep-drawing-cost", tiles, #D.panels, #D.turrets}
+end
+-- the player is down in the Valley (dropped from Upcast to fetch something: v0.14.1)
+local function in_valley(player)
+  if not (player and player.valid) then return false end
+  local ok, here = pcall(function() return player.physical_surface end)
+  if not (ok and here) then here = player.surface end
+  return here.name == lib.SURFACE
+end
 local function on_upcast(t)
   local s = up_surface()
   if not s then return nil end
@@ -813,7 +830,7 @@ local function on_upcast(t)
 end
 
 local EPILOGUE = {
-  {id = "ep-pad", reveal = {"launchpad"},
+  {id = "ep-pad", reveal = {"launchpad"}, ahead = true,
    target = function() return {x = PADL.silo.x, y = PADL.silo.y, r = 10} end,
    done = function() return ep_off() or pad_r().seen ~= nil or pad_awake() or ep().arrived ~= nil end},
   {id = "ep-fuel", nudge = "toc-goals.a4-nudge-gap",
@@ -823,12 +840,19 @@ local EPILOGUE = {
      if stuck_s() >= 8 * 60 then return {x = PADL.gap.x, y = PADL.gap.y, r = 3} end
      return {x = PADL.silo.x, y = PADL.silo.y, r = 10}
    end,
-   lines = function() return {parts_line()} end,
+   lines = function()
+     local out = {parts_line()}
+     local c = drawing_cost()
+     if c then out[#out + 1] = c end
+     return out
+   end,
    done = function() return ep_off() or pad_awake() or ep().arrived ~= nil end},
   {id = "ep-rocket",
    target = function() return {x = PADL.silo.x, y = PADL.silo.y, r = 8} end,
    lines = function()
      local out = {parts_line()}
+     local c = drawing_cost()
+     if c then out[#out + 1] = c end
      if pad_r().board_help then out[#out + 1] = {"toc-goals.ep-board-help"} end
      return out
    end,
@@ -854,7 +878,9 @@ local EPILOGUE = {
   -- slice 14 (v0.13.1; apuesta, 19 Dec 2026, Claude): the ending's work in orbit (one of the two,
   -- the other one not listed), the schedule to Nauvis and the flight
   {id = "ep-finish", hide = function() return ep().ending ~= "finish" end,
-   target = function()
+   target = function(player)
+     -- down in the Valley: the way back up is the old launch pad's rocket
+     if in_valley(player) then return {x = PADL.silo.x, y = PADL.silo.y, r = 8} end
      local s = up_surface()
      if not s then return nil end
      -- the wing tip with more still to lay
@@ -866,11 +892,15 @@ local EPILOGUE = {
      local x = left(zs[1]) >= left(zs[2]) and -23.5 or 23.5
      return on_upcast({x = x, y = 0.5, r = 6})
    end,
-   lines = function()
+   lines = function(player)
      local EN = lib.epilogue and lib.epilogue.endings
      if not EN then return {} end
      local t, p, g = EN.drawing()
      local out = {{"toc-goals.ep-drawing", t, EN.DRAW.tiles, p, EN.DRAW.panels, g, EN.DRAW.turrets}}
+     local nxt = EN.supply_next_s and EN.supply_next_s()
+     local sent = ep().supply and ep().supply.sent or 0
+     if nxt then out[#out + 1] = {"toc-goals.ep-supply", sent, nxt} end
+     out[#out + 1] = in_valley(player) and {"toc-goals.ep-way-up"} or {"toc-goals.ep-way-down"}
      local held = ep().held
      if held and game.tick - held < 30 * 60 then out[#out + 1] = {"toc-goals.ep-wont-leave"} end
      return out
@@ -970,8 +1000,16 @@ local function show4(player, P)
     local body = {"toc-goals." .. goal.id}
     for _, p in ipairs(goal.params and goal.params() or {}) do body[#body + 1] = p end
     f.inner.body.caption = body
-    for _, l in ipairs(goal.lines and goal.lines() or {}) do lines[#lines + 1] = l end
+    for _, l in ipairs(goal.lines and goal.lines(player) or {}) do lines[#lines + 1] = l end
     if goal.techs then lines[#lines + 1] = G.tech_list(goal.chain and {techs = GO.chain(goal.techs)} or goal) end
+    -- v0.14.1: the research the old launch pad will want, from the furnace line on (it is long)
+    if goal.ahead and not off then
+      local t = game.forces["player"].technologies["rocket-fuel"]
+      if t and not t.researched then
+        lines[#lines + 1] = {"toc-goals.a4-ahead"}
+        lines[#lines + 1] = G.tech_list({techs = GO.chain({"rocket-fuel"})})
+      end
+    end
     local nudge
     if goal.nudge_when then nudge = goal.nudge_when() else nudge = (fur().choke_s or 0) >= 8 * 60 end
     if goal.nudge and nudge then lines[#lines + 1] = {goal.nudge} end

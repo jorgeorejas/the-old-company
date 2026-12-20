@@ -11,6 +11,16 @@ Lo que aprendimos en las partidas de prueba del 17 dic y se aplica aquí en cada
 - Si algo depende de una investigación, se dice ahí mismo.
 - Las pistas no llegan cuando el jugador ya se ha rendido.
 
+## En el juego (v0.14.1)
+
+**Apuesta (19 dic 2026, Claude, tras la décima ronda de partidas a ciegas, [pruebas-a-ciegas.md](proceso/pruebas-a-ciegas.md#ronda-10-un-veterano-en-el-acto-iv-y-el-epílogo-v0140)).** Un veterano eligió «Finish the work», subió con 394 de acero y supo arriba que el plano pedía 170 baldosas (20 de acero y 20 de cable cada una: unos 3.200 de acero). No tenía cómo bajar. Lo que cambia:
+
+- **Cohetes de suministro.** Con «Finish the work», desde que sale el plano (E7) la vieja plataforma manda el cimiento en cohetes de la propia Compañía: 50 baldosas al centro de Upcast cada 2 min, la primera al minuto, hasta que lo puesto y lo que hay en el centro cubren las 170. No hace falta nadie abajo, ni que la línea del horno siga andando: es el acero del horno que va a la estación. Llega al centro directamente (`endings.send_supply`, `storage.epilogue.supply`), con una línea en el chat. Los 12 paneles y las 4 torretas los sube el jugador. La meta `ep-finish` dice cuánto se ha mandado y cuándo llega el siguiente. El plano no se abarata. Una partida de 0.14.0 que ya estaba con el plano oye el plan una vez al cargar (`supply-plan`) y recibe el primer cohete enseguida (probado en la revisión con partidas de 0.14.0 antes y después de la decisión y con el plano a medias).
+- **Antes del lanzamiento.** Con «Finish the work», `ep-fuel` y `ep-rocket` dicen qué pide el plano (`ep-drawing-cost`): las 170 baldosas, los 12 paneles y las 4 torretas, y que el cimiento lo sube la Compañía. Al salir el plano, el chat lo repite (`supply-plan`).
+- **Bajar y volver.** Bajar al Valle es el «Drop to a planet» del propio juego (vista remota, lista de superficies; `LuaPlayer.land_on_planet`), con Upcast parada en la órbita del Valle, que es como se queda hasta acabar su obra. La meta `ep-finish` lo dice (`ep-way-down`); con el jugador abajo, en el Valle, dice en su lugar cómo volver (`ep-way-up`) y la flecha señala el silo (revisión de v0.14.1). La cápsula del jugador baja junto a la vieja plataforma (`endings.steer_pod`: el juego no avisa de esa cápsula, así que se guía al cambiar de superficie y cada segundo; sin guiar caía a unas 250 casillas, entre árboles). Para volver, un cohete de la vieja plataforma: rellena sus tolvas, su tanque y su depósito tras cada lanzamiento hasta 6 cohetes, con los dos finales ([acto4.md](acto4.md#tras-la-décima-ronda-v0141)). En el arnés, `land`.
+- **El hueco del oxidante** dice qué salía: «[fluid=thruster-oxidizer] thruster oxidizer».
+- **Pruebas:** `e2e_epilogue` comprueba que llega un cohete de suministro y que la meta lo dice con el camino de bajada; el arnés, `land` sobre el capítulo `epilogue`.
+
 ## En el juego (v0.14.0)
 
 **Apuesta (19 dic 2026, Claude, tramo 15 de [prototipo.md](prototipo.md)).** El arco entero se juega en `e2e_playthrough` con los dos finales, del acto I a la victoria. Lo que salió al jugar el final de los pueblos con cinco pueblos con gente:

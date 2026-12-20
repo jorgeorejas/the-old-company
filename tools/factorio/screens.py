@@ -33,6 +33,7 @@ to commit and embed in a PR; the act1 set also writes a contact sheet to
 art/screens/act1-<date>.png.
 """
 import datetime
+import json
 import os
 import re
 import signal
@@ -99,8 +100,13 @@ class Client:
         (self.dir / "config.ini").write_text(
             f"[path]\nwrite-data={self.dir / 'data'}\n[graphics]\nfullscreen=false\n" + MUTED)
         pd = self.dir / "data" / "player-data.json"
-        if not pd.exists():
-            pd.write_text('{"service-username": "toc-screens"}')
+        # A fresh name each launch, so a client left over from another run never gets
+        # "User with your name is already in the game"; and the version this binary is,
+        # so the "Updated to version" changelog screen doesn't open (Jorge saw both, 19 Dec 2026).
+        pd.write_text(json.dumps({
+            "service-username": f"toc-screens-{os.getpid()}",
+            "last-played-version": {"game_version": "2.1.25", "build_version": 88022,
+                                    "build_mode": "expansion", "platform": "mac-arm64"}}))
         log = self.dir / "data" / "factorio-current.log"
         if log.exists():
             log.unlink()
@@ -109,7 +115,7 @@ class Client:
         env = dict(os.environ, SteamAppId=STEAM_APP_ID, SteamGameId=STEAM_APP_ID)
         with open(self.dir / "client.out", "w") as out:
             subprocess.Popen([str(binary()), "--config", str(self.dir / "config.ini"),
-                              "--mod-directory", str(data_dir() / "mods"), "--mp-connect", f"127.0.0.1:{port}"],
+                              "--disable-audio", "--mod-directory", str(data_dir() / "mods"), "--mp-connect", f"127.0.0.1:{port}"],
                              stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, env=env)
         deadline = time.time() + timeout
         while time.time() < deadline:

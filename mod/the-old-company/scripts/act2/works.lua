@@ -112,10 +112,13 @@ local function open(player, w)
     price.caption = {waiting(w)}
     btn.visible = false
   elseif st.state == "broken" then
-    price.caption = {"toc-works.price", w.cost, trust}
+    -- the Trust in Marrow Bank's books counts too, and is settled when the work is asked for (v0.14.1)
+    local owed = village.books_owed()
+    price.caption = owed > 0 and {"", {"toc-works.price", w.cost, trust}, " ", {"toc-works.price-books", owed}}
+      or {"toc-works.price", w.cost, trust}
     btn.visible = true
-    btn.enabled = trust >= w.cost
-    btn.tooltip = trust >= w.cost and {"toc-works.ask-tip"} or {"toc-works.short", w.cost - trust}
+    btn.enabled = trust + owed >= w.cost
+    btn.tooltip = trust + owed >= w.cost and {"toc-works.ask-tip"} or {"toc-works.short", w.cost - trust - owed}
   elseif st.state == "building" then
     local left = math.max(0, math.ceil((st.done_tick - game.tick) / 60))
     price.caption = {"toc-works.building", left}
@@ -135,7 +138,12 @@ function W.ask(id)
   local st = w and state(id)
   if not st or st.state ~= "broken" then return false end
   if waiting(w) then return false end
-  if village.trust() < w.cost then return false end
+  if village.trust() < w.cost then
+    -- the Trust in the books counts: settled now, without its bonus (v0.14.1)
+    if village.trust() + village.books_owed() < w.cost then return false end
+    village.settle_books()
+    if village.trust() < w.cost then return false end
+  end
   village.add_trust(-w.cost)
   st.state = "building"
   st.start_tick = game.tick
@@ -207,7 +215,7 @@ function W.pin_boards()
   local force = game.forces["player"]
   for _, w in ipairs(WORKS) do
     local st = state(w.id)
-    if st.state == "broken" and village.trust() >= w.cost and not waiting(w) then
+    if st.state == "broken" and village.trust() + village.books_owed() >= w.cost and not waiting(w) then
       if not (st.pin and st.pin.valid) then
         local at = {w.board.x + 0.5, w.board.y + 0.5}
         pcall(force.chart, surface, {{at[1] - 16, at[2] - 16}, {at[1] + 16, at[2] + 16}})

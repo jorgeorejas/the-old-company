@@ -1,4 +1,24 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.1
+Date: 2026-12-19
+  Changes:
+    - "Finish the work": the Company sends the drawing's foundation up from the old launch pad on its own
+      rockets, 50 tiles every two minutes, with nobody on the ground. Before the launch, the goals say what
+      the drawing asks for and that the solar panels and the gun turrets are yours to bring.
+    - Aboard Upcast, the goal says how to go down to the Valley (the game's Drop to a planet). The old pad keeps
+      rockets ready to bring you back up, with either ending.
+    - When you die, the chat says what killed you and where, and a skull pin marks your corpse.
+    - From the furnace line on, the goals point to the Rocket fuel research the old launch pad will want.
+    - The pad's fuel house and Upcast's oxidiser gap say what came out of them, as the slag gap does.
+    - The Number One bunkers and the supply goal say which wagon stands beside both: the second behind the locomotive.
+    - A notice board counts the Trust in Marrow Bank's books, and settles them when you ask for the work.
+    - The note about stalled research says where your labs are.
+    - Down in the Valley with the drawing still open, the goal points to the old launch pad's rocket to go back up.
+  Bugfixes:
+    - The sunk causeway's tiles have a name (Shoal).
+    - A second death no longer takes the skull pin off the first corpse: each corpse keeps its own.
+    - A game from 0.14.0 already at work on the drawing hears the supply rockets' plan before the first one.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.0
 Date: 2026-12-19
   Changes:

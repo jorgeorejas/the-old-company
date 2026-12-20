@@ -509,6 +509,29 @@ def furnace_section(f, row):
     row("gate open: the sidings laid with their stop, the line stirs (the gap's feed waits for a machine)",
         "state=stirring" in out and "rails=nil" not in out and "rails=0 " not in out and "stop=nil" not in out
         and "ins_on=10" in out and "gap_in=true" in out, out)
+    # v0.14.1 (round 10): a locomotive and two wagons stopped at "Number One" have their second
+    # wagon beside both bunkers, as the bunkers' hover and the goal say
+    f.lua(MOD + """
+local s = game.surfaces['toc-valley']
+local y = W.rail.y
+local l = s.create_entity{name = 'locomotive', position = {2380, y}, direction = defines.direction.east, force = 'player'}
+s.create_entity{name = 'cargo-wagon', position = {2373, y}, direction = defines.direction.east, force = 'player'}
+s.create_entity{name = 'cargo-wagon', position = {2366, y}, direction = defines.direction.east, force = 'player'}
+l.insert{name = 'coal', count = 20}
+l.train.schedule = {current = 1, records = {{station = 'Number One'}}}
+l.train.manual_mode = false
+storage.e2e_n1 = l
+rcon.print('ok')""", mod=True)
+    f.run_ticks(40 * 60)
+    n1 = f.lua(MOD + """
+local t = storage.e2e_n1.train
+local w = t.carriages[3]
+local near = 0
+for _, b in pairs(W.bunkers) do if math.abs(b.x - w.position.x) <= 2.5 then near = near + 1 end end
+rcon.print('state=' .. t.state .. ' stop_x=' .. S.stop.position.x .. ' wagon2_x=' .. w.position.x .. ' bunkers_beside_wagon2=' .. near)
+for _, c in pairs(t.carriages) do c.destroy() end""", mod=True)
+    row("a locomotive and two wagons at the stop Number One: the second wagon stands beside both bunkers",
+        "bunkers_beside_wagon2=2" in n1, n1)
     row("going in: m36, the act IV plates uncovered, the goals at the ledger",
         "m36=true" in out and "iron2=counting" in out and "goal=a4-ledger" in out, out)
 

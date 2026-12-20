@@ -259,6 +259,9 @@ rcon.print('won=' .. tostring(s.won ~= nil) .. ' at=' .. tostring(plat.space_loc
 """
 
 
+EP_SUPPLY_FIRST_S = 60
+
+
 def orbit_finish(f, row):
     f.run_ticks(120)
     out = f.lua(ORBIT, mod=True)
@@ -283,6 +286,19 @@ rcon.print('ok')""", mod=True)
     f.run_ticks(11 * 60)
     out = f.lua(MOD + "rcon.print('turret_ghosts=' .. UP.surface().count_entities_filtered{ghost_name = 'gun-turret'})", mod=True)
     row("a turret ghost taken away is back within 10 s", "turret_ghosts=4" in out, out)
+    # v0.14.1: the Company's supply rockets bring the foundation, nobody on the ground; the goal says
+    # when the next comes and how to go down (Drop to a planet)
+    f.run_ticks((EP_SUPPLY_FIRST_S + 5) * 60)
+    out = f.lua(MOD + """
+local s = storage.epilogue.supply or {}
+local i, g = GO.a4_current()
+local lines = serpent.line(g.lines())
+local hub = UP.platform().hub
+rcon.print('sent=' .. tostring(s.sent) .. ' hub=' .. hub.get_item_count('space-platform-foundation') .. ' laid=' .. EP.endings.drawing()
+  .. ' supply_line=' .. tostring(lines:find('ep-supply', 1, true) ~= nil) .. ' way_down=' .. tostring(lines:find('ep-way-down', 1, true) ~= nil))""", mod=True)
+    m = re.search(r"sent=(\d+)", out)
+    row("Finish the work: a Company supply rocket brings the drawing's foundation to the hub, and the goal names the next and the way down",
+        bool(m) and int(m.group(1)) > 0 and "supply_line=true" in out and "way_down=true" in out, out)
     # a schedule before the work is done: held in the Valley's orbit, and the goal says why
     f.lua(SCHEDULE, mod=True)
     f.run_ticks(5 * 60)
@@ -618,8 +634,9 @@ rcon.print('ok')""", mod=True)
         out2 = f.lua(LAUNCH, mod=True)
         f.run_ticks(120)
         out2 += " | " + f.lua(AFTER_LAUNCH, mod=True)
-        row("Give it to the villages: E1 is e1v; after a launch the bays are not refilled",
-            "ending=villages" in out and "e1v=true e1f=false" in out and "launched=true/true" in out2 and "refilled=false" in out2, out + " || " + out2)
+        # v0.14.1: refilled with either ending, so there is always a rocket back up from the Valley
+        row("Give it to the villages: E1 is e1v; after a launch the bays are refilled too (a rocket back up)",
+            "ending=villages" in out and "e1v=true e1f=false" in out and "launched=true/true" in out2 and "refilled=true" in out2, out + " || " + out2)
         # slice 14: Give it to the villages in orbit
         f.lua(MOD + """
 f.technologies['toc-upcast-propellant'].researched = true

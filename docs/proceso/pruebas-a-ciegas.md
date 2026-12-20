@@ -247,6 +247,42 @@ Una sola partida. Acabó el acto I a la 1:12:56 (las cuatro placas del acto I ba
 | «Fuel slot is full» al meter madera en una perforadora con 5 de carbón. | Arnés: dice que tiene otro combustible y que admite uno cada vez. |
 | Probar el acto III exige jugar antes tres horas y media. | Arnés: `play new PARTIDA --chapter act3`. |
 
+## Ronda 9: un veterano en el acto III (v0.11.2)
+
+Una sola partida, la primera que empieza en un capítulo: `play new vet9 --chapter act3`, con los actos I y II hechos por guion. Un veterano de trenes y petróleo, desde el pozo Maestro a la 1:26. Llegó a 5 de 10 metas del acto III en unos 70 min de juego (diversión 6/10): Halfway Loop resuelta, la calzada de Thornfell comprada, el primer tren en Saint Orrin a la 1:55, Marrow Bank en la etapa 2. Se paró a las 2:37: el muelle pedía Advanced oil processing, es decir, la ciencia azul entera, y en la costa no hay hierro ni cobre.
+
+| Hallazgo | Qué cambió (v0.11.3) |
+| --- | --- |
+| El muelle de Saint Orrin pedía Advanced oil processing: plásticos, circuitos avanzados, azufre y ciencia azul antes de poder seguir. | La patente de los pozos de Ebbwater trae el craqueo de aceite ligero de la Compañía; el muelle despierta con Oil processing y la patente. La meta lo dice antes y la de los pozos enseña la cadena de investigación. |
+| Una señal fija de la Compañía en el viaducto lo dejaba de un solo sentido, sin aviso: el tren de vuelta no encontraba camino. | Al despertar Halfway Loop, cada señal fija de un sentido de sus extremos recibe otra para el contrario. |
+| Halfway Loop se resolvía quitando todas las señales, sin poner ninguna; «palancas en uso 1 de 4» con una cuarta que no encontró. | La prueba pide 3 cruces este-oeste en la vía doble; las palancas llevan su número en el suelo y la caseta dice dónde están; las señales fijas no cuentan. |
+| La meta opcional de Marrow Bank se quedó delante y tapó la de los pozos, que no llegó a leer. | Una opcional no ocupa la ventana mientras haya una obligatoria abierta; botón «Next goal >». |
+| Laboratorios sin packs durante 10 min sin que nada lo dijera. | Aviso en «Reminders»: laboratorios sin packs dos minutos, con dónde. |
+| Ebbwater pedía 300 de combustible sólido; la calzada de Thornfell (1.000) le pareció regalada. | Ebbwater a 20/min desde la etapa 3; la calzada de Thornfell a 6.000. |
+| Paradas de tren que no cabían en el lado que necesitaba, con giros raros en las pistas («eastnortheast»). | Arnés: paradas y señales con el giro pedido y el porqué de verdad. |
+| El planificador tendió desde el medio de una vía una paralela sin desvío y no dijo nada; un giro quedó a 2 casillas de la otra vía. | Arnés: desvío desde o hasta el medio de una vía, y aviso si no empalma. |
+| La ventana de la radio repetía todo el historial en cada pantalla. | Arnés: la radio solo con lo nuevo; `e2e_harness`. |
+
+## Ronda 10: un veterano en el acto IV y el epílogo (v0.14.0)
+
+Una sola partida, `vet10`, desde la puerta de Number One con el capítulo `act4`. Un veterano en modo pacífico, de construcciones grandes y cohetes. Llegó a 11 de 14 metas en unos 205 turnos, hasta las 4:32 de juego (diversión 6/10): la línea del horno andando un minuto a las 3:25, «Finish the work» en el mando, el combustible de cohete a las 4:11, la subida a las 4:18 y los propulsores en un turno. Se quedó a bordo de Upcast en «Finish the Company's drawing», con 26 de 170 baldosas: el plano pedía unos 3.200 de acero y lo supo arriba, y el arnés no tenía cómo bajar al Valle. Lo mejor para él: el tablero de estaciones, el contador de la línea, la decisión y que Morwen fuera el relé 7.
+
+| Hallazgo | Qué cambió (v0.14.1) |
+| --- | --- |
+| Bloqueo: el plano de «Finish the work» pedía 160 baldosas más (unos 3.200 de acero y otros tantos de cable) y solo se sabía tras el lanzamiento; arriba no había cómo bajar. | La meta del combustible y la de subir dicen antes qué pide el plano. La Compañía sube el cimiento sola desde la vieja plataforma, 50 baldosas cada 2 min, sin nadie abajo; los paneles y las torretas los sube el jugador. La meta de arriba dice cómo bajar («Drop to a planet», del juego) y la plataforma guarda cohetes para volver, con los dos finales. Arnés: `land`. |
+| Perdió todo lo que llevaba a las 3:01 sin aviso (seguramente lo arrolló su propio tren); el paseo «tardó 527 s». | Al morir, el chat dice qué lo mató y dónde, y una chincheta con calavera marca el cadáver. Arnés: la muerte para el turno y lo dice; la pantalla lista los cadáveres con lo que llevan. |
+| La investigación de combustible de cohete, unos 40 min con 2 laboratorios, y el aviso de laboratorios parados le llegó a 3.096 casillas. | Desde la meta de la línea del horno, las metas enseñan la cadena de Rocket fuel. El coste no cambia. El aviso de investigación parada dice dónde están los laboratorios. |
+| El hueco del combustible daba entradas y salida, pero no la máquina: probó una planta química. | El hueco dice qué salía, como el de la escoria («[item=rocket-fuel] rocket fuel»); la máquina sigue sin nombrarse. |
+| La Confianza se quedó en 5.999 de 6.000 cuatro minutos junto al precio de la calzada. | No era redondeo: Marrow Bank guardaba la suya en sus cuentas. El tablón cuenta lo que hay en las cuentas y las salda al pedir la obra. |
+| La parada «Number One» dejaba las dos tolvas junto al segundo vagón; tuvo que mover el tren a mano. | La meta y las tolvas dicen cómo aparcar: el segundo vagón tras la locomotora queda junto a las dos. Mover la parada no sirve (el primer vagón nunca llega a las dos). |
+| Halfway Loop parecía de un solo sentido y había tramos sin unir al empezar. | Comprobado en el capítulo: un tren de dos cabezas pasa en los dos sentidos. Los tramos sueltos son las uniones que el guion del capítulo no tiende; la primera pantalla del capítulo lo dice. |
+| `drive` hacia delante y atrás según la locomotora, no según adónde mira el jugador. | Arnés: lo dice al conducir y en la ayuda. |
+| Picar un cofre lleno con el inventario lleno colgó un turno entero. | Arnés: dice antes que no cabe lo que lleva; nada que no sale en 30 s para la acción. |
+| Tuberías entre árboles y paseos alrededor del agua de 500 s y más. | Arnés: cada paseo tiene un tope de cinco veces el camino recto más un minuto, y lo dice. |
+| «Water» bajo los pies sin serlo. | Arnés: montado, dice la casilla de debajo del vehículo («over»); el bajío de la calzada tiene nombre. |
+| Cada turno en la plataforma tardaba de 3 a 10 min de tiempo real. | Ver [herramientas.md](../herramientas.md): medido y recortado en v0.14.1. |
+| Ebbwater pedía combustible sólido y Thornfell estaba vacío: viajes en balde. | Sin cambio: el almacén de cada pueblo ya dice lo que pide, y Thornfell vacío es su historia hasta la calzada. |
+
 ## Límites
 
 - **Una IA no es una persona.** El «novato» sabe Factorio: en la ronda 2 los dos adivinaron la ruta hasta Fluid handling de memoria de vainilla, así que la prueba no ve lo que le pasaría a alguien que nunca ha jugado. No se cansa ni se aburre como una persona (aunque lo apunte: «Boredom high»), no se distrae y lee todo el texto. Lo que mide es si la información está y se entiende, no si un humano la leería.

@@ -1,4 +1,26 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.1
+Date: 2026-12-19
+  Changes:
+    - «Terminar la obra»: la Compañía sube el cimiento del plano desde la vieja plataforma de lanzamiento en sus
+      propios cohetes, 50 baldosas cada dos minutos, sin nadie abajo. Antes del lanzamiento, las metas dicen qué
+      pide el plano y que los paneles solares y las torretas los subes tú.
+    - A bordo de Upcast, la meta dice cómo bajar al Valle («Descender a un planeta», del propio juego). La vieja
+      plataforma guarda cohetes para volver a subir, con los dos finales.
+    - Al morir, el chat dice qué te ha matado y dónde, y una chincheta con una calavera marca tu cadáver.
+    - Desde la línea del horno, las metas señalan la investigación de combustible de cohete que pedirá la vieja
+      plataforma.
+    - La casa del combustible de la plataforma y el hueco del oxidante de Upcast dicen qué salía de ellos, como el
+      hueco de la escoria.
+    - Las tolvas de Number One y la meta del suministro dicen qué vagón queda junto a las dos: el segundo tras la locomotora.
+    - Un tablón de obras cuenta la Confianza de las cuentas de Marrow Bank y las salda al pedir la obra.
+    - El aviso de investigación parada dice dónde están tus laboratorios.
+    - Abajo en el Valle con el plano aún abierto, la meta señala el cohete de la vieja plataforma para volver a subir.
+  Bugfixes:
+    - Las casillas de la calzada hundida tienen nombre (Bajío).
+    - Una segunda muerte ya no le quita la chincheta de la calavera al primer cadáver: cada cadáver tiene la suya.
+    - Una partida de 0.14.0 que ya estaba con el plano oye el plan de los cohetes de suministro antes del primero.
+---------------------------------------------------------------------------------------------------
 Version: 0.14.0
 Date: 2026-12-19
   Changes:
